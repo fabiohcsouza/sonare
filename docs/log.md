@@ -13,6 +13,8 @@
 - Did: Home in a small window: Today goes to three columns, the button of an alert goes below its text.
 - Checked: 748 tests on Python 3.15 and 3.14, lint, types and security. The engine starts with no ALSA device.
 - Checked: the packaged app opens on the Windows, macOS and Linux runners, with the engine active.
+- Checked: 0.0.39 published. The files match `SHA256SUMS`, GitHub and PyPI; the AppImage and `uvx sonare` open; the
+  `PKGBUILD` builds, and the winget manifests pass their schemas.
 - Left: the Intel build waits for x86_64 wheels of simple-phone.
 
 ## 2026-12-26 · 0.0.39: Ardor 0.0.60
