@@ -8,7 +8,7 @@ PYTHON_VERSION=3.14
 TOOL_URL=https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
 # Qt's X11 plugin needs them, its wheel does not bring them and many desktops lack them: no window without them
 QT_X11_LIBS=(libxcb-cursor.so.0 libxcb-icccm.so.4 libxcb-image.so.0 libxcb-keysyms.so.1
-    libxcb-render-util.so.0 libxcb-util.so.1 libxkbcommon-x11.so.0)
+    libxcb-render-util.so.0 libxcb-shape.so.0 libxcb-util.so.1 libxcb-xkb.so.1 libxkbcommon-x11.so.0)
 version=$(uv version --short)
 build=build/appimage
 appdir=$build/Sonare.AppDir
