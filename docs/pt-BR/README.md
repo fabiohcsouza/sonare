@@ -9,7 +9,8 @@
 [![GitHub downloads](https://img.shields.io/github/downloads/oornnery/sonare/total)](https://github.com/oornnery/sonare/releases)
 [![license](https://img.shields.io/github/license/oornnery/sonare)](../../LICENSE)
 
-Softphone SIP para desktop com diagnóstico de chamadas, em Python. In English:
+Softphone SIP para desktop com diagnóstico de chamadas, em Python. Site:
+<https://oornnery.github.io/sonare/pt-BR/>. In English:
 [README](../../README.md).
 
 ![Início](../images/home.png)

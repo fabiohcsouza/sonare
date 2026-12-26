@@ -125,3 +125,27 @@ A headless test does not prove the look. Before calling a screen done, open the 
 `uv run python -m sonare --screenshot /path/screen.png --size 1440x900` (Linux with Qt).
 
 `uv run python tests/shots.py` takes the pictures of the README again, with made-up data.
+
+## Documentation site
+
+<https://oornnery.github.io/sonare/>, built with Zensical; only the pages listed in `zensical.toml` and
+`zensical.pt-BR.toml` are published. `uv run --group docs task docs` builds both into `site/`;
+`uv run --group docs zensical serve` previews the English one (with `-f zensical.pt-BR.toml`, the Portuguese one, without the shared style and icon).
+The `docs` workflow builds it on every pull request to `master` and publishes it from `master`.
+
+## CI and releases
+
+Every push to `dev` or `master`, and every pull request to `master`, runs the `lint` and `test` workflows.
+
+A `vX.Y.Z` tag runs the `publish` workflow. It checks the project, builds the
+[download files](installation.md#packages), opens a GitHub Release with them and `SHA256SUMS`, and publishes
+the wheel and the sdist to PyPI. Before the release, it opens the packaged app on Windows, macOS and Linux
+and takes a picture of its window, with made-up data.
+
+To build a package by hand:
+
+```bash
+uvx --python 3.14 briefcase package windows -p msi   # on Windows; -p zip for the portable build
+uvx --python 3.14 briefcase package macOS -p dmg --adhoc-sign   # on macOS; needs a wheel of proxy-tools, as in publish.yml
+packaging/appimage.sh                                # on Linux; needs uv, curl, a C compiler and Qt's X11 libraries
+```

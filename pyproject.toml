@@ -53,6 +53,7 @@ dev = [
     "taskipy>=1.14",
     "ty>=0.0.26",
 ]
+docs = ["zensical==0.1.8"]
 
 [tool.ruff]
 line-length = 100
@@ -95,6 +96,8 @@ type = "ty check"
 sec = "bandit -q -r src && pip-audit --ignore-vuln CVE-2026-137940"
 test = "pytest"
 check = "task lint && task type && task sec && task test"
+# The site, as docs.yml builds it: English into site/, Portuguese into site/pt-BR. Needs --group docs.
+docs = "zensical build --clean --strict && zensical build --clean --strict -f zensical.pt-BR.toml"
 
 [tool.briefcase]
 project_name = "Sonare"

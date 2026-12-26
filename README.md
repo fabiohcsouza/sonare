@@ -9,7 +9,8 @@
 [![GitHub downloads](https://img.shields.io/github/downloads/oornnery/sonare/total)](https://github.com/oornnery/sonare/releases)
 [![license](https://img.shields.io/github/license/oornnery/sonare)](https://github.com/oornnery/sonare/blob/master/LICENSE)
 
-Desktop SIP softphone with call diagnostics, written in Python. Em português:
+Desktop SIP softphone with call diagnostics, written in Python. Website:
+<https://oornnery.github.io/sonare/>. Em português:
 [docs/pt-BR](https://github.com/oornnery/sonare/blob/master/docs/pt-BR/README.md).
 
 ![Home](https://raw.githubusercontent.com/oornnery/sonare/master/docs/images/home.png)

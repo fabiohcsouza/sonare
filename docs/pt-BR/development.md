@@ -126,3 +126,27 @@ Um teste headless não garante o visual. Antes de dar uma tela por pronta, abra 
 `uv run python -m sonare --screenshot /caminho/tela.png --size 1440x900` (Linux com Qt).
 
 `uv run python tests/shots.py` refaz as imagens do README, com dados inventados.
+
+## Site da documentação
+
+<https://oornnery.github.io/sonare/pt-BR/>, feito com Zensical; só as páginas listadas em `zensical.toml` e
+`zensical.pt-BR.toml` são publicadas. `uv run --group docs task docs` gera os dois sites em `site/`;
+`uv run --group docs zensical serve` mostra o em inglês (com `-f zensical.pt-BR.toml`, o em português, sem o estilo e o ícone comuns).
+O workflow `docs` gera o site em todo pull request para `master` e publica a partir do `master`.
+
+## CI e releases
+
+Todo push em `dev` ou `master`, e todo pull request para `master`, roda os workflows `lint` e `test`.
+
+Uma tag `vX.Y.Z` roda o workflow `publish`. Ele confere o projeto, gera os
+[arquivos para baixar](installation.md#pacotes), abre uma GitHub Release com eles e o `SHA256SUMS`, e publica
+o wheel e o sdist no PyPI. Antes da release, ele abre o app empacotado no Windows, no macOS e no Linux e
+fotografa a janela, com dados inventados.
+
+Para gerar um pacote à mão:
+
+```bash
+uvx --python 3.14 briefcase package windows -p msi   # no Windows; -p zip para o portátil
+uvx --python 3.14 briefcase package macOS -p dmg --adhoc-sign   # no macOS; pede um wheel do proxy-tools, como no publish.yml
+packaging/appimage.sh                                # no Linux; pede uv, curl, um compilador C e as bibliotecas X11 do Qt
+```

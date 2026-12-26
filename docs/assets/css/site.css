@@ -1,0 +1,22 @@
+/* Neutral links, menu and code instead of the theme's indigo. Both sites load this file. */
+[data-md-color-scheme][data-md-color-primary] {
+  --md-typeset-a-color: var(--md-default-fg-color);
+  --md-accent-fg-color: var(--md-default-fg-color);
+  --md-accent-fg-color--transparent: var(--md-default-fg-color--lightest);
+  --md-code-hl-color: var(--md-default-fg-color);
+  --md-code-hl-color--light: var(--md-default-fg-color--lightest);
+  --md-code-hl-constant-color: var(--md-code-fg-color);
+  --md-code-hl-function-color: var(--md-code-fg-color);
+  --md-code-hl-keyword-color: var(--md-code-fg-color);
+}
+
+/* Home buttons: readable, one primary, and a gap when they wrap. */
+.md-typeset .md-button {
+  margin-block: 0.25rem;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .md-button--primary {
+  color: var(--md-default-bg-color);
+  background-color: var(--md-default-fg-color);
+}

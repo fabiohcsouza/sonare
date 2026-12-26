@@ -1,0 +1,61 @@
+# Portuguese site, built into site/pt-BR after zensical.toml.
+[project]
+site_name = "Sonare"
+site_url = "https://oornnery.github.io/sonare/pt-BR/"
+site_description = "Softphone SIP para desktop, de código aberto, com diagnóstico de chamadas."
+copyright = "Sonare é GPL-2.0-or-later."
+docs_dir = "docs/pt-BR"
+site_dir = "site/pt-BR"
+extra_css = ["/sonare/assets/css/site.css"]  # the files of the English site
+
+# Only the pages listed here are published: a new internal document stays out.
+exclude_docs = """
+*.md
+!/index.md
+!/installation.md
+!/user-guide/README.md
+!/user-flows.md
+!/troubleshooting.md
+!/security.md
+"""
+
+nav = [
+  { "Início" = "index.md" },
+  { "Instalação" = "installation.md" },
+  { "Guia de uso" = "user-guide/README.md" },
+  { "Fluxos de uso" = "user-flows.md" },
+  { "Problemas comuns" = "troubleshooting.md" },
+  { "Segurança e privacidade" = "security.md" },
+  { "Changelog" = "https://github.com/oornnery/sonare/blob/master/docs/pt-BR/CHANGELOG.md" },
+  { "GitHub" = "https://github.com/oornnery/sonare" },
+]
+
+[project.theme]
+language = "pt-BR"
+font = false
+logo = "/sonare/assets/icons/sonare.svg"
+favicon = "/sonare/assets/icons/sonare.svg"
+features = ["content.code.copy", "navigation.footer"]
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "black"
+toggle.icon = "lucide/sun"
+toggle.name = "Mudar para o tema claro"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "white"
+toggle.icon = "lucide/moon"
+toggle.name = "Mudar para o tema escuro"
+
+[project.extra]
+generator = false
+alternate = [
+  { name = "English", link = "/sonare/", lang = "en" },
+  { name = "Português", link = "/sonare/pt-BR/", lang = "pt-BR" },
+]
+
+# The images are in docs/images, outside this docs_dir, and land in site/images. rumdl (lint) checks the links.
+[project.validation]
+invalid_links = false

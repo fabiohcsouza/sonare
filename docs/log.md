@@ -1,5 +1,18 @@
 # Work log
 
+## 2026-12-26 · documentation website
+
+- Did: a site built with Zensical 0.1.8 for GitHub Pages: home, install, user guide, user flows, troubleshooting and
+  security. The other documents stay out until listed in `exclude_docs`.
+- Did: two builds, as Zensical has no i18n: English into `site/`, then `zensical.pt-BR.toml` into `site/pt-BR`. The
+  Portuguese pages take the icon and `site.css` from the English site.
+- Did: one CSS file makes links, the menu and code neutral instead of indigo, and the home buttons readable.
+- Did: the CI and by-hand package notes moved from installation to development.
+- Did: the home text was written here, because `agy` answered 403.
+- Checked: both builds with `--strict`; lint, types and security clean. Served under `/sonare/`: 12 pages, no broken
+  link or image. Firefox, home and install, dark and light, 1440 and 390 wide, both languages: only the local host
+  was asked.
+
 ## 2026-12-26 · 0.0.40: MTU test in Network
 
 - Did: `tools/mtu.py` sends OPTIONS padded with a body, marked not to be fragmented, and searches between the smallest one and
@@ -19,6 +32,8 @@
 - Checked: three Linux network namespaces with a router between them. A link of 1400 gave 1400 and a message of 1372, or 1352
   over IPv6; an interface of 1420 gave 1420; a server that ignores more than 1200 bytes gave 1228 and "no answer".
   822 tests without SIP and 29 with it, 1 skipped, on Python 3.15 and 3.14; lint, types and security clean.
+- Checked: 0.0.40 published. The files match `SHA256SUMS`, GitHub and PyPI; the AppImage and `uvx sonare` open; the
+  `PKGBUILD` builds, and the winget manifests pass their schemas.
 
 ## 2026-12-26 · 0.0.40: ISUP inside SIP (SIP-I)
 
