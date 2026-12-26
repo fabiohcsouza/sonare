@@ -49,7 +49,8 @@ jobs:
         shell: pwsh
         run: |
           uv run --locked python tests/shots.py --fill
-          Set-DisplayResolution -Width 1280 -Height 800 -Force
+          Set-DisplayResolution -Width 1680 -Height 1050 -Force
+          (New-Object -ComObject Shell.Application).MinimizeAll()
           $exe = (Get-ChildItem build/sonare/windows -Recurse -Filter Sonare.exe | Select-Object -First 1).FullName
           New-NetFirewallRule -DisplayName Sonare -Program $exe -Action Allow | Out-Null  # no question over the window
           $app = Start-Process $exe -PassThru
@@ -89,17 +90,18 @@ jobs:
         run: packaging/appimage.sh
       - name: The app opens and stays open
         run: |
-          sudo apt-get install -y --no-install-recommends xvfb xfwm4 adwaita-icon-theme imagemagick dbus-x11
+          sudo apt-get install -y --no-install-recommends xvfb xfwm4 adwaita-icon-theme imagemagick dbus-x11 x11-xserver-utils \
+            libegl1 libgl1 libopengl0 libnss3 libasound2t64 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxkbfile1
           uv run --locked python tests/shots.py --fill
           cat > open.sh <<'SH'
-          xfwm4 & sleep 2
+          xsetroot -solid '#4a5568'; xfwm4 & sleep 2
           dist/*.AppImage --appimage-extract-and-run > linux.log 2>&1 & pid=$!
           sleep 25
           cat linux.log
           import -window root linux-window.png
           kill "$pid"  # fails when the app closed on its own
           SH
-          xvfb-run -s '-screen 0 1280x800x24' dbus-run-session bash open.sh
+          xvfb-run -s '-screen 0 1440x900x24' dbus-run-session bash open.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

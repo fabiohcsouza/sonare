@@ -67,6 +67,7 @@ log = logging.getLogger(__name__)
 STOP_TIMEOUT_S = 15
 PASSWORD_REF = re.compile(r'\$\{[A-Za-z_][\w.-]*\}')
 BUSY_HERE = 486
+NO_CARD = 'calls go on without sound; plug a device in, then Call > Reconnect accounts'
 EARLY_MEDIA = 183
 NATIVE_LOG = 2  # PJSIP's own log: errors and warnings only
 MAX_RTT_LOG = 2000  # characters of received real-time text kept in the log line
@@ -94,7 +95,8 @@ class SipEngine:
         self, *, audio: bool = True, sip_port: int = 5070, user_agent: str = 'Sonare'
     ) -> None:
         self.events: queue.SimpleQueue[Event] = queue.SimpleQueue()
-        self.audio = audio  # False: no sound card (tests and machines without audio)
+        self.audio = audio  # False: leaves the sound card alone (tests)
+        self._card = audio  # is the sound card open? `_boot` goes on without one
         self.sip_port = sip_port
         self.user_agent = user_agent
         self._loop = asyncio.new_event_loop()
@@ -308,9 +310,9 @@ class SipEngine:
 
     # ------------------------------------------------------------ lifecycle (engine loop)
 
-    def _anchor_phone(self, port: int) -> AsyncPhone:
+    def _anchor_phone(self, port: int, card: bool) -> AsyncPhone:
         c = self.config
-        media = c.media if self.audio else 'silent'
+        media = c.media if card else 'silent'
         return AsyncPhone(
             server='127.0.0.1',
             user='sonare',
@@ -344,12 +346,16 @@ class SipEngine:
         await self._boot(accounts)
 
     async def _boot(self, accounts: tuple[tuple[Account, str | None], ...]) -> None:
-        phone = self._anchor_phone
+        self._card = self.audio
         try:
             try:
-                anchor = await phone(self.config.sip_port).__aenter__()
-            except PhoneError:  # most often the SIP port is busy: any free port will do
-                anchor = await phone(0).__aenter__()
+                anchor = await self._first_phone(self._card)
+            except PhoneError as exc:
+                if not self._card or self.config.media != 'mic':
+                    raise
+                self._card = False  # no sound card: the accounts still register
+                anchor = await self._first_phone(card=False)
+                self.events.put(CommandFailed('open the sound card', f'{NO_CARD} ({exc})'))
             codecs = tuple(codec['id'] for codec in await anchor.codecs())
             transports = (await anchor.capabilities()).transports
         except (PhoneError, ValueError) as exc:
@@ -360,6 +366,15 @@ class SipEngine:
         self.events.put(EngineStarted(codecs, __version__, transports))
         for account, password in accounts:
             await self._open(account, password)
+
+    async def _first_phone(self, card: bool) -> AsyncPhone:
+        phone = self._anchor_phone(self.config.sip_port, card)
+        try:
+            await phone.__aenter__()
+        except PhoneError:  # most often the SIP port is busy: any free port will do
+            phone = self._anchor_phone(0, card)
+            await phone.__aenter__()
+        return phone
 
     async def _shutdown(self) -> None:
         anchor, self._anchor = self._anchor, None
@@ -516,7 +531,7 @@ class SipEngine:
     @property
     def _audible(self) -> bool:
         """Is there a speaker: with `silent`, `echo` or no sound card (tests) nothing plays."""
-        return self.audio and self.config.media == 'mic'
+        return self._card and self.config.media == 'mic'
 
     def _drop(self, ref: str, *kinds: str) -> None:
         for kind in kinds:
