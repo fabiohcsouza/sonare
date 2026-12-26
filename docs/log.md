@@ -1,5 +1,14 @@
 # Work log
 
+## 2026-12-26 · 0.0.39: Ardor 0.0.60
+
+- Did: Ardor 0.0.59, then 0.0.60. The new week start of 0.0.59 does not reach Sonare, which has no DataView.
+- Did: `literal.py`, with an `Item` and an `Alert` that show their text as it came. Ardor reads Markdown in titles
+  and descriptions, and since 0.0.60 a backslash there is an escape: `\\nas\_rec` would lose one.
+  Bug: user text went into a Markdown field → text that is data goes through `literal` →
+  `test_items_and_alerts_show_paths_names_and_codes_as_they_came`.
+- Checked: 743 tests, lint, types and security.
+
 ## 2026-12-26 · 0.0.38: the call buttons dial the right number, Ardor 0.0.58
 
 - Did: Ardor 0.0.58. Since 0.0.57 it refuses a handler whose value parameter has a default.

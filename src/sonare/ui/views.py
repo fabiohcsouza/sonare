@@ -8,7 +8,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Appearance,
     AppShell,
     Badge,
@@ -45,6 +44,7 @@ from sonare import __version__
 from sonare.desk.state import DeskState
 from sonare.fmt import clock, party
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.paths import ASSETS, DEFAULT_PROFILE, active_profile
 from sonare.settings.state import SettingsState
 from sonare.settings.transfer_view import pack_dialog

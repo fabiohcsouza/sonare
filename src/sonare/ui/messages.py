@@ -13,7 +13,6 @@ from ardor import (
     DropdownMenu,
     Element,
     Empty,
-    Item,
     MenuItem,
     Row,
     Scroll,
@@ -30,6 +29,7 @@ from sonare.contacts.state import ContactsState
 from sonare.desk.panes import list_head, page_top, panes
 from sonare.fmt import party, short_when
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.state import Sonare  # noqa: TC001 (Ardor reads the handler annotation)
 
 if TYPE_CHECKING:

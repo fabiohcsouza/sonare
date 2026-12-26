@@ -6,7 +6,6 @@ import time
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Badge,
     Button,
     Card,
@@ -28,6 +27,7 @@ from sonare.desk.panes import page_top, panes
 from sonare.diagnostics.export import stamp
 from sonare.diagnostics.state import DiagState
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.logs import causes
 from sonare.logs.feed import feed
 from sonare.logs.state import FILTERS, LogsState, is_error

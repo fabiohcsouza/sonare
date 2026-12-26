@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ardor import Alert, Button, Dialog, Input, Row, Switch, Text
+from ardor import Button, Dialog, Input, Row, Switch, Text
 
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.settings.state import SettingsState
 from sonare.state import Sonare
 

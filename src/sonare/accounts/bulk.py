@@ -8,11 +8,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
-from ardor import Alert, Button, Checkbox, Dialog, Field, Input, Row, Select, State, toast
+from ardor import Button, Checkbox, Dialog, Field, Input, Row, Select, State, toast
 
 from sonare.accounts.form import _number
 from sonare.accounts.importing import ensure_secret, publish_variables, reference_of
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.runtime import rt
 from sonare.settings import variables
 

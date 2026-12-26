@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Avatar,
     Badge,
     Button,
@@ -38,6 +37,7 @@ from sonare.diagnostics.findings import findings
 from sonare.diagnostics.state import CLOSED, RECORD, DiagState
 from sonare.fmt import clock, party
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.runtime import rt
 from sonare.settings.views import gains
 from sonare.state import Sonare

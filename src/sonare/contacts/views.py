@@ -8,7 +8,6 @@ import unicodedata
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Avatar,
     Badge,
     Button,
@@ -19,7 +18,6 @@ from ardor import (
     Html,
     Icon,
     Input,
-    Item,
     Row,
     Scroll,
     Select,
@@ -37,6 +35,7 @@ from sonare.contacts.form import ContactForm
 from sonare.contacts.state import ContactsState
 from sonare.desk.panes import list_head, page_top, panes
 from sonare.i18n import t
+from sonare.literal import Alert, Item, literal
 
 if TYPE_CHECKING:
     from ardor import Node
@@ -304,7 +303,7 @@ def contact_sheet(s: Sonare):
     accounts = [('', default)]
     accounts += [(v.account.id, v.account.label) for v in s.accounts if v.account.enabled]
     if f.id:
-        title, description = t('Edit contact'), f.name.value
+        title, description = t('Edit contact'), literal(f.name.value)
     else:
         title, description = t('New contact'), t('Name, numbers and what to monitor.')
     with Sheet(

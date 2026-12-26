@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.39
+
+- Linux: with the `gdbus` program missing, the log names the package that brings the buttons of the notifications.
+  Ardor 0.0.60.
+- Names, numbers and folders show as they are, also with `*`, `[` or `\` in them: `*97*` turned italic.
+
 ## 0.0.38
 
 - In a call, in-band and RFC 4733 digits sent close together all arrive. Some were lost before. simple-phone 0.1.38.

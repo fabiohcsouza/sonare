@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.39
+
+- Linux: sem o programa `gdbus`, o log diz qual pacote traz os botões das notificações. Ardor 0.0.60.
+- Nomes, números e pastas aparecem como são, também com `*`, `[` ou `\`: `*97*` virava itálico.
+
 ## 0.0.38
 
 - Numa chamada, dígitos in-band e RFC 4733 enviados em sequência rápida chegam todos. Antes alguns se perdiam.

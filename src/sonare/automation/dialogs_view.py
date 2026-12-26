@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Button,
     Checkbox,
     Column,
@@ -13,7 +12,6 @@ from ardor import (
     Grid,
     Icon,
     Input,
-    Item,
     Row,
     Select,
     Separator,
@@ -28,6 +26,7 @@ from sonare.automation.model import INPUT_KINDS, split_list
 from sonare.automation.state import AutomationState
 from sonare.automation.templates import TEMPLATES
 from sonare.i18n import t
+from sonare.literal import Alert, Item, literal
 
 if TYPE_CHECKING:
     from sonare.automation.model import Ask, Script
@@ -74,10 +73,12 @@ def destinations_dialog(a: AutomationState):
         on_change=AutomationState.close_dialog,
         title=t('Authorized destinations'),
         key='scr-dest-dialog',
-        description=t(
-            'Call, Transfer and Call from several accounts only reach '
-            'destinations in this list. * matches any sequence without crossing '
-            'the @: 10*, *@pbx.example.com, bob@10.0.0.5:*.'
+        description=literal(
+            t(
+                'Call, Transfer and Call from several accounts only reach '
+                'destinations in this list. * matches any sequence without crossing '
+                'the @: 10*, *@pbx.example.com, bob@10.0.0.5:*.'
+            )
         ),
     ):
         with Row(gap=2, align='center'):
@@ -124,7 +125,7 @@ def ask_dialog(a: AutomationState):
     with Dialog(
         open=True,
         on_change=AutomationState.close_dialog,
-        title=script.name,
+        title=literal(script.name),
         description=t('Fill in to run.'),
         key='scr-ask',
     ):
@@ -147,7 +148,7 @@ def ask_field(a: AutomationState, ask, value: str):
     label = ask.label or ask.name
     label = label if ask.required else t('{label} (optional)', label=label)
     hint = (
-        t('Empty: {default}', default=ask.default)
+        t('Empty: {default}', default=literal(ask.default))
         if ask.default and ask.kind != 'accounts'
         else None
     )
@@ -273,7 +274,7 @@ def input_row(sc: Script, index: int, ask: Ask):
                 ask.name,
                 label=t('Variable'),
                 placeholder='numeros',
-                description=usage,
+                description=literal(usage),
                 debounce=400,
                 on_change=S.set_input,
                 value=(index, 'name'),
