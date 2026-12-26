@@ -71,10 +71,7 @@ Lá ficam `sonare.db` (contas sem senha, histórico, contatos, mensagens, automa
 
 ## Pacotes
 
-Todo push em `dev` ou `master`, e todo pull request para `master`, roda os workflows `lint` e `test`.
-
-Uma tag `vX.Y.Z` roda o workflow `publish`. Ele confere o projeto, gera os arquivos abaixo, abre uma
-GitHub Release com eles e o `SHA256SUMS`, e publica o wheel e o sdist no PyPI.
+Cada [release](https://github.com/oornnery/sonare/releases/latest) traz estes arquivos e o `SHA256SUMS`:
 
 | Arquivo       | O que é                                                                        |
 | ------------- | ------------------------------------------------------------------------------ |
@@ -84,8 +81,7 @@ GitHub Release com eles e o `SHA256SUMS`, e publica o wheel e o sdist no PyPI.
 | `.dmg`        | macOS com chip Apple (Briefcase). Ainda sem versão para Intel                  |
 | wheel e sdist | Saem de `uv build`                                                             |
 
-Antes da release, o workflow abre o app empacotado no Windows, no macOS e no Linux e fotografa a janela.
-Com dados inventados:
+O app empacotado em cada sistema, com dados inventados:
 
 | Sistema | Janela                                      |
 | ------- | ------------------------------------------- |
@@ -113,14 +109,6 @@ curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.
 
 ```bash
 makepkg -si -D ~/sonare-bin
-```
-
-### À mão
-
-```bash
-uvx --python 3.14 briefcase package windows -p msi   # no Windows; -p zip para o portátil
-uvx --python 3.14 briefcase package macOS -p dmg --adhoc-sign   # no macOS; pede um wheel do proxy-tools, como no publish.yml
-packaging/appimage.sh                                # no Linux; pede uv, curl, um compilador C e as bibliotecas X11 do Qt
 ```
 
 ## Licença
