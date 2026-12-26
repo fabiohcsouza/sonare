@@ -25,6 +25,13 @@
 - **Compare** is now a button of the ended call, and Tools > Trace compares two traces. The table of what
   differs comes first, then both ladders, each with its chosen message below, and
   tabs for the SDP, Dialog, Timing, RTP and Log of both sides.
+- **Export** is a button of the ended call, with every format in its menu. They left the "…".
+- Exporting a call that has just ended works without picking it in the list again. The `.zip`, the report and the PCAP with audio
+  came out empty, or from the call opened before.
+- The SIP ladder shows the IP and port each side wants the audio at, and the codecs, under the messages with an SDP and under
+  the RTP. The two sides also show the transport.
+- History: a button beside the timer of the open call hides the list, to give the call the whole page. Compare hides it by itself.
+- Every button with a name that opens a menu has an arrow.
 - A received call shows this machine's address on the ladder and in the `.pcap`, no longer the caller's. Compare shows
   the final answer of a call, not the 401 before it.
 - DND, Auto and Record on the phone show when they are on.

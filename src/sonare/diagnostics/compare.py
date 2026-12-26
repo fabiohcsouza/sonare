@@ -7,12 +7,11 @@ from typing import TYPE_CHECKING
 
 from ardor import Html
 
-from sonare.diagnostics import export
+from sonare.diagnostics import export, media
 from sonare.diagnostics.findings import AUTH_CODES
 from sonare.diagnostics.timing import pdd
 from sonare.fmt import secs
 from sonare.i18n import t
-from sonare.tools.sip import parse_message
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -76,21 +75,10 @@ def _final(messages: Sequence[SipMsg]) -> str:
 def _sdp(messages: Sequence[SipMsg], *, outgoing: bool) -> tuple[str, str, str]:
     """Codecs, address and direction of the first SDP this side sent or received."""
     found = next((m for m in messages if m.has_sdp and m.outgoing == outgoing), None)
-    if found is None:
+    flow = media.of(found) if found is not None else None
+    if flow is None:
         return '', '', ''
-    sdp = parse_message(found.raw).sdp
-    if sdp is None:
-        return '', '', ''
-    audio = next((m for m in sdp.media if m.kind == 'audio'), None)
-    if audio is None:
-        return '', sdp.connection or '', sdp.direction or ''
-    codecs = ', '.join(f.name or f.payload for f in audio.formats)
-    crypto = ' (SRTP)' if audio.crypto else ''
-    return (
-        codecs + crypto,
-        audio.connection or sdp.connection or '',
-        audio.direction or sdp.direction or 'sendrecv',
-    )
+    return ', '.join(flow.formats) + (' (SRTP)' if flow.crypto else ''), flow.host, flow.direction
 
 
 def _headers(messages: Sequence[SipMsg]) -> set[str]:

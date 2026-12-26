@@ -26,7 +26,7 @@ from ardor import (
 from simple_phone import redact
 
 from sonare.desk.panes import panes
-from sonare.diagnostics import check, export, highlight, size
+from sonare.diagnostics import check, export, highlight, media, size
 from sonare.diagnostics.state import DiagState
 from sonare.diagnostics.trace import timed
 from sonare.fmt import measured
@@ -38,6 +38,7 @@ from sonare.tools.inspectors import check_message
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Sequence
+    from string.templatelib import Template
 
     from sonare.state import Sonare
     from sonare.telephony.models import Digit, RtpSample, SipMsg
@@ -68,11 +69,37 @@ class Line:
     kind: str  # sip, rtp or dtmf
     tone: str
     index: int | None = None
+    here: str = ''  # where each side wants the audio, from the SDP
+    there: str = ''
+    codecs: str = ''
 
 
 def digit_label(x: Digit) -> str:
     lasted = '' if x.duration_ms is None else f' · {x.duration_ms} ms'
     return f'DTMF {x.digit} · {METHODS.get(x.method, x.method)}{lasted}'
+
+
+def media_address(messages: Sequence[SipMsg], when: float, *, outgoing: bool) -> str:
+    flow = media.at(messages, when, outgoing=outgoing)
+    return flow.address if flow else ''
+
+
+def message_line(m: SipMsg, index: int) -> Line:
+    flow = media.of(m) or media.Flow()
+    here, there = (flow.address, '') if m.outgoing else ('', flow.address)
+    label = m.label + export.carried(m)
+    return Line(m.at, label, m.outgoing, 'sip', tone_of(m), index, here, there, flow.text)
+
+
+def media_row(line: Line) -> list[Template]:
+    """Under the arrow, between the lanes: where the audio goes and the codecs."""
+    way = '→ ' if line.outgoing else '← '
+    there = way + line.there if line.here and line.there else line.there
+    texts = [t'<span>{x}</span>' for x in (line.here, there, line.codecs) if x]
+    if not texts:
+        return []
+    tip = t('Media address and codecs, from the SDP')
+    return [t'<div class="ladder-media" title={tip}>{texts}</div>']
 
 
 def trace_lines(
@@ -83,16 +110,23 @@ def trace_lines(
     ended: bool = False,
 ) -> list[Line]:
     """The call trace in time order: SIP, the RTP (start and end) and the DTMFs, whatever exists."""
-    lines = [
-        Line(m.at, m.label + export.carried(m), m.outgoing, 'sip', tone_of(m), i)
-        for i, m in enumerate(messages)
-    ]
+    lines = [message_line(m, i) for i, m in enumerate(messages)]
     flowing = (
         (t('RTP sent'), True, next((x for x in samples if x.tx_packets), None)),
         (t('RTP received'), False, next((x for x in samples if x.rx_packets), None)),
     )
     lines += [
-        Line(x.at, f'{label} · {x.codec}', out, 'rtp', 'rtp') for label, out, x in flowing if x
+        Line(
+            x.at,
+            f'{label} · {x.codec}',
+            out,
+            'rtp',
+            'rtp',
+            here=media_address(messages, x.at, outgoing=True),
+            there=media_address(messages, x.at, outgoing=False),
+        )
+        for label, out, x in flowing
+        if x
     ]
     if ended and len(samples) > 1:
         lines.append(Line(samples[-1].at, t('RTP end'), False, 'rtp', 'rtp'))
@@ -114,6 +148,8 @@ def ladder(
     center = ['25%', '75%']
     ends = list(parties)
     ends[1] = (ends[1][0], ends[1][1] or peers[0] + (f' +{len(peers) - 1}' if peers[1:] else ''))
+    over = ', '.join(dict.fromkeys(m.transport.upper() for m in messages if m.transport))
+    ends = [(name, ' · '.join(x for x in (addr, over) if x)) for name, addr in ends]
     marks = [t'<i class="ladder-line" style={ {"left": c} }></i>' for c in center]
     heads = [
         t'<span class="ladder-who" style={ {"left": c} }><b>{name}</b><small>{addr}</small></span>'
@@ -132,6 +168,7 @@ def ladder(
                 line.index is not None and line.index == selected and 'is-selected',
                 line.index in repeated and 'is-repeat',
                 line.index is None and 'is-info',
+                bool(line.here or line.there or line.codecs) and 'has-media',
             ]
             # the first row shows the time; the others, the interval since the previous one
             when = ''
@@ -159,7 +196,7 @@ def ladder(
                 t'<span class="ladder-time">{when}</span>'
                 t'<div class="ladder-lanes">{marks}<div class={arrow} style={place}>'
                 t'<span class="ladder-label">{sign}{line.label}<small>{notes}</small></span>'
-                t'</div></div>'
+                t'</div>{media_row(line)}</div>'
             )
             key = f'{prefix}sip-{line.index}' if m else f'{prefix}line-{n}'
             if line.index is None:

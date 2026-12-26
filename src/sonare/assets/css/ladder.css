@@ -30,6 +30,13 @@
   font-family: var(--font-mono); font-size: var(--text-xs);
   color: var(--foreground);
 }
+.ladder-row.has-media .ladder-lanes { height: auto; padding: 2.25rem 0 0.5rem; }
+/* Centered between the lanes and never over them: what does not fit goes to the next line */
+.ladder-media {
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.75rem; width: 50%; margin: 0 auto;
+  padding: 0 0.5rem; font: var(--text-xs)/1.25rem var(--font-mono); text-align: center;
+}
+.ladder-media > span { color: var(--muted-foreground); min-width: 0; overflow-wrap: anywhere; }
 .ladder-label small { color: var(--muted-foreground); margin-left: 0.375rem; }
 .tone-request { --tone: var(--destructive); }
 .tone-info { --tone: var(--muted-foreground); }

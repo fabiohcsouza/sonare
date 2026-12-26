@@ -62,12 +62,15 @@ no topo. O ícone de baixar salva as chamadas da lista em CSV.
 À direita, a chamada escolhida: cronômetro, codec, MOS, jitter, RTT, perda, PDD e "Encerrada por", os
 controles (Mudo, Espera, Teclado, Transferir, Tocar áudio, Desligar e o "…") e as abas Ladder SIP, SDP, Diálogo,
 Tempos, Relatório RTP, Notas, Texto e Log. Durante a chamada, duas barras mostram o nível do microfone e do outro lado, e **Volume** muda os
-dois. Chamada encerrada tem "Comparar", "Ligar de novo" e, se houver, a gravação. O "…" dela exporta a ladder, as
+dois. Chamada encerrada tem "Comparar", "Exportar", "Ligar de novo" e, se houver, a gravação. "Exportar" salva um `.zip` com tudo, a ladder, as
 mensagens SIP, um `.pcap` e o relatório, tudo sem credenciais. O `.pcap` abre no Wireshark e traz só as
 mensagens SIP que o Sonare viu, não o áudio. Para ter o áudio também, ligue "Guardar os pacotes de áudio de cada
-chamada" em Ajustes > Gravação antes da chamada. O "…" das 5 últimas chamadas encerradas passa a ter **Exportar como
+chamada" em Ajustes > Gravação antes da chamada. "Exportar" nas 5 últimas chamadas encerradas passa a ter **Exportar como
 PCAP (com áudio)**. Quem abre esse arquivo ouve a chamada, mesmo uma com SRTP. Os pacotes ficam na memória até o
-Sonare fechar. A ladder também marca cada dígito DTMF de uma chamada desta
+Sonare fechar. Sob cada mensagem com SDP, e sob o RTP, a ladder
+mostra o IP e a porta em que cada lado quer o áudio, e os codecs. Eles vêm do SDP: atrás de NAT os pacotes podem usar
+outro endereço. O botão ao lado do tempo esconde a lista,
+para a chamada usar a página toda; Comparar esconde sozinho. A ladder também marca cada dígito DTMF de uma chamada desta
 sessão, com o método e a duração. O relatório e o `.zip` listam os dígitos, então uma senha digitada na chamada
 vai junto. Para trocar cada dígito por "x" nos dois, ligue "Esconder os dígitos digitados na chamada" em Ajustes >
 Gravação.
@@ -229,7 +232,7 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
   ele aceita, a identidade que informa, quem desviou a chamada e os cabeçalhos `X-` do PBX.
 - **Tempos** (uma aba de uma chamada e de um trace): quanto a chamada levou para ter resposta, tocar, ser atendida e
   receber o ACK. Abaixo, cada requisição com a primeira resposta, a final e quantas vezes foi reenviada.
-- **Exportar tudo em um .zip** (o "…" de uma chamada encerrada): resumo, ladder, mensagens SIP, `.pcap`,
+- **Exportar tudo em um .zip** ("Exportar", numa chamada encerrada): resumo, ladder, mensagens SIP, `.pcap`,
   relatório e as linhas de log em torno da chamada. Credenciais, notas e etiquetas ficam de fora; números e
   endereços vão junto. O log só existe para chamadas desta sessão.
 - Uma chamada encerrada também exporta como **cenário SIPp**, um ponto de partida para repeti-la fora do Sonare.

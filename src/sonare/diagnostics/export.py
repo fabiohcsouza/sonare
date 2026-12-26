@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from simple_phone import redact
 
-from sonare.diagnostics import timing
+from sonare.diagnostics import media, timing
 from sonare.tools import isup
 
 if TYPE_CHECKING:
@@ -70,6 +70,8 @@ def ladder_text(messages: Sequence[SipMsg]) -> str:
     for index, m in enumerate(messages):
         arrow = '──────────────▶' if m.outgoing else '◀──────────────'
         extra = carried(m)
+        flow = media.of(m)
+        extra += f' {flow.address} {flow.text}'.rstrip() if flow else ''
         extra += ' (retransmission)' if index in repeated else ''
         lines.append(f'+{m.at - start:8.3f}  {arrow}  {m.peer}  {m.label}{extra}')
     return '\n'.join(lines) + '\n'

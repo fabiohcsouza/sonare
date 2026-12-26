@@ -7,9 +7,17 @@
 - Did: "message too long", from this machine or a router, proves the limit. Silence does not: the server may ignore a long
   OPTIONS, and the screen says so.
 - Did: Logs is the last page of the menu, as asked.
+- Did: the exports of an ended call left the "…" for an Export button, where they are easier to find.
+- Did: `tests/shots.py` takes the pictures at 2880×1800, twice the pixels in each direction, because they looked blurred.
+- Did: the ladder shows the media IP, port and codecs from the SDP, on one line between the lanes, as asked.
+- Did: a button hides the History list, and Compare hides it by itself: two ladders did not fit beside it.
+- Bug: a pasted trace with a status line outside SIP broke the ladder → reading a message to draw it never raises → `test_ladder_shows_the_media_address_and_codecs_of_each_side`.
+- Did: one CSS rule puts the arrow on every named menu button; Ardor's `DropdownMenu` has no icon on the right.
+- Bug: a call that ended while open exported nothing, or the audio of the call opened before it → the exports read `record`,
+  which only a click in the list set → the end of the open call sets it too, and the click on Export keeps it, and an ended call opened from Logs opens as one from history → `test_a_call_that_ended_on_screen_exports_itself`.
 - Checked: three Linux network namespaces with a router between them. A link of 1400 gave 1400 and a message of 1372, or 1352
   over IPv6; an interface of 1420 gave 1420; a server that ignores more than 1200 bytes gave 1228 and "no answer".
-  818 tests without SIP and 29 with it, 1 skipped; lint, types and security clean.
+  822 tests without SIP and 29 with it, 1 skipped; lint, types and security clean.
 
 ## 2026-12-26 · 0.0.40: ISUP inside SIP (SIP-I)
 

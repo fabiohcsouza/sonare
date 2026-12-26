@@ -304,6 +304,7 @@
   "REFER (transfer) accepted.": "REFER (transferência) aceito.",
   "Extension not registered or in do-not-disturb.": "Ramal sem registro ou em não perturbe.",
   "Crossed re-INVITE; try again.": "Re-INVITE cruzado; tente de novo.",
+  "Media address and codecs, from the SDP": "Endereço de mídia e codecs, do SDP",
   "Received": "Recebida",
   "Received on": "Recebida em",
   "Both": "Ambas",

@@ -26,6 +26,14 @@
 - **Comparar** agora é um botão da chamada encerrada, e Ferramentas > Trace compara dois traces. A tabela do que
   difere vem primeiro, depois as duas ladders, cada uma com a mensagem escolhida embaixo, e
   abas para SDP, Diálogo, Tempos, RTP e Log dos dois lados.
+- **Exportar** é um botão da chamada encerrada, com todos os formatos no menu. Eles saíram do "…".
+- Exportar uma chamada que acabou de terminar funciona sem escolhê-la de novo na lista. O `.zip`, o relatório e o PCAP com áudio
+  saíam vazios, ou da chamada aberta antes.
+- A ladder SIP mostra o IP e a porta em que cada lado quer o áudio, e os codecs, sob as mensagens com SDP e sob o RTP. Os
+  dois lados também mostram o transporte.
+- Histórico: um botão ao lado do tempo da chamada aberta esconde a lista, para a chamada usar a página toda. Comparar esconde
+  sozinho.
+- Todo botão com nome que abre um menu tem uma seta.
 - Uma chamada recebida mostra o endereço desta máquina na escada e no `.pcap`, não mais o de quem ligou. Comparar mostra
   a resposta final da chamada, não o 401 antes dela.
 - Não perturbe, Atender automático e Gravar no telefone mostram quando estão ligados.

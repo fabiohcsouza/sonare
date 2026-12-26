@@ -19,6 +19,7 @@ from pathlib import Path
 
 # the language is read once, at the import
 os.environ['SONARE_LANG'] = 'en'
+os.environ['QT_SCALE_FACTOR'] = '2'  # two pixels for each one of SIZE: sharp on any screen
 if '--fill' not in sys.argv:
     os.environ['XDG_DATA_HOME'] = tempfile.mkdtemp()
 
@@ -89,18 +90,27 @@ STEPS = (  # (time, sent, first line, CSeq, branch)
 )
 
 
+OFFER = (
+    'v=0\no=- 1 1 IN IP4 192.0.2.10\ns=-\nc=IN IP4 192.0.2.10\nt=0 0\n'
+    'm=audio 40000 RTP/AVP 8 0 9 101\na=rtpmap:101 telephone-event/8000\n\n'
+)
+
+
 def step(time_: str, sent: bool, line: str, cseq: str, branch: int) -> str:
     ends = (HERE, THERE) if sent else (THERE, HERE)
     first = f'{line} sip:+15550100@pbx.example.com SIP/2.0' if sent else f'SIP/2.0 {line}'
     extra = 'Max-Forwards: 70\n' if sent else ''
     extra += f'Contact: <sip:2001@{HERE}>\n' if line == 'INVITE' else ''
     extra += 'Reason: Q.850;cause=34;text="No circuit available"\n' if line[:3] == '503' else ''
+    body = OFFER if line == 'INVITE' else ''
+    extra += 'Content-Type: application/sdp\n' if body else ''
+    size = len(body.replace('\n', '\r\n'))
     return (
         f'2026/12/22 10:00:{time_} {ends[0]} -> {ends[1]}\n{first}\n'
         f'Via: SIP/2.0/UDP {HERE};branch=z9hG4bK{branch}\n'
         'From: "Support" <sip:2001@sip.example.com>;tag=a1b2c3\n'
         'To: <sip:+15550100@pbx.example.com>\n'
-        f'Call-ID: demo@192.0.2.10\nCSeq: {cseq}\n{extra}Content-Length: 0\n\n'
+        f'Call-ID: demo@192.0.2.10\nCSeq: {cseq}\n{extra}Content-Length: {size}\n\n{body}'
     )
 
 
@@ -160,10 +170,13 @@ def message(
         head += 'Max-Forwards: 70\r\n'
     if cseq == '1 INVITE' and code in (None, 200):
         payload = PAYLOADS.get(r.codec or 'PCMA', '96 opus/48000/2')
+        first_pt = payload.split()[0]
+        others = [x for x in ('8', '0', '9') if x != first_pt] if code is None else []
+        offered = ' '.join([first_pt, *others])
         head += (
             f'Contact: <sip:2001@{address}>\r\n'
             f'Content-Type: application/sdp\r\n\r\nv=0\r\no=- 1 1 IN IP4 {address}\r\ns=-\r\n'
-            f'c=IN IP4 {address}\r\nt=0 0\r\nm=audio 40000 RTP/AVP {payload.split()[0]} 101\r\n'
+            f'c=IN IP4 {address}\r\nt=0 0\r\nm=audio 40000 RTP/AVP {offered} 101\r\n'
             f'a=rtpmap:{payload}\r\na=rtpmap:101 telephone-event/8000\r\n'
         )
     return SipMsg(

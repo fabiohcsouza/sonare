@@ -69,7 +69,7 @@ def test_the_size_of_a_live_message_is_from_before_the_password_left() -> None:
     head = 'REGISTER sip:pbx.test SIP/2.0\r\nAuthorization: Digest response="0123456789abcdef"\r\n'
     raw = f'{head}Content-Length: 5000\r\n\r\ncut short'
 
-    seen = convert.sip(SipMessage('TX', 'UDP', '10.0.0.2:5060', raw, truncated=True))
+    seen = convert.sip(SipMessage('TX', 'UDP', '10.0.0.2:5060', raw))
 
     assert '0123456789abcdef' not in seen.raw
     assert seen.size == raw.index('\r\n\r\n') + 4 + 5000

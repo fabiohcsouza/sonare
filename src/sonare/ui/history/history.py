@@ -60,7 +60,10 @@ def history(s: Sonare):
     yield from page_top(
         t('History'), description=t('Calls made and received, with the SIP exchange and quality.')
     )
-    with panes(s, 'history', 'split open' if current else 'split'):
+    # two calls side by side need the room of the list, which is of no use there
+    comparing = s.diag.comparing and current is not None and current.record is not None
+    wide = ' wide' if s.desk.history_wide or comparing else ''
+    with panes(s, 'history', f'split open{wide}' if current else 'split'):
         yield Card(
             Element('div', *filters(s), classes='pane-head'),
             *rows(s, current),

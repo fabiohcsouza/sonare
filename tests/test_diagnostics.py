@@ -25,6 +25,7 @@ from sonare.diagnostics import (
     timing,
     trace,
 )
+from sonare.diagnostics import views as diag
 from sonare.diagnostics.findings import findings
 from sonare.diagnostics.state import RECORD as RECORD_VIEW
 from sonare.diagnostics.state import DiagState
@@ -389,6 +390,37 @@ def test_sip_dialog_shows_up_as_a_ladder(desk) -> None:
     assert 'retransmissão' in str(desk.ui.find('sip-1').props['html'])
 
 
+def sdp(at: float, first: str, outgoing: bool, body: str) -> SipMsg:
+    head = f'{first}\r\nContent-Type: application/sdp\r\n\r\nv=0\r\n'
+    return msg(at, first, outgoing, head + body)
+
+
+def test_ladder_shows_the_media_address_and_codecs_of_each_side() -> None:
+    offer = (
+        'c=IN IP4 10.0.0.2\r\nm=audio 4000 RTP/AVP 8 0 9 18 101\r\n'
+        'a=rtpmap:101 telephone-event/8000\r\n'
+    )
+    answer = (
+        'c=IN IP6 2001:db8::1\r\nm=audio 5000 RTP/SAVP 8\r\na=crypto:1 X inline:k\r\na=sendonly\r\n'
+    )
+    messages = (
+        sdp(1.0, 'INVITE sip:1002@pbx.test SIP/2.0', True, offer),
+        msg(1.5, 'SIP/2.0 180 Ringing', False),
+        sdp(2.0, 'SIP/2.0 200 OK', False, answer),
+    )
+    samples = [sample(3.0, tx_packets=50, rx_packets=0)]
+    invite, ringing, ok, sent = diag.trace_lines(messages, samples)
+    assert (invite.here, invite.there) == ('10.0.0.2:4000', '')
+    assert invite.codecs == 'PCMA · PCMU · G722 +1'
+    assert diag.media_row(ringing) == []
+    assert (ok.here, ok.there) == ('', '[2001:db8::1]:5000')
+    assert ok.codecs == 'PCMA · SRTP · sendonly'
+    assert (sent.here, sent.there) == ('10.0.0.2:4000', '[2001:db8::1]:5000')
+    assert '10.0.0.2:4000 PCMA' in export.ladder_text(messages)
+    odd = sdp(4.0, 'SIP/2.0 700 Odd', False, answer)
+    assert diag.media_row(diag.trace_lines((odd,))[0]) == []
+
+
 def test_clicking_a_message_shows_it_without_credentials(desk) -> None:
     desk.emit(*(SipSeen(DIRECT, m) for m in DIALOG))
     desk.emit(CallChanged(replace(CALL, call_id='dlg-1')))
@@ -667,7 +699,12 @@ def test_compare_with_a_call_without_sip_marks_nothing(desk) -> None:
     desk.ui.navigate('history')
     ended, silent = desk.state.history[0], desk.state.history[1]
     desk.ui.click(f'record-{ended.id}')
+    desk.ui.click('history-list-toggle')
+    assert 'wide' in desk.ui.find('panes-history').props['cls']
+    desk.ui.click('history-list-toggle')
+    assert 'wide' not in desk.ui.find('panes-history').props['cls']
     desk.ui.click('compare-toggle')
+    assert 'wide' in desk.ui.find('panes-history').props['cls']  # room for the two sides
     desk.ui.change('compare-with', str(silent.id))
 
     assert 'is-different' not in str(desk.ui.find('compare-rows').props['html'])
@@ -840,11 +877,10 @@ def test_call_package_has_every_file_and_leaves_out_credentials_notes_and_other_
     logs.append(LogLine(110.0, 'info', 'call', 'during the call'))
     logs.append(LogLine(900.0, 'info', 'call', 'another call'))
     target = tmp_path / 'call.zip'
-    more = f'more-{desk.state.history[0].id}'
-    items = desk.ui.find(more).props['items']
+    items = desk.ui.find('export').props['items']
     index = next(i for i, x in enumerate(items) if x.get('text') == 'Exportar tudo em um .zip')
 
-    pick(desk, more, str(target), f'item:{index}')
+    pick(desk, 'export', str(target), f'item:{index}')
 
     with zipfile.ZipFile(target) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
@@ -912,6 +948,7 @@ def test_hide_digits_reaches_the_report_and_every_file_of_the_zip(desk, tmp_path
 
     def exported() -> str:
         report, archive = tmp_path / 'r.json', tmp_path / 'c.zip'
+        run(desk, DiagState.hold)
         run(desk, DiagState.write_report, str(report))
         run(desk, DiagState.write_package, str(archive))
         with zipfile.ZipFile(archive) as z:

@@ -59,12 +59,15 @@ end. Calls in progress stay at the top. The download icon saves the calls in the
 
 On the right, the chosen call: timer, codec, MOS, jitter, RTT, loss, PDD and "Ended by". During the call, two bars show
 how loud the microphone and the other side are, and **Volume** changes both. Controls: Mute, Hold, Keypad, Transfer,
-Play audio, Hang up and "…". Tabs: Ladder SIP, SDP, Dialog, Timing, RTP report, Notes, Text and Log. An ended call has "Compare", "Call again" and its
-recording, if there is one. Its "…" exports the ladder, the SIP messages, a `.pcap` and the report, all without
+Play audio, Hang up and "…". Tabs: Ladder SIP, SDP, Dialog, Timing, RTP report, Notes, Text and Log. An ended call has "Compare", "Export", "Call again" and its
+recording, if there is one. "Export" saves a `.zip` with everything, the ladder, the SIP messages, a `.pcap` and the report, all without
 credentials. The `.pcap` opens in Wireshark and holds only the SIP messages Sonare saw, not the audio.
 For a file with the audio too, turn on "Keep the audio packets of each call" in Settings > Recording before the call.
-Then the "…" of the last 5 ended calls has **Export as PCAP (with audio)**. Whoever opens that file can hear the call,
+Then "Export" in the last 5 ended calls has **Export as PCAP (with audio)**. Whoever opens that file can hear the call,
 even one that used SRTP. The packets stay in memory until Sonare quits.
+Under each message with an SDP, and under the RTP, the ladder shows the IP and port each side wants the audio at, and the
+codecs. They come from the SDP: behind NAT the packets may use another address.
+The button beside the timer hides the list, to give the call the whole page; Compare hides it by itself.
 The ladder also marks each DTMF digit of a call of this session, with its method and duration. The report and the
 `.zip` list the digits too, so a PIN typed during the call goes with them. To replace each digit with "x" in both, turn
 on "Hide the digits typed in the call" in Settings > Recording.
@@ -221,7 +224,7 @@ says so ("use Python 3.14").
   the identity it states, who diverted the call and the `X-` headers of the PBX.
 - **Timing** (a tab of a call and of a trace): how long the call took to be answered, to ring, to be picked up and to
   get its ACK. Below, each request with its first and final answers and how many times it went again.
-- **Export all in a .zip** (the "…" of an ended call): summary, ladder, SIP messages, `.pcap`, report and the
+- **Export all in a .zip** ("Export", in an ended call): summary, ladder, SIP messages, `.pcap`, report and the
   log lines around the call. Credentials, notes and tags stay out; numbers and addresses stay in. The log is
   there only for calls of this session.
 - An ended call also exports as a **SIPp scenario**, a starting point to repeat it outside Sonare.
