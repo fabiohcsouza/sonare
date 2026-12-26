@@ -2,7 +2,7 @@
 
 ## 0.0.40
 
-- A aba ativa mostra o foco quando você anda pelo teclado. Ardor 0.0.61.
+- A aba ativa mostra o foco quando você anda pelo teclado. Ardor 0.0.61 e simple-phone 0.1.39.
 - Ferramentas > Trace também recebe uma mensagem SIP ou um SDP, no lugar das ferramentas SDP e Mensagem. A escada e a
   mensagem aparecem como numa chamada.
 - Uma caixa nova, Verificar, sob a mensagem no Trace e no Histórico, aponta o que há de errado nela e o que fazer:

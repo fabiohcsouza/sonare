@@ -2,7 +2,7 @@
 
 ## 0.0.40
 
-- The active tab shows its focus when you move with the keyboard. Ardor 0.0.61.
+- The active tab shows its focus when you move with the keyboard. Ardor 0.0.61 and simple-phone 0.1.39.
 - Tools > Trace also takes one SIP message or an SDP, in place of the SDP and Message tools. The ladder and the message
   show as in a call.
 - A new Check box, under the message in Trace and in History, points out what is wrong with it and what to do: missing

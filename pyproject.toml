@@ -18,7 +18,7 @@ dependencies = [
     "pyardor>=0.0.61,<0.0.62",
     "pynput>=1.8.2",
     "pystray>=0.19.5 ; sys_platform == 'darwin'",
-    "simple-phone>=0.1.38",
+    "simple-phone>=0.1.39",
 ]
 
 [project.optional-dependencies]
