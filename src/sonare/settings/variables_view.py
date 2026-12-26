@@ -20,12 +20,13 @@ from ardor import (
     Select,
     Tabs,
     Text,
+    markdown_escape,
 )
 
 from sonare.accounts.importing import variable_for
 from sonare.automation.check import dump
 from sonare.i18n import t
-from sonare.literal import Alert, literal
+from sonare.literal import Alert
 from sonare.settings import variables as vars_mod
 from sonare.settings.state import SettingsState
 
@@ -230,7 +231,7 @@ def variable_dialog(p: SettingsState):
         open=p.var_open,
         on_change=SettingsState.close_variable,
         title=title,
-        description=t('Value in environment {env}.', env=literal(env)),
+        description=t('Value in environment {env}.', env=markdown_escape(env)),
         key='var-dialog',
     ):
         if p.var_error:

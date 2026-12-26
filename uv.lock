@@ -1096,7 +1096,7 @@ wheels = [
 
 [[package]]
 name = "pyardor"
-version = "0.0.60"
+version = "0.0.61"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyside6", marker = "sys_platform == 'linux'" },
@@ -1104,9 +1104,9 @@ dependencies = [
     { name = "qtpy", marker = "sys_platform == 'linux'" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a0/fd/0157553f2c66f29a4f9231e450ac1743b4b83f531903dec0458499975238/pyardor-0.0.60.tar.gz", hash = "sha256:08b53ab7d2d33dbe68eb52a27cb1a7453143c33698f43da0f9d48aa804ec3a37", size = 3161441, upload-time = "2026-12-26T17:06:28.018Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/00/f1a2991bdb6253050842361a364a5777f72332cdf0d1cd1aabeccf56211c/pyardor-0.0.61.tar.gz", hash = "sha256:963857a079b5049621ff961f948a35cecc898afcf2c1d9156186bc056c75c21c", size = 3162007, upload-time = "2026-12-26T19:02:28.238Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/56/0f89235d895794622d1db06c7a77e681d5146d27de6bad465f270e39855d/pyardor-0.0.60-py3-none-any.whl", hash = "sha256:e938f80ae7b0f20a747f0db8779638413ccc05c462e68a1ec3478eff6b13f26c", size = 3336332, upload-time = "2026-12-26T17:06:26.318Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/78/0cbcbc652126a6951c3814207de148dc8c8d594317e7d1924e1df43ec48b/pyardor-0.0.61-py3-none-any.whl", hash = "sha256:f0a4c4516d0b89281dc4b463609154478936f16680980e65bc5f8ac19f3259f9", size = 3337214, upload-time = "2026-12-26T19:02:26.503Z" },
 ]
 
 [[package]]
@@ -1613,7 +1613,7 @@ wheels = [
 
 [[package]]
 name = "sonare"
-version = "0.0.39"
+version = "0.0.40"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -1648,7 +1648,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=46" },
     { name = "desktop-notifier", marker = "sys_platform != 'linux'", specifier = ">=6.3.0" },
     { name = "keyring", specifier = ">=25" },
-    { name = "pyardor", specifier = ">=0.0.60,<0.0.61" },
+    { name = "pyardor", specifier = ">=0.0.61,<0.0.62" },
     { name = "pynput", specifier = ">=1.8.2" },
     { name = "pystray", marker = "sys_platform == 'darwin'", specifier = ">=0.19.5" },
     { name = "simple-phone", specifier = ">=0.1.38" },

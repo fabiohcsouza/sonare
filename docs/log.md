@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-26 · 0.0.40: Ardor 0.0.61
+
+- Did: Ardor 0.0.61. Its `markdown_escape` takes the place of our `literal()`; `literal.py` keeps only the `Item` and
+  the `Alert` that show their text as it came.
+- Checked: 748 tests on Python 3.15, lint, types and security. An account named with every Markdown mark shows as
+  typed in Accounts, Home and History.
+
 ## 2026-12-26 · 0.0.39: the macOS app, and a picture of the window on each system
 
 - Did: the `publish` workflow builds a `.dmg` for Apple silicon, signed ad hoc. Sonare asks macOS for the microphone

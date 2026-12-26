@@ -24,12 +24,13 @@ from ardor import (
     Text,
     TextArea,
     ToggleGroup,
+    markdown_escape,
 )
 
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
 from sonare.desk.panes import page_top
 from sonare.i18n import t
-from sonare.literal import Alert, literal
+from sonare.literal import Alert
 from sonare.settings.variables import expand
 from sonare.settings.views import codec_picker
 from sonare.state import Sonare
@@ -357,7 +358,7 @@ def incoming(f: AccountForm):
             options,
             label=t('Ringtone'),
             on_change=Sonare.choose_ringtone,
-            description=literal(f.ringtone)
+            description=markdown_escape(f.ringtone)
             if custom
             else t("For incoming calls: the app's, none or your own WAV."),
             key='f-ringtone',

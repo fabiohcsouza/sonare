@@ -20,6 +20,7 @@ from ardor import (
     TableColumn,
     Tabs,
     Text,
+    markdown_escape,
 )
 
 from sonare.automation import summary as sm
@@ -29,7 +30,7 @@ from sonare.automation.runs_compare import compare_panel
 from sonare.automation.state import AutomationState
 from sonare.fmt import ms, num, pct, secs
 from sonare.i18n import t
-from sonare.literal import Item, literal
+from sonare.literal import Item
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -327,7 +328,7 @@ def summary_dialog(a: AutomationState, sc: Script):
     with Dialog(
         open=True,
         on_change=S.close_dialog,
-        title=t('{name} · Summary', name=literal(sc.name)),
+        title=t('{name} · Summary', name=markdown_escape(sc.name)),
         description=stamp,
         size='xl',
         key='scr-summary',

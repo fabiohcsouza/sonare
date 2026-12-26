@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.40
+
+- A aba ativa mostra o foco quando você anda pelo teclado. Ardor 0.0.61.
+
 ## 0.0.39
 
 - Sem placa de som o Sonare também inicia: as contas registram e as chamadas seguem sem som. Antes, o motor SIP

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.40
+
+- The active tab shows its focus when you move with the keyboard. Ardor 0.0.61.
+
 ## 0.0.39
 
 - Without a sound card Sonare still starts: the accounts register and the calls go on without sound. Before, the SIP

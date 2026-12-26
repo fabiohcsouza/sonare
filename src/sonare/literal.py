@@ -3,16 +3,10 @@ Sonare puts there (paths, contact names, numbers like `*97`, SIP errors) is data
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 import ardor
-
-_MARKS = re.compile(r'[\\`*\[]')
-
-
-def literal(text: str) -> str:
-    return _MARKS.sub(r'\\\g<0>', text)
+from ardor import markdown_escape
 
 
 class Item(ardor.Item):
@@ -27,8 +21,8 @@ class Item(ardor.Item):
     ) -> None:
         super().__init__(
             *children,
-            title=title and literal(title),
-            description=description and literal(description),
+            title=title and markdown_escape(title),
+            description=description and markdown_escape(description),
             **props,
         )
 
@@ -37,4 +31,4 @@ class Alert(ardor.Alert):
     """Ardor's `Alert` with a literal title and text."""
 
     def __init__(self, title: str | None = None, text: str | None = None, **props: Any) -> None:
-        super().__init__(title and literal(title), text and literal(text), **props)
+        super().__init__(title and markdown_escape(title), text and markdown_escape(text), **props)

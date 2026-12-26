@@ -20,13 +20,14 @@ from ardor import (
     Switch,
     Text,
     TextArea,
+    markdown_escape,
 )
 
 from sonare.automation.model import INPUT_KINDS, split_list
 from sonare.automation.state import AutomationState
 from sonare.automation.templates import TEMPLATES
 from sonare.i18n import t
-from sonare.literal import Alert, Item, literal
+from sonare.literal import Alert, Item
 
 if TYPE_CHECKING:
     from sonare.automation.model import Ask, Script
@@ -73,7 +74,7 @@ def destinations_dialog(a: AutomationState):
         on_change=AutomationState.close_dialog,
         title=t('Authorized destinations'),
         key='scr-dest-dialog',
-        description=literal(
+        description=markdown_escape(
             t(
                 'Call, Transfer and Call from several accounts only reach '
                 'destinations in this list. * matches any sequence without crossing '
@@ -125,7 +126,7 @@ def ask_dialog(a: AutomationState):
     with Dialog(
         open=True,
         on_change=AutomationState.close_dialog,
-        title=literal(script.name),
+        title=markdown_escape(script.name),
         description=t('Fill in to run.'),
         key='scr-ask',
     ):
@@ -148,7 +149,7 @@ def ask_field(a: AutomationState, ask, value: str):
     label = ask.label or ask.name
     label = label if ask.required else t('{label} (optional)', label=label)
     hint = (
-        t('Empty: {default}', default=literal(ask.default))
+        t('Empty: {default}', default=markdown_escape(ask.default))
         if ask.default and ask.kind != 'accounts'
         else None
     )
@@ -274,7 +275,7 @@ def input_row(sc: Script, index: int, ask: Ask):
                 ask.name,
                 label=t('Variable'),
                 placeholder='numeros',
-                description=literal(usage),
+                description=markdown_escape(usage),
                 debounce=400,
                 on_change=S.set_input,
                 value=(index, 'name'),
