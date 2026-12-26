@@ -10,10 +10,11 @@ from ardor import CodeCompletion, Look
 from ardor.theme import ACCENTS, BASES, RADII, SCALES
 
 from sonare import i18n
-from sonare.settings import variables, webhooks
+from sonare.settings import webhooks
 from sonare.settings.prefs import MEDIA, SCOPES, Prefs
 from sonare.settings.sections import MODES, PREFS_FIELDS
 from sonare.settings.tomlfile import dumps
+from sonare.settings.variables import variables
 from sonare.telephony.models import DTMF_METHODS, KINDS, RULE_ACTIONS, TRANSPORTS, Account, DialRule
 from sonare.voice import STT_LANGUAGES
 

@@ -1,5 +1,115 @@
 # Work log
 
+## 2026-12-26 · 0.0.40: MTU test in Network
+
+- Did: `tools/mtu.py` sends OPTIONS padded with a body, marked not to be fragmented, and searches between the smallest one and
+  1500. Each size has its own socket, so a late answer or refusal is not taken for another size.
+- Did: "message too long", from this machine or a router, proves the limit. Silence does not: the server may ignore a long
+  OPTIONS, and the screen says so.
+- Did: Logs is the last page of the menu, as asked.
+- Did: the exports of an ended call left the "…" for an Export button, where they are easier to find.
+- Did: `tests/shots.py` takes the pictures at 2880×1800, twice the pixels in each direction, because they looked blurred.
+- Did: the ladder shows the media IP, port and codecs from the SDP, on one line between the lanes, as asked.
+- Did: a button hides the History list, and Compare hides it by itself: two ladders did not fit beside it.
+- Did: simple-phone 0.1.39, the first with wheels for Macs with Intel. No code change.
+- Bug: a pasted trace with a status line outside SIP broke the ladder → reading a message to draw it never raises → `test_ladder_shows_the_media_address_and_codecs_of_each_side`.
+- Did: one CSS rule puts the arrow on every named menu button; Ardor's `DropdownMenu` has no icon on the right.
+- Bug: a call that ended while open exported nothing, or the audio of the call opened before it → the exports read `record`,
+  which only a click in the list set → the end of the open call sets it too, and the click on Export keeps it, and an ended call opened from Logs opens as one from history → `test_a_call_that_ended_on_screen_exports_itself`.
+- Checked: three Linux network namespaces with a router between them. A link of 1400 gave 1400 and a message of 1372, or 1352
+  over IPv6; an interface of 1420 gave 1420; a server that ignores more than 1200 bytes gave 1228 and "no answer".
+  822 tests without SIP and 29 with it, 1 skipped, on Python 3.15 and 3.14; lint, types and security clean.
+
+## 2026-12-26 · 0.0.40: ISUP inside SIP (SIP-I)
+
+- Did: `tools/body.py` splits a multipart body, and `tools/isup.py` reads ISUP by ITU-T Q.763. The 1992 and 1997 versions
+  have the same layout, so one reader serves both; ANSI is only named.
+- Did: a capture keeps the ISUP in hexadecimal inside the text of the message. Everything that reads a message reads it,
+  and the exported `.pcap` has the bytes again.
+- Did: `diagnostics/sipi.py` compares the cause of the REL with the SIP code and the `Reason`, and the numbers of the IAM with
+  the URI and the caller. Q.1912.5 and RFC 3398 give different codes to some causes (21 is 480 or 403), so both are accepted.
+- Did: the interconnection contract a Brazilian operator publishes for 2026 asks for Q.1912.5 profile C and takes the caller from
+  the IAM. It names no ISUP version, so the version is read from the message and never assumed.
+- Did: `diagnostics/size.py` shows the bytes of a message and checks them against 1300 (RFC 3261, 18.1.1) and an MTU of 1500.
+  The size comes from the UDP header, or from a live message before its credentials are taken out.
+- Did: `diagnostics/ip.py` joins IPv4 and IPv6 fragments. A message that lost a fragment after the first is kept and marked: that loss is
+  what someone opens the capture to find.
+- Bug: a message with SDP and ISUP broke Compare and the SDP tab → the whole body went to the SDP parser → they take the
+  SDP part → `test_the_sdp_is_read_beside_the_isup`.
+- Bug: a pasted multipart was cut at a boundary that starts with dashes → `---` ended the message → the boundary of the
+  message is known → `test_a_boundary_made_of_dashes_does_not_end_the_message`.
+- Bug: the notice "The SIP engine refused the command" still opened for the keep-alive OPTIONS of an account whose server name
+  does not exist → only the registration caught that `PhoneError` → OPTIONS and MESSAGE answer with the reason →
+  `test_a_server_name_that_does_not_exist_is_a_state_of_the_account`.
+- Bug: a live message with a byte outside UTF-8 stopped the count of its size → simple-phone escapes such bytes, and the text
+  was encoded as plain UTF-8 → the bytes are put back first → `test_a_live_message_with_bytes_that_are_not_utf8_is_read`.
+- Bug: the redirecting and original called numbers said "not verified" → they have no screening indicator in Q.763 →
+  `test_a_number_that_diverted_the_call_says_nothing_of_its_screening`.
+- Bug: a trace with `SIP/2.0 404: Not Found` did not open → the code was read up to the space → it is the three digits →
+  `test_a_status_code_followed_by_a_colon_is_read`.
+- Checked: the IAM, ACM and REL of the tests give the same fields in tshark 5.0.1, and so do the
+  size and number of fragments; 30,000 changed messages read without an
+  error and came back with the same bytes. 807 tests without SIP and
+  29 with it, 1 skipped; lint, types and security clean.
+- Left: an account that sends and receives SIP-I, which needs the body in bytes from simple-phone.
+
+## 2026-12-26 · 0.0.40: Dialog, Timing and RTP, Compare for traces, a phone button that moves
+
+- Did: `diagnostics/details.py` draws SDP, Dialog, Timing and Log for a call and for a trace, so both have the same tabs.
+  `dialog.py` reads who each side is; `timing.py` pairs each request with its answers by `CSeq` and the side that asked.
+- Did: `streams.py` measures the RTP of a `.pcap` (RFC 3550 jitter, loss by sequence number, longest gap). The capture is
+  read once, for SIP and RTP.
+- Did: Compare left the tabs of a call for a button, and Trace compares two traces. A side without SIP marks no
+  difference; a row empty on both sides is left out.
+- Did: the round phone button can be dragged (`fabdrag.js`). Its place is kept as a part of the free space, so it stays on
+  the screen in another window size.
+- Did: files that shared a prefix are folders: `ui/history/`, `ui/home/`, `automation/runs/`, `settings/variables/` and
+  `settings/transfer/`. One `source()` draws the bar and the text of a trace, alone or in a comparison; Compare uses the
+  ladder and the message pane of a call.
+- Did: Compare has the tabs of a call. `details.tab_view` draws any of them for a call, a trace and each side.
+- Did: every made-up call of `tests/shots.py` has its SIP. With only one, Compare never had a second ladder to draw.
+- Bug: a received call showed the caller's address as ours, in the `.pcap` too → the Via of our answers is the caller's →
+  only requests count → `test_the_local_address_of_a_received_call_is_where_its_invite_went`.
+- Bug: Compare gave 401 as the answer of a call refused with 503 → the first final answer was taken →
+  `test_two_traces_are_compared`.
+- Bug: DND, Auto and Record looked the same on and off → `--accent` is `--secondary` in the neutral theme → "on" uses
+  `--primary`.
+- Bug: a notice "The SIP engine refused the command" on each start → an unknown server name is a `PhoneError` that
+  `_register` did not catch → a failure to register is a state of the account →
+  `test_a_server_name_that_does_not_exist_is_a_state_of_the_account`.
+- Bug: long values cut in the tables of Compare and SDP → `.scr-table td` came later and won over `.diff-table td`.
+- Checked: 775 tests without SIP and 29 with it, 1 skipped; lint, types and security clean. DND, Compare and its tabs seen in the
+  browser at 1280 and 390 px.
+
+## 2026-12-26 · 0.0.40: one Trace tool, the messages of an OPTIONS and a SIP ALG test
+
+- Did: the SDP and Message tools went into Trace. `trace_view` (`diagnostics/views.py`) draws the ladder, the message
+  and its check for a call, a pasted trace and an OPTIONS, with the same rule to stack them in a narrow window.
+- Did: an OPTIONS result opens its messages. The engine gives the result without a Call-ID, so `_sip_of` takes the
+  first dialog to that URI that no other result has.
+- Did: `tools/alg.py` sends an OPTIONS over UDP and compares the `Via`, `From` and `Call-ID` that came back
+  (RFC 3261, 8.2.6.2). A change proves an ALG; no change does not rule one out, and the screen says so.
+- Did: `diagnostics/check.py` checks each message of a dialog: mandatory headers, `CSeq`, `branch`, `Content-Length`,
+  a private `Contact` or `c=` with a public peer, what an error code and its `Reason` mean, and the SDP answer against
+  its offer. It finds the NAT from the addresses, so the "behind NAT" switch is gone.
+- Did: a `c=` that differs from the source address is not a problem: a separate media server is normal.
+- Did: one Test button in Network runs DNS, TCP, TLS, SIP ALG and, with a STUN server, NAT. `parse_header`
+  (`tools/sip.py`) reads whole address headers and `Via` for the URI tool.
+- Bug: a message opened scrolled to where the one before it was → same element for both → its key has the message.
+- Bug: the ladder said "(SDP)" for an OPTIONS → `has_sdp` searched the whole message and `Accept` names the type →
+  look at the type of the body → `test_diagnostics`.
+- Bug: the copy button did nothing before a message was chosen → it read the choice, not the message on screen →
+  the button carries its message → `test_tools`.
+- Checked: 786 tests on Python 3.15, lint, types and security. On screen: a trace with a private address and a 200 OK
+  without the offered codec, an OPTIONS, and Network against a local server that rewrites the `Via`.
+
+## 2026-12-26 · 0.0.40: Ardor 0.0.61
+
+- Did: Ardor 0.0.61. Its `markdown_escape` takes the place of our `literal()`; `literal.py` keeps only the `Item` and
+  the `Alert` that show their text as it came.
+- Checked: 748 tests on Python 3.15, lint, types and security. An account named with every Markdown mark shows as
+  typed in Accounts, Home and History.
+
 ## 2026-12-26 · 0.0.39: the macOS app, and a picture of the window on each system
 
 - Did: the `publish` workflow builds a `.dmg` for Apple silicon, signed ad hoc. Sonare asks macOS for the microphone
@@ -13,6 +123,8 @@
 - Did: Home in a small window: Today goes to three columns, the button of an alert goes below its text.
 - Checked: 748 tests on Python 3.15 and 3.14, lint, types and security. The engine starts with no ALSA device.
 - Checked: the packaged app opens on the Windows, macOS and Linux runners, with the engine active.
+- Checked: 0.0.39 published. The files match `SHA256SUMS`, GitHub and PyPI; the AppImage and `uvx sonare` open; the
+  `PKGBUILD` builds, and the winget manifests pass their schemas.
 - Left: the Intel build waits for x86_64 wheels of simple-phone.
 
 ## 2026-12-26 · 0.0.39: Ardor 0.0.60

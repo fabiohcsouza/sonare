@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from sonare.accounts.handlers import imported_accounts
 from sonare.runtime import rt
-from sonare.settings import variables
+from sonare.settings.variables import variables
 
 if TYPE_CHECKING:
     from sonare.telephony.models import Account

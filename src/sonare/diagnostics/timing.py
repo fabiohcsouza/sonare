@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from sonare.i18n import t
@@ -12,6 +13,7 @@ if TYPE_CHECKING:
     from sonare.telephony.models import CallRecord, SipMsg
 
 RINGING = range(180, 190)  # the first 18x (180 Ringing, 183 Session Progress) ends the PDD
+FINAL = 200
 FAILED = 300  # from here on the final response to the INVITE is a rejection
 
 
@@ -59,3 +61,68 @@ def ended_by(messages: Sequence[SipMsg], record: CallRecord | None = None) -> st
 
 def _who(m: SipMsg, what: str) -> str:
     return f'{t("You") if m.outgoing else t("Other side")} ({what})'
+
+
+# ---------------------------------------------------------------- transactions
+
+
+@dataclass
+class Transaction:
+    """A request, its first answer and its final one."""
+
+    request: SipMsg
+    first: SipMsg | None = None
+    final: SipMsg | None = None
+    repeats: int = 0  # how many times the request went again
+
+
+def transactions(messages: Sequence[SipMsg]) -> list[Transaction]:
+    """Every request but the ACK, which nobody answers, in the order they went."""
+    found: dict[tuple[str, str, bool], Transaction] = {}
+    for m in messages:
+        # both sides count their own CSeq: the side that asked is part of the key
+        key = (m.call_id, m.cseq.upper(), m.outgoing if m.method is not None else not m.outgoing)
+        known = found.get(key)
+        if m.method is not None:
+            if known is not None:
+                known.repeats += 1
+            elif m.method != 'ACK':
+                found[key] = Transaction(m)
+        elif known is not None and m.code is not None:
+            known.first = known.first or m
+            if m.code >= FINAL:
+                known.final = known.final or m
+    return list(found.values())
+
+
+def steps(
+    messages: Sequence[SipMsg], record: CallRecord | None = None
+) -> list[tuple[str, float | None]]:
+    """How long each part of a call took, only what happened; `None` is an ACK that never came."""
+    invite = next((m for m in messages if m.method == 'INVITE'), None)
+    answers = [m for m in messages if _answers_invite(m)]
+    if invite is None or not answers:
+        return []
+    found: list[tuple[str, float | None]] = [
+        (t('INVITE to the first answer'), answers[0].at - invite.at)
+    ]
+    rang = pdd(messages, record)
+    if rang is not None:
+        found.append((t('INVITE to ringing (PDD)'), rang))
+    place = next((n for n, m in enumerate(messages) if _accepted(m)), None)
+    if place is None:
+        return found
+    accepted, after = messages[place], messages[place:]
+    ring = next((m for m in answers if m.code in RINGING), None)
+    if ring is not None and ring.at <= accepted.at:
+        found.append((t('Ringing to answered'), accepted.at - ring.at))
+    ack = next((m for m in after if m.method == 'ACK'), None)
+    found.append((t('Answered to ACK'), ack.at - accepted.at if ack is not None else None))
+    bye = next((m for m in after if m.method == 'BYE'), None)
+    if bye is not None:
+        found.append((t('Answered to BYE'), bye.at - accepted.at))
+    return found
+
+
+def _accepted(m: SipMsg) -> bool:
+    return _answers_invite(m) and m.code is not None and FINAL <= m.code < FAILED

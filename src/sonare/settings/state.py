@@ -16,9 +16,9 @@ from sonare.folder import open_folder
 from sonare.i18n import t
 from sonare.runtime import rt
 from sonare.settings import prefs as prefs_mod
-from sonare.settings import variables as vars_mod
 from sonare.settings import webhooks as hooks_mod
 from sonare.settings.prefs import Prefs
+from sonare.settings.variables import variables as vars_mod
 from sonare.settings.voice import VoiceForm
 from sonare.telephony.models import (
     AccountFailed,

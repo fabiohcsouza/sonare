@@ -9,8 +9,8 @@ from sonare import __version__
 from sonare.accounts.handlers import AccountView
 from sonare.automation.state import AutomationState
 from sonare.paths import data_dir
-from sonare.settings import variables
 from sonare.settings.state import SettingsState
+from sonare.settings.variables import variables
 from sonare.state import Sonare
 from sonare.telephony.models import (
     DIRECT,

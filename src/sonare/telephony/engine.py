@@ -22,7 +22,7 @@ from simple_phone import AsyncPhone, Call, PhoneError, RegistrationFailed, WaitT
 from simple_phone import Event as SipEvent
 
 from sonare.i18n import t
-from sonare.settings.variables import expand
+from sonare.settings.variables.variables import expand
 from sonare.telephony import convert, dialplan
 from sonare.telephony.captures import Captures
 from sonare.telephony.models import (
@@ -74,7 +74,6 @@ MAX_RTT_LOG = 2000  # characters of received real-time text kept in the log line
 _NATIVE_PREFIX = re.compile(r'^[\d:.]+\s+\S+\s+\.*')  # time, source file, depth dots
 # only the address text shown on the account; the real bind is Settings > Network
 ANY_INTERFACE = '0.0.0.0'  # noqa: S104  # nosec B104
-
 
 _NEEDS_CALL = (
     Call.Ended, Call.MediaChanged, Call.Stats, Call.Text, Call.TransferStatus,
@@ -460,6 +459,8 @@ class SipEngine:
             self.events.put(AccountFailed(account_id, f'{exc.code} {exc.reason}'))
         except WaitTimeout:
             self.events.put(AccountFailed(account_id, t('No response from the server')))
+        except PhoneError as exc:  # it did not even go out: the account shows why, like a refusal
+            self.events.put(AccountFailed(account_id, convert.not_sent(exc)))
 
     async def _unregister(self, account_id: str) -> None:
         await self._phone(account_id).unregister()
@@ -609,6 +610,9 @@ class SipEngine:
                 response = await phone.message(uri, body)
         except WaitTimeout:
             self.events.put(RequestResult(key, method, uri, None, t('No response'), None))
+            return
+        except PhoneError as exc:  # it did not even go out: whoever asked shows why
+            self.events.put(RequestResult(key, method, uri, None, convert.not_sent(exc), None))
             return
         elapsed = (time.monotonic() - started) * 1000
         self.events.put(RequestResult(key, method, uri, response.code, response.reason, elapsed))

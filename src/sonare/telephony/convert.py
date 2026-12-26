@@ -4,25 +4,35 @@ from __future__ import annotations
 
 from typing import Any
 
-from simple_phone import Call, redact
+from simple_phone import Call, PhoneError, redact
 
+from sonare.i18n import t
 from sonare.telephony.models import Digit, RtpSample, SipMsg
+from sonare.tools.body import readable, wire_size
 
 
 def sip(message: Any) -> SipMsg:
     cseq = f'{message.cseq_number or ""} {message.cseq_method or ""}'.strip()
+    text = readable(message.raw.encode('utf-8', 'surrogateescape'))  # it may not be UTF-8
     return SipMsg(
         at=message.at,
         outgoing=message.direction == 'TX',
         peer=message.peer,
         transport=message.transport,
-        first_line=message.first_line,
+        first_line=text.partition('\n')[0].strip(),
         method=message.method,
         code=message.code,
         cseq=cseq,
         call_id=message.call_id,
-        raw=redact(message.raw),  # no secret reaches the journal or the database
+        raw=redact(text),  # no secret reaches the journal or the database
+        size=wire_size(message.raw, by_header=True),  # the text of a big one is cut short
     )
+
+
+def not_sent(exc: PhoneError) -> str:
+    """Why a request never left this machine."""
+    unknown = 'PJ_ERESOLVE' in str(exc)
+    return t('Server name not found in DNS') if unknown else str(exc)
 
 
 def rtp(at: float, stats: Any) -> RtpSample:

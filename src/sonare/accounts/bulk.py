@@ -15,7 +15,7 @@ from sonare.accounts.importing import ensure_secret, publish_variables, referenc
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.runtime import rt
-from sonare.settings import variables
+from sonare.settings.variables import variables
 
 if TYPE_CHECKING:
     from sonare.accounts.handlers import AccountView

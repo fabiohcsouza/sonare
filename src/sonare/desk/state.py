@@ -35,6 +35,7 @@ class DeskState(State):
     dialer: bool = False  # the floating phone is open
     docked: bool = False  # the docked phone in a right column (stored across sessions)
     dock_width: int = DOCK_WIDTH  # docked column width, in px (stored across sessions)
+    fab: tuple[float, float] | None = None  # where the round button was dragged to (stored)
     # narrow window: the page the full-screen phone was opened over; on any other it steps aside
     phone_page: str = ''
     more: bool = False  # the More panel of the bottom menu (narrow window)
@@ -60,6 +61,7 @@ class DeskState(State):
     history_way: str = 'all'  # all, in, out
     history_range: str = 'all'  # all, today, yesterday, 7, 30, custom
     history_dates: tuple[str, str] = ('', '')  # YYYY-MM-DD, start and end of the custom period
+    history_wide: bool = False  # the open call takes the place of the list too
     history_clear: bool = False  # the clear-history dialog
     history_older: str = '30'  # clear what is older than this many days; '0' is everything
     history_search: Field = Field()
@@ -77,6 +79,7 @@ class DeskState(State):
         self.docked = rt().store.get('dialer_docked') == '1'
         self.dialer = self.docked
         self.dock_width = clamp_dock(rt().store.get('dock_width'))
+        self.fab = layout.fab_place(rt().store.get('fab_place'))
         self.home_cols = layout.load(rt().store.get('home_layout'))
         if rt().store.get('home_stats') != '1':  # once: a layout saved before these cards existed
             for card in layout.NEW_STATS:
@@ -137,10 +140,20 @@ class DeskState(State):
         self.leave_phone()
         navigate(page)
 
+    def toggle_history_list(self) -> None:
+        self.history_wide = not self.history_wide
+
     def toggle_dock(self) -> None:
         self.docked = not self.docked
         self.dialer, self.phone_page = True, current_page()
         rt().store.set('dialer_docked', '1' if self.docked else '0')
+
+    def place_fab(self, raw: object) -> None:
+        """The round button was dropped (`assets/js/fabdrag.js`): `[x, y]`, from 0 to 1."""
+        place = layout.fab_place(raw if isinstance(raw, str) else None)
+        if place is not None:
+            self.fab = place
+            rt().store.set('fab_place', json.dumps(place))
 
     def set_dock_width(self, width: int) -> None:
         self.dock_width = width

@@ -81,7 +81,7 @@ def test_unregistered_account_alert_appears_only_for_enabled_accounts(desk) -> N
 
 
 def test_recording_folder_that_cannot_be_written_points_to_the_settings(desk, monkeypatch) -> None:
-    monkeypatch.setattr('sonare.ui.home_cards.os.access', lambda *_: False)
+    monkeypatch.setattr('sonare.ui.home.cards.os.access', lambda *_: False)
     desk.ui.navigate('settings')
     desk.ui.navigate('home')
     assert alerts(desk) == {'folder'}

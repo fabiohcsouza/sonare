@@ -19,7 +19,7 @@ from ardor.icons import icon_svg
 from ardor.tree import UNSET
 from simple_phone import AsyncPhone, CallFailed
 
-from sonare.automation import actions, running, runs_compare, store
+from sonare.automation import actions, running, store
 from sonare.automation.catalog import KINDS, new_step
 from sonare.automation.check import dump, load, validate
 from sonare.automation.context import StepError
@@ -32,6 +32,7 @@ from sonare.automation.model import (
     resolve_inputs,
 )
 from sonare.automation.runner import Live, Note, execute
+from sonare.automation.runs import compare as runs_compare
 from sonare.automation.state import AutomationState
 from sonare.automation.summary import CallRow, by_number, to_csv
 from sonare.automation.templates import TEMPLATES, build

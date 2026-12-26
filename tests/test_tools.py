@@ -1,5 +1,7 @@
 """Engineering tools and panel: parsers, DNS, metrics and the two screens."""
 
+import errno
+import json
 import socket
 import struct
 import threading
@@ -7,7 +9,7 @@ import time
 from dataclasses import replace
 
 import pytest
-from ardor.tree import Node, iter_nodes
+from ardor.tree import UNSET, Node, iter_nodes
 
 from sonare.telephony.models import (
     DIRECT,
@@ -16,11 +18,14 @@ from sonare.telephony.models import (
     CommandFailed,
     EngineStarted,
     RequestResult,
+    SipMsg,
+    SipSeen,
 )
-from sonare.tools import calc, codes, formulas, metrics, net
+from sonare.tools import alg, calc, codes, formulas, metrics, mtu, net
 from sonare.tools.sdp import parse_sdp, problems
-from sonare.tools.sip import parse_message, parse_uri
+from sonare.tools.sip import Address, Via, parse_header, parse_message, parse_uri
 from sonare.tools.sipcalc import CALCULATORS
+from sonare.tools.state import ToolsState
 from sonare.tools.views import SECTIONS
 
 RUNNING = EngineStarted(('PCMA/8000/1', 'PCMU/8000/1'), '0.1.25')
@@ -449,6 +454,39 @@ def test_options_goes_to_the_engine_and_the_answer_shows_up(desk) -> None:
     assert {'401', 'Unauthorized'} <= set(desk.ui.texts())
 
 
+def test_a_click_on_an_options_result_opens_what_was_sent_and_received(desk) -> None:
+    desk.emit(RUNNING)
+    open_tab(desk, 'options')
+    keys = []
+    for _ in range(2):
+        desk.ui.type('options-target', 'sip:pbx.test')
+        desk.ui.click('options-send')
+        keys.append(desk.engine.commands[-1][-1])
+    for n, key in enumerate(keys):
+        sent = options_msg(f'dlg-{n}', 'OPTIONS sip:pbx.test SIP/2.0', 'OPTIONS', None)
+        desk.emit(
+            SipSeen(DIRECT, sent),
+            SipSeen(DIRECT, options_msg(f'dlg-{n}', 'SIP/2.0 200 OK', None, 200)),
+            RequestResult(key, 'OPTIONS', 'sip:pbx.test', 200, 'OK', 12.0),
+        )
+
+    desk.ui.click(f'probe-{keys[0]}')
+    assert [p.sip[0].call_id for p in desk.state.tools.probes] == ['dlg-1', 'dlg-0']
+    assert 'dlg-0' in str(desk.ui.find('sip-table').props['html'])
+
+    desk.ui.click(f'probe-{keys[0]}')
+    with pytest.raises(LookupError):
+        desk.ui.find('sip-detail')
+
+
+def options_msg(call_id: str, first_line: str, method: str | None, code: int | None) -> SipMsg:
+    raw = f'{first_line}\r\nVia: SIP/2.0/UDP 10.0.0.2:5060\r\nCall-ID: {call_id}\r\n\r\n'
+    return SipMsg(
+        time.time(), method is not None, 'pbx.test:5060', 'UDP', first_line, method, code,
+        '1 OPTIONS', call_id, raw,
+    )  # fmt: skip
+
+
 def test_options_without_answer_says_so(desk) -> None:
     desk.emit(RUNNING)
     open_tab(desk, 'options')
@@ -491,19 +529,65 @@ def test_uri_inspector_shows_a_valid_uri_without_the_password(desk) -> None:
     assert 'segredo' not in str(desk.ui.find('uri-result').children[0].props)
 
 
-def test_sdp_inspector_points_out_problems(desk) -> None:
-    open_tab(desk, 'sdp')
-    desk.ui.type('sdp-input', 'v=0\nc=IN IP4 0.0.0.0\nm=audio 4000 RTP/AVP 0\n')
+@pytest.mark.parametrize(
+    ('text', 'expected'),
+    [
+        ('"Support" <sip:2001@sip.example.com>;tag=a1b2c3', ('', 'Support', {'tag': 'a1b2c3'})),
+        ('f: <sip:1@pbx;lr>;tag=x;+sip.instance="<u:1>"',
+         ('From', '', {'tag': 'x', '+sip.instance': '"<u:1>"'})),
+        ('To: sip:1@pbx;tag=9', ('To', '', {'tag': '9'})),
+        ('"A; <b> \\"c\\"" <sip:1@pbx>', ('', 'A; <b> "c"', {})),
+        ('Ana Maria <sip:1@pbx>', ('', 'Ana Maria', {})),
+        ('sip:1@pbx;transport=tcp', ('', '', {})),
+    ],
+)  # fmt: skip
+def test_header_gives_the_name_and_the_parameters(text: str, expected) -> None:
+    found = parse_header(text)
 
-    assert 'c=0.0.0.0' in desk.ui.find('sdp-problem-0').props['title']
+    assert isinstance(found, Address)
+    assert (found.header, found.name, dict(found.params)) == expected
+
+
+def test_via_line_gives_the_branch() -> None:
+    found = parse_header('Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK1;rport')
+
+    assert isinstance(found, Via)
+    assert (found.transport, found.host, found.port) == ('UDP', '192.0.2.10', 5070)
+    assert dict(found.params) == {'branch': 'z9hG4bK1', 'rport': ''}
+
+
+def test_uri_tool_shows_the_name_and_the_tag(desk) -> None:
+    open_tab(desk, 'uri')
+    desk.ui.type('uri-input', '"Support" <sip:2001@sip.example.com;transport=tcp>;tag=a1b2c3')
+
+    assert 'Support' in str(desk.ui.find('uri-result').children[0].props['items'])
+    assert 'tcp' in str(desk.ui.find('uri-params').children[0].props['items'])
+    assert 'a1b2c3' in str(desk.ui.find('header-params').children[0].props['items'])
+
+
+def test_sdp_inspector_points_out_problems(desk) -> None:
+    open_tab(desk, 'trace')
+    desk.ui.type('trace-input', 'v=0\nc=IN IP4 0.0.0.0\nm=audio 4000 RTP/AVP 0\n')
+
+    assert 'c=0.0.0.0' in ' '.join(desk.ui.texts())
 
 
 def test_message_inspector_shows_the_first_line(desk) -> None:
-    open_tab(desk, 'message')
-    desk.ui.type('message-input', INVITE)
+    open_tab(desk, 'trace')
+    desk.ui.type('trace-input', INVITE)
+    assert 'sip:1002@10.0.0.5' in str(desk.ui.find('sip-table').props['html'])
 
-    assert 'INVITE sip:1002@10.0.0.5 SIP/2.0' in desk.ui.texts()
+    with pytest.raises(LookupError):
+        desk.ui.find('trace-finding-0')  # not a call without an answer
+
     assert desk.ui.find('sdp-media-0')
+
+
+def test_text_that_is_not_sip_says_so(desk) -> None:
+    open_tab(desk, 'trace')
+    desk.ui.type('trace-input', 'hello')
+
+    assert desk.ui.find('trace-none')
 
 
 def test_dialplan_tester_shows_the_error(desk) -> None:
@@ -513,7 +597,47 @@ def test_dialplan_tester_shows_the_error(desk) -> None:
     assert desk.ui.find('dial-error').props['text'] == 'Digite um número ou uma URI SIP'
 
 
-def test_net_check_runs_in_the_background_and_shows_the_report(desk) -> None:
+def test_one_button_runs_every_network_test(desk, monkeypatch) -> None:
+    asked = {}
+
+    def fake(name, report):
+        def run(host, *port):
+            asked[name] = (host, *port)
+            return report
+
+        return run
+
+    monkeypatch.setattr(
+        net, 'check', fake('dns', net.Report('pbx.test', 5060, (), '', (), '', 1.0, ''))
+    )
+    monkeypatch.setattr(net, 'tls_check', fake('tls', net.TlsReport('pbx.test', 5061, error='x')))
+    monkeypatch.setattr(net, 'stun', fake('nat', net.NatReport('stun.test', '', '', error='x')))
+    monkeypatch.setattr('sonare.tools.state.sip_alg', fake('alg', alg.AlgReport('pbx.test:5060')))
+    monkeypatch.setattr('sonare.tools.state.path_mtu', fake('mtu', mtu.MtuReport('pbx.test:5060')))
+    open_tab(desk, 'net')
+    desk.ui.type('net-host', 'pbx.test')
+    desk.ui.click('net-check')
+    desk.ui.settle()
+
+    # the usual pair of ports, and no NAT test without a STUN server
+    ports = {'dns': 5060, 'tls': 5061, 'alg': 5060, 'mtu': 5060}
+    assert asked == {name: ('pbx.test', port) for name, port in ports.items()}
+
+    desk.ui.type('stun-server', 'stun.test')
+    desk.ui.click('net-check')
+    desk.ui.settle()
+
+    assert asked['nat'] == ('stun.test',)
+    assert desk.state.tools.net_left == 0
+    for key in ('net-report', 'tls-report', 'alg-report', 'mtu-report', 'nat-report'):
+        assert desk.ui.find(key)
+
+
+def test_net_check_runs_in_the_background_and_shows_the_report(desk, monkeypatch) -> None:
+    # the port that answers is a plain one: TLS and SIP on it would only wait
+    monkeypatch.setattr(net, 'tls_check', lambda *_: net.TlsReport('x', 1, error='x'))
+    monkeypatch.setattr('sonare.tools.state.sip_alg', lambda *_: alg.AlgReport('x', error='x'))
+    monkeypatch.setattr('sonare.tools.state.path_mtu', lambda *_: mtu.MtuReport('x', error='x'))
     open_tab(desk, 'net')
     desk.ui.type('net-host', 'pbx.test')
     desk.ui.type('net-port', '70000')
@@ -528,8 +652,11 @@ def test_net_check_runs_in_the_background_and_shows_the_report(desk) -> None:
     report = desk.state.tools.report
     assert report is not None
     assert report.tcp_ms is not None
-    assert not desk.state.tools.net_busy
-    assert desk.ui.find('net-report')
+    assert desk.state.tools.net_left == 0
+    for each in ('net-report', 'tls-error', 'alg-error', 'mtu-error'):  # one button runs them all
+        assert desk.ui.find(each)
+    with pytest.raises(LookupError):
+        desk.ui.find('nat-report')  # no STUN server was given
 
 
 def test_engine_tab_asks_for_devices(desk) -> None:
@@ -669,6 +796,114 @@ def test_subnet_gives_the_range_and_refuses_what_is_not_an_address() -> None:
         formulas.subnet('pbx.test')
 
 
+@pytest.mark.parametrize('rewrite', [False, True])
+def test_sip_alg_shows_only_what_was_rewritten(rewrite: bool) -> None:
+    server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    server.bind(('127.0.0.1', 0))
+    port = server.getsockname()[1]
+
+    def answer() -> None:
+        data, sender = server.recvfrom(4096)
+        back = data.decode().replace(data.decode().split('\r\n')[0], 'SIP/2.0 200 OK', 1)
+        back = back.replace(';rport', f';received=203.0.113.7;rport={sender[1]}')
+        if rewrite:
+            back = back.replace(f'127.0.0.1:{sender[1]}', '203.0.113.7:61000')
+        server.sendto(back.encode(), sender)
+
+    thread = threading.Thread(target=answer)
+    thread.start()
+    try:
+        report = alg.sip_alg('127.0.0.1', port)
+        thread.join(2)
+        silent = alg.sip_alg('127.0.0.1', port, timeout=0.1)
+    finally:
+        server.close()
+
+    assert (report.answer, report.error, report.near) == ('SIP/2.0 200 OK', '', True)
+    assert [name for name, _, _ in report.changed] == (['Via'] if rewrite else [])
+    assert silent.error
+
+
+@pytest.mark.parametrize(
+    ('report', 'key'),
+    [
+        (alg.AlgReport('pbx.test:5060', error='no answer'), 'alg-error'),
+        (alg.AlgReport('pbx.test:5060', changed=(('Via', 'a', 'b'),), near=True), 'alg-found'),
+        (alg.AlgReport('pbx.test:5060', near=True), 'alg-near'),
+        (alg.AlgReport('pbx.test:5060'), 'alg-clean'),
+    ],
+)
+def test_sip_alg_result_on_screen(desk, report: alg.AlgReport, key: str) -> None:
+    open_tab(desk, 'net')
+    session = desk.ui.session
+    session.submit(session.apply_handler, ToolsState.alg_done, UNSET, report).result()
+    desk.ui.settle()
+
+    assert desk.ui.find(key)
+
+
+@pytest.mark.parametrize(('limit', 'found'), [(9000, 1500), (1200, 1228)])
+def test_mtu_is_the_largest_packet_answered(monkeypatch, limit: int, found: int) -> None:
+    monkeypatch.setattr(mtu, 'MIN_WAIT_S', 0.05)
+    server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    server.bind(('127.0.0.1', 0))
+    port = server.getsockname()[1]
+
+    def answer() -> None:
+        while (got := server.recvfrom(9000))[0]:
+            if len(got[0]) <= limit:
+                server.sendto(b'SIP/2.0 200 OK\r\n\r\n', got[1])
+
+    thread = threading.Thread(target=answer)
+    thread.start()
+    try:
+        report = mtu.path_mtu('127.0.0.1', port)
+    finally:
+        server.sendto(b'', ('127.0.0.1', port))
+        thread.join(2)
+        server.close()
+
+    assert report == mtu.MtuReport(f'127.0.0.1:{port}', found, found - 28)
+
+
+def test_mtu_says_when_the_network_refused_the_size(monkeypatch) -> None:
+    def ask(path: mtu.Path, packet: int, wait: float) -> int:
+        if packet > 1400:
+            raise OSError(errno.EMSGSIZE, 'Message too long')
+        return packet or 400
+
+    monkeypatch.setattr(mtu.Path, 'ask', ask)
+
+    assert mtu.path_mtu('127.0.0.1', 5060) == mtu.MtuReport('127.0.0.1:5060', 1400, 1372, told=True)
+
+
+@pytest.mark.parametrize('size', [500, 1099, 1100, 1472])
+def test_an_options_is_padded_to_the_exact_size(size: int) -> None:
+    sent = mtu.padded(alg.request('pbx.test', 5060, '10.0.0.2:5062')[0].encode(), size)
+    head, _, body = sent.partition(b'\r\n\r\n')
+
+    assert len(sent) == size
+    assert int(head.rpartition(b':')[2]) == len(body)
+
+
+@pytest.mark.parametrize(
+    ('report', 'key'),
+    [
+        (mtu.MtuReport('pbx.test:5060', error='no answer'), 'mtu-error'),
+        (mtu.MtuReport('pbx.test:5060', 1500, 1472), 'mtu-full'),
+        (mtu.MtuReport('pbx.test:5060', 1400, 1372, told=True), 'mtu-small'),
+        (mtu.MtuReport('pbx.test:5060', 1400, 1372), 'mtu-silent'),
+    ],
+)
+def test_mtu_result_on_screen(desk, report: mtu.MtuReport, key: str) -> None:
+    open_tab(desk, 'net')
+    session = desk.ui.session
+    session.submit(session.apply_handler, ToolsState.mtu_done, UNSET, report).result()
+    desk.ui.settle()
+
+    assert desk.ui.find(key)
+
+
 def test_stun_reports_the_address_seen_from_outside_and_a_silent_server() -> None:
     server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     server.bind(('127.0.0.1', 0))
@@ -741,10 +976,65 @@ def test_the_trace_tab_draws_a_pasted_trace(desk) -> None:
     )
     assert desk.ui.find('ladder')
     assert '486' in desk.ui.find('trace-finding-0').props['title']
+    assert desk.ui.find('trace-input')
+    desk.ui.click('sip-copy')  # the first message, without choosing one
+    copied = [str(patch[1]) for patch in desk.ui.patches if patch[0] == 'copy']
+    assert copied[-1].startswith('INVITE sip:1002@pbx.test')
     desk.ui.click('trace-clear')
     with pytest.raises(LookupError):
         desk.ui.find('ladder')
 
     desk.ui.click('tool-net')
-    assert desk.ui.find('tls-check')
-    assert desk.ui.find('nat-check')
+    assert desk.ui.find('net-check')
+    assert desk.ui.find('stun-server')
+
+
+BUSY_TRACE = (
+    '2026/12/22 10:00:00.1 10.0.0.2:5070 -> 93.184.216.34:5060\n'
+    'INVITE sip:1002@pbx.test SIP/2.0\nCall-ID: a\nCSeq: 1 INVITE\n\n'
+    '2026/12/22 10:00:00.3 93.184.216.34:5060 -> 10.0.0.2:5070\n'
+    'SIP/2.0 {answer}\nCall-ID: a\nCSeq: 1 INVITE\n'
+)
+
+
+TWO_ANSWERS = BUSY_TRACE.format(answer='401 Unauthorized') + (
+    '2026/12/22 10:00:00.900000 93.184.216.34:5060 -> 10.0.0.2:5060\n'
+    'SIP/2.0 503 Service Unavailable\nCall-ID: a\nCSeq: 2 INVITE\n'
+)
+
+
+def test_a_trace_has_the_tabs_of_a_call(desk) -> None:
+    open_tab(desk, 'trace')
+    desk.ui.type('trace-input', BUSY_TRACE.format(answer='486 Busy Here'))
+
+    desk.ui.change('tool-trace-tab', 'timing')
+    assert '486 Busy Here · 200 ms' in str(desk.ui.find('timing-rows').props['html'])
+    desk.ui.change('tool-trace-tab', 'dialog')
+    assert '93.184.216.34:5060' in str(desk.ui.find('dialog-rows').props['html'])
+    desk.ui.change('tool-trace-tab', 'log')
+    assert len(desk.ui.find('call-log').props['lines']) == 2
+    desk.ui.change('tool-trace-tab', 'rtp')
+    assert 'Sem RTP aqui' in json.dumps(desk.ui.tree.to_json(), ensure_ascii=False)
+
+
+def test_two_traces_are_compared(desk) -> None:
+    open_tab(desk, 'trace')
+    desk.ui.type('trace-input', BUSY_TRACE.format(answer='486 Busy Here'))
+    desk.ui.click('trace-compare')
+    with pytest.raises(LookupError):
+        desk.ui.find('compare-rows')
+
+    desk.ui.type('other-input', BUSY_TRACE.format(answer='404 Not Found'))
+
+    html = str(desk.ui.find('compare-rows').props['html'])
+    assert '486 Busy Here' in html
+    assert '404 Not Found' in html
+    desk.ui.type('other-input', TWO_ANSWERS)
+    html = str(desk.ui.find('compare-rows').props['html'])
+    assert '503 Service Unavailable' in html  # the 401 before it is not the answer
+    assert desk.ui.find('there-ladder')
+    desk.ui.change('compare-tab', 'timing')
+    assert desk.ui.find('here-timing-rows')
+    assert desk.ui.find('there-timing-rows')
+    desk.ui.click('trace-compare')
+    assert desk.ui.find('ladder')

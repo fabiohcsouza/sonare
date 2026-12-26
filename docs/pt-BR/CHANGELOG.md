@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.0.40
+
+- A aba ativa mostra o foco quando você anda pelo teclado. Ardor 0.0.61 e simple-phone 0.1.39.
+- Ferramentas > Trace também recebe uma mensagem SIP ou um SDP, no lugar das ferramentas SDP e Mensagem. A escada e a
+  mensagem aparecem como numa chamada.
+- Uma caixa nova, Verificar, sob a mensagem no Trace e no Histórico, aponta o que há de errado nela e o que fazer:
+  cabeçalhos que faltam ou estão errados, endereços privados, o que quer dizer uma recusa e uma resposta SDP que não
+  combina com a oferta. Clique num problema para ver a linha; a escada marca as mensagens que têm algum.
+- Ferramentas > OPTIONS: clique num resultado para ver o que foi enviado e recebido.
+- Ferramentas > Rede: um só botão **Testar** roda todos os testes juntos. Dois são novos: SIP ALG diz se algo no
+  caminho reescreve o SIP, e MTU acha o maior pacote que chega ao servidor sem ser fragmentado.
+- Logs é a última página do menu.
+- Ferramentas > URI também aceita um From, To, Contact ou Via inteiro, e mostra o nome, a tag, o branch e para que
+  serve cada parâmetro.
+- Uma chamada no Histórico e um trace em Ferramentas têm duas abas novas. **Diálogo** mostra quem é cada lado: endereço,
+  tag, programa, o que aceita. **Tempos** mostra quanto levou cada etapa e qual requisição ficou sem resposta. Log é a
+  última aba.
+- Ferramentas > Trace também tem as abas SDP e Log, e **RTP**, com a perda, o jitter e o maior intervalo do áudio de um
+  `.pcap`.
+- Ferramentas > Trace lê SIP-I: o ISUP dentro do SIP de um `.pcap`, com os números, a categoria, a cobrança e a causa. A
+  ladder mostra "INVITE (SDP, IAM)", e o Verificar compara o ISUP com o SIP.
+- Cada mensagem mostra o tamanho em bytes, e o Verificar avisa quando ela não cabe em um pacote UDP. O Trace junta os
+  fragmentos IP de um `.pcap` e diz quando falta um.
+- **Comparar** agora é um botão da chamada encerrada, e Ferramentas > Trace compara dois traces. A tabela do que
+  difere vem primeiro, depois as duas ladders, cada uma com a mensagem escolhida embaixo, e
+  abas para SDP, Diálogo, Tempos, RTP e Log dos dois lados.
+- **Exportar** é um botão da chamada encerrada, com todos os formatos no menu. Eles saíram do "…".
+- Exportar uma chamada que acabou de terminar funciona sem escolhê-la de novo na lista. O `.zip`, o relatório e o PCAP com áudio
+  saíam vazios, ou da chamada aberta antes.
+- A ladder SIP mostra o IP e a porta em que cada lado quer o áudio, e os codecs, sob as mensagens com SDP e sob o RTP. Os
+  dois lados também mostram o transporte.
+- Histórico: um botão ao lado do tempo da chamada aberta esconde a lista, para a chamada usar a página toda. Comparar esconde
+  sozinho.
+- Todo botão com nome que abre um menu tem uma seta.
+- Uma chamada recebida mostra o endereço desta máquina na escada e no `.pcap`, não mais o de quem ligou. Comparar mostra
+  a resposta final da chamada, não o 401 antes dela.
+- Não perturbe, Atender automático e Gravar no telefone mostram quando estão ligados.
+- Arraste o botão redondo do telefone para onde quiser. Ele fica lá, e o telefone abre ao lado dele.
+- Um nome de servidor que não existe aparece como falha da conta, não mais como um aviso a cada vez que o Sonare abre.
+- Copiar uma mensagem SIP funciona antes de escolher uma. Um OPTIONS sem corpo não mostra mais "(SDP)" na escada.
+
 ## 0.0.39
 
 - Sem placa de som o Sonare também inicia: as contas registram e as chamadas seguem sem som. Antes, o motor SIP

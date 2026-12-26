@@ -25,7 +25,9 @@ from sonare.storage import Store, data_dir
 from sonare.telephony.engine import SipEngine
 from sonare.telephony.models import OpenRequested
 from sonare.tools import views as tools
-from sonare.ui import history, home, manage, messages, views
+from sonare.ui import manage, messages, views
+from sonare.ui.history import history
+from sonare.ui.home import home
 from sonare.ui.keys import REGISTERED
 from sonare.vault import Vault
 
@@ -41,7 +43,7 @@ _CSS_FILES = (
     'chat',
     'narrow',
 )
-_JS_FILES = ('keytones', 'homedrag', 'flowdrag', 'player')
+_JS_FILES = ('keytones', 'homedrag', 'flowdrag', 'fabdrag', 'player')
 _PAGE_CSS = [(ASSETS / 'css' / f'{name}.css').read_text(encoding='utf-8') for name in _CSS_FILES]
 
 

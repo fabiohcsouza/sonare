@@ -18,9 +18,28 @@
 .lg-rtp { border-top-style: dashed; }
 .lg-dtmf { border-top: 2px dotted currentcolor; }
 
+/* Compare: two columns, or one where a side would get less than 18rem. */
+.two-sides {
+  display: grid; gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, 50% - 0.375rem)), 1fr));
+}
+/* a tab other than the ladder, on one side: its tables may scroll, the column does not grow */
+.side-tab { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+/* Tools > Trace: the pasted text is the body of its pane, so the pane has the border. */
+.source .ui-input.ui-textarea-box { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.source > .trace-head { flex-wrap: wrap; height: auto; min-height: 3rem; padding-block: 0.5rem; }
+.source:focus-within { border-color: var(--ring); }
+.source:not(:has(textarea)) .trace-head { border-bottom: 0; }
 /* The ladder on the left and the message on the right; in a narrow window, one above the other.
    Both panes share the same frame, the same header (3rem) and the same breathing room (0.75rem). */
-.trace { --trace-height: max(30rem, calc(100vh - 26rem)); }
+.trace {
+  --trace-height: max(30rem, calc(100vh - 26rem));
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+/* Tools > Trace has less above it than a call in History. */
+.trace.in-tools { --trace-height: max(24rem, calc(100vh - 21rem)); }
+/* Tools > OPTIONS: a request and its answer, inside the list of results. */
+.trace.in-options { --trace-height: 24rem; }
 .trace-grid { height: var(--trace-height); }
 /* Stacked: each pane with its own height, one under the other; the detail scrolls. */
 .trace-grid.stacked {
@@ -37,24 +56,30 @@
   height: 3rem; padding: 0 0.75rem; border-bottom: 1px solid var(--border);
 }
 .trace-head > :first-child { min-width: 0; }
+.msg-head > :not(:first-child) { flex-shrink: 0; } /* the title gives way, never the tabs */
 .trace-head.ladder-head { display: grid; padding: 0; }
 .msg-pane { overflow: hidden; }
 .msg-body {
   display: flex; flex-direction: column; gap: 0.75rem; flex: 1 1 0; min-height: 0;
   overflow: auto; padding: 0.75rem;
 }
+.trace > .trace-pane > .msg-body { flex: none; } /* the check takes the height it needs */
 .msg-body > * { margin: 0; }
 .kvs { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.5; }
-.kv-first { margin: 0; padding-bottom: 0.5rem; font-weight: 500; overflow-wrap: anywhere; }
+.kv-first { margin: 0; padding: 0.25rem 0.5rem; font-weight: 500; overflow-wrap: anywhere; }
 .kv {
   display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.75rem;
-  padding: 0.5rem 0; border-top: 1px solid var(--border);
+  padding: 0.5rem; border-top: 1px solid var(--border);
 }
+.kvs, .hl-raw { margin-inline: -0.5rem !important; } /* the text lines up; the highlight has air */
+.hl-line { padding-inline: 0.5rem; }
 .kv span { color: var(--muted-foreground); }
 .kv b { font-weight: 400; overflow-wrap: anywhere; }
 .kv b.kv-id { color: var(--warning); }
+.is-marked { background: var(--muted); font-weight: 600; } /* the line of the problem clicked */
+.kv.is-marked b { font-weight: 600; }
 .kv-title {
-  padding: 0.5rem 0; border-top: 1px solid var(--border); font-weight: 500;
+  padding: 0.5rem; border-top: 1px solid var(--border); font-weight: 500;
   color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em;
 }
 

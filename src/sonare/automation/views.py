@@ -1,6 +1,6 @@
 """Scripts: the list, the page dialogs and the pinned cards on Home.
 
-The editor lives in `editor_view`, the run in `runs_view`, the flow in `flow` (CSS: `FLOW_CSS`).
+The editor lives in `editor_view`, the run in `runs`, the flow in `flow` (CSS: `FLOW_CSS`).
 """
 
 from __future__ import annotations

@@ -1,6 +1,7 @@
 """The packets of a call: kept only when asked, exported with the SIP, dropped with the call."""
 
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
@@ -15,16 +16,22 @@ from sonare.telephony import captures
 from sonare.telephony.captures import Captures
 from sonare.telephony.engine import SipEngine
 from sonare.telephony.models import (
+    DIRECT,
     Account,
     CallChanged,
     CallEnded,
     EngineConfig,
     EngineStarted,
+    RtpSample,
     RtpSeen,
+    SipSeen,
 )
-from test_diagnostics import RECORD
+from sonare.ui.history import detail
+from sonare.ui.history.summary import summary_text
+from test_diagnostics import CALL, DIALOG, RECORD
 from test_engine import incoming_at_bob, wait_for
 
+SAMPLE = RtpSample(1.0, 'PCMA', 100, 0, 0.0, 2.0, 100, None, None, None, None)
 LABEL = 'Exportar como PCAP (com áudio)'
 
 
@@ -58,7 +65,7 @@ def test_capture_has_the_audio_and_the_sip_only_when_asked(keep) -> None:
 
         assert (data is not None) is keep
         if data is not None:
-            assert 'INVITE' in {m.method for m in capture.parse_pcap(data)}
+            assert 'INVITE' in {m.method for m in capture.parse_pcap(data)[0]}
             packets = engine.captures._calls[ref].rtp
             assert {p.direction for p in packets} == {'TX', 'RX'}
             assert len(data) > sum(len(p.data) for p in packets) > 20 * 160
@@ -107,11 +114,54 @@ def test_export_with_audio_shows_only_for_a_captured_call(desk, tmp_path) -> Non
     desk.ui.navigate('home')
     desk.ui.navigate('history')
     assert LABEL in json.dumps(desk.ui.tree.to_json(), ensure_ascii=False)
+    run(desk, DiagState.hold)
     run(desk, DiagState.write_capture, str(tmp_path / 'x.pcapng'))
     assert (tmp_path / 'x.pcapng').read_bytes() == b'capture of ' + RECORD.ref.encode()
 
     run(desk, Sonare.remove_call, call_id)
     assert RECORD.ref not in desk.engine.captures
+
+
+@pytest.mark.parametrize('opened_before', [False, True])
+def test_a_call_that_ended_on_screen_exports_itself(desk, tmp_path, opened_before) -> None:
+    if opened_before:
+        desk.engine.captures.keep(ended_call(RECORD.ref))
+        open_ended(desk)
+    desk.engine.captures.keep(ended_call('new'))
+    call = replace(CALL, ref='new', call_id='dlg-1')
+    desk.emit(CallChanged(call), *(SipSeen(DIRECT, m) for m in DIALOG))
+    run(desk, DiagState.open_live, 'dlg-1')
+    desk.emit(RtpSeen('new', SAMPLE))
+    desk.emit(CallEnded(replace(RECORD, ref='new', call_id='dlg-1', remote='sip:new@pbx.test')))
+
+    items = {x['text']: x for x in desk.ui.find('export').props['items'] if 'text' in x}
+    assert LABEL in items
+    assert not items['Exportar como PCAP (só SIP)'].get('disabled')
+    shown = detail.shown(desk.state)
+    assert shown is not None
+    assert 'Jitter' in summary_text(desk.state, shown)  # the summary.txt of the .zip
+
+    run(desk, DiagState.hold)
+    run(desk, DiagState.open_live, 'another')  # a call takes the screen while the dialog is open
+    run(desk, DiagState.write_capture, str(tmp_path / 'x.pcapng'))
+    run(desk, DiagState.write_report, str(tmp_path / 'x.json'))
+    run(desk, DiagState.write_package, str(tmp_path / 'x.zip'))
+    assert (tmp_path / 'x.pcapng').read_bytes() == b'capture of new'
+    assert 'new@pbx.test' in (tmp_path / 'x.json').read_text()
+    assert (tmp_path / 'x.zip').exists()
+
+
+def test_an_ended_call_opened_from_the_logs_exports_itself(desk, tmp_path) -> None:
+    call = replace(CALL, ref='new', call_id='dlg-1')
+    desk.emit(CallChanged(call), *(SipSeen(DIRECT, m) for m in DIALOG), RtpSeen('new', SAMPLE))
+    run(desk, DiagState.close)
+    desk.emit(CallEnded(replace(RECORD, ref='new', call_id='dlg-1', remote='sip:new@pbx.test')))
+    run(desk, DiagState.open_live, 'dlg-1')
+    run(desk, DiagState.hold)
+    run(desk, DiagState.write_report, str(tmp_path / 'x.json'))
+    report = json.loads((tmp_path / 'x.json').read_text())
+    assert report['chamada']['remote'] == 'sip:new@pbx.test'
+    assert len(report['rtp']) == 1
 
 
 def test_capture_is_off_by_default_and_reaches_the_engine() -> None:

@@ -33,7 +33,7 @@ needs attention:
 ## Narrow window
 
 Below 768 px wide the menu is at the bottom: **Home**, **History**, **Phone**, **Contacts** and **More**. More has the
-profile, Messages, Accounts, Scripts, Logs, Tools and Settings. Phone opens the dialer over the whole page; tap it
+profile, Messages, Accounts, Scripts, Tools, Logs and Settings. Phone opens the dialer over the whole page; tap it
 again to close. The Sonare icon at the top opens the app menu.
 
 ## Phone
@@ -59,12 +59,15 @@ end. Calls in progress stay at the top. The download icon saves the calls in the
 
 On the right, the chosen call: timer, codec, MOS, jitter, RTT, loss, PDD and "Ended by". During the call, two bars show
 how loud the microphone and the other side are, and **Volume** changes both. Controls: Mute, Hold, Keypad, Transfer,
-Play audio, Hang up and "…". Tabs: SIP Ladder, Log, SDP, RTP Report, Notes and Text. An ended call has "Call again" and its
-recording, if there is one. Its "…" exports the ladder, the SIP messages, a `.pcap` and the report, all without
+Play audio, Hang up and "…". Tabs: Ladder SIP, SDP, Dialog, Timing, RTP report, Notes, Text and Log. An ended call has "Compare", "Export", "Call again" and its
+recording, if there is one. "Export" saves a `.zip` with everything, the ladder, the SIP messages, a `.pcap` and the report, all without
 credentials. The `.pcap` opens in Wireshark and holds only the SIP messages Sonare saw, not the audio.
 For a file with the audio too, turn on "Keep the audio packets of each call" in Settings > Recording before the call.
-Then the "…" of the last 5 ended calls has **Export as PCAP (with audio)**. Whoever opens that file can hear the call,
+Then "Export" in the last 5 ended calls has **Export as PCAP (with audio)**. Whoever opens that file can hear the call,
 even one that used SRTP. The packets stay in memory until Sonare quits.
+Under each message with an SDP, and under the RTP, the ladder shows the IP and port each side wants the audio at, and the
+codecs. They come from the SDP: behind NAT the packets may use another address.
+The button beside the timer hides the list, to give the call the whole page; Compare hides it by itself.
 The ladder also marks each DTMF digit of a call of this session, with its method and duration. The report and the
 `.zip` list the digits too, so a PIN typed during the call goes with them. To replace each digit with "x" in both, turn
 on "Hide the digits typed in the call" in Settings > Recording.
@@ -180,22 +183,48 @@ says so ("use Python 3.14").
 
 - **Logs**: All, Errors, SIP, RTP and DTMF. Search, account filter, pause, copy and clear. The chosen line shows the
   whole SIP message and the likely cause of the error.
-- **Tools**: pick one in the menu at the left: OPTIONS, URI, SDP and message inspectors, SIP codes, DNS, dial plan.
-- **Network** (in Tools): DNS and TCP; **Test TLS** shows the certificate or why it was refused;
-  **Test NAT** asks a STUN server you type how it sees this machine.
-- **Trace** (in Tools): paste SIP messages from sngrep, ngrep or an Asterisk log, or open a `.pcap`
-  or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder and what stands out. Nothing leaves this
-  machine.
-- **Compare** (a tab of an ended call in History): choose another call and see both ladders side by side,
-  with a table of what differs: the answer, the messages, timings, codecs, media address and headers.
+- **Tools**: pick one in the menu at the left: OPTIONS, URI, trace, SIP codes, network, dial plan.
+- **OPTIONS** (in Tools): click a result to see the message sent and the answer.
+- **URI** (in Tools): paste a URI or a whole From, To, Contact or Via line. It shows the name, each part and what each
+  parameter is for, such as `tag` and `branch`.
+- **Network** (in Tools): **Test** runs everything at once. DNS and TCP; TLS, with the certificate or why it was refused
+  (port 5061 when the port is 5060); SIP ALG; MTU; and NAT, how a STUN server sees this machine, when you type one or have
+  one in Settings.
+- **SIP ALG** (in Network): sends an OPTIONS over UDP to the host and compares what came back. Use a SIP server outside
+  your network, on port 5060. A change proves that something on the way, usually the router, rewrites SIP. No change
+  does not rule it out.
+- **MTU** (in Network): sends OPTIONS of up to 1500 bytes that may not be fragmented, and shows the largest one the server
+  answered and the largest SIP message that fits in it over UDP. It measures the way out, not the way back. When nothing
+  refuses the larger ones and no answer comes, the network drops them or the server ignores them.
+- **Trace** (in Tools): paste a trace from sngrep, ngrep or an Asterisk log, one SIP message or an SDP, or open a `.pcap`
+  or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder, and what stands out. It has the tabs of a call: SDP,
+  Dialog, Timing and Log. **RTP** measures the audio of the `.pcap`: packets, loss, jitter and the longest gap. Nothing
+  leaves this machine.
+- **Check** (under a message in Trace and in the ladder of a call): what is wrong with it and what to do. It looks at the
+  headers, `Content-Length`, private addresses, the reason of a refusal, and the SDP answer against its offer. Click a
+  problem to see its line. The ladder marks with **!** the messages that have one.
+- **Size** (in the line above a message): its bytes on the network, and how many IP fragments it came in. A `~` means it was
+  counted from the text. Over UDP, Check warns above 1300 bytes, where RFC 3261 asks for TCP, and when the message does not fit
+  in one packet of 1500. If a fragment after the first is missing from the `.pcap`, the message shows up to the gap and Check says so.
+- **SIP-I** (in Trace): in a `.pcap` with ISUP inside the SIP, the ladder names both, as in "INVITE (SDP, IAM)". The
+  message shows the numbers, category, charge and cause of the IAM, ACM, ANM, REL and others, by ITU-T Q.763; of an ANSI
+  ISUP, only the name. Check compares the numbers of the IAM with the URI and the `P-Asserted-Identity`, and the cause of the
+  REL with the SIP code and the `Reason`. ISUP is binary: pasted text has it only when it is in hexadecimal.
+- **Compare** (a button of an ended call in History): choose another call and see a table of what differs (the
+  answer, the messages, timings, codecs, media address and headers), then both ladders side by side, each with its
+  chosen message below. The tabs show the SDP, Dialog, Timing, RTP or Log of both. In Trace, **Compare** does the same with two traces, pasted or from a `.pcap`.
 - **Calculators** (a group in Tools): bandwidth per codec and a table of all codecs, trunks for a load (Erlang B),
   MOS for a given delay, jitter and loss, SIP retransmission timers, the digest response of a 401 or 407, and
   subnets. Fill one and press **Calculate** or Enter.
 - **Findings**: the Log tab of a call lists what stands out in it: retransmissions, a private address in the
   SDP sent to a public peer, SIP rewritten on the way (the SIP ALG of a router), repeated authentication, the
   refusal and a slow start of ringing.
-- **SDP** (a tab of a call in History): each offer beside its answer, with what changed standing out.
-- **Export all in a .zip** (the "…" of an ended call): summary, ladder, SIP messages, `.pcap`, report and the
+- **SDP** (a tab of a call and of a trace): each offer beside its answer, with what changed standing out.
+- **Dialog** (a tab of a call and of a trace): who each side is. Address, URI, tag, program, `Contact`, what it accepts,
+  the identity it states, who diverted the call and the `X-` headers of the PBX.
+- **Timing** (a tab of a call and of a trace): how long the call took to be answered, to ring, to be picked up and to
+  get its ACK. Below, each request with its first and final answers and how many times it went again.
+- **Export all in a .zip** ("Export", in an ended call): summary, ladder, SIP messages, `.pcap`, report and the
   log lines around the call. Credentials, notes and tags stay out; numbers and addresses stay in. The log is
   there only for calls of this session.
 - An ended call also exports as a **SIPp scenario**, a starting point to repeat it outside Sonare.

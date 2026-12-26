@@ -5,6 +5,7 @@ Nothing here knows the UI or the SIP library.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 DIRECT = 'direct'  # the registrationless account that makes direct calls by IP or URI
@@ -206,6 +207,10 @@ class CallRecord:
     end_reason: str = ''  # hangup, cancelled, rejected, timeout, transport
 
 
+# the type of the body, or of one of its parts: `Accept` names application/sdp without having one
+_SDP_BODY = re.compile(r'^(?:content-type|c)[ \t]*:[ \t]*application/sdp', re.I | re.M)
+
+
 @dataclass(frozen=True)
 class SipMsg:
     """A SIP message seen on the network, sent or received."""
@@ -220,10 +225,13 @@ class SipMsg:
     cseq: str  # "1 INVITE"
     call_id: str
     raw: str
+    size: int = 0  # bytes on the wire; 0: not known, only the text
+    fragments: int = 0  # IP fragments it came in; 0: one packet
+    whole: bool = True  # False: a fragment is missing
 
     @property
     def has_sdp(self) -> bool:
-        return 'application/sdp' in self.raw.lower()
+        return _SDP_BODY.search(self.raw) is not None
 
     @property
     def label(self) -> str:

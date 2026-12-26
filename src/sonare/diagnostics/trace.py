@@ -8,6 +8,7 @@ import time
 from dataclasses import dataclass, field
 
 from sonare.telephony.models import SipMsg
+from sonare.tools.body import boundary_of
 
 START = re.compile(r'^(?:[A-Z]+ \S+ SIP/2\.0|SIP/2\.0 \d{3}\b.*)$')
 _IP = r'\d{1,3}(?:\.\d{1,3}){3}'
@@ -18,6 +19,7 @@ ASTERISK = re.compile(  # chan_sip and chan_pjsip markers
 )
 HEADER = re.compile(r'^(call-id|i|cseq|via|v)\s*:\s*(.*)$', re.I | re.M)
 STEP_S = 0.001  # between messages that carry no time
+DAY_S = 86400  # below it `at` only orders the messages: the text had no time
 MAX_MESSAGES = 2000
 
 
@@ -41,6 +43,12 @@ def _stamp(line: str) -> float | None:
     return whole + float(f'0.{found.group(7) or 0}') + 5e-7  # a float second must not round down
 
 
+def _inner(line: str, current: Block | None) -> bool:
+    """The line between two parts of a body, which may start like the end of a message."""
+    boundary = boundary_of('\n'.join(current.lines)) if current else ''
+    return bool(boundary) and line.startswith(f'--{boundary}')
+
+
 def _blocks(text: str) -> list[Block]:
     blocks: list[Block] = []
     hint = Block()
@@ -58,7 +66,7 @@ def _blocks(text: str) -> list[Block]:
             current = Block(hint.source, hint.target, hint.at, hint.sent, [line.lstrip('.# ')])
             blocks.append(current)
             hint = Block()
-        elif line.startswith(('<---', '---', '####')):
+        elif line.startswith(('<---', '---', '####')) and not _inner(line, current):
             current = None
         elif current is not None:
             current.lines.append(line)
@@ -73,6 +81,10 @@ def _headers(raw: str) -> dict[str, str]:
     return found
 
 
+def timed(at: float) -> bool:
+    return at >= DAY_S
+
+
 def message(block: Block, at: float, outgoing: bool, peer: str, transport: str = 'udp') -> SipMsg:
     raw = '\n'.join(block.lines).strip('\n') + '\n'
     first = block.lines[0]
@@ -81,7 +93,7 @@ def message(block: Block, at: float, outgoing: bool, peer: str, transport: str =
     return SipMsg(
         at, outgoing, peer, transport, first,
         None if response else first.split(' ', 1)[0],
-        int(first.split(' ')[1]) if response else None,
+        int(first[8:11]) if response else None,
         headers.get('cseq', ''), headers.get('call-id', ''), raw,
     )  # fmt: skip
 

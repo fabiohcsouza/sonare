@@ -15,14 +15,17 @@ from simple_phone import redact
 from sonare.diagnostics import (
     capture,
     compare,
+    dialog,
     export,
     highlight,
     mask,
     negotiation,
     pcap,
     sipp,
+    timing,
     trace,
 )
+from sonare.diagnostics import views as diag
 from sonare.diagnostics.findings import findings
 from sonare.diagnostics.state import RECORD as RECORD_VIEW
 from sonare.diagnostics.state import DiagState
@@ -46,6 +49,7 @@ from sonare.telephony.models import (
     SipMsg,
     SipSeen,
 )
+from sonare.ui.history import detail as history_detail
 
 RUNNING = EngineStarted(('PCMA/8000/1',), '0.1.25')
 IMPORT_ACCOUNTS, EXPORT_ACCOUNTS = 'item:3', 'item:4'  # items of the Accounts "…" menu
@@ -254,7 +258,7 @@ def test_asterisk_log_gives_the_direction_and_bare_messages_use_the_via() -> Non
 
 
 def test_pcap_written_by_sonare_reads_back_and_other_files_are_refused() -> None:
-    back = capture.parse_pcap(pcap.sip_pcap(DIALOG))
+    back, _ = capture.parse_pcap(pcap.sip_pcap(DIALOG))
 
     assert [m.label for m in back] == [m.label for m in DIALOG]
     assert [m.outgoing for m in back] == [m.outgoing for m in DIALOG]
@@ -305,10 +309,12 @@ def test_pcapng_with_sip_over_tcp_joins_segments_and_drops_what_was_sent_again()
         _tcp4(there, here, 9000, b'\x16\x03\x01 not SIP'),
     ]
 
-    found = capture.parse_pcap(_pcapng(packets))
+    found, _ = capture.parse_pcap(_pcapng(packets))
 
     assert [m.label for m in found] == ['INVITE', '100 Trying', '486 Busy Here']
     assert found[0].has_sdp
+    asks = 'OPTIONS sip:a SIP/2.0\r\nAccept: application/sdp\r\n\r\n'
+    assert not replace(found[0], raw=asks).has_sdp
     assert [m.outgoing for m in found] == [True, False, False]
     assert {m.transport for m in found} == {'tcp'}
     assert found[0].raw.count('INVITE sip:') == 1
@@ -324,7 +330,7 @@ def test_capture_reads_sip_over_udp_and_ipv6() -> None:
     )
     packet = struct.pack('!IHBB', 6 << 28, len(udp), 17, 64) + ends + udp
 
-    (options,) = capture.parse_pcap(_pcapng([packet]))
+    (options,), _ = capture.parse_pcap(_pcapng([packet]))
 
     assert (options.method, options.peer, options.transport) == (
         'OPTIONS', '[2001:db8::2]:5062', 'udp',
@@ -382,6 +388,37 @@ def test_sip_dialog_shows_up_as_a_ladder(desk) -> None:
     assert 'INVITE' in html
     assert '180 Ringing' in html
     assert 'retransmissão' in str(desk.ui.find('sip-1').props['html'])
+
+
+def sdp(at: float, first: str, outgoing: bool, body: str) -> SipMsg:
+    head = f'{first}\r\nContent-Type: application/sdp\r\n\r\nv=0\r\n'
+    return msg(at, first, outgoing, head + body)
+
+
+def test_ladder_shows_the_media_address_and_codecs_of_each_side() -> None:
+    offer = (
+        'c=IN IP4 10.0.0.2\r\nm=audio 4000 RTP/AVP 8 0 9 18 101\r\n'
+        'a=rtpmap:101 telephone-event/8000\r\n'
+    )
+    answer = (
+        'c=IN IP6 2001:db8::1\r\nm=audio 5000 RTP/SAVP 8\r\na=crypto:1 X inline:k\r\na=sendonly\r\n'
+    )
+    messages = (
+        sdp(1.0, 'INVITE sip:1002@pbx.test SIP/2.0', True, offer),
+        msg(1.5, 'SIP/2.0 180 Ringing', False),
+        sdp(2.0, 'SIP/2.0 200 OK', False, answer),
+    )
+    samples = [sample(3.0, tx_packets=50, rx_packets=0)]
+    invite, ringing, ok, sent = diag.trace_lines(messages, samples)
+    assert (invite.here, invite.there) == ('10.0.0.2:4000', '')
+    assert invite.codecs == 'PCMA · PCMU · G722 +1'
+    assert diag.media_row(ringing) == []
+    assert (ok.here, ok.there) == ('', '[2001:db8::1]:5000')
+    assert ok.codecs == 'PCMA · SRTP · sendonly'
+    assert (sent.here, sent.there) == ('10.0.0.2:4000', '[2001:db8::1]:5000')
+    assert '10.0.0.2:4000 PCMA' in export.ladder_text(messages)
+    odd = sdp(4.0, 'SIP/2.0 700 Odd', False, answer)
+    assert diag.media_row(diag.trace_lines((odd,))[0]) == []
 
 
 def test_clicking_a_message_shows_it_without_credentials(desk) -> None:
@@ -612,7 +649,7 @@ def test_comparison_marks_what_differs_between_two_calls_and_leaves_the_rest_equ
     assert all(r.same == '=' for r in compare.rows(DIALOG, DIALOG))
 
 
-def test_compare_tab_puts_the_other_call_beside_the_open_one(desk) -> None:
+def test_compare_puts_the_other_call_beside_the_open_one(desk) -> None:
     desk.store.add_call(
         replace(RECORD, ref='b', call_id='dlg-2', code=486, reason='Busy Here'), BUSY
     )
@@ -621,7 +658,7 @@ def test_compare_tab_puts_the_other_call_beside_the_open_one(desk) -> None:
     desk.ui.navigate('history')
     ended, busy = desk.state.history[0], desk.state.history[1]
     desk.ui.click(f'record-{ended.id}')
-    desk.ui.change('trace-tab', 'compare')
+    desk.ui.click('compare-toggle')
     with pytest.raises(LookupError):
         desk.ui.find('compare-rows')
 
@@ -632,6 +669,146 @@ def test_compare_tab_puts_the_other_call_beside_the_open_one(desk) -> None:
     assert 'is-different' in html
     assert desk.ui.find('here-ladder')
     assert desk.ui.find('there-ladder')
+    desk.ui.send('there-sip-1', 'h1')  # each ladder opens its own message below it
+    assert desk.ui.find('there-sip-body-1')
+    assert desk.ui.find('here-sip-body-0')
+    with pytest.raises(LookupError):
+        desk.ui.find('trace-tab')  # the comparison takes the place of the tabs
+    for tab, key in (('sdp', 'sdp-0'), ('dialog', 'dialog-rows'), ('timing', 'timing-rows'),
+                     ('rtp', 'rtp'), ('log', 'call-log')):  # fmt: skip
+        desk.ui.change('compare-tab', tab)
+        assert desk.ui.find(f'here-{key}')
+        assert desk.ui.find(f'there-{key}')
+    desk.ui.click('compare-close')
+    assert desk.ui.find('trace-tab')
+
+
+def test_the_local_address_of_a_received_call_is_where_its_invite_went() -> None:
+    via = 'Via: SIP/2.0/UDP 198.51.100.20:5060;branch=z9hG4bK1\n'
+    invite = trace.parse(f'INVITE sip:2001@192.0.2.10:5070 SIP/2.0\n{via}CSeq: 1 INVITE\n')[0]
+    busy = trace.parse(f'SIP/2.0 486 Busy Here\n{via}CSeq: 1 INVITE\n')[0]
+    found = (replace(invite, outgoing=False), replace(busy, outgoing=True))
+
+    assert export.local_address(found) == '192.0.2.10:5070'
+
+
+def test_compare_with_a_call_without_sip_marks_nothing(desk) -> None:
+    desk.store.add_call(replace(RECORD, ref='b', call_id='dlg-2'), ())
+    desk.emit(*(SipSeen(DIRECT, m) for m in DIALOG))
+    desk.emit(CallEnded(replace(RECORD, call_id='dlg-1')))
+    desk.ui.navigate('history')
+    ended, silent = desk.state.history[0], desk.state.history[1]
+    desk.ui.click(f'record-{ended.id}')
+    desk.ui.click('history-list-toggle')
+    assert 'wide' in desk.ui.find('panes-history').props['cls']
+    desk.ui.click('history-list-toggle')
+    assert 'wide' not in desk.ui.find('panes-history').props['cls']
+    desk.ui.click('compare-toggle')
+    assert 'wide' in desk.ui.find('panes-history').props['cls']  # room for the two sides
+    desk.ui.change('compare-with', str(silent.id))
+
+    assert 'is-different' not in str(desk.ui.find('compare-rows').props['html'])
+    desk.ui.click(f'record-{silent.id}')
+    assert not desk.state.diag.comparing  # another call opens on its tabs
+
+
+def test_the_log_is_the_last_tab_and_the_new_tabs_open(desk) -> None:
+    desk.emit(*(SipSeen(DIRECT, m) for m in DIALOG))
+    desk.emit(CallEnded(replace(RECORD, call_id='dlg-1')))
+    desk.ui.navigate('history')
+    desk.ui.click(f'record-{desk.state.history[0].id}')
+    assert [value for value, _ in history_detail.TABS] == [
+        'ladder', 'sdp', 'dialog', 'timing', 'rtp', 'notes',
+    ]  # fmt: skip
+    assert history_detail.LOG[0] == 'log'
+    desk.ui.change('trace-tab', 'dialog')
+    assert '10.0.0.9:5060' in str(desk.ui.find('dialog-rows').props['html'])
+    desk.ui.change('trace-tab', 'timing')
+    assert 'INVITE' in str(desk.ui.find('timing-rows').props['html'])
+
+
+def _said(at: float, first: str, outgoing: bool, cseq: str, headers: str) -> SipMsg:
+    raw = f'{first}\r\n{headers}CSeq: {cseq}\r\n\r\n'
+    return replace(msg(at, first, outgoing, raw), cseq=cseq)
+
+
+def test_dialog_puts_each_header_on_the_side_that_said_it() -> None:
+    who = 'From: "Ann" <sip:1001@pbx.test>;tag=aa\r\nTo: <sip:1002@pbx.test>'
+    ask = 'INVITE sip:1002@pbx.test SIP/2.0'
+    asked = _said(1.0, ask, True, '1 INVITE', f'{who}\r\nUser-Agent: Phone\r\n')
+    answered = _said(
+        1.1, 'SIP/2.0 200 OK', False, '1 INVITE',
+        f'{who};tag=bb\r\nServer: PBX 1\r\nX-Trunk: north\r\n',
+    )  # fmt: skip
+
+    def seen(messages) -> dict[str, tuple[str, str]]:
+        return {r.what: (r.here, r.there) for r in dialog.rows(messages)}
+
+    found = seen([asked, answered])
+    assert found['Tag'] == ('aa', 'bb')
+    assert found['URI'] == ('sip:1001@pbx.test', 'sip:1002@pbx.test')
+    assert ('Phone', 'PBX 1') in found.values()
+    assert ('', 'X-Trunk: north') in found.values()
+    assert found['Contact'] == ('', '')
+    assert 'Contact' not in str(compare.table(dialog.rows([asked]), 'a', 'b', 'k').props['html'])
+
+    received = [replace(asked, outgoing=False), replace(answered, outgoing=True)]
+    assert seen(received)['Tag'] == ('bb', 'aa')
+
+
+def test_dialog_hides_a_password_inside_a_uri() -> None:
+    who = 'From: <sip:1001:s3cret@pbx.test>;tag=aa\r\nTo: <sip:1002@pbx.test>\r\n'
+    asked = _said(1.0, 'INVITE sip:1002@pbx.test SIP/2.0', True, '1 INVITE', who)
+
+    assert 's3cret' not in str(dialog.rows([asked]))
+
+
+def test_transactions_measure_answers_and_say_what_got_none() -> None:
+    messages = [
+        _said(1.0, 'INVITE sip:a SIP/2.0', True, '1 INVITE', ''),
+        _said(1.5, 'INVITE sip:a SIP/2.0', True, '1 INVITE', ''),
+        _said(1.6, 'SIP/2.0 100 Trying', False, '1 INVITE', ''),
+        _said(2.0, 'SIP/2.0 180 Ringing', False, '1 INVITE', ''),
+        _said(4.0, 'SIP/2.0 200 OK', False, '1 INVITE', ''),
+        _said(4.1, 'ACK sip:a SIP/2.0', True, '1 ACK', ''),
+        _said(9.0, 'BYE sip:a SIP/2.0', False, '1 BYE', ''),
+    ]
+    invite, bye = timing.transactions(messages)
+    assert invite.first is not None
+    assert invite.final is not None
+    assert (invite.first.code, invite.final.code, invite.repeats) == (100, 200, 1)
+    assert (bye.first, bye.final) == (None, None)
+
+    took = [None if s is None else round(s, 3) for _, s in timing.steps(messages)]
+    assert took == [0.6, 1.0, 2.0, 0.1, 5.0]
+    without_ack = [m for m in messages if m.method != 'ACK']
+    assert None in [s for _, s in timing.steps(without_ack)]
+
+
+def _udp4(source: str, target: str, payload: bytes) -> bytes:
+    (a, a_port), (b, b_port) = (x.split(':') for x in (source, target))
+    udp = struct.pack('!HHHH', int(a_port), int(b_port), 8 + len(payload), 0)
+    head = struct.pack('!BBHHHBBH', 0x45, 0, 28 + len(payload), 0, 0, 64, 17, 0)
+    return head + socket.inet_aton(a) + socket.inet_aton(b) + udp + payload
+
+
+def test_capture_measures_the_rtp_across_the_sequence_wrap() -> None:
+    # one packet a second, so each timestamp is 8000 later; 65535 got lost
+    sent = [65533, 65534, 0, 1, 2, 3]
+    packets = [
+        _udp4('10.0.0.2:4000', '10.0.0.9:9000', struct.pack(
+            '!BBHII', 0x80, 8, seq, 8000 * n, 0xCAFE) + bytes(160))
+        for n, seq in enumerate(sent)
+    ]  # fmt: skip
+    packets.append(
+        _udp4('10.0.0.2:4001', '10.0.0.9:9001', struct.pack('!BBHII', 0x80, 200, 6, 0, 1))
+    )
+
+    _, (stream,) = capture.parse_pcap(_pcapng(packets))
+
+    assert (stream.source, stream.target) == ('10.0.0.2:4000', '10.0.0.9:9000')
+    assert (stream.codec, stream.packets, stream.lost) == ('PCMA/8000', 6, 1)
+    assert (stream.jitter_ms, stream.gap_ms, stream.seconds) == (0, 1000, 5)
 
 
 def _raw(first: str, via: str, sdp: str = '') -> str:
@@ -700,11 +877,10 @@ def test_call_package_has_every_file_and_leaves_out_credentials_notes_and_other_
     logs.append(LogLine(110.0, 'info', 'call', 'during the call'))
     logs.append(LogLine(900.0, 'info', 'call', 'another call'))
     target = tmp_path / 'call.zip'
-    more = f'more-{desk.state.history[0].id}'
-    items = desk.ui.find(more).props['items']
+    items = desk.ui.find('export').props['items']
     index = next(i for i, x in enumerate(items) if x.get('text') == 'Exportar tudo em um .zip')
 
-    pick(desk, more, str(target), f'item:{index}')
+    pick(desk, 'export', str(target), f'item:{index}')
 
     with zipfile.ZipFile(target) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
@@ -772,6 +948,7 @@ def test_hide_digits_reaches_the_report_and_every_file_of_the_zip(desk, tmp_path
 
     def exported() -> str:
         report, archive = tmp_path / 'r.json', tmp_path / 'c.zip'
+        run(desk, DiagState.hold)
         run(desk, DiagState.write_report, str(report))
         run(desk, DiagState.write_package, str(archive))
         with zipfile.ZipFile(archive) as z:

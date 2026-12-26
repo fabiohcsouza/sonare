@@ -26,18 +26,20 @@ _BRANCH = re.compile(r';\s*branch=([^;\s]+)', re.I)
 
 @dataclass(frozen=True)
 class Finding:
-    tone: Literal['warning', 'destructive']
+    tone: Literal['info', 'warning', 'destructive']
     text: str
+    detail: str = ''  # what it causes or what to do
+    line: int = -1  # of the message, from 0; -1: no line of its own
 
 
-def _private(host: str) -> bool:
+def is_private(host: str) -> bool:
     try:
         return ipaddress.ip_address(host.rsplit(':', 1)[0]).is_private
     except ValueError:
         return False  # a name: not known
 
 
-def _is_address(host: str) -> bool:
+def is_address(host: str) -> bool:
     try:
         ipaddress.ip_address(host.rsplit(':', 1)[0])
     except ValueError:
@@ -48,7 +50,12 @@ def _is_address(host: str) -> bool:
 def _private_sdp(messages: Sequence[SipMsg]) -> Iterator[Finding]:
     for m in messages:
         offered = _CONNECTION.search(m.raw) if m.outgoing and m.has_sdp else None
-        if offered and _private(offered.group(1)) and _is_address(m.peer) and not _private(m.peer):
+        if (
+            offered
+            and is_private(offered.group(1))
+            and is_address(m.peer)
+            and not is_private(m.peer)
+        ):
             yield Finding(
                 'warning',
                 t(

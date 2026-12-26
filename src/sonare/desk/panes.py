@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from ardor import Button, Column, Input, PageHeader, Resizable, Row, Separator, Text
+from ardor import (
+    Button,
+    Column,
+    Input,
+    PageHeader,
+    Resizable,
+    Row,
+    Separator,
+    Text,
+    markdown_escape,
+)
 
 from sonare.desk import layout
 from sonare.desk.state import DeskState
-from sonare.literal import literal
 
 if TYPE_CHECKING:
     from sonare.state import Sonare
@@ -36,8 +45,8 @@ def panes(
 
 def page_top(title: str, *actions: Any, description: str, **props: Any):
     """The top of every page: title, description, actions at the right and a line below."""
-    text = literal(description)
-    yield PageHeader(literal(title), *actions, description=text, cls='page-top', **props)
+    text = markdown_escape(description)
+    yield PageHeader(markdown_escape(title), *actions, description=text, cls='page-top', **props)
     yield Separator()
 
 

@@ -25,19 +25,27 @@ from ardor import (
 )
 from simple_phone import redact
 
-from sonare.diagnostics import export, highlight
+from sonare.desk.panes import panes
+from sonare.diagnostics import check, export, highlight, media, size
 from sonare.diagnostics.state import DiagState
+from sonare.diagnostics.trace import timed
 from sonare.fmt import measured
 from sonare.i18n import t
 from sonare.paths import ASSETS
+from sonare.tools import isup
+from sonare.tools.body import parts
+from sonare.tools.inspectors import check_message
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Collection, Sequence
+    from string.templatelib import Template
 
+    from sonare.state import Sonare
     from sonare.telephony.models import Digit, RtpSample, SipMsg
 
 LADDER_CSS = (ASSETS / 'css' / 'ladder.css').read_text(encoding='utf-8')
 CHART_POINTS = 120
+TRACE_STACK_BELOW = '60rem'  # side by side only when each pane has the width for what it shows
 METHODS = {'rfc4733': 'RFC 4733', 'info': 'SIP INFO', 'inband': 'in-band'}
 LEVELS = {'all': (), 'warning': ('warning', 'error'), 'error': ('error',)}
 
@@ -61,11 +69,37 @@ class Line:
     kind: str  # sip, rtp or dtmf
     tone: str
     index: int | None = None
+    here: str = ''  # where each side wants the audio, from the SDP
+    there: str = ''
+    codecs: str = ''
 
 
 def digit_label(x: Digit) -> str:
     lasted = '' if x.duration_ms is None else f' · {x.duration_ms} ms'
     return f'DTMF {x.digit} · {METHODS.get(x.method, x.method)}{lasted}'
+
+
+def media_address(messages: Sequence[SipMsg], when: float, *, outgoing: bool) -> str:
+    flow = media.at(messages, when, outgoing=outgoing)
+    return flow.address if flow else ''
+
+
+def message_line(m: SipMsg, index: int) -> Line:
+    flow = media.of(m) or media.Flow()
+    here, there = (flow.address, '') if m.outgoing else ('', flow.address)
+    label = m.label + export.carried(m)
+    return Line(m.at, label, m.outgoing, 'sip', tone_of(m), index, here, there, flow.text)
+
+
+def media_row(line: Line) -> list[Template]:
+    """Under the arrow, between the lanes: where the audio goes and the codecs."""
+    way = '→ ' if line.outgoing else '← '
+    there = way + line.there if line.here and line.there else line.there
+    texts = [t'<span>{x}</span>' for x in (line.here, there, line.codecs) if x]
+    if not texts:
+        return []
+    tip = t('Media address and codecs, from the SDP')
+    return [t'<div class="ladder-media" title={tip}>{texts}</div>']
 
 
 def trace_lines(
@@ -76,16 +110,23 @@ def trace_lines(
     ended: bool = False,
 ) -> list[Line]:
     """The call trace in time order: SIP, the RTP (start and end) and the DTMFs, whatever exists."""
-    lines = [
-        Line(m.at, m.label + (' (SDP)' if m.has_sdp else ''), m.outgoing, 'sip', tone_of(m), i)
-        for i, m in enumerate(messages)
-    ]
+    lines = [message_line(m, i) for i, m in enumerate(messages)]
     flowing = (
         (t('RTP sent'), True, next((x for x in samples if x.tx_packets), None)),
         (t('RTP received'), False, next((x for x in samples if x.rx_packets), None)),
     )
     lines += [
-        Line(x.at, f'{label} · {x.codec}', out, 'rtp', 'rtp') for label, out, x in flowing if x
+        Line(
+            x.at,
+            f'{label} · {x.codec}',
+            out,
+            'rtp',
+            'rtp',
+            here=media_address(messages, x.at, outgoing=True),
+            there=media_address(messages, x.at, outgoing=False),
+        )
+        for label, out, x in flowing
+        if x
     ]
     if ended and len(samples) > 1:
         lines.append(Line(samples[-1].at, t('RTP end'), False, 'rtp', 'rtp'))
@@ -99,12 +140,16 @@ def ladder(
     messages: Sequence[SipMsg],
     parties: tuple[tuple[str, str], tuple[str, str]],
     prefix: str = '',  # a second ladder on the same screen needs its own keys
+    warned: Collection[int] = (),  # the messages the check found something wrong in
+    on_select: Callable[[DiagState, int], None] = DiagState.select_message,
 ):
     # two lanes, as in a softphone: this side and the other (first pair; the rest go in the label)
     peers = list(dict.fromkeys(m.peer for m in messages))
     center = ['25%', '75%']
     ends = list(parties)
     ends[1] = (ends[1][0], ends[1][1] or peers[0] + (f' +{len(peers) - 1}' if peers[1:] else ''))
+    over = ', '.join(dict.fromkeys(m.transport.upper() for m in messages if m.transport))
+    ends = [(name, ' · '.join(x for x in (addr, over) if x)) for name, addr in ends]
     marks = [t'<i class="ladder-line" style={ {"left": c} }></i>' for c in center]
     heads = [
         t'<span class="ladder-who" style={ {"left": c} }><b>{name}</b><small>{addr}</small></span>'
@@ -123,11 +168,13 @@ def ladder(
                 line.index is not None and line.index == selected and 'is-selected',
                 line.index in repeated and 'is-repeat',
                 line.index is None and 'is-info',
+                bool(line.here or line.there or line.codecs) and 'has-media',
             ]
             # the first row shows the time; the others, the interval since the previous one
-            when = (
-                f'+{measured(line.at - lines[n - 1].at, digits=3)}' if n else export.stamp(line.at)
-            )
+            when = ''
+            if timed(line.at):
+                since = line.at - lines[n - 1].at
+                when = f'+{measured(since, digits=3)}' if n else export.stamp(line.at)
             arrow = ['ladder-arrow', 'is-out' if line.outgoing else 'is-in', f'tone-{line.tone}']
             arrow.append(f'kind-{line.kind}')
             notes = ' · '.join(
@@ -138,23 +185,30 @@ def ladder(
                 )
                 if x
             )
+            title = t('The check found a problem')
+            sign = (
+                [t'<i class="ladder-mark" role="img" aria-label={title} title={title}>!</i>']
+                if line.index in warned
+                else []
+            )
             place = {'left': center[0], 'width': '50%'}
             inner = (
                 t'<span class="ladder-time">{when}</span>'
                 t'<div class="ladder-lanes">{marks}<div class={arrow} style={place}>'
-                t'<span class="ladder-label">{line.label}<small>{notes}</small></span></div></div>'
+                t'<span class="ladder-label">{sign}{line.label}<small>{notes}</small></span>'
+                t'</div>{media_row(line)}</div>'
             )
             key = f'{prefix}sip-{line.index}' if m else f'{prefix}line-{n}'
-            if line.index is None or prefix:  # the second ladder only shows, it does not choose
+            if line.index is None:
                 row = Html(t'<div class={classes}>{inner}</div>', key=key)
             else:
                 row = Html(
-                    t'<div class={classes} onclick={DiagState.select_message}>{inner}</div>',
+                    t'<div class={classes} onclick={on_select}>{inner}</div>',
                     key=key,
                 )
-            if line.index is not None and not prefix:
+            if line.index is not None:
                 for name in list(row.events):  # the click carries the message index
-                    row.on(name, DiagState.select_message, line.index)
+                    row.on(name, on_select, line.index)
             yield row
 
 
@@ -164,52 +218,103 @@ def message_title(m: SipMsg) -> str:
     return f'{m.label} · {method}' if m.code is not None and method else m.label
 
 
-def table_rows(raw: str, tone: str):
-    """The message as a table: the first line, the headers and, if there is a body, the SDP."""
-    head, _, body = raw.partition('\n\n')
-    first, *fields = head.split('\n')
-    headers = [(n.strip(), v.strip()) for n, _, v in (f.partition(':') for f in fields) if n]
-    sdp = [
-        (n.strip(), v.strip()) for n, _, v in (ln.partition('=') for ln in body.split('\n')) if v
-    ]
-    title = [
+def table_rows(raw: str, tone: str, marked: int = -1):
+    """The message as a table: the first line, the headers and each part of the body.
+    `marked`: the line to point out."""
+    lines = raw.split('\n')
+    first = lines[0]
+    start = [
         t'<span class={c}>{text}</span>' for c, text in highlight.spans(first, tone, body=False)
     ]
-    ids = {'call-id': 'kv-id'}
-    blocks = [
-        t'<div class="kv"><span>{n}</span><b class={ids.get(n.lower(), "")}>{v}</b></div>'
-        for n, v in headers
-    ]
-    if sdp:
-        blocks.append(t'<div class="kv-title">SDP</div>')
-        blocks += [t'<div class="kv"><span>{n}</span><b>{v}</b></div>' for n, v in sdp]
-    return Html(t'<div class="kvs"><p class="kv-first">{title}</p>{blocks}</div>', key='sip-table')
+    blocks = []
+
+    def add(n: int, name: str, value: str, kind: str = '') -> None:
+        row = ['kv', n == marked and 'is-marked']
+        blocks.append(
+            t'<div class={row} data-key={f"sip-line-{n}"}>'
+            t'<span>{name}</span><b class={kind}>{value}</b></div>'
+        )
+
+    end = next((n for n, line in enumerate(lines) if n and not line), len(lines))
+    for n, line in enumerate(lines[1:end], 1):
+        name, _, value = (x.strip() for x in line.partition(':'))
+        if name:
+            add(n, name, value, 'kv-id' if name.lower() == 'call-id' else '')
+    carried = {x.line: x for x in isup.of(raw)}
+    for part in parts(raw):
+        if found := carried.get(part.line):
+            title = f'ISUP {found.name}' if found.isup else 'ISUP'
+            blocks.append(t'<div class="kv-title">{title}</div>')
+            add(part.line, t('Type'), found.type)
+            for name, value in found.isup.rows if found.isup else ():
+                blocks.append(t'<div class="kv"><span>{name}</span><b>{value}</b></div>')
+        elif '=' in part.text:
+            blocks.append(t'<div class="kv-title">SDP</div>')
+            for n, line in enumerate(part.text.split('\n'), part.line):
+                name, _, value = (x.strip() for x in line.partition('='))
+                if name and value:
+                    add(n, name, value)
+    head = ['kv-first', marked == 0 and 'is-marked']
+    return Html(
+        t'<div class="kvs"><p class={head} data-key="sip-line-0">{start}</p>{blocks}</div>',
+        key='sip-table',
+    )
 
 
-def message_detail(mode: str, m: SipMsg):
+def trace_view(
+    s: Sonare,
+    chosen: int,
+    lines: Sequence[Line],
+    messages: Sequence[SipMsg],
+    parties: tuple[tuple[str, str], tuple[str, str]],
+    cls: str = '',
+):
+    """The ladder and the chosen message, side by side, or one above the other without room;
+    below them, what the check of that message found."""
+    m = messages[chosen]
+    found = check.check(tuple(messages), tuple(s.codecs))
+    warned = {n for n, x in enumerate(found) if check.flagged(x)}
+    with Element('div', classes=f'trace {cls}'.strip()):
+        with panes(s, 'trace', 'trace-grid', stack_below=TRACE_STACK_BELOW):
+            with Element('div', classes='trace-pane', key='trace-ladder'):
+                yield ladder(chosen, lines, messages, parties, warned=warned)
+            yield from message_detail(s, m, chosen)
+        with Element('div', classes='trace-pane', key='sip-check'):
+            with Element('div', classes='trace-head'):
+                yield Text(t('Check'), size='sm', weight='medium')
+            with Element('div', classes='msg-body'):
+                yield from check_message(redact(m.raw), found[chosen], chosen)
+
+
+def message_detail(s: Sonare, m: SipMsg, chosen: int, prefix: str = ''):
+    at, _, line = s.diag.mark.partition(':')
+    marked = int(line) if line and int(at) == chosen and not prefix else -1
+    mode = s.diag.detail
     raw = redact(m.raw).replace('\r\n', '\n')
-    with Element('div', classes='trace-pane msg-pane', key='sip-detail'):
+    with Element('div', classes='trace-pane msg-pane', key=f'{prefix}sip-detail'):
         with Element('div', classes='trace-head msg-head'):
             yield Text(message_title(m), size='sm', weight='medium', truncate=True)
             yield Spacer()
             yield Tabs(
                 value=DiagState.detail,
                 tabs=[('table', t('Table')), ('raw', 'Raw')],
-                key='sip-view',
+                key=f'{prefix}sip-view',
             )
             yield Button(icon='copy', variant='ghost', size='sm', tooltip=t('Copy the message'),
-                         on_click=DiagState.copy_message)  # fmt: skip
-        with Element('div', classes='msg-body'):
+                         on_click=DiagState.copy_message, value=raw,
+                         key=f'{prefix}sip-copy')  # fmt: skip
+        # its own key: another message starts at the top
+        with Element('div', classes='msg-body', key=f'{prefix}sip-body-{chosen}'):
             way = t('Sent') if m.outgoing else t('Received')
+            when = export.stamp(m.at) if timed(m.at) else ''
             yield Text(
-                f'{way} · {export.stamp(m.at)} · {m.peer} · {m.transport}',
+                ' · '.join(x for x in (way, when, m.peer, m.transport, size.text(m)) if x),
                 size='xs',
                 muted=True,
                 mono=True,
             )
-            yield (
-                table_rows(raw, tone_of(m)) if mode != 'raw' else highlight.render(raw, tone_of(m))
-            )
+            draw = highlight.render if mode == 'raw' else table_rows
+            yield draw(raw, tone_of(m), marked)
 
 
 # ---------------------------------------------------------------- RTP

@@ -21,9 +21,9 @@ from sonare.contacts import store as contacts_store
 from sonare.contacts.store import Contact
 from sonare.settings import bundle, restore, secrets
 from sonare.settings import prefs as prefs_mod
-from sonare.settings import variables as vars_mod
 from sonare.settings import webhooks as hooks_mod
 from sonare.settings.tomlfile import dumps
+from sonare.settings.variables import variables as vars_mod
 from sonare.storage import Store
 from sonare.telephony.models import Account
 from sonare.vault import Vault

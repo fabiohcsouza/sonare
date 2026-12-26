@@ -7,15 +7,14 @@ from typing import TYPE_CHECKING
 
 from sonare.diagnostics import export
 from sonare.diagnostics.compare import Row
+from sonare.diagnostics.findings import AUTH_CODES
 from sonare.i18n import t
-from sonare.tools.sdp import parse_sdp
+from sonare.tools.sip import parse_message
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sonare.telephony.models import SipMsg
-
-AUTH_CODES = (401, 407)
 
 
 @dataclass(frozen=True)
@@ -52,11 +51,11 @@ def _values(message: SipMsg | None) -> tuple[str, ...]:
     if message is None:
         return empty
     try:
-        sdp = parse_sdp(message.raw.replace('\r\n', '\n').partition('\n\n')[2])
+        sdp = parse_message(message.raw).sdp
     except ValueError:
         return empty
-    audio = next((m for m in sdp.media if m.kind == 'audio'), None)
-    if audio is None:
+    audio = next((m for m in sdp.media if m.kind == 'audio'), None) if sdp else None
+    if sdp is None or audio is None:
         return empty
     return (
         ', '.join(f.name or f.payload for f in audio.formats),

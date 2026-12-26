@@ -7,7 +7,7 @@ from typing import override
 import pytest
 
 from sonare.runtime import rt
-from sonare.settings import variables as vars_mod
+from sonare.settings.variables import variables as vars_mod
 from sonare.settings.webhooks import Webhook, save_all
 from sonare.state import Sonare
 from sonare.telephony.models import (

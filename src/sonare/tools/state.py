@@ -13,13 +13,18 @@ from ardor import Field, State, background, open_file, toast
 from sonare.diagnostics import capture
 from sonare.i18n import t
 from sonare.runtime import rt
+from sonare.settings import prefs
 from sonare.telephony.models import DIRECT, CommandFailed, RequestResult
 from sonare.tools import net
+from sonare.tools.alg import AlgReport, sip_alg
+from sonare.tools.mtu import MtuReport, path_mtu
 
 if TYPE_CHECKING:
+    from sonare.diagnostics.streams import Stream
     from sonare.telephony.models import Event, SipMsg
 
 KEEP_PROBES = 20
+SIP_PORT, SIPS_PORT = 5060, 5061
 PERIODS = {
     'today': t('Today'),
     '7d': t('7 days'),
@@ -55,6 +60,7 @@ class Probe:
     reason: str = ''
     elapsed_ms: float | None = None
     error: str = ''  # the command did not even go out (CommandFailed)
+    sip: tuple[SipMsg, ...] = ()  # what was sent and what came back
 
 
 class ToolsState(State):
@@ -62,15 +68,13 @@ class ToolsState(State):
     account: str = DIRECT  # the account sending the OPTIONS
     target: Field = Field()
     probes: tuple[Probe, ...] = ()  # newest first
+    probe: str = ''  # the key of the one whose messages are open
     uri: Field = Field()
-    sdp: Field = Field()
-    behind_nat: bool = False
-    message: Field = Field()
     code_query: Field = Field()
     dial: Field = Field()
     host: Field = Field()
     port: Field = Field('5060')
-    net_busy: bool = False
+    net_left: int = 0  # tests of the network still running
     net_error: str = ''
     report: net.Report | None = None
     calc: str = 'bandwidth'  # the calculator on screen
@@ -85,9 +89,18 @@ class ToolsState(State):
     tls: net.TlsReport | None = None
     stun_server: Field = Field()
     nat: net.NatReport | None = None
-    trace: Field = Field()  # a pasted trace
+    alg: AlgReport | None = None
+    mtu: MtuReport | None = None
+    trace: Field = Field()  # pasted text: a trace, one message or an SDP
     trace_file: tuple[SipMsg, ...] = ()  # the messages of an opened .pcap
     trace_name: str = ''
+    trace_rtp: tuple[Stream, ...] = ()  # the audio of that file
+    trace_tab: str = 'ladder'
+    comparing: bool = False  # a second trace beside the first
+    other: Field = Field()
+    other_file: tuple[SipMsg, ...] = ()
+    other_name: str = ''
+    other_rtp: tuple[Stream, ...] = ()
     mos_codec: str = 'G.711'
     mos_delay: Field = Field('80')
     mos_jitter: Field = Field('10')
@@ -120,6 +133,7 @@ class ToolsState(State):
                     replace(
                         p, done=True, uri=event.target, code=event.code,
                         reason=event.reason, elapsed_ms=event.elapsed_ms,
+                        sip=self._sip_of(p, event.target),
                     ) if p.key == event.key else p
                     for p in self.probes
                 )  # fmt: skip
@@ -146,57 +160,84 @@ class ToolsState(State):
         self.probes = (probe, *self.probes)[:KEEP_PROBES]
         rt().engine.options(probe.account_id, target, probe.key)
 
+    def _sip_of(self, probe: Probe, uri: str) -> tuple[SipMsg, ...]:
+        """The messages of this OPTIONS: the first dialog to `uri` since it was asked for that
+        no other result has. The engine gives the result without a Call-ID."""
+        taken = {p.sip[0].call_id for p in self.probes if p.sip}
+        for call_id, messages in rt().journal.sip.items():
+            first = messages[0]
+            if (
+                call_id not in taken
+                and first.outgoing
+                and first.at >= probe.at
+                and first.first_line.startswith(f'OPTIONS {uri} ')
+            ):
+                return tuple(messages)
+        return ()
+
+    def toggle_probe(self, key: str) -> None:
+        self.probe = '' if self.probe == key else key
+
     def clear_probes(self) -> None:
         self.probes = ()
 
     # ------------------------------------------------------------ network
 
     def check_net(self) -> None:
+        """Every test of the network at once; each result shows as it arrives."""
         try:
             host, port = net.parse_target(self.host.value, self.port.value)
         except ValueError as exc:
             self.net_error = str(exc)
             return
-        self.net_error, self.net_busy = '', True
-        background(
-            net.check, host, port,
-            on_done=ToolsState.net_done, on_error=ToolsState.net_failed, key='tools-net',
-        )  # fmt: skip
-
-    def net_done(self, report: net.Report) -> None:
-        self.report, self.net_busy = report, False
-
-    def net_failed(self, error: Exception) -> None:
-        self.net_error, self.net_busy = t('The test failed: {error}', error=error), False
-
-    def check_tls(self) -> None:
-        try:
-            host, port = net.parse_target(self.host.value, self.port.value)
-        except ValueError as exc:
-            self.net_error = str(exc)
-            return
-        self.net_error, self.net_busy = '', True
-        background(
-            net.tls_check, host, port,
-            on_done=ToolsState.tls_done, on_error=ToolsState.net_failed, key='tools-tls',
-        )  # fmt: skip
-
-    def tls_done(self, report: net.TlsReport) -> None:
-        self.tls, self.net_busy = report, False
-
-    def check_nat(self) -> None:
-        server = self.stun_server.value.strip()
-        if not server or any(c.isspace() for c in server):
+        stun = self.stun_server.value.strip() or next(iter(prefs.load(rt().store).stun), '')
+        if any(c.isspace() for c in stun):
             self.net_error = t('Type a STUN server, like stun.example.com:3478')
             return
-        self.net_error, self.net_busy = '', True
+        # the usual pair of ports: a server on 5060 has its TLS on 5061, and the other way around
+        tls_port = SIPS_PORT if port == SIP_PORT else port
+        udp_port = SIP_PORT if port == SIPS_PORT else port
+        self.report = self.tls = self.nat = self.alg = self.mtu = None
+        self.net_error, self.net_left = '', 5 if stun else 4
+        failed = ToolsState.net_failed
         background(
-            net.stun, server,
-            on_done=ToolsState.nat_done, on_error=ToolsState.net_failed, key='tools-nat',
+            net.check, host, port, on_done=ToolsState.net_done, on_error=failed, key='tools-net'
+        )
+        background(
+            net.tls_check, host, tls_port,
+            on_done=ToolsState.tls_done, on_error=failed, key='tools-tls',
         )  # fmt: skip
+        background(
+            sip_alg, host, udp_port,
+            on_done=ToolsState.alg_done, on_error=failed, key='tools-alg',
+        )  # fmt: skip
+        background(
+            path_mtu, host, udp_port,
+            on_done=ToolsState.mtu_done, on_error=failed, key='tools-mtu',
+        )  # fmt: skip
+        if stun:
+            background(
+                net.stun, stun, on_done=ToolsState.nat_done, on_error=failed, key='tools-nat'
+            )
+
+    def net_done(self, report: net.Report) -> None:
+        self.report, self.net_left = report, self.net_left - 1
+
+    def tls_done(self, report: net.TlsReport) -> None:
+        self.tls, self.net_left = report, self.net_left - 1
+
+    def alg_done(self, report: AlgReport) -> None:
+        self.alg, self.net_left = report, self.net_left - 1
+
+    def mtu_done(self, report: MtuReport) -> None:
+        self.mtu, self.net_left = report, self.net_left - 1
 
     def nat_done(self, report: net.NatReport) -> None:
-        self.nat, self.net_busy = report, False
+        self.nat, self.net_left = report, self.net_left - 1
+
+    def net_failed(self, error: Exception) -> None:
+        self.net_error = t('The test failed: {error}', error=error)
+        self.net_left -= 1
 
     def pick(self, name: str) -> None:
         """An entry of the side menu: a calculator or any other tool."""
@@ -225,19 +266,40 @@ class ToolsState(State):
         open_file(ToolsState.trace_opened, types=('PCAP (*.pcap *.pcapng *.cap)',))
 
     def trace_opened(self, paths: str | tuple[str, ...]) -> None:
+        if found := self._read_capture(paths):
+            self.trace_name, self.trace_file, self.trace_rtp = found
+
+    def open_other(self) -> None:
+        open_file(ToolsState.other_opened, types=('PCAP (*.pcap *.pcapng *.cap)',))
+
+    def other_opened(self, paths: str | tuple[str, ...]) -> None:
+        if found := self._read_capture(paths):
+            self.other_name, self.other_file, self.other_rtp = found
+
+    def _read_capture(
+        self, paths: str | tuple[str, ...]
+    ) -> tuple[str, tuple[SipMsg, ...], tuple[Stream, ...]] | None:
         path = Path(paths[0] if isinstance(paths, tuple) else paths)
         try:
-            found = capture.parse_pcap(path.read_bytes())
+            found, media = capture.parse_pcap(path.read_bytes())
         except (OSError, ValueError) as exc:
             toast(t('Could not open'), description=str(exc), tone='destructive')
-            return
+            return None
         if not found:
             toast(t('No SIP in this file'), tone='warning')
-            return
-        self.trace_file, self.trace_name = found, path.name
+            return None
+        return path.name, found, media
 
     def clear_trace(self) -> None:
         self.trace_file, self.trace_name, self.trace = (), '', Field()
+        self.trace_rtp = ()
+
+    def clear_other(self) -> None:
+        self.other_file, self.other_name, self.other = (), '', Field()
+        self.other_rtp = ()
+
+    def toggle_compare(self) -> None:
+        self.comparing = not self.comparing
 
     # ------------------------------------------------------------ engine
 

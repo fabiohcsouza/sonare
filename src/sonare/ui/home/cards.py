@@ -25,7 +25,7 @@ from sonare.tools import metrics
 if TYPE_CHECKING:
     from sonare.storage import Store
     from sonare.telephony.models import CallRecord
-    from sonare.ui.home_lists import ACTION
+    from sonare.ui.home.lists import ACTION
 
 LOW_DISK = 1 << 30  # under 1 GiB free, recording is at risk
 LOW_MOS = 3.5  # the threshold when the Settings alert is off (0)

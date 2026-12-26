@@ -24,13 +24,14 @@ from ardor import (
     Text,
     TextArea,
     ToggleGroup,
+    markdown_escape,
 )
 
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
 from sonare.desk.panes import page_top
 from sonare.i18n import t
-from sonare.literal import Alert, literal
-from sonare.settings.variables import expand
+from sonare.literal import Alert
+from sonare.settings.variables.variables import expand
 from sonare.settings.views import codec_picker
 from sonare.state import Sonare
 
@@ -185,7 +186,7 @@ def essentials(f: AccountForm, stored: bool):
             yield Input(
                 f.server,
                 label=t('Server'),
-                placeholder=t('127.0.0.1 (optional)') if local else 'pbx.exemplo.com.br',
+                placeholder=t('127.0.0.1 (optional)') if local else 'pbx.example.com',
                 key='f-server',
                 grow=True,
             )
@@ -357,7 +358,7 @@ def incoming(f: AccountForm):
             options,
             label=t('Ringtone'),
             on_change=Sonare.choose_ringtone,
-            description=literal(f.ringtone)
+            description=markdown_escape(f.ringtone)
             if custom
             else t("For incoming calls: the app's, none or your own WAV."),
             key='f-ringtone',

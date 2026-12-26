@@ -19,7 +19,7 @@ One package per area, with its state and screens:
 | `sonare/automation/` | `AutomationState`                | `automation`                    |
 | `sonare/logs/`       | `LogsState`                      | `logs`                          |
 | `sonare/tools/`      | `ToolsState`                     | `tools`                         |
-| `sonare/desk/`       | `DeskState`                      | `ui/home.py`, `ui/history.py`   |
+| `sonare/desk/`       | `DeskState`                      | `ui/home/`, `ui/history/`       |
 | `sonare/` (root)     | `state.Sonare`                   | `ui/views.py`, `ui/messages.py` |
 
 Shared core: `telephony/` (models, engine, dial plan), `storage.py`, `vault.py`, `journal.py`,

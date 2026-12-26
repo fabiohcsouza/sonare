@@ -48,7 +48,7 @@ from sonare.logs.state import LogsState
 from sonare.runtime import rt
 from sonare.settings import prefs as prefs_mod
 from sonare.settings.state import SettingsState
-from sonare.settings.transfer import ConfigMixin
+from sonare.settings.transfer.transfer import ConfigMixin
 from sonare.storage import DIRECT_TEXT
 from sonare.telephony import dialplan
 from sonare.telephony.audio import ring_file, write_tone
@@ -380,14 +380,18 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
         journal = services.journal
         outcome = f'{record.code} {record.reason}' if record.code is not None else 'sem resposta'
         journal.log('info', 'call', f'Ended {record.remote}: {outcome}')
+        samples = tuple(journal.take_rtp(record.ref))
         services.store.add_call(
             replace(record, account_label=self.label_of(record.account_id)),
             journal.sip.get(record.call_id, ()),
-            journal.take_rtp(record.ref),
+            samples,
         )
         for path in services.store.trim_calls():  # the history has a cap: the oldest drops out
             _remove_recording(path)
         self.history = services.store.calls()
+        saved = next((r for r in self.history if r.ref == record.ref), None)
+        if saved is not None:
+            self.diag.ended(saved, samples)
 
     def _transfer(self, event: TransferProgress) -> None:
         rt().journal.log('info', 'call', f'Transfer: {event.code} {event.reason}')

@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING
 
 from ardor import Html
 
-from sonare.diagnostics import export
+from sonare.diagnostics import export, media
+from sonare.diagnostics.findings import AUTH_CODES
 from sonare.diagnostics.timing import pdd
 from sonare.fmt import secs
 from sonare.i18n import t
-from sonare.tools.sdp import parse_sdp
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -36,12 +36,13 @@ class Row:
 
 
 def table(rows: Sequence[Row], here: str, there: str, key: str, *, marked: bool = True) -> Html:
-    """`marked=False`: one side is missing, so there is nothing to compare."""
+    """What neither side has is left out. `marked=False`: there is nothing to compare."""
     cells = [
         t'<tr class={marked and r.same == DIFFERENT and "is-different"}>'
         t'<td>{r.what}</td><td>{r.here}</td><td>{r.there}</td>'
         t'<td class="num">{r.same if marked else ""}</td></tr>'
         for r in rows
+        if r.here or r.there
     ]
     heads = [t'<th>{h}</th>' for h in (t('What'), here, there, '')]
     return Html(
@@ -61,33 +62,23 @@ def _sequence(messages: Sequence[SipMsg]) -> str:
 
 
 def _final(messages: Sequence[SipMsg]) -> str:
-    done = next(
-        (
-            m
-            for m in messages
-            if m.code is not None and m.code >= FINAL and m.cseq.upper().endswith('INVITE')
-        ),
-        None,
-    )
+    """What the INVITE got: a 401 or 407 only counts when nothing came after it."""
+    finals = [
+        m
+        for m in messages
+        if m.code is not None and m.code >= FINAL and m.cseq.upper().endswith('INVITE')
+    ]
+    done = next((m for m in finals if m.code not in AUTH_CODES), finals[-1] if finals else None)
     return done.label if done else ''
 
 
 def _sdp(messages: Sequence[SipMsg], *, outgoing: bool) -> tuple[str, str, str]:
     """Codecs, address and direction of the first SDP this side sent or received."""
     found = next((m for m in messages if m.has_sdp and m.outgoing == outgoing), None)
-    if found is None:
+    flow = media.of(found) if found is not None else None
+    if flow is None:
         return '', '', ''
-    sdp = parse_sdp(found.raw.replace('\r\n', '\n').partition('\n\n')[2])
-    audio = next((m for m in sdp.media if m.kind == 'audio'), None)
-    if audio is None:
-        return '', sdp.connection or '', sdp.direction or ''
-    codecs = ', '.join(f.name or f.payload for f in audio.formats)
-    crypto = ' (SRTP)' if audio.crypto else ''
-    return (
-        codecs + crypto,
-        audio.connection or sdp.connection or '',
-        audio.direction or sdp.direction or 'sendrecv',
-    )
+    return ', '.join(flow.formats) + (' (SRTP)' if flow.crypto else ''), flow.host, flow.direction
 
 
 def _headers(messages: Sequence[SipMsg]) -> set[str]:

@@ -26,6 +26,7 @@ from ardor import (
     Text,
     TextArea,
     Toggle,
+    markdown_escape,
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
 
@@ -35,7 +36,7 @@ from sonare.contacts.form import ContactForm
 from sonare.contacts.state import ContactsState
 from sonare.desk.panes import list_head, page_top, panes
 from sonare.i18n import t
-from sonare.literal import Alert, Item, literal
+from sonare.literal import Alert, Item
 
 if TYPE_CHECKING:
     from ardor import Node
@@ -303,7 +304,7 @@ def contact_sheet(s: Sonare):
     accounts = [('', default)]
     accounts += [(v.account.id, v.account.label) for v in s.accounts if v.account.enabled]
     if f.id:
-        title, description = t('Edit contact'), literal(f.name.value)
+        title, description = t('Edit contact'), markdown_escape(f.name.value)
     else:
         title, description = t('New contact'), t('Name, numbers and what to monitor.')
     with Sheet(

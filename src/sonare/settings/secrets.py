@@ -18,7 +18,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 from sonare.i18n import t
-from sonare.settings import variables as vars_mod
+from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

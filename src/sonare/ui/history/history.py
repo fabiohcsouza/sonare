@@ -32,11 +32,11 @@ from sonare.fmt import clock, num, party
 from sonare.i18n import t
 from sonare.literal import Item
 from sonare.runtime import rt
-from sonare.ui.history_clear import clear_dialog
-from sonare.ui.history_detail import Shown, call_card, detail, shown
-from sonare.ui.history_filter import RANGES, matching, to_csv
-from sonare.ui.history_notes import tags_of
-from sonare.ui.home import outcome
+from sonare.ui.history.clear import clear_dialog
+from sonare.ui.history.detail import Shown, call_card, detail, shown
+from sonare.ui.history.filter import RANGES, matching, to_csv
+from sonare.ui.history.notes import tags_of
+from sonare.ui.home.home import outcome
 from sonare.ui.views import call_state
 
 if TYPE_CHECKING:
@@ -60,7 +60,10 @@ def history(s: Sonare):
     yield from page_top(
         t('History'), description=t('Calls made and received, with the SIP exchange and quality.')
     )
-    with panes(s, 'history', 'split open' if current else 'split'):
+    # two calls side by side need the room of the list, which is of no use there
+    comparing = s.diag.comparing and current is not None and current.record is not None
+    wide = ' wide' if s.desk.history_wide or comparing else ''
+    with panes(s, 'history', f'split open{wide}' if current else 'split'):
         yield Card(
             Element('div', *filters(s), classes='pane-head'),
             *rows(s, current),

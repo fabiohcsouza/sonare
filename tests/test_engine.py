@@ -17,6 +17,7 @@ from simple_phone import AsyncPhone, Call, PhoneError
 from sonare.telephony.engine import SipEngine
 from sonare.telephony.models import (
     Account,
+    AccountFailed,
     AccountOpened,
     CallChanged,
     CallEnded,
@@ -31,6 +32,7 @@ from sonare.telephony.models import (
     Event,
     LevelsSeen,
     LogSeen,
+    RequestResult,
     SipSeen,
     TextSeen,
     TransferProgress,
@@ -349,6 +351,23 @@ def test_without_a_sound_card_the_accounts_still_open(monkeypatch: pytest.Monkey
         wait_for(engine, EngineStarted)
         assert wait_for(engine, AccountOpened).account_id == 'alice'
         assert not engine._audible
+    finally:
+        engine.stop()
+
+
+def test_a_server_name_that_does_not_exist_is_a_state_of_the_account() -> None:
+    engine = SipEngine(audio=False, sip_port=15135)
+    lost = Account(id='lost', label='Lost', server='pbx.invalid', user='1001')
+    engine.start([(lost, 'x')])
+    try:
+        # `wait_for` refuses a CommandFailed, which is what opens the notice
+        failed = wait_for(engine, AccountFailed, timeout=30)
+        assert (failed.account_id, failed.error) == (
+            'lost', 'Nome do servidor não encontrado no DNS',
+        )  # fmt: skip
+        engine.options('lost', 'sip:pbx.invalid', 'ping')  # the keep-alive of the account
+        result = wait_for(engine, RequestResult, timeout=30)
+        assert (result.code, result.reason) == (None, 'Nome do servidor não encontrado no DNS')
     finally:
         engine.stop()
 

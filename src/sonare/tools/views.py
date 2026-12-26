@@ -14,6 +14,7 @@ from ardor import (
     Element,
     Empty,
     Grid,
+    Icon,
     Input,
     Row,
     Select,
@@ -25,15 +26,16 @@ from ardor import (
 from sonare.desk.panes import nav_button, page_top
 from sonare.fmt import measured
 from sonare.i18n import t
-from sonare.literal import Alert
+from sonare.literal import Alert, Item
 from sonare.state import DIRECT_LABEL
 from sonare.telephony import dialplan
 from sonare.telephony.models import DIRECT
 from sonare.tools import codes
-from sonare.tools.inspectors import message_tab, sdp_tab, uri_tab
+from sonare.tools.inspectors import uri_tab
+from sonare.tools.mtu import ETHERNET
 from sonare.tools.sipcalc import CALCULATORS
 from sonare.tools.state import ToolsState
-from sonare.tools.tracing import trace_tab
+from sonare.tools.tracing import trace_panes, trace_tab
 from sonare.ui.manage import ENGINE, STATUS
 
 if TYPE_CHECKING:
@@ -43,6 +45,8 @@ if TYPE_CHECKING:
     from ardor.components.content import Tone
 
     from sonare.state import Sonare
+    from sonare.tools.alg import AlgReport
+    from sonare.tools.mtu import MtuReport
     from sonare.tools.net import NatReport, Report, TlsReport
     from sonare.tools.state import Probe
 
@@ -61,7 +65,7 @@ OPTIONS_NOTE = t(
 def tools(s: Sonare):
     yield from page_top(
         t('Tools'),
-        description=t('SIP tests without placing a call: OPTIONS, URI, SDP and network.'),
+        description=t('SIP tests without placing a call: OPTIONS, URI, trace and network.'),
     )
     chosen = s.tools.calc if s.tools.tab == 'calc' else s.tools.tab
     with Element('div', classes='st-layout'):
@@ -119,6 +123,17 @@ def options_tab(s: Sonare):
     with Column(gap=1):
         for probe in ts.probes:
             yield probe_row(s, probe)
+            if probe.key != ts.probe:
+                continue
+            if not probe.sip:
+                yield Text(
+                    t('No message went out or came back for this one.') if probe.done
+                    else t('Waiting for the answer...'),
+                    size='sm', muted=True, key='probe-empty',
+                )  # fmt: skip
+            else:
+                names = (s.label_of(probe.account_id), t('Destination'))
+                yield from trace_panes(s, probe.sip, names, 'in-options')
 
 
 def _probe_badge(p: Probe) -> tuple[str, Tone]:
@@ -141,13 +156,22 @@ def probe_row(s: Sonare, p: Probe):
     detail = f'{s.label_of(p.account_id)} · {when}'
     if p.done:
         detail += f' · {measured(p.elapsed_ms, " ms", 0)}'
-    with Row(gap=3, align='center', pad=2, key=f'probe-{p.key}'):
-        yield Badge(label, tone=tone, key=f'probe-code-{p.key}')
-        with Column(gap=0, grow=True):
-            yield Text(p.uri or p.target, mono=True, size='sm', truncate=True)
-            yield Text(detail, size='xs', muted=True)
-        if p.error or p.reason:
-            yield Text(p.error or p.reason, size='sm', key=f'probe-reason-{p.key}')
+    note = p.error or p.reason
+    opened = p.key == s.tools.probe
+    return Item(
+        title=p.uri or p.target,
+        description=detail,
+        media=Badge(label, tone=tone, key=f'probe-code-{p.key}'),
+        actions=[
+            *([Text(note, size='sm', key=f'probe-reason-{p.key}')] if note else []),
+            Icon('chevron-down' if opened else 'chevron-right', size=16),
+        ],
+        size='sm',
+        variant='muted' if opened else 'default',
+        on_click=ToolsState.toggle_probe,
+        value=p.key,
+        key=f'probe-{p.key}',
+    )
 
 
 # ---------------------------------------------------------------- reference and dialing
@@ -200,31 +224,31 @@ def net_tab(s: Sonare):
     ts = s.tools
     with Row(gap=2, align='end'):
         yield Input(
-            ts.host, label=t('Host'), placeholder='pbx.exemplo.com', key='net-host',
+            ts.host, label=t('Host'), placeholder='pbx.example.com', key='net-host',
             on_submit=ToolsState.check_net, grow=True,
         )  # fmt: skip
-        yield Input(ts.port, label=t('TCP port'), type='number', key='net-port', width='110px')
+        yield Input(ts.port, label=t('Port'), type='number', key='net-port', width='110px')
+        yield Input(
+            ts.stun_server, label=t('STUN server (optional)'),
+            placeholder='stun.example.com:3478', key='stun-server',
+            on_submit=ToolsState.check_net, grow=True,
+        )  # fmt: skip
         yield Button(
             t('Test'), icon='radar', variant='primary', key='net-check',
-            on_click=ToolsState.check_net, disabled=ts.net_busy,
+            on_click=ToolsState.check_net, disabled=ts.net_left > 0,
         )  # fmt: skip
-        yield Button(
-            t('Test TLS'), icon='lock', variant='outline', key='tls-check',
-            on_click=ToolsState.check_tls, disabled=ts.net_busy,
-        )  # fmt: skip
-    with Row(gap=2, align='end'):
-        yield Input(
-            ts.stun_server, label=t('STUN server'), placeholder='stun.example.com:3478',
-            key='stun-server', on_submit=ToolsState.check_nat, grow=True,
-        )  # fmt: skip
-        yield Button(
-            t('Test NAT'), icon='waypoints', variant='outline', key='nat-check',
-            on_click=ToolsState.check_nat, disabled=ts.net_busy,
-        )  # fmt: skip
-    if ts.net_busy:
+    yield Text(
+        t(
+            'Runs DNS, TCP, TLS, SIP ALG and MTU together, and NAT with a STUN server. '
+            'For SIP ALG, use a SIP server outside your network.'
+        ),
+        size='sm',
+        muted=True,
+    )
+    if ts.net_left > 0:
         with Row(gap=2, align='center'):
             yield Spinner()
-            yield Text(t('Resolving and connecting...'), size='sm', muted=True)
+            yield Text(t('Testing: {n} left...', n=ts.net_left), size='sm', muted=True)
     if ts.net_error:
         yield Alert(ts.net_error, tone='destructive', key='net-error')
     if ts.report is not None:
@@ -233,12 +257,16 @@ def net_tab(s: Sonare):
         yield tls_view(ts.tls)
     if ts.nat is not None:
         yield nat_view(ts.nat)
+    if ts.alg is not None:
+        yield alg_view(ts.alg)
+    if ts.mtu is not None:
+        yield mtu_view(ts.mtu)
 
 
 def tls_view(r: TlsReport):
     with Card(pad=3, title=f'TLS · {r.host}:{r.port}', key='tls-report'):
         if r.error:
-            yield Alert(r.error, tone='destructive', key='tls-error')
+            yield Alert(r.error, tone='warning', key='tls-error')
             return
         left = '—' if r.days_left is None else t('{n} days left', n=r.days_left)
         yield DescriptionList(
@@ -265,6 +293,69 @@ def nat_view(r: NatReport):
         )
         yield DescriptionList(
             {t('Sent from'): r.local, t('Seen from outside as'): r.public, 'NAT': verdict}
+        )
+
+
+def alg_view(r: AlgReport):
+    with Card(pad=3, title=f'SIP ALG · {r.server}', key='alg-report'), Column(gap=3):
+        if r.error:
+            yield Alert(r.error, tone='warning', key='alg-error')
+            return
+        if r.changed:
+            yield Alert(
+                t('SIP ALG found: something on the way rewrites SIP'),
+                t('Turn off SIP ALG in the router, or use TLS on the account.'),
+                tone='destructive',
+                key='alg-found',
+            )
+        elif r.near:
+            yield Alert(
+                t('This server has a private address: use one outside to test the router'),
+                tone='warning',
+                key='alg-near',
+            )
+        else:
+            yield Alert(
+                t('Nothing changed on the way'),
+                t('An ALG that undoes its change in the answer does not show up here.'),
+                tone='success',
+                key='alg-clean',
+            )
+        rows = {t('Sent from'): r.local, t('Answer', ctx='sip'): r.answer}
+        for name, sent, back in r.changed:
+            rows |= {t('{header} sent', header=name): sent, t('{header} back', header=name): back}
+        yield DescriptionList(rows)
+
+
+def mtu_view(r: MtuReport):
+    with Card(pad=3, title=f'MTU · {r.server}', key='mtu-report'), Column(gap=3):
+        if r.error:
+            yield Alert(r.error, tone='warning', key='mtu-error')
+            return
+        advice = t('Use TCP or TLS on the account for a SIP message above {n} bytes.', n=r.message)
+        if r.mtu >= ETHERNET:
+            yield Alert(
+                t('Packets of {n} bytes arrive whole', n=r.mtu), tone='success', key='mtu-full'
+            )
+        elif r.told:
+            yield Alert(
+                t('The network takes packets of up to {n} bytes', n=r.mtu),
+                advice,
+                tone='warning',
+                key='mtu-small',
+            )
+        else:
+            yield Alert(
+                t('No answer to packets above {n} bytes', n=r.mtu),
+                t('The network drops them, or the server ignores a long OPTIONS.') + f' {advice}',
+                tone='warning',
+                key='mtu-silent',
+            )
+        yield DescriptionList(
+            {
+                t('Largest packet'): t('{n} bytes', n=r.mtu),
+                t('Largest SIP message over UDP'): t('{n} bytes', n=r.message),
+            }
         )
 
 
@@ -347,11 +438,9 @@ def engine_tab(s: Sonare):
 SECTIONS: dict[str, Entry] = {
     'options': ('OPTIONS', 'radar', options_tab),
     'uri': ('URI', 'link', uri_tab),
-    'sdp': ('SDP', 'file-text', sdp_tab),
-    'message': (t('Message'), 'mail', message_tab),
+    'trace': (t('Trace'), 'waypoints', trace_tab),
     'codes': (t('Codes'), 'hash', codes_tab),
     'dialplan': (t('Dialing'), 'phone', dialplan_tab),
     'net': (t('Network'), 'globe', net_tab),
-    'trace': (t('Trace'), 'waypoints', trace_tab),
     'engine': (t('Engine'), 'cpu', engine_tab),
 }
