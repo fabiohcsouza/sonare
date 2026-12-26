@@ -9,8 +9,9 @@
   or wrong headers, private addresses, what a refusal means, and an SDP answer that does not match its offer. Click a
   problem to see its line; the ladder marks the messages that have one.
 - Tools > OPTIONS: click a result to see what was sent and received.
-- Tools > Network: one **Test** button runs every test together. A new one, SIP ALG, tells if something on the way
-  rewrites SIP.
+- Tools > Network: one **Test** button runs every test together. Two are new: SIP ALG tells if something on the way
+  rewrites SIP, and MTU finds the largest packet that reaches the server without being fragmented.
+- Logs is the last page of the menu.
 - Tools > URI also takes a whole From, To, Contact or Via, and shows the name, the tag, the branch and what each
   parameter is for.
 - A call in History and a trace in Tools have two new tabs. **Dialog** shows who each side is: address, tag, program, what

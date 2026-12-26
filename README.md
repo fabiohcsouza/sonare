@@ -77,7 +77,7 @@ For testing and reading SIP without placing a call.
 | ----------- | ------------------------------------------------------------------------------------------------------ |
 | OPTIONS     | Asks a server if it answers, and how fast; a click shows what was sent and received                    |
 | Trace       | Paste a trace, one SIP message or an SDP, or open a `.pcap`: the ladder, what failed and what is wrong |
-| Network     | DNS (A, AAAA, SRV) and TCP, the TLS certificate, the address seen from outside (STUN), SIP ALG         |
+| Network     | DNS (A, AAAA, SRV) and TCP, the TLS certificate, the address seen from outside (STUN), SIP ALG, MTU    |
 | URI         | Takes apart a URI or a From, To, Contact or Via header                                                 |
 | SIP codes   | What each code means                                                                                   |
 | Dialing     | What a typed number becomes without its punctuation, and whether it is a direct call                   |

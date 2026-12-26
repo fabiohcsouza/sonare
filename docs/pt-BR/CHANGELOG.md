@@ -9,8 +9,9 @@
   cabeçalhos que faltam ou estão errados, endereços privados, o que quer dizer uma recusa e uma resposta SDP que não
   combina com a oferta. Clique num problema para ver a linha; a escada marca as mensagens que têm algum.
 - Ferramentas > OPTIONS: clique num resultado para ver o que foi enviado e recebido.
-- Ferramentas > Rede: um só botão **Testar** roda todos os testes juntos. Um novo, SIP ALG, diz se algo no caminho
-  reescreve o SIP.
+- Ferramentas > Rede: um só botão **Testar** roda todos os testes juntos. Dois são novos: SIP ALG diz se algo no
+  caminho reescreve o SIP, e MTU acha o maior pacote que chega ao servidor sem ser fragmentado.
+- Logs é a última página do menu.
 - Ferramentas > URI também aceita um From, To, Contact ou Via inteiro, e mostra o nome, a tag, o branch e para que
   serve cada parâmetro.
 - Uma chamada no Histórico e um trace em Ferramentas têm duas abas novas. **Diálogo** mostra quem é cada lado: endereço,

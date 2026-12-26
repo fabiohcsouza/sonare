@@ -28,7 +28,7 @@
   "Old SIP (RFC 2543): answers and repeated messages may not be matched.": "SIP antigo (RFC 2543): respostas e mensagens repetidas podem não ser associadas.",
   "Packet time: {offer} ms offered, {answer} ms here": "Tempo de pacote: {offer} ms na oferta, {answer} ms aqui",
   "Reason given: {reason}.": "Motivo informado: {reason}.",
-  "Runs DNS, TCP, TLS and SIP ALG together, and NAT with a STUN server. For SIP ALG, use a SIP server outside your network.": "Roda DNS, TCP, TLS e SIP ALG juntos, e NAT com um servidor STUN. Para o SIP ALG, use um servidor SIP fora da sua rede.",
+  "Runs DNS, TCP, TLS, SIP ALG and MTU together, and NAT with a STUN server. For SIP ALG, use a SIP server outside your network.": "Roda DNS, TCP, TLS, SIP ALG e MTU juntos, e NAT com um servidor STUN. Para o SIP ALG, use um servidor SIP fora da sua rede.",
   "SDP details": "Detalhes do SDP",
   "STUN server (optional)": "Servidor STUN (opcional)",
   "Server warning: {text}.": "Aviso do servidor: {text}.",

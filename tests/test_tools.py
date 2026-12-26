@@ -1,5 +1,6 @@
 """Engineering tools and panel: parsers, DNS, metrics and the two screens."""
 
+import errno
 import json
 import socket
 import struct
@@ -20,7 +21,7 @@ from sonare.telephony.models import (
     SipMsg,
     SipSeen,
 )
-from sonare.tools import alg, calc, codes, formulas, metrics, net
+from sonare.tools import alg, calc, codes, formulas, metrics, mtu, net
 from sonare.tools.sdp import parse_sdp, problems
 from sonare.tools.sip import Address, Via, parse_header, parse_message, parse_uri
 from sonare.tools.sipcalc import CALCULATORS
@@ -612,13 +613,15 @@ def test_one_button_runs_every_network_test(desk, monkeypatch) -> None:
     monkeypatch.setattr(net, 'tls_check', fake('tls', net.TlsReport('pbx.test', 5061, error='x')))
     monkeypatch.setattr(net, 'stun', fake('nat', net.NatReport('stun.test', '', '', error='x')))
     monkeypatch.setattr('sonare.tools.state.sip_alg', fake('alg', alg.AlgReport('pbx.test:5060')))
+    monkeypatch.setattr('sonare.tools.state.path_mtu', fake('mtu', mtu.MtuReport('pbx.test:5060')))
     open_tab(desk, 'net')
     desk.ui.type('net-host', 'pbx.test')
     desk.ui.click('net-check')
     desk.ui.settle()
 
     # the usual pair of ports, and no NAT test without a STUN server
-    assert asked == {k: ('pbx.test', p) for k, p in (('dns', 5060), ('tls', 5061), ('alg', 5060))}
+    ports = {'dns': 5060, 'tls': 5061, 'alg': 5060, 'mtu': 5060}
+    assert asked == {name: ('pbx.test', port) for name, port in ports.items()}
 
     desk.ui.type('stun-server', 'stun.test')
     desk.ui.click('net-check')
@@ -626,7 +629,7 @@ def test_one_button_runs_every_network_test(desk, monkeypatch) -> None:
 
     assert asked['nat'] == ('stun.test',)
     assert desk.state.tools.net_left == 0
-    for key in ('net-report', 'tls-report', 'alg-report', 'nat-report'):
+    for key in ('net-report', 'tls-report', 'alg-report', 'mtu-report', 'nat-report'):
         assert desk.ui.find(key)
 
 
@@ -634,6 +637,7 @@ def test_net_check_runs_in_the_background_and_shows_the_report(desk, monkeypatch
     # the port that answers is a plain one: TLS and SIP on it would only wait
     monkeypatch.setattr(net, 'tls_check', lambda *_: net.TlsReport('x', 1, error='x'))
     monkeypatch.setattr('sonare.tools.state.sip_alg', lambda *_: alg.AlgReport('x', error='x'))
+    monkeypatch.setattr('sonare.tools.state.path_mtu', lambda *_: mtu.MtuReport('x', error='x'))
     open_tab(desk, 'net')
     desk.ui.type('net-host', 'pbx.test')
     desk.ui.type('net-port', '70000')
@@ -649,7 +653,7 @@ def test_net_check_runs_in_the_background_and_shows_the_report(desk, monkeypatch
     assert report is not None
     assert report.tcp_ms is not None
     assert desk.state.tools.net_left == 0
-    for each in ('net-report', 'tls-error', 'alg-error'):  # one button runs them all
+    for each in ('net-report', 'tls-error', 'alg-error', 'mtu-error'):  # one button runs them all
         assert desk.ui.find(each)
     with pytest.raises(LookupError):
         desk.ui.find('nat-report')  # no STUN server was given
@@ -833,6 +837,68 @@ def test_sip_alg_result_on_screen(desk, report: alg.AlgReport, key: str) -> None
     open_tab(desk, 'net')
     session = desk.ui.session
     session.submit(session.apply_handler, ToolsState.alg_done, UNSET, report).result()
+    desk.ui.settle()
+
+    assert desk.ui.find(key)
+
+
+@pytest.mark.parametrize(('limit', 'found'), [(9000, 1500), (1200, 1228)])
+def test_mtu_is_the_largest_packet_answered(monkeypatch, limit: int, found: int) -> None:
+    monkeypatch.setattr(mtu, 'MIN_WAIT_S', 0.05)
+    server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    server.bind(('127.0.0.1', 0))
+    port = server.getsockname()[1]
+
+    def answer() -> None:
+        while (got := server.recvfrom(9000))[0]:
+            if len(got[0]) <= limit:
+                server.sendto(b'SIP/2.0 200 OK\r\n\r\n', got[1])
+
+    thread = threading.Thread(target=answer)
+    thread.start()
+    try:
+        report = mtu.path_mtu('127.0.0.1', port)
+    finally:
+        server.sendto(b'', ('127.0.0.1', port))
+        thread.join(2)
+        server.close()
+
+    assert report == mtu.MtuReport(f'127.0.0.1:{port}', found, found - 28)
+
+
+def test_mtu_says_when_the_network_refused_the_size(monkeypatch) -> None:
+    def ask(path: mtu.Path, packet: int, wait: float) -> int:
+        if packet > 1400:
+            raise OSError(errno.EMSGSIZE, 'Message too long')
+        return packet or 400
+
+    monkeypatch.setattr(mtu.Path, 'ask', ask)
+
+    assert mtu.path_mtu('127.0.0.1', 5060) == mtu.MtuReport('127.0.0.1:5060', 1400, 1372, told=True)
+
+
+@pytest.mark.parametrize('size', [500, 1099, 1100, 1472])
+def test_an_options_is_padded_to_the_exact_size(size: int) -> None:
+    sent = mtu.padded(alg.request('pbx.test', 5060, '10.0.0.2:5062')[0].encode(), size)
+    head, _, body = sent.partition(b'\r\n\r\n')
+
+    assert len(sent) == size
+    assert int(head.rpartition(b':')[2]) == len(body)
+
+
+@pytest.mark.parametrize(
+    ('report', 'key'),
+    [
+        (mtu.MtuReport('pbx.test:5060', error='no answer'), 'mtu-error'),
+        (mtu.MtuReport('pbx.test:5060', 1500, 1472), 'mtu-full'),
+        (mtu.MtuReport('pbx.test:5060', 1400, 1372, told=True), 'mtu-small'),
+        (mtu.MtuReport('pbx.test:5060', 1400, 1372), 'mtu-silent'),
+    ],
+)
+def test_mtu_result_on_screen(desk, report: mtu.MtuReport, key: str) -> None:
+    open_tab(desk, 'net')
+    session = desk.ui.session
+    session.submit(session.apply_handler, ToolsState.mtu_done, UNSET, report).result()
     desk.ui.settle()
 
     assert desk.ui.find(key)

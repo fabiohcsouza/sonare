@@ -138,6 +138,7 @@ biblioteca). A engine é o simple-phone 0.1.38.
 | Teste de TLS: certificado, validade, por que foi recusado                   | parcial   | `test_tools`                     | Certificado recusado mostra o motivo, não os campos                  |
 | Teste STUN: o endereço visto de fora                                        | feito     | `test_tools`                     | IPv4; não testa se a porta RTP responde                              |
 | Teste de SIP ALG: um OPTIONS e o que voltou mudado                          | feito     | `test_tools`                     | UDP, IPv4; um ALG que desfaz a mudança não aparece                   |
+| Teste de MTU: o maior pacote que chega ao servidor                          | feito     | `test_tools`                     | UDP; até 1500 bytes, na ida                                          |
 | Calculadoras: MOS (E-model), timers SIP, digest, sub-rede, tabela de codecs | feito     | `test_tools`                     | O MOS é uma estimativa, para cinco codecs                            |
 | Trace de fora: texto colado, `.pcap` ou `.pcapng`, como ladder              | feito     | `test_diagnostics`, `test_tools` | UDP e TCP, IPv4 e IPv6; junta fragmentos IP; sem TLS                 |
 | SIP-I: ISUP num trace, e a verificação contra o SIP                         | feito     | `test_sipi`                      | ITU-T Q.763 de um `.pcap` ou texto em hexadecimal; ANSI só pelo nome |

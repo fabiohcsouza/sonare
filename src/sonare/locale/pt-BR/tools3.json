@@ -79,5 +79,12 @@
   "An ALG that undoes its change in the answer does not show up here.": "Um ALG que desfaz a mudança na resposta não aparece aqui.",
   "{header} sent": "{header} enviado",
   "{header} back": "{header} de volta",
-  "sip|Answer": "Resposta"
+  "sip|Answer": "Resposta",
+  "Packets of {n} bytes arrive whole": "Pacotes de {n} bytes chegam inteiros",
+  "The network takes packets of up to {n} bytes": "A rede aceita pacotes de até {n} bytes",
+  "No answer to packets above {n} bytes": "Sem resposta a pacotes acima de {n} bytes",
+  "The network drops them, or the server ignores a long OPTIONS.": "A rede os descarta, ou o servidor ignora um OPTIONS longo.",
+  "Use TCP or TLS on the account for a SIP message above {n} bytes.": "Use TCP ou TLS na conta para uma mensagem SIP acima de {n} bytes.",
+  "Largest packet": "Maior pacote",
+  "Largest SIP message over UDP": "Maior mensagem SIP por UDP"
 }

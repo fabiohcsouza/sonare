@@ -17,6 +17,7 @@ from sonare.settings import prefs
 from sonare.telephony.models import DIRECT, CommandFailed, RequestResult
 from sonare.tools import net
 from sonare.tools.alg import AlgReport, sip_alg
+from sonare.tools.mtu import MtuReport, path_mtu
 
 if TYPE_CHECKING:
     from sonare.diagnostics.streams import Stream
@@ -89,6 +90,7 @@ class ToolsState(State):
     stun_server: Field = Field()
     nat: net.NatReport | None = None
     alg: AlgReport | None = None
+    mtu: MtuReport | None = None
     trace: Field = Field()  # pasted text: a trace, one message or an SDP
     trace_file: tuple[SipMsg, ...] = ()  # the messages of an opened .pcap
     trace_name: str = ''
@@ -195,8 +197,8 @@ class ToolsState(State):
         # the usual pair of ports: a server on 5060 has its TLS on 5061, and the other way around
         tls_port = SIPS_PORT if port == SIP_PORT else port
         udp_port = SIP_PORT if port == SIPS_PORT else port
-        self.report = self.tls = self.nat = self.alg = None
-        self.net_error, self.net_left = '', 4 if stun else 3
+        self.report = self.tls = self.nat = self.alg = self.mtu = None
+        self.net_error, self.net_left = '', 5 if stun else 4
         failed = ToolsState.net_failed
         background(
             net.check, host, port, on_done=ToolsState.net_done, on_error=failed, key='tools-net'
@@ -208,6 +210,10 @@ class ToolsState(State):
         background(
             sip_alg, host, udp_port,
             on_done=ToolsState.alg_done, on_error=failed, key='tools-alg',
+        )  # fmt: skip
+        background(
+            path_mtu, host, udp_port,
+            on_done=ToolsState.mtu_done, on_error=failed, key='tools-mtu',
         )  # fmt: skip
         if stun:
             background(
@@ -222,6 +228,9 @@ class ToolsState(State):
 
     def alg_done(self, report: AlgReport) -> None:
         self.alg, self.net_left = report, self.net_left - 1
+
+    def mtu_done(self, report: MtuReport) -> None:
+        self.mtu, self.net_left = report, self.net_left - 1
 
     def nat_done(self, report: net.NatReport) -> None:
         self.nat, self.net_left = report, self.net_left - 1

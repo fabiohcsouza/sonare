@@ -1,5 +1,16 @@
 # Work log
 
+## 2026-12-26 · 0.0.40: MTU test in Network
+
+- Did: `tools/mtu.py` sends OPTIONS padded with a body, marked not to be fragmented, and searches between the smallest one and
+  1500. Each size has its own socket, so a late answer or refusal is not taken for another size.
+- Did: "message too long", from this machine or a router, proves the limit. Silence does not: the server may ignore a long
+  OPTIONS, and the screen says so.
+- Did: Logs is the last page of the menu, as asked.
+- Checked: three Linux network namespaces with a router between them. A link of 1400 gave 1400 and a message of 1372, or 1352
+  over IPv6; an interface of 1420 gave 1420; a server that ignores more than 1200 bytes gave 1228 and "no answer".
+  818 tests without SIP and 29 with it, 1 skipped; lint, types and security clean.
+
 ## 2026-12-26 · 0.0.40: ISUP inside SIP (SIP-I)
 
 - Did: `tools/body.py` splits a multipart body, and `tools/isup.py` reads ISUP by ITU-T Q.763. The 1992 and 1997 versions

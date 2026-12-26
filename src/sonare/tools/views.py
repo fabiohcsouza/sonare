@@ -32,6 +32,7 @@ from sonare.telephony import dialplan
 from sonare.telephony.models import DIRECT
 from sonare.tools import codes
 from sonare.tools.inspectors import uri_tab
+from sonare.tools.mtu import ETHERNET
 from sonare.tools.sipcalc import CALCULATORS
 from sonare.tools.state import ToolsState
 from sonare.tools.tracing import trace_panes, trace_tab
@@ -45,6 +46,7 @@ if TYPE_CHECKING:
 
     from sonare.state import Sonare
     from sonare.tools.alg import AlgReport
+    from sonare.tools.mtu import MtuReport
     from sonare.tools.net import NatReport, Report, TlsReport
     from sonare.tools.state import Probe
 
@@ -237,7 +239,7 @@ def net_tab(s: Sonare):
         )  # fmt: skip
     yield Text(
         t(
-            'Runs DNS, TCP, TLS and SIP ALG together, and NAT with a STUN server. '
+            'Runs DNS, TCP, TLS, SIP ALG and MTU together, and NAT with a STUN server. '
             'For SIP ALG, use a SIP server outside your network.'
         ),
         size='sm',
@@ -257,6 +259,8 @@ def net_tab(s: Sonare):
         yield nat_view(ts.nat)
     if ts.alg is not None:
         yield alg_view(ts.alg)
+    if ts.mtu is not None:
+        yield mtu_view(ts.mtu)
 
 
 def tls_view(r: TlsReport):
@@ -321,6 +325,38 @@ def alg_view(r: AlgReport):
         for name, sent, back in r.changed:
             rows |= {t('{header} sent', header=name): sent, t('{header} back', header=name): back}
         yield DescriptionList(rows)
+
+
+def mtu_view(r: MtuReport):
+    with Card(pad=3, title=f'MTU · {r.server}', key='mtu-report'), Column(gap=3):
+        if r.error:
+            yield Alert(r.error, tone='warning', key='mtu-error')
+            return
+        advice = t('Use TCP or TLS on the account for a SIP message above {n} bytes.', n=r.message)
+        if r.mtu >= ETHERNET:
+            yield Alert(
+                t('Packets of {n} bytes arrive whole', n=r.mtu), tone='success', key='mtu-full'
+            )
+        elif r.told:
+            yield Alert(
+                t('The network takes packets of up to {n} bytes', n=r.mtu),
+                advice,
+                tone='warning',
+                key='mtu-small',
+            )
+        else:
+            yield Alert(
+                t('No answer to packets above {n} bytes', n=r.mtu),
+                t('The network drops them, or the server ignores a long OPTIONS.') + f' {advice}',
+                tone='warning',
+                key='mtu-silent',
+            )
+        yield DescriptionList(
+            {
+                t('Largest packet'): t('{n} bytes', n=r.mtu),
+                t('Largest SIP message over UDP'): t('{n} bytes', n=r.message),
+            }
+        )
 
 
 def report_view(r: Report):

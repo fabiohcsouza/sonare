@@ -34,7 +34,7 @@ que pede atenção:
 ## Janela estreita
 
 Abaixo de 768 px de largura o menu fica embaixo: **Início**, **Histórico**, **Telefone**, **Contatos** e **Mais**. Em
-Mais estão o perfil, Mensagens, Contas, Scripts, Logs, Ferramentas e Ajustes. Telefone abre o discador sobre a
+Mais estão o perfil, Mensagens, Contas, Scripts, Ferramentas, Logs e Ajustes. Telefone abre o discador sobre a
 página inteira; toque de novo para fechar. O ícone do Sonare no topo abre o menu do app.
 
 ## Telefone
@@ -192,11 +192,14 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
 - **URI** (em Ferramentas): cole uma URI ou a linha inteira de um From, To, Contact ou Via. Ela mostra o nome, cada parte
   e para que serve cada parâmetro, como `tag` e `branch`.
 - **Rede** (em Ferramentas): **Testar** roda tudo de uma vez. DNS e TCP; TLS, com o certificado ou por que foi recusado
-  (porta 5061 quando a porta é 5060); SIP ALG; e NAT, como um servidor STUN vê esta máquina, quando você digita um ou
+  (porta 5061 quando a porta é 5060); SIP ALG; MTU; e NAT, como um servidor STUN vê esta máquina, quando você digita um ou
   tem um nos Ajustes.
 - **SIP ALG** (em Rede): manda um OPTIONS por UDP ao host e compara o que voltou. Use um servidor SIP fora da sua rede,
   na porta 5060. Uma mudança prova que algo no caminho, em geral o roteador, reescreve o SIP. Sem mudança, ainda pode
   haver um.
+- **MTU** (em Rede): manda OPTIONS de até 1500 bytes que não podem ser fragmentados, e mostra o maior que o servidor
+  respondeu e a maior mensagem SIP que cabe nele por UDP. Ele mede a ida, não a volta. Quando nada recusa os maiores e
+  a resposta não vem, a rede os descarta ou o servidor os ignora.
 - **Trace** (em Ferramentas): cole um trace do sngrep, do ngrep ou de um log do Asterisk, uma mensagem SIP ou um SDP, ou abra
   um `.pcap` ou `.pcapng` (SIP sobre UDP ou TCP, não TLS), e veja a ladder e o que chama atenção. Ele tem as abas
   de uma chamada: SDP, Diálogo, Tempos e Log. **RTP** mede o áudio do `.pcap`: pacotes, perda, jitter e o maior intervalo.

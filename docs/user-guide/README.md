@@ -33,7 +33,7 @@ needs attention:
 ## Narrow window
 
 Below 768 px wide the menu is at the bottom: **Home**, **History**, **Phone**, **Contacts** and **More**. More has the
-profile, Messages, Accounts, Scripts, Logs, Tools and Settings. Phone opens the dialer over the whole page; tap it
+profile, Messages, Accounts, Scripts, Tools, Logs and Settings. Phone opens the dialer over the whole page; tap it
 again to close. The Sonare icon at the top opens the app menu.
 
 ## Phone
@@ -185,11 +185,14 @@ says so ("use Python 3.14").
 - **URI** (in Tools): paste a URI or a whole From, To, Contact or Via line. It shows the name, each part and what each
   parameter is for, such as `tag` and `branch`.
 - **Network** (in Tools): **Test** runs everything at once. DNS and TCP; TLS, with the certificate or why it was refused
-  (port 5061 when the port is 5060); SIP ALG; and NAT, how a STUN server sees this machine, when you type one or have
+  (port 5061 when the port is 5060); SIP ALG; MTU; and NAT, how a STUN server sees this machine, when you type one or have
   one in Settings.
 - **SIP ALG** (in Network): sends an OPTIONS over UDP to the host and compares what came back. Use a SIP server outside
   your network, on port 5060. A change proves that something on the way, usually the router, rewrites SIP. No change
   does not rule it out.
+- **MTU** (in Network): sends OPTIONS of up to 1500 bytes that may not be fragmented, and shows the largest one the server
+  answered and the largest SIP message that fits in it over UDP. It measures the way out, not the way back. When nothing
+  refuses the larger ones and no answer comes, the network drops them or the server ignores them.
 - **Trace** (in Tools): paste a trace from sngrep, ngrep or an Asterisk log, one SIP message or an SDP, or open a `.pcap`
   or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder, and what stands out. It has the tabs of a call: SDP,
   Dialog, Timing and Log. **RTP** measures the audio of the `.pcap`: packets, loss, jitter and the longest gap. Nothing

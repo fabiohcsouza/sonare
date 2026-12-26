@@ -77,7 +77,7 @@ Para testar e ler SIP sem fazer uma chamada.
 | ------------ | ---------------------------------------------------------------------------------------------------------- |
 | OPTIONS      | Pergunta se um servidor responde, e em quanto tempo; um clique mostra o que foi enviado e recebido         |
 | Trace        | Cole um trace, uma mensagem SIP ou um SDP, ou abra um `.pcap`: a escada, o que falhou e o que há de errado |
-| Rede         | DNS (A, AAAA, SRV) e TCP, o certificado TLS, o endereço visto de fora (STUN), SIP ALG                      |
+| Rede         | DNS (A, AAAA, SRV) e TCP, o certificado TLS, o endereço visto de fora (STUN), SIP ALG, MTU                 |
 | URI          | Separa as partes de uma URI ou de um cabeçalho From, To, Contact ou Via                                    |
 | Códigos SIP  | O que cada código quer dizer                                                                               |
 | Discagem     | O que um número digitado vira sem a pontuação, e se é uma chamada direta                                   |

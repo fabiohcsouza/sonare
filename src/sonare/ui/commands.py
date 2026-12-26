@@ -45,8 +45,8 @@ PAGES = {
     'messages': (t('Messages'), 'message-square'),
     'accounts': (t('Accounts'), 'users'),
     'automation': (t('Scripts'), 'scroll-text'),
-    'logs': (t('Logs'), 'file-text'),
     'tools': (t('Tools'), 'wrench'),
+    'logs': (t('Logs'), 'file-text'),
 }
 CRUMB = ' › '  # noqa: RUF001 - the path separator of Settings items
 ALL_PAGES = PAGES | {'settings': (t('Settings'), 'sliders-horizontal')}
