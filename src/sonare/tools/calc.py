@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ardor import Alert, Button, Card, DescriptionList, Grid, Input, Row, Select, Stat, Switch, Text
+from ardor import Button, Card, DescriptionList, Grid, Input, Row, Select, Stat, Switch, Text
 
 from sonare.fmt import measured
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.tools.state import ToolsState
 
 if TYPE_CHECKING:

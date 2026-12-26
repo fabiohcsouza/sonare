@@ -11,12 +11,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
-from ardor import Button, Card, Element, Grid, Icon, Item, Row, Stat, Switch, Tabs, Text, navigate
+from ardor import Button, Card, Element, Grid, Icon, Row, Stat, Switch, Tabs, Text, navigate
 
 from sonare import __version__
 from sonare.desk.state import DeskState
 from sonare.fmt import measured, num
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.runtime import rt
 from sonare.state import Sonare
 from sonare.tools import metrics

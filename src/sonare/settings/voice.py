@@ -8,7 +8,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Button,
     Card,
     Field,
@@ -22,6 +21,7 @@ from ardor import (
 )
 
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.voice import STT_LANGUAGES, missing, model_problem, no_engines, voice_problem
 
 if TYPE_CHECKING:

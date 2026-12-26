@@ -16,7 +16,6 @@ from ardor import (
     Element,
     Empty,
     Grid,
-    Item,
     MenuItem,
     MenuSeparator,
     Row,
@@ -32,6 +31,7 @@ from sonare.contacts.store import number_key
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import party, short_when
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.state import DIRECT_LABEL
 from sonare.telephony.models import DIRECT
 

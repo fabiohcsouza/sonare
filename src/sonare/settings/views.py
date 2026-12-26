@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from ardor import (
-    Alert,
     Appearance,
     Button,
     Card,
@@ -29,6 +28,7 @@ from sonare import autostart, i18n
 from sonare.desk.panes import nav_button, page_top
 from sonare.desk.state import DeskState, tray_running
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.settings.config_view import config, config_actions
 from sonare.settings.integrations import hook_dialog, webhooks
 from sonare.settings.prefs import RECORD_FIELDS, record_name

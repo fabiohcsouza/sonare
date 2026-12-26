@@ -6,7 +6,6 @@ import json
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Button,
     Card,
     Checkbox,
@@ -21,6 +20,7 @@ from ardor import (
 )
 
 from sonare.i18n import t
+from sonare.literal import Alert, literal
 from sonare.settings import webhooks as hooks_mod
 from sonare.settings.state import SettingsState
 
@@ -62,7 +62,7 @@ def hook_card(index: int, hook: Webhook, status: str):
     no_events = t('no event checked')
     events = ', '.join(hooks_mod.EVENTS[e] for e in hook.events) or no_events
     with (
-        Card(title=t('Webhook {n}', n=index), description=hook.url, key=f'hook-{hook.id}'),
+        Card(title=t('Webhook {n}', n=index), description=literal(hook.url), key=f'hook-{hook.id}'),
         Row(gap=2, align='center'),
     ):
         yield Text(events, size='xs', muted=True, grow=True)

@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ardor import Alert, Button, Element, Row, Spacer, Text, TextArea
+from ardor import Button, Element, Row, Spacer, Text, TextArea
 from simple_phone import redact
 
 from sonare.diagnostics import export, highlight, trace
 from sonare.diagnostics import views as diag
 from sonare.diagnostics.findings import findings
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.tools.state import ToolsState
 
 if TYPE_CHECKING:

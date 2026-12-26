@@ -5,9 +5,10 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING
 
-from ardor import Button, Element, Item, Switch, Text
+from ardor import Button, Element, Switch, Text
 
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.state import Sonare
 
 if TYPE_CHECKING:

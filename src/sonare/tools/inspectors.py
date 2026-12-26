@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Badge,
     Card,
     Column,
@@ -19,6 +18,7 @@ from ardor import (
 )
 
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.tools.sdp import parse_sdp, problems
 from sonare.tools.sip import parse_message, parse_uri
 from sonare.tools.state import ToolsState

@@ -6,7 +6,6 @@ import time
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Badge,
     Button,
     Card,
@@ -26,6 +25,7 @@ from ardor import (
 from sonare.desk.panes import nav_button, page_top
 from sonare.fmt import measured
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.state import DIRECT_LABEL
 from sonare.telephony import dialplan
 from sonare.telephony.models import DIRECT

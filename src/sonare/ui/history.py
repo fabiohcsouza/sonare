@@ -14,7 +14,6 @@ from ardor import (
     Element,
     Empty,
     Input,
-    Item,
     Popover,
     Row,
     Scroll,
@@ -31,6 +30,7 @@ from sonare.desk.state import DeskState
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import clock, num, party
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.runtime import rt
 from sonare.ui.history_clear import clear_dialog
 from sonare.ui.history_detail import Shown, call_card, detail, shown

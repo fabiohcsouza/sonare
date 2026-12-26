@@ -8,6 +8,7 @@ from ardor import Button, Column, Input, PageHeader, Resizable, Row, Separator, 
 
 from sonare.desk import layout
 from sonare.desk.state import DeskState
+from sonare.literal import literal
 
 if TYPE_CHECKING:
     from sonare.state import Sonare
@@ -35,7 +36,8 @@ def panes(
 
 def page_top(title: str, *actions: Any, description: str, **props: Any):
     """The top of every page: title, description, actions at the right and a line below."""
-    yield PageHeader(title, *actions, description=description, cls='page-top', **props)
+    text = literal(description)
+    yield PageHeader(literal(title), *actions, description=text, cls='page-top', **props)
     yield Separator()
 
 

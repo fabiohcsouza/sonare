@@ -5,9 +5,10 @@ from __future__ import annotations
 import tomllib
 from typing import TYPE_CHECKING
 
-from ardor import Alert, Button, Card, CodeDiagnostic, CodeEditor, Element, Icon, Row, Text
+from ardor import Button, Card, CodeDiagnostic, CodeEditor, Element, Icon, Row, Text
 
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.runtime import rt
 from sonare.settings import bundle
 from sonare.state import Sonare
