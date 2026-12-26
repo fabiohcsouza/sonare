@@ -1,23 +1,26 @@
 """The SIP messages in a capture file: .pcap or .pcapng, over UDP or TCP, IPv4 or IPv6.
 
-TLS is not read (it is encrypted), and neither are IPv6 extension headers or IP fragments.
+TLS is not read (it is encrypted), and neither are IPv6 extension headers. IP fragments: `ip.py`.
 """
 
 from __future__ import annotations
 
-import ipaddress
 import re
 import struct
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, NamedTuple
 
+from sonare.diagnostics import ip
+from sonare.diagnostics.ip import Joiner
 from sonare.diagnostics.streams import Collector
 from sonare.diagnostics.trace import MAX_MESSAGES, START, Block, message
 from sonare.i18n import t
+from sonare.tools.body import readable
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from sonare.diagnostics.ip import Joined
     from sonare.diagnostics.streams import Stream
     from sonare.telephony.models import SipMsg
 
@@ -34,7 +37,7 @@ NG_TSRESOL = 9
 LINK_SKIP = {1: 14, 101: 0, 113: 16, 276: 20}  # Ethernet, raw IP, Linux cooked v1 and v2
 VLAN = b'\x81\x00'
 UDP, TCP = 17, 6
-IPV4_MIN, IPV6_HEAD, UDP_HEAD, TCP_MIN = 20, 40, 8, 20
+UDP_HEAD, TCP_MIN = 8, 20
 LENGTH = re.compile(rb'^(?:content-length|l)[ \t]*:[ \t]*(\d+)', re.I | re.M)
 MAX_PENDING = 65536  # bytes kept of a TCP stream that has not completed a message
 SEQ_HALF = 1 << 31
@@ -104,21 +107,6 @@ def _frames(data: bytes) -> Iterator[Frame]:
     raise ValueError(t('Not a capture file'))
 
 
-def _ip(packet: bytes) -> tuple[int, str, str, bytes] | None:
-    """Protocol, source, target and payload of an IP packet; `None` for anything else."""
-    version = packet[0] >> 4 if packet else 0
-    if version == 4 and len(packet) >= IPV4_MIN:
-        size = (packet[0] & 0x0F) * 4
-        total = struct.unpack_from('!H', packet, 2)[0] or len(packet)
-        source, target = '.'.join(map(str, packet[12:16])), '.'.join(map(str, packet[16:20]))
-        return packet[9], source, target, packet[size:total]
-    if version == 6 and len(packet) >= IPV6_HEAD:
-        source = f'[{ipaddress.IPv6Address(packet[8:24])}]'
-        target = f'[{ipaddress.IPv6Address(packet[24:40])}]'
-        return packet[6], source, target, packet[IPV6_HEAD:]
-    return None
-
-
 @dataclass
 class _Stream:
     """One direction of a TCP connection: the bytes that have not made a whole message yet."""
@@ -151,51 +139,75 @@ class _Stream:
             del self.pending[:size]
 
 
-def _payloads(data: bytes) -> Iterator[tuple[float, str, str, str, bytes]]:
-    """When, transport, source, target and bytes of each SIP-sized unit in the capture."""
-    streams: dict[tuple[str, str], _Stream] = {}
+class Payload(NamedTuple):
+    at: float
+    transport: str
+    source: str
+    target: str
+    data: bytes
+    size: int  # on the wire; `data` is shorter when the capture cut it or lost a fragment
+    fragments: int = 0
+    whole: bool = True
+
+
+def _packets(data: bytes) -> Iterator[Joined]:
+    joiner = Joiner()
     for at, link, frame in _frames(data):
         if link not in LINK_SKIP:
             raise ValueError(t('Link type {link} is not read', link=link))
         skip = LINK_SKIP[link] + (4 if link == 1 and frame[12:14] == VLAN else 0)
-        found = _ip(frame[skip:])
-        if found is None:
-            continue
-        protocol, source, target, body = found
-        if protocol == UDP and len(body) >= UDP_HEAD:
-            ports = struct.unpack_from('!HH', body)
-            yield at, 'udp', f'{source}:{ports[0]}', f'{target}:{ports[1]}', body[UDP_HEAD:]
-        elif protocol == TCP and len(body) >= TCP_MIN:
-            source_port, target_port, seq = struct.unpack_from('!HHI', body)
+        packet = ip.read(frame[skip:])
+        joined = joiner.add(at, packet) if packet is not None else None
+        if joined is not None:
+            yield joined
+    yield from joiner.incomplete()
+
+
+def _payloads(data: bytes) -> Iterator[Payload]:
+    """Each SIP-sized unit in the capture."""
+    streams: dict[tuple[str, str], _Stream] = {}
+    for at, packet, fragments, whole in _packets(data):
+        body = packet.body
+        if packet.protocol == UDP and len(body) >= UDP_HEAD:
+            source, target, length = struct.unpack_from('!HHH', body)
+            length = max(length, UDP_HEAD) if length else len(body)  # 0: left to the network card
+            ends = (f'{packet.source}:{source}', f'{packet.target}:{target}')
+            size = length - UDP_HEAD
+            yield Payload(at, 'udp', *ends, body[UDP_HEAD:length], size, fragments, whole)
+        elif packet.protocol == TCP and whole and len(body) >= TCP_MIN:
+            source, target, seq = struct.unpack_from('!HHI', body)
             payload = body[(body[12] >> 4) * 4 :]
             if not payload:
                 continue
-            ends = (f'{source}:{source_port}', f'{target}:{target_port}')
+            ends = (f'{packet.source}:{source}', f'{packet.target}:{target}')
             stream = streams.setdefault(ends, _Stream())
             stream.add(seq, payload)
-            for whole in stream.messages():
-                yield at, 'tcp', *ends, whole
+            for each in stream.messages():
+                yield Payload(at, 'tcp', *ends, each, len(each))
 
 
 def parse_pcap(data: bytes) -> tuple[tuple[SipMsg, ...], tuple[Stream, ...]]:
     """The SIP messages and the RTP streams of a .pcap or .pcapng file. Raises `ValueError` when it
     is neither."""
-    blocks: list[tuple[Block, str]] = []
+    found: list[tuple[Block, Payload]] = []
     media = Collector()
-    for at, transport, source, target, payload in _payloads(data):
-        first = payload[:MAX_FIRST_LINE].partition(b'\n')[0].decode('utf-8', 'replace')
+    for p in _payloads(data):
+        first = p.data[:MAX_FIRST_LINE].partition(b'\n')[0].decode('utf-8', 'replace')
         if START.match(first.rstrip('\r')):
-            lines = payload.decode('utf-8', 'replace').replace('\r\n', '\n').split('\n')
-            blocks.append((Block(source, target, at, None, lines), transport))
-        elif transport == 'udp':
-            media.add(at, source, target, payload)
-        if len(blocks) >= MAX_MESSAGES:
+            lines = readable(p.data).replace('\r\n', '\n').split('\n')
+            found.append((Block(p.source, p.target, p.at, None, lines), p))
+        elif p.transport == 'udp' and p.whole:
+            media.add(p.at, p.source, p.target, p.data)
+        if len(found) >= MAX_MESSAGES:
             break
-    left = blocks[0][0].source if blocks else ''
-    messages = tuple(
-        message(
-            b, b.at or 0.0, b.source == left, b.target if b.source == left else b.source, transport
-        )
-        for b, transport in blocks
-    )
+    if any(not p.whole for _, p in found):  # they came at the end
+        found.sort(key=lambda x: x[1].at)
+    left = found[0][1].source if found else ''
+    messages = tuple(_message(b, p, p.source == left) for b, p in found)
     return messages, media.streams(messages)
+
+
+def _message(block: Block, p: Payload, outgoing: bool) -> SipMsg:
+    peer = p.target if outgoing else p.source
+    seen = message(block, p.at, outgoing, peer, p.transport)
+    return replace(seen, size=p.size, fragments=p.fragments, whole=p.whole)

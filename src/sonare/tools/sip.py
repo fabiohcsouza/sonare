@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from urllib.parse import unquote
 
 from sonare.i18n import t
+from sonare.tools.body import parts
 from sonare.tools.sdp import Sdp, parse_sdp
 
 __all__ = [
@@ -250,10 +251,11 @@ def parse_message(text: str) -> SipMessage:
     headers, errors, rest = _headers(lines[1:])
     body = '\n'.join(rest)
     sdp = None
-    content_type = next((v for n, v in headers if n.lower() == 'content-type'), '')
-    if body.strip() and ('application/sdp' in content_type.lower() or body.startswith('v=')):
+    for part in parts('\n'.join(lines)):
+        if sdp or not ('application/sdp' in part.type or part.text.startswith('v=')):
+            continue
         try:
-            sdp = parse_sdp(body)
+            sdp = parse_sdp(part.text)
         except ValueError as exc:
             errors.append(t('SDP body: {error}', error=exc))
     return SipMessage(first, method, uri, code, reason, tuple(headers), body, sdp, tuple(errors))

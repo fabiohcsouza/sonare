@@ -32,6 +32,7 @@ from sonare.telephony.models import (
     Event,
     LevelsSeen,
     LogSeen,
+    RequestResult,
     SipSeen,
     TextSeen,
     TransferProgress,
@@ -364,6 +365,9 @@ def test_a_server_name_that_does_not_exist_is_a_state_of_the_account() -> None:
         assert (failed.account_id, failed.error) == (
             'lost', 'Nome do servidor não encontrado no DNS',
         )  # fmt: skip
+        engine.options('lost', 'sip:pbx.invalid', 'ping')  # the keep-alive of the account
+        result = wait_for(engine, RequestResult, timeout=30)
+        assert (result.code, result.reason) == (None, 'Nome do servidor não encontrado no DNS')
     finally:
         engine.stop()
 

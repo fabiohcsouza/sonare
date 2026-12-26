@@ -225,6 +225,9 @@ class SipMsg:
     cseq: str  # "1 INVITE"
     call_id: str
     raw: str
+    size: int = 0  # bytes on the wire; 0: not known, only the text
+    fragments: int = 0  # IP fragments it came in; 0: one packet
+    whole: bool = True  # False: a fragment is missing
 
     @property
     def has_sdp(self) -> bool:

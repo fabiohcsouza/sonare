@@ -139,7 +139,9 @@ library). The engine is simple-phone 0.1.38.
 | STUN test: the address seen from outside                               | done    | `test_tools`                     | IPv4; does not test whether the RTP port answers                   |
 | SIP ALG test: an OPTIONS and what came back changed                    | done    | `test_tools`                     | UDP, IPv4; an ALG that undoes its change does not show             |
 | Calculators: MOS (E-model), SIP timers, digest, subnet, codec table    | done    | `test_tools`                     | MOS is an estimate, for five codecs                                |
-| Trace from outside: pasted text, `.pcap` or `.pcapng`, as a ladder     | done    | `test_diagnostics`, `test_tools` | UDP and TCP, IPv4 and IPv6; no TLS, no IP fragments                |
+| Trace from outside: pasted text, `.pcap` or `.pcapng`, as a ladder     | done    | `test_diagnostics`, `test_tools` | UDP and TCP, IPv4 and IPv6; IP fragments joined; no TLS            |
+| SIP-I: ISUP in a trace, and its check against the SIP                  | done    | `test_sipi`                      | ITU-T Q.763 from a `.pcap` or hexadecimal text; ANSI only by name  |
+| Size of each message, and a warning above the MTU                      | done    | `test_size`                      | Over UDP; assumes an MTU of 1500                                   |
 | Compare two calls side by side                                         | done    | `test_diagnostics`               | Two calls from history, or two traces                              |
 | RTP of a `.pcap`: loss, jitter and longest gap                         | done    | `test_diagnostics`               | RTP over UDP                                                       |
 | Dialog and Timing tabs: who each side is, how long each step took      | done    | `test_diagnostics`, `test_tools` | In a call and in a trace                                           |

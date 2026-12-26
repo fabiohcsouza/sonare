@@ -70,5 +70,16 @@
   "the user part is a phone number when it says phone": "com phone, o usuário é um número de telefone",
   "where this local number is valid": "onde este número local vale",
   "which connection of the device this is": "qual das conexões do aparelho é esta",
-  "{offer} was answered with {answer}": "{offer} foi respondido com {answer}"
+  "{offer} was answered with {answer}": "{offer} foi respondido com {answer}",
+  "{n} bytes": "{n} bytes",
+  "{n} IP fragments": "{n} fragmentos IP",
+  "Use TCP, or offer fewer codecs to make it smaller.": "Use TCP, ou ofereça menos codecs para diminuí-la.",
+  "Part of this message is missing: an IP fragment is not in the capture": "Falta parte desta mensagem: um fragmento IP não está na captura",
+  "A firewall or router often drops fragments.": "Firewalls e roteadores muitas vezes descartam fragmentos.",
+  "{size} bytes over UDP, in {n} IP fragments": "{size} bytes em UDP, em {n} fragmentos IP",
+  "If one is lost, the whole message is lost.": "Se um se perde, a mensagem inteira se perde.",
+  "{size} bytes over UDP: more than one packet of {mtu} holds": "{size} bytes em UDP: não cabe em um pacote de {mtu}",
+  "It goes in IP fragments, which some firewalls drop.": "Ela vai em fragmentos IP, que alguns firewalls descartam.",
+  "{size} bytes over UDP: it may be fragmented on the way": "{size} bytes em UDP: pode ser fragmentada no caminho",
+  "Above {safe} bytes, RFC 3261 asks for TCP.": "Acima de {safe} bytes, a RFC 3261 pede TCP."
 }

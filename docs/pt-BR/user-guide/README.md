@@ -204,6 +204,13 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
 - **Verificar** (sob uma mensagem no Trace e na ladder de uma chamada): o que há de errado nela e o que fazer. Olha os
   cabeçalhos, o `Content-Length`, endereços privados, o motivo de uma recusa e a resposta SDP contra a oferta. Clique
   num problema para ver a linha. A ladder marca com **!** as mensagens que têm algum.
+- **Tamanho** (na linha acima de uma mensagem): os bytes dela na rede e em quantos fragmentos IP ela veio. Um `~` indica que
+  a conta foi feita pelo texto. Em UDP, o Verificar avisa acima de 1300 bytes, quando a RFC 3261 pede TCP, e quando a
+  mensagem não cabe em um pacote de 1500. Se falta um fragmento depois do primeiro no `.pcap`, a mensagem aparece até a falha e o Verificar diz.
+- **SIP-I** (no Trace): num `.pcap` com ISUP dentro do SIP, a ladder nomeia os dois, como em "INVITE (SDP, IAM)". A
+  mensagem mostra os números, a categoria, a cobrança e a causa do IAM, ACM, ANM, REL e outros, pela ITU-T Q.763; de um
+  ISUP ANSI, só o nome. O Verificar compara os números do IAM com a URI e o `P-Asserted-Identity`, e a causa do REL com o
+  código SIP e o `Reason`. O ISUP é binário: o texto colado só o tem quando ele está em hexadecimal.
 - **Comparar** (um botão de uma chamada encerrada no Histórico): escolha outra chamada e veja uma tabela do
   que difere (a resposta, as mensagens, tempos, codecs, endereço de mídia e cabeçalhos) e depois as duas ladders lado a
   lado, cada uma com a mensagem escolhida embaixo. As abas mostram SDP, Diálogo, Tempos, RTP ou Log

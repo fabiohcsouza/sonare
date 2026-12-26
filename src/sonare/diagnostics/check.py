@@ -7,10 +7,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from sonare.diagnostics import negotiation
+from sonare.diagnostics import negotiation, sipi, size
 from sonare.diagnostics.findings import AUTH_CODES, FAILED, Finding, is_address, is_private
 from sonare.i18n import t
 from sonare.tools import codes
+from sonare.tools.body import packed
 from sonare.tools.sdp import NOT_CODECS, Media, Sdp, located, parse_sdp
 from sonare.tools.sip import COMPACT, SipMessage, parse_message, parse_uri
 
@@ -113,7 +114,9 @@ def _message(seen: SipMsg, codecs: tuple[str, ...]) -> Iterator[Finding]:
         yield Finding('warning', error)
     yield from _headers(read)
     yield from _length(read)
+    yield from size.check(seen)
     yield from _nat(read)
+    yield from sipi.check(msg, text, read.line)
     if msg.sdp is not None:
         outside = not is_private(seen.peer) if is_address(seen.peer) else None
         yield from _sdp(msg.sdp, read.lines, outside, codecs)
@@ -191,8 +194,11 @@ def _length(read: Read) -> Iterator[Finding]:
     if not said.isdecimal():
         yield Finding('warning', t('Content-Length is not a number'), line=line)
         return
-    body = read.msg.body.rstrip('\n')
-    sizes = {len(x.encode()) for x in (body, body.replace('\n', '\r\n'))}  # pasted text loses CR
+    text = '\n'.join(read.lines).rstrip('\n')
+    sizes = {  # pasted text loses CR, and ISUP is kept in hexadecimal
+        len(packed(x).partition(blank)[2])
+        for x, blank in ((text, b'\n\n'), (text.replace('\n', '\r\n'), b'\r\n\r\n'))
+    }
     if not any(size <= int(said) <= size + SPARE_BYTES for size in sizes):
         yield Finding(
             'warning',

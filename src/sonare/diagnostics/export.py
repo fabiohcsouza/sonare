@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 from simple_phone import redact
 
 from sonare.diagnostics import timing
+from sonare.tools import isup
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -54,6 +55,12 @@ def retransmissions(messages: Sequence[SipMsg]) -> set[int]:
     return repeated
 
 
+def carried(m: SipMsg) -> str:
+    """ " (SDP, IAM)": what the body of a message has."""
+    names = [*(['SDP'] if m.has_sdp else []), *(x.name for x in isup.of(m.raw))]
+    return f' ({", ".join(names)})' if names else ''
+
+
 def ladder_text(messages: Sequence[SipMsg]) -> str:
     """The ladder as text: one line per message, the arrow pointing at the receiver."""
     if not messages:
@@ -62,7 +69,7 @@ def ladder_text(messages: Sequence[SipMsg]) -> str:
     lines = ['tempo      Sonare            outro lado']
     for index, m in enumerate(messages):
         arrow = '──────────────▶' if m.outgoing else '◀──────────────'
-        extra = ' (SDP)' if m.has_sdp else ''
+        extra = carried(m)
         extra += ' (retransmission)' if index in repeated else ''
         lines.append(f'+{m.at - start:8.3f}  {arrow}  {m.peer}  {m.label}{extra}')
     return '\n'.join(lines) + '\n'

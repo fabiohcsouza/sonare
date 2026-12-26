@@ -179,7 +179,7 @@ def log_tab(messages: Sequence[SipMsg], record: CallRecord | None = None, prefix
     lines = [
         f'{export.stamp(m.at) + " " if timed(m.at) else ""}{"→" if m.outgoing else "←"} '
         f'{m.peer:<21} {m.label}'
-        f'{" (SDP)" if m.has_sdp else ""}{" (retransmission)" if i in repeated else ""}'
+        f'{export.carried(m)}{" (retransmission)" if i in repeated else ""}'
         for i, m in enumerate(messages)
     ]
     yield Log(

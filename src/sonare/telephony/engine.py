@@ -75,7 +75,6 @@ _NATIVE_PREFIX = re.compile(r'^[\d:.]+\s+\S+\s+\.*')  # time, source file, depth
 # only the address text shown on the account; the real bind is Settings > Network
 ANY_INTERFACE = '0.0.0.0'  # noqa: S104  # nosec B104
 
-
 _NEEDS_CALL = (
     Call.Ended, Call.MediaChanged, Call.Stats, Call.Text, Call.TransferStatus,
     Call.Dtmf, Call.DtmfEnded, Call.DtmfSent,
@@ -461,9 +460,7 @@ class SipEngine:
         except WaitTimeout:
             self.events.put(AccountFailed(account_id, t('No response from the server')))
         except PhoneError as exc:  # it did not even go out: the account shows why, like a refusal
-            unknown = 'PJ_ERESOLVE' in str(exc)
-            why = t('Server name not found in DNS') if unknown else str(exc)
-            self.events.put(AccountFailed(account_id, why))
+            self.events.put(AccountFailed(account_id, convert.not_sent(exc)))
 
     async def _unregister(self, account_id: str) -> None:
         await self._phone(account_id).unregister()
@@ -613,6 +610,9 @@ class SipEngine:
                 response = await phone.message(uri, body)
         except WaitTimeout:
             self.events.put(RequestResult(key, method, uri, None, t('No response'), None))
+            return
+        except PhoneError as exc:  # it did not even go out: whoever asked shows why
+            self.events.put(RequestResult(key, method, uri, None, convert.not_sent(exc), None))
             return
         elapsed = (time.monotonic() - started) * 1000
         self.events.put(RequestResult(key, method, uri, response.code, response.reason, elapsed))

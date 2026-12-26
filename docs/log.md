@@ -1,5 +1,38 @@
 # Work log
 
+## 2026-12-26 · 0.0.40: ISUP inside SIP (SIP-I)
+
+- Did: `tools/body.py` splits a multipart body, and `tools/isup.py` reads ISUP by ITU-T Q.763. The 1992 and 1997 versions
+  have the same layout, so one reader serves both; ANSI is only named.
+- Did: a capture keeps the ISUP in hexadecimal inside the text of the message. Everything that reads a message reads it,
+  and the exported `.pcap` has the bytes again.
+- Did: `diagnostics/sipi.py` compares the cause of the REL with the SIP code and the `Reason`, and the numbers of the IAM with
+  the URI and the caller. Q.1912.5 and RFC 3398 give different codes to some causes (21 is 480 or 403), so both are accepted.
+- Did: the interconnection contract a Brazilian operator publishes for 2026 asks for Q.1912.5 profile C and takes the caller from
+  the IAM. It names no ISUP version, so the version is read from the message and never assumed.
+- Did: `diagnostics/size.py` shows the bytes of a message and checks them against 1300 (RFC 3261, 18.1.1) and an MTU of 1500.
+  The size comes from the UDP header, or from a live message before its credentials are taken out.
+- Did: `diagnostics/ip.py` joins IPv4 and IPv6 fragments. A message that lost a fragment after the first is kept and marked: that loss is
+  what someone opens the capture to find.
+- Bug: a message with SDP and ISUP broke Compare and the SDP tab → the whole body went to the SDP parser → they take the
+  SDP part → `test_the_sdp_is_read_beside_the_isup`.
+- Bug: a pasted multipart was cut at a boundary that starts with dashes → `---` ended the message → the boundary of the
+  message is known → `test_a_boundary_made_of_dashes_does_not_end_the_message`.
+- Bug: the notice "The SIP engine refused the command" still opened for the keep-alive OPTIONS of an account whose server name
+  does not exist → only the registration caught that `PhoneError` → OPTIONS and MESSAGE answer with the reason →
+  `test_a_server_name_that_does_not_exist_is_a_state_of_the_account`.
+- Bug: a live message with a byte outside UTF-8 stopped the count of its size → simple-phone escapes such bytes, and the text
+  was encoded as plain UTF-8 → the bytes are put back first → `test_a_live_message_with_bytes_that_are_not_utf8_is_read`.
+- Bug: the redirecting and original called numbers said "not verified" → they have no screening indicator in Q.763 →
+  `test_a_number_that_diverted_the_call_says_nothing_of_its_screening`.
+- Bug: a trace with `SIP/2.0 404: Not Found` did not open → the code was read up to the space → it is the three digits →
+  `test_a_status_code_followed_by_a_colon_is_read`.
+- Checked: the IAM, ACM and REL of the tests give the same fields in tshark 5.0.1, and so do the
+  size and number of fragments; 30,000 changed messages read without an
+  error and came back with the same bytes. 807 tests without SIP and
+  29 with it, 1 skipped; lint, types and security clean.
+- Left: an account that sends and receives SIP-I, which needs the body in bytes from simple-phone.
+
 ## 2026-12-26 · 0.0.40: Dialog, Timing and RTP, Compare for traces, a phone button that moves
 
 - Did: `diagnostics/details.py` draws SDP, Dialog, Timing and Log for a call and for a trace, so both have the same tabs.

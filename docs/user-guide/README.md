@@ -197,6 +197,13 @@ says so ("use Python 3.14").
 - **Check** (under a message in Trace and in the ladder of a call): what is wrong with it and what to do. It looks at the
   headers, `Content-Length`, private addresses, the reason of a refusal, and the SDP answer against its offer. Click a
   problem to see its line. The ladder marks with **!** the messages that have one.
+- **Size** (in the line above a message): its bytes on the network, and how many IP fragments it came in. A `~` means it was
+  counted from the text. Over UDP, Check warns above 1300 bytes, where RFC 3261 asks for TCP, and when the message does not fit
+  in one packet of 1500. If a fragment after the first is missing from the `.pcap`, the message shows up to the gap and Check says so.
+- **SIP-I** (in Trace): in a `.pcap` with ISUP inside the SIP, the ladder names both, as in "INVITE (SDP, IAM)". The
+  message shows the numbers, category, charge and cause of the IAM, ACM, ANM, REL and others, by ITU-T Q.763; of an ANSI
+  ISUP, only the name. Check compares the numbers of the IAM with the URI and the `P-Asserted-Identity`, and the cause of the
+  REL with the SIP code and the `Reason`. ISUP is binary: pasted text has it only when it is in hexadecimal.
 - **Compare** (a button of an ended call in History): choose another call and see a table of what differs (the
   answer, the messages, timings, codecs, media address and headers), then both ladders side by side, each with its
   chosen message below. The tabs show the SDP, Dialog, Timing, RTP or Log of both. In Trace, **Compare** does the same with two traces, pasted or from a `.pcap`.

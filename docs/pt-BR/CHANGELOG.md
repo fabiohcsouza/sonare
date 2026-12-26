@@ -18,6 +18,10 @@
   última aba.
 - Ferramentas > Trace também tem as abas SDP e Log, e **RTP**, com a perda, o jitter e o maior intervalo do áudio de um
   `.pcap`.
+- Ferramentas > Trace lê SIP-I: o ISUP dentro do SIP de um `.pcap`, com os números, a categoria, a cobrança e a causa. A
+  ladder mostra "INVITE (SDP, IAM)", e o Verificar compara o ISUP com o SIP.
+- Cada mensagem mostra o tamanho em bytes, e o Verificar avisa quando ela não cabe em um pacote UDP. O Trace junta os
+  fragmentos IP de um `.pcap` e diz quando falta um.
 - **Comparar** agora é um botão da chamada encerrada, e Ferramentas > Trace compara dois traces. A tabela do que
   difere vem primeiro, depois as duas ladders, cada uma com a mensagem escolhida embaixo, e
   abas para SDP, Diálogo, Tempos, RTP e Log dos dois lados.

@@ -26,12 +26,14 @@ from ardor import (
 from simple_phone import redact
 
 from sonare.desk.panes import panes
-from sonare.diagnostics import check, export, highlight
+from sonare.diagnostics import check, export, highlight, size
 from sonare.diagnostics.state import DiagState
 from sonare.diagnostics.trace import timed
 from sonare.fmt import measured
 from sonare.i18n import t
 from sonare.paths import ASSETS
+from sonare.tools import isup
+from sonare.tools.body import parts
 from sonare.tools.inspectors import check_message
 
 if TYPE_CHECKING:
@@ -82,7 +84,7 @@ def trace_lines(
 ) -> list[Line]:
     """The call trace in time order: SIP, the RTP (start and end) and the DTMFs, whatever exists."""
     lines = [
-        Line(m.at, m.label + (' (SDP)' if m.has_sdp else ''), m.outgoing, 'sip', tone_of(m), i)
+        Line(m.at, m.label + export.carried(m), m.outgoing, 'sip', tone_of(m), i)
         for i, m in enumerate(messages)
     ]
     flowing = (
@@ -180,31 +182,44 @@ def message_title(m: SipMsg) -> str:
 
 
 def table_rows(raw: str, tone: str, marked: int = -1):
-    """The message as a table: the first line, the headers and, if there is a body, the SDP.
+    """The message as a table: the first line, the headers and each part of the body.
     `marked`: the line to point out."""
-    first, *rest = raw.split('\n')
-    title = [
+    lines = raw.split('\n')
+    first = lines[0]
+    start = [
         t'<span class={c}>{text}</span>' for c, text in highlight.spans(first, tone, body=False)
     ]
-    blocks, body = [], False
-    for n, line in enumerate(rest, 1):
-        if not line and not body:
-            body = True
-            if any('=' in x for x in rest[n:]):
-                blocks.append(t'<div class="kv-title">SDP</div>')
-            continue
-        name, _, value = (x.strip() for x in line.partition('=' if body else ':'))
-        if not name or (body and not value):
-            continue
+    blocks = []
+
+    def add(n: int, name: str, value: str, kind: str = '') -> None:
         row = ['kv', n == marked and 'is-marked']
-        kind = 'kv-id' if not body and name.lower() == 'call-id' else ''
         blocks.append(
             t'<div class={row} data-key={f"sip-line-{n}"}>'
             t'<span>{name}</span><b class={kind}>{value}</b></div>'
         )
+
+    end = next((n for n, line in enumerate(lines) if n and not line), len(lines))
+    for n, line in enumerate(lines[1:end], 1):
+        name, _, value = (x.strip() for x in line.partition(':'))
+        if name:
+            add(n, name, value, 'kv-id' if name.lower() == 'call-id' else '')
+    carried = {x.line: x for x in isup.of(raw)}
+    for part in parts(raw):
+        if found := carried.get(part.line):
+            title = f'ISUP {found.name}' if found.isup else 'ISUP'
+            blocks.append(t'<div class="kv-title">{title}</div>')
+            add(part.line, t('Type'), found.type)
+            for name, value in found.isup.rows if found.isup else ():
+                blocks.append(t'<div class="kv"><span>{name}</span><b>{value}</b></div>')
+        elif '=' in part.text:
+            blocks.append(t'<div class="kv-title">SDP</div>')
+            for n, line in enumerate(part.text.split('\n'), part.line):
+                name, _, value = (x.strip() for x in line.partition('='))
+                if name and value:
+                    add(n, name, value)
     head = ['kv-first', marked == 0 and 'is-marked']
     return Html(
-        t'<div class="kvs"><p class={head} data-key="sip-line-0">{title}</p>{blocks}</div>',
+        t'<div class="kvs"><p class={head} data-key="sip-line-0">{start}</p>{blocks}</div>',
         key='sip-table',
     )
 
@@ -256,7 +271,7 @@ def message_detail(s: Sonare, m: SipMsg, chosen: int, prefix: str = ''):
             way = t('Sent') if m.outgoing else t('Received')
             when = export.stamp(m.at) if timed(m.at) else ''
             yield Text(
-                ' · '.join(x for x in (way, when, m.peer, m.transport) if x),
+                ' · '.join(x for x in (way, when, m.peer, m.transport, size.text(m)) if x),
                 size='xs',
                 muted=True,
                 mono=True,

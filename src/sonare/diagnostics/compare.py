@@ -12,7 +12,7 @@ from sonare.diagnostics.findings import AUTH_CODES
 from sonare.diagnostics.timing import pdd
 from sonare.fmt import secs
 from sonare.i18n import t
-from sonare.tools.sdp import parse_sdp
+from sonare.tools.sip import parse_message
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -78,7 +78,9 @@ def _sdp(messages: Sequence[SipMsg], *, outgoing: bool) -> tuple[str, str, str]:
     found = next((m for m in messages if m.has_sdp and m.outgoing == outgoing), None)
     if found is None:
         return '', '', ''
-    sdp = parse_sdp(found.raw.replace('\r\n', '\n').partition('\n\n')[2])
+    sdp = parse_message(found.raw).sdp
+    if sdp is None:
+        return '', '', ''
     audio = next((m for m in sdp.media if m.kind == 'audio'), None)
     if audio is None:
         return '', sdp.connection or '', sdp.direction or ''

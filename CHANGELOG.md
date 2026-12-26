@@ -17,6 +17,10 @@
   it accepts. **Timing** shows how long each step took and which request got no answer. Log is the last tab.
 - Tools > Trace also has the SDP and Log tabs, and **RTP**, with the loss, jitter and longest gap of the audio in a
   `.pcap`.
+- Tools > Trace reads SIP-I: the ISUP inside the SIP of a `.pcap`, with its numbers, category, charge and cause. The ladder
+  shows "INVITE (SDP, IAM)", and Check compares the ISUP with the SIP.
+- Each message shows its size in bytes, and Check warns when it is too big for one UDP packet. Trace joins the IP fragments
+  of a `.pcap` and says when one is missing.
 - **Compare** is now a button of the ended call, and Tools > Trace compares two traces. The table of what
   differs comes first, then both ladders, each with its chosen message below, and
   tabs for the SDP, Dialog, Timing, RTP and Log of both sides.
