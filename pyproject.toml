@@ -1,6 +1,6 @@
 [project]
 name = "sonare"
-version = "0.0.38"
+version = "0.0.39"
 description = "Desktop SIP softphone with call diagnostics"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -15,7 +15,7 @@ dependencies = [
     "cryptography>=46",
     "desktop-notifier>=6.3.0 ; sys_platform != 'linux'",
     "keyring>=25",
-    "pyardor>=0.0.58,<0.0.59",
+    "pyardor>=0.0.60,<0.0.61",
     "pynput>=1.8.2",
     "pystray>=0.19.5 ; sys_platform == 'darwin'",
     "simple-phone>=0.1.38",
@@ -108,6 +108,15 @@ description = "Desktop SIP softphone with call diagnostics"
 long_description = "Open-source SIP softphone for calls, contacts, messages, call diagnostics and test scripts."
 sources = ["src/sonare"]
 icon = "packaging/sonare"
+
+[tool.briefcase.app.sonare.permission]
+microphone = "Sonare uses the microphone in your calls."
+
+[tool.briefcase.app.sonare.macOS]
+universal_build = false  # one app per chip: simple-phone has no universal2 wheel
+
+[tool.briefcase.app.sonare.macOS.entitlement]
+"com.apple.security.device.audio-input" = true  # the microphone, once the app is signed for real
 
 [tool.briefcase.app.sonare.windows]
 # pywebview needs proxy-tools, published only as source (pure Python); Briefcase asks for wheels only

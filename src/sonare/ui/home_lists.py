@@ -6,13 +6,14 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from ardor import Badge, Button, Card, CardAction, Element, Icon, Input, Item, Tabs, Text
+from ardor import Badge, Button, Card, CardAction, Element, Icon, Input, Tabs, Text
 
 from sonare.contacts.store import number_key, owner_of
 from sonare.desk.state import DeskState
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import clock, party
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.state import Sonare
 from sonare.ui.keepalive import keepalive_footer, keepalive_row
 from sonare.ui.manage import STATUS

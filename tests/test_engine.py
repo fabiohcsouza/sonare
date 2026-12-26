@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
-from simple_phone import AsyncPhone, Call
+from simple_phone import AsyncPhone, Call, PhoneError
 
 from sonare.telephony.engine import SipEngine
 from sonare.telephony.models import (
@@ -328,6 +328,29 @@ def incoming_at_bob(engine: SipEngine) -> str:
 
 def leg(engine: SipEngine, account_id: str) -> str:
     return next(r for r, c in engine._calls.items() if c.phone.account_id == account_id)
+
+
+def test_without_a_sound_card_the_accounts_still_open(monkeypatch: pytest.MonkeyPatch) -> None:
+    whole = SipEngine._anchor_phone
+
+    def no_card(self: SipEngine, port: int, card: bool):
+        if card:
+            raise PhoneError('Unable to find default audio device')
+        return whole(self, port, card)
+
+    monkeypatch.setattr(SipEngine, '_anchor_phone', no_card)
+    engine = SipEngine(sip_port=15125)
+    alice = Account(id='alice', label='Alice', server='127.0.0.1', user='alice', register=False)
+    engine.start([(alice, None)])
+    try:
+        failed = engine.events.get(timeout=15)
+        assert isinstance(failed, CommandFailed)
+        assert 'without sound' in failed.error
+        wait_for(engine, EngineStarted)
+        assert wait_for(engine, AccountOpened).account_id == 'alice'
+        assert not engine._audible
+    finally:
+        engine.stop()
 
 
 def test_dtmf_goes_out_by_the_method_of_the_account() -> None:

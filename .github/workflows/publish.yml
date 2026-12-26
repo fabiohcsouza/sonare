@@ -1,6 +1,6 @@
 name: publish
 
-# A tag vX.Y.Z builds the Windows installer, the Linux AppImage, the wheel and the sdist, opens a GitHub
+# A tag vX.Y.Z builds the Windows installer, the Linux AppImage, the macOS app, the wheel and the sdist, opens a GitHub
 # Release and publishes the same wheel and sdist to PyPI. Trusted Publishing (OIDC): no stored token.
 # PyPI publisher: owner oornnery, repository sonare, workflow publish.yml, environment pypi.
 # Run by hand (Actions > publish > Run workflow) it builds everything and keeps
@@ -45,6 +45,28 @@ jobs:
         run: uvx --python 3.14 briefcase package windows -p msi --no-input
       - name: Portable zip (runs without installing)
         run: uvx --python 3.14 briefcase package windows -p zip --no-input
+      - name: The app opens and stays open
+        shell: pwsh
+        run: |
+          uv run --locked python tests/shots.py --fill
+          Set-DisplayResolution -Width 1680 -Height 1050 -Force
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          $exe = (Get-ChildItem build/sonare/windows -Recurse -Filter Sonare.exe | Select-Object -First 1).FullName
+          New-NetFirewallRule -DisplayName Sonare -Program $exe -Action Allow | Out-Null  # no question over the window
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 25
+          if ($app.HasExited) { throw "Sonare closed with code $($app.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+          $picture.Save("$PWD/windows-window.png")
+          Stop-Process $app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check
+          path: windows-window.png
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -63,17 +85,91 @@ jobs:
       - name: X11 libraries that go into the AppImage
         run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libxcb-cursor0 libxcb-icccm4
-          libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-util1 libxkbcommon-x11-0
+          libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xkb1 libxkbcommon-x11-0
       - name: AppImage
         run: packaging/appimage.sh
+      - name: The app opens and stays open
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb xfwm4 adwaita-icon-theme imagemagick dbus-x11 x11-xserver-utils \
+            libegl1 libgl1 libopengl0 libnss3 libasound2t64 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxkbfile1
+          uv run --locked python tests/shots.py --fill
+          cat > open.sh <<'SH'
+          xsetroot -solid '#4a5568'; xfwm4 & sleep 2
+          dist/*.AppImage --appimage-extract-and-run > linux.log 2>&1 & pid=$!
+          sleep 25
+          cat linux.log
+          import -window root linux-window.png
+          kill "$pid"  # fails when the app closed on its own
+          SH
+          xvfb-run -s '-screen 0 1440x900x24' dbus-run-session bash open.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-check
+          path: |
+            linux-window.png
+            linux.log
       - uses: actions/upload-artifact@v4
         with:
           name: linux
           path: dist/*.AppImage
           if-no-files-found: error
 
+  macos:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { runner: macos-15, chip: apple-silicon }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      APP: build/sonare/macos/app/Sonare.app/Contents/MacOS/Sonare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Versions from the lock, as constraints for the installer
+        run: |
+          uv export --frozen --no-dev --no-emit-project --no-hashes -o constraints.txt
+          echo "PIP_CONSTRAINT=$PWD/constraints.txt" >> "$GITHUB_ENV"
+      # Briefcase takes only wheels here, and proxy-tools (from pywebview) is published as source
+      - name: Wheel of proxy-tools
+        run: |
+          uvx pip wheel --no-deps -w wheels "$(grep -o '^proxy-tools==[0-9.]*' constraints.txt)"
+          echo "PIP_FIND_LINKS=$PWD/wheels" >> "$GITHUB_ENV"
+      - name: Disk image
+        run: |
+          uvx --python 3.14 briefcase package macOS -p dmg --adhoc-sign --no-input
+          mv dist/*.dmg "dist/Sonare-$(uv version --short)-macos-${{ matrix.chip }}.dmg"
+      - name: The app opens and stays open
+        run: |
+          "$APP" --screenshot "$PWD/macos.png"
+          rm -f "$HOME/Library/Application Support/sonare/sonare.db"
+          uv run --locked python tests/shots.py --fill
+          "$APP" > macos.log 2>&1 & pid=$!
+          sleep 20
+          cat macos.log
+          kill -0 "$pid"
+          screencapture -x macos-window.png || true
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-${{ matrix.chip }}-check
+          path: |
+            macos*.png
+            macos.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.chip }}
+          path: dist/*.dmg
+          if-no-files-found: error
+      - name: The tests on macOS
+        if: always()  # a failure here must not hide what the app did
+        run: uv sync --locked && uv run task test
+
   release:
-    needs: [windows, linux]
+    needs: [windows, linux, macos]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -86,6 +182,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: '!*-check'  # the check pictures stay out of the release
           merge-multiple: true
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS

@@ -75,7 +75,7 @@ typed in the call" is on (Settings > Recording). Check it before sharing.
 
 ## Code signing policy
 
-- The Windows builds are not signed yet. They come from the `publish` workflow, built from the tag.
+- The Windows and macOS builds are not signed yet. They come from the `publish` workflow, built from the tag.
 - Committers, reviewers and approvers: [oornnery](https://github.com/oornnery).
 - Sonare sends no information to other systems unless the user asks for it. See [Network](#network).
 

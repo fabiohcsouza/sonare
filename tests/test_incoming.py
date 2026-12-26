@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from ardor.testing import iter_nodes
 
 from sonare.accounts.handlers import AccountView, imported_accounts
+from sonare.literal import Alert, Item
 from sonare.settings import prefs as prefs_mod
 from sonare.settings.state import SettingsState
 from sonare.telephony.audio import write_tone
@@ -27,8 +29,8 @@ def put(state, view: AccountView) -> None:
     state.accounts = (*state.accounts, view)
 
 
-def open_account(desk, **changes) -> Account:
-    account = Account('a1', 'Lab', '127.0.0.1', 'lab', kind='local', **changes)
+def open_account(desk, label: str = 'Lab', **changes) -> Account:
+    account = Account('a1', label, '127.0.0.1', 'lab', kind='local', **changes)
     desk.store.save_account(account)
     desk.emit(RUNNING)
     run(desk, put, AccountView(account, 'ready'))
@@ -125,6 +127,33 @@ def test_editor_picks_a_wav_for_the_ringtone(desk, tmp_path) -> None:
     desk.ui.click('f-save')
 
     assert desk.store.accounts()[0].ringtone == str(wav)
+
+
+def test_editor_shows_every_backslash_of_a_windows_ringtone(desk) -> None:
+    path = r'\\server\_rings\*new*.wav'
+    edit(desk, open_account(desk, ringtone=path))
+
+    node = next(n for n in iter_nodes(desk.ui.tree) if n.key == 'f-ringtone')
+
+    assert node.props['description_html'] == path
+
+
+def test_the_account_page_shows_the_label_as_it_was_typed(desk) -> None:
+    edit(desk, open_account(desk, '*97* [x](https://example.com)'))
+
+    header = next(n for n in iter_nodes(desk.ui.tree) if n.kind == 'page-header')
+
+    assert header.props['title_html'] == '*97* [x](https://example.com)'
+
+
+def test_items_and_alerts_show_paths_names_and_codes_as_they_came() -> None:
+    texts = (r'\\nas\_rec\*', '*97 or *98', '[Ana](https://example.com)', '`x`', 'Diego')
+
+    for text in texts:
+        for part in (Item(title=text, description=text), Alert(text, text)):
+            shown = [n.props for n in iter_nodes(part) if n.props.get('text')]
+            assert shown
+            assert all((p.get('text_html') or p['text']) == text for p in shown)
 
 
 def test_editor_refuses_a_ringtone_that_is_not_a_wav(desk, tmp_path) -> None:

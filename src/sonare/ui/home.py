@@ -204,7 +204,7 @@ def day_card(s: Sonare, action):
     mos = metrics.mean(r.mos for r in calls)
     with Card(title=t('Today'), icon='activity', key='today'):
         yield action('today')
-        with Grid(cols=6, gap=2):
+        with Grid(cols=6, gap=2, cls='today-stats'):
             yield Stat(t('Calls'), len(calls), size='sm')
             yield Stat(t('Answered'), answered, size='sm')
             yield Stat(

@@ -12,7 +12,6 @@ from ardor import (
     Fab,
     Grid,
     Input,
-    Item,
     Row,
     Select,
     SidePanel,
@@ -26,6 +25,7 @@ from sonare.desk.layout import DOCK_MAX, DOCK_MIN
 from sonare.desk.state import DeskState
 from sonare.fmt import party
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.state import DIRECT_LABEL, Sonare
 from sonare.telephony.models import DIRECT
 from sonare.ui.manage import STATUS

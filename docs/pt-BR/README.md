@@ -17,8 +17,13 @@ Softphone SIP para desktop com diagnóstico de chamadas, em Python. In English:
 ## Instalar
 
 Baixe da [última release](https://github.com/oornnery/sonare/releases/latest): o `.msi` ou o `.zip`
-portátil para Windows, o `.AppImage` para Linux. Não são assinados, então o Windows avisa antes de
-abrir ([política de assinatura](security.md#política-de-assinatura-de-código)).
+portátil para Windows, o `.dmg` para macOS com chip Apple (M1 ou mais novo), o `.AppImage` para
+Linux. Não são assinados, então o Windows e o macOS avisam na primeira vez:
+[como abrir](installation.md#primeira-vez).
+
+| Windows                                     | macOS                                   | Linux                                   |
+| ------------------------------------------- | --------------------------------------- | --------------------------------------- |
+| ![Sonare no Windows](../images/windows.png) | ![Sonare no macOS](../images/macos.png) | ![Sonare no Linux](../images/linux.png) |
 
 Ou pelo PyPI, com o [uv](https://docs.astral.sh/uv/):
 

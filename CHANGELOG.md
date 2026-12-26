@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.39
+
+- Without a sound card Sonare still starts: the accounts register and the calls go on without sound. Before, the SIP
+  engine stopped.
+- Linux: the AppImage also opens on small systems, without the `libxcb-shape` and `libxcb-xkb` libraries.
+- Home in a small window: the numbers of Today and the buttons of the alerts fit their cards.
+- macOS: an app to download, the `.dmg`, for Apple silicon (M1 or newer). It asks for the microphone, and the log
+  says so when macOS denies it. Not signed by Apple: [how to open it](docs/installation.md#first-run).
+- Linux: with the `gdbus` program missing, the log names the package that brings the buttons of the notifications.
+  Ardor 0.0.60.
+- Names, numbers and folders show as they are, also with `*`, `[` or `\` in them: `*97*` turned italic.
+
 ## 0.0.38
 
 - In a call, in-band and RFC 4733 digits sent close together all arrive. Some were lost before. simple-phone 0.1.38.

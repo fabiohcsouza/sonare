@@ -9,12 +9,13 @@ import time
 from datetime import date
 from typing import TYPE_CHECKING
 
-from ardor import Alert, Button, Chat, ChatInput, ChatMessage, Element, Row, Select, Spacer, Text
+from ardor import Button, Chat, ChatInput, ChatMessage, Element, Row, Select, Spacer, Text
 
 from sonare.contacts import bridge, store
 from sonare.contacts.messages import MessagesState, enabled_accounts
 from sonare.fmt import day_label
 from sonare.i18n import t
+from sonare.literal import Alert
 from sonare.state import DIRECT_LABEL
 from sonare.telephony.models import DIRECT
 

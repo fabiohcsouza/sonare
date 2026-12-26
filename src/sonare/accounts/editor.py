@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ardor import (
-    Alert,
     Badge,
     Button,
     Card,
@@ -30,6 +29,7 @@ from ardor import (
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
 from sonare.desk.panes import page_top
 from sonare.i18n import t
+from sonare.literal import Alert, literal
 from sonare.settings.variables import expand
 from sonare.settings.views import codec_picker
 from sonare.state import Sonare
@@ -357,7 +357,7 @@ def incoming(f: AccountForm):
             options,
             label=t('Ringtone'),
             on_change=Sonare.choose_ringtone,
-            description=f.ringtone
+            description=literal(f.ringtone)
             if custom
             else t("For incoming calls: the app's, none or your own WAV."),
             key='f-ringtone',

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.39
+
+- Sem placa de som o Sonare também inicia: as contas registram e as chamadas seguem sem som. Antes, o motor SIP
+  parava.
+- Linux: o AppImage também abre em sistemas pequenos, sem as bibliotecas `libxcb-shape` e `libxcb-xkb`.
+- Início em janela pequena: os números de Hoje e os botões dos alertas cabem nos cartões.
+- macOS: um app para baixar, o `.dmg`, para chip Apple (M1 ou mais novo). Ele pede o microfone, e o log avisa quando
+  o macOS nega. Sem assinatura da Apple: [como abrir](installation.md#primeira-vez).
+- Linux: sem o programa `gdbus`, o log diz qual pacote traz os botões das notificações. Ardor 0.0.60.
+- Nomes, números e pastas aparecem como são, também com `*`, `[` ou `\`: `*97*` virava itálico.
+
 ## 0.0.38
 
 - Numa chamada, dígitos in-band e RFC 4733 enviados em sequência rápida chegam todos. Antes alguns se perdiam.

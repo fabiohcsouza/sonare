@@ -1,5 +1,29 @@
 # Work log
 
+## 2026-12-26 · 0.0.39: the macOS app, and a picture of the window on each system
+
+- Did: the `publish` workflow builds a `.dmg` for Apple silicon, signed ad hoc. Sonare asks macOS for the microphone
+  (`microphone.py`): without the permission macOS gives silence and no error.
+- Did: `publish` opens the packaged app on Windows, macOS and Linux, with the made-up data of `tests/shots.py --fill`,
+  and keeps a picture of the window. A build that closes on its own fails. The pictures are in the README.
+- Bug: the pictures showed the engine stopped on Windows without a sound card → a missing device must not take SIP
+  down → `test_without_a_sound_card_the_accounts_still_open`.
+- Bug: the AppImage did not open on the bare Ubuntu of the runner, without `libxcb-shape` → every library of Qt's X11
+  plugin that small systems lack goes in the package → the step that opens the AppImage in `publish`.
+- Did: Home in a small window: Today goes to three columns, the button of an alert goes below its text.
+- Checked: 748 tests on Python 3.15 and 3.14, lint, types and security. The engine starts with no ALSA device.
+- Checked: the packaged app opens on the Windows, macOS and Linux runners, with the engine active.
+- Left: the Intel build waits for x86_64 wheels of simple-phone.
+
+## 2026-12-26 · 0.0.39: Ardor 0.0.60
+
+- Did: Ardor 0.0.59, then 0.0.60. The new week start of 0.0.59 does not reach Sonare, which has no DataView.
+- Did: `literal.py`, with an `Item` and an `Alert` that show their text as it came. Ardor reads Markdown in titles
+  and descriptions, and since 0.0.60 a backslash there is an escape: `\\nas\_rec` would lose one.
+  Bug: user text went into a Markdown field → text that is data goes through `literal` →
+  `test_items_and_alerts_show_paths_names_and_codes_as_they_came`.
+- Checked: 743 tests, lint, types and security.
+
 ## 2026-12-26 · 0.0.38: the call buttons dial the right number, Ardor 0.0.58
 
 - Did: Ardor 0.0.58. Since 0.0.57 it refuses a handler whose value parameter has a default.
@@ -12,6 +36,8 @@
   the value of the app, and the app gave it the language in use.
 - Did: badges in both READMEs, and the Python versions in the package metadata, which the Python badge reads.
 - Checked: the three tests fail on the old code. 740 tests, lint, types and security.
+- Checked: 0.0.38 published. The files match `SHA256SUMS`, GitHub and PyPI; the AppImage and `uvx sonare` open; the
+  `PKGBUILD` builds, and the winget manifests pass their schemas.
 
 ## 2026-12-24 · 0.0.38: simple-phone 0.1.38, Ardor 0.0.56
 

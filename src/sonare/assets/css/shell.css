@@ -29,6 +29,13 @@
 .list .ui-item-title, .list .ui-item-description {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* six numbers in a row, or three when the card is narrow */
+[data-key='today'] { container-type: inline-size; }
+@container (max-width: 36rem) { .today-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+/* a narrow card: the button of an alert goes below its text */
+.list [data-key^='alert-'] { flex-wrap: wrap; }
+.list [data-key^='alert-'] .ui-item-content { flex-basis: 9rem; }
+.list [data-key^='alert-'] .ui-item-title { display: block; max-width: 100%; }
 .pane { display: flex; flex-direction: column; min-width: 0; padding: 0; gap: 0; }
 .pane-head { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
 .pane-bar {
