@@ -45,6 +45,27 @@ jobs:
         run: uvx --python 3.14 briefcase package windows -p msi --no-input
       - name: Portable zip (runs without installing)
         run: uvx --python 3.14 briefcase package windows -p zip --no-input
+      - name: The app opens and stays open
+        shell: pwsh
+        run: |
+          uv run --locked python tests/shots.py --fill
+          Set-DisplayResolution -Width 1280 -Height 800 -Force
+          $exe = (Get-ChildItem build/sonare/windows -Recurse -Filter Sonare.exe | Select-Object -First 1).FullName
+          New-NetFirewallRule -DisplayName Sonare -Program $exe -Action Allow | Out-Null  # no question over the window
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 25
+          if ($app.HasExited) { throw "Sonare closed with code $($app.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+          $picture.Save("$PWD/windows-window.png")
+          Stop-Process $app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check
+          path: windows-window.png
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -66,6 +87,26 @@ jobs:
           libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-util1 libxkbcommon-x11-0
       - name: AppImage
         run: packaging/appimage.sh
+      - name: The app opens and stays open
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb xfwm4 adwaita-icon-theme imagemagick dbus-x11
+          uv run --locked python tests/shots.py --fill
+          cat > open.sh <<'SH'
+          xfwm4 & sleep 2
+          dist/*.AppImage --appimage-extract-and-run > linux.log 2>&1 & pid=$!
+          sleep 25
+          cat linux.log
+          import -window root linux-window.png
+          kill "$pid"  # fails when the app closed on its own
+          SH
+          xvfb-run -s '-screen 0 1280x800x24' dbus-run-session bash open.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-check
+          path: |
+            linux-window.png
+            linux.log
       - uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -101,6 +142,8 @@ jobs:
       - name: The app opens and stays open
         run: |
           "$APP" --screenshot "$PWD/macos.png"
+          rm -f "$HOME/Library/Application Support/sonare/sonare.db"
+          uv run --locked python tests/shots.py --fill
           "$APP" > macos.log 2>&1 & pid=$!
           sleep 20
           cat macos.log

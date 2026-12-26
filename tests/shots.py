@@ -2,19 +2,25 @@
 
 The engine is the fake one of the tests and the data is made up, so nothing touches the network
 or the user's folder. Linux with Qt.
+
+`--fill` takes no picture: it puts the made-up data in the default profile, for the `publish`
+workflow to photograph the packaged app on each system. It stops if Sonare already has data there.
 """
 
 import json
 import os
 import random
+import sys
 import tempfile
 import time
+from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
 
 # the language is read once, at the import
 os.environ['SONARE_LANG'] = 'en'
-os.environ['XDG_DATA_HOME'] = tempfile.mkdtemp()
+if '--fill' not in sys.argv:
+    os.environ['XDG_DATA_HOME'] = tempfile.mkdtemp()
 
 from ardor.testing import Tester, capture
 from ardor.tree import UNSET
@@ -24,6 +30,7 @@ from sonare.app import build
 from sonare.automation import store as scripts
 from sonare.automation.templates import build as template
 from sonare.diagnostics.state import DiagState
+from sonare.paths import root_dir
 from sonare.settings import variables
 from sonare.state import Sonare
 from sonare.storage import Store
@@ -213,9 +220,11 @@ def traced_call(store: Store) -> None:
     )
 
 
-def filled(mode: str, base: str, accent: str) -> Store:
-    store = Store()
-    for account in ACCOUNTS:
+def filled(
+    mode: str, base: str, accent: str, path: Path | str = ':memory:', register: bool = True
+) -> Store:
+    store = Store(path)
+    for account in ACCOUNTS if register else [replace(a, register=False) for a in ACCOUNTS]:
         store.save_account(account)
     calls(store)
     traced_call(store)
@@ -261,6 +270,17 @@ def shot(name: str, page: str, mode: str, base: str, accent: str) -> None:
     print(name)
 
 
+def fill() -> None:
+    database = root_dir() / 'sonare.db'
+    if database.exists():
+        raise SystemExit(f'{database} already exists')
+    # without registration: these servers do not exist, and the engine is the real one
+    filled('dark', 'neutral', 'default', database, register=False).close()
+
+
 if __name__ == '__main__':
-    for each in SHOTS:
-        shot(*each)
+    if '--fill' in sys.argv:
+        fill()
+    else:
+        for each in SHOTS:
+            shot(*each)
