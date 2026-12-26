@@ -2,7 +2,7 @@
 
 import pytest
 
-from sonare.desk.layout import DOCK_MAX, DOCK_MIN, DOCK_WIDTH, clamp_dock
+from sonare.desk.layout import DOCK_MAX, DOCK_MIN, DOCK_WIDTH, clamp_dock, fab_place
 from sonare.desk.state import DeskState
 from sonare.telephony.models import DIRECT, CallEnded, EngineStarted
 from test_history import RECORD
@@ -138,3 +138,17 @@ def test_dial_button_becomes_hangup_during_a_call_and_hangs_it_up(desk) -> None:
     assert 'Ligar' not in desk.ui.texts()
     desk.ui.click('dial')
     assert desk.engine.commands[-1] == ('hang up', 'c1', 'hangup')
+
+
+def test_the_phone_button_stays_where_it_was_dropped(desk) -> None:
+    desk.ui.send('fab', 'place', '[0.1, 0.4]')
+
+    assert desk.ui.find('fab').props['css'] == {'--fab-x': '0.1', '--fab-y': '0.4'}
+    desk.store.set('fab_place', '[0.5, 0.2]')
+    run(desk, DeskState.boot)  # the next start
+    assert desk.state.desk.fab == (0.5, 0.2)
+
+
+@pytest.mark.parametrize('raw', ['', 'x', '[1]', '[2, 0]', '["a", 0]', '{}', '[NaN, 0]'])
+def test_a_place_that_is_not_on_the_screen_is_ignored(raw: str) -> None:
+    assert fab_place(raw) is None

@@ -27,7 +27,7 @@ from sonare.automation.dialogs_view import inputs_sheet, rename_dialog
 from sonare.automation.flow import flow
 from sonare.automation.props_view import properties
 from sonare.automation.running import running
-from sonare.automation.runs_view import run_bar, summary_dialog
+from sonare.automation.runs.view import run_bar, summary_dialog
 from sonare.automation.state import ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, AutomationState
 from sonare.i18n import t
 from sonare.literal import Item

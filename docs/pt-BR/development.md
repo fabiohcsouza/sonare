@@ -19,7 +19,7 @@ Um pacote por área, com o seu estado e as suas telas:
 | `sonare/automation/` | `AutomationState`                | `automation`                    |
 | `sonare/logs/`       | `LogsState`                      | `logs`                          |
 | `sonare/tools/`      | `ToolsState`                     | `tools`                         |
-| `sonare/desk/`       | `DeskState`                      | `ui/home.py`, `ui/history.py`   |
+| `sonare/desk/`       | `DeskState`                      | `ui/home/`, `ui/history/`       |
 | `sonare/` (raiz)     | `state.Sonare`                   | `ui/views.py`, `ui/messages.py` |
 
 Núcleo compartilhado: `telephony/` (modelos, engine, plano de discagem), `storage.py`,

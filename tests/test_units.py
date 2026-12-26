@@ -6,7 +6,8 @@ import pytest
 
 from sonare import instance, paths
 from sonare.fmt import clock, measured, party, plain
-from sonare.settings import prefs, variables
+from sonare.settings import prefs
+from sonare.settings.variables import variables
 from sonare.storage import Store
 from sonare.telephony import convert, dialplan
 from sonare.telephony import engine as engine_module

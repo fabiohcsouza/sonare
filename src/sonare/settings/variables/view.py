@@ -27,8 +27,8 @@ from sonare.accounts.importing import variable_for
 from sonare.automation.check import dump
 from sonare.i18n import t
 from sonare.literal import Alert
-from sonare.settings import variables as vars_mod
 from sonare.settings.state import SettingsState
+from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
     from sonare.state import Sonare

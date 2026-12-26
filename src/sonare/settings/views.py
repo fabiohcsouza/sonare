@@ -34,7 +34,7 @@ from sonare.settings.integrations import hook_dialog, webhooks
 from sonare.settings.prefs import RECORD_FIELDS, record_name
 from sonare.settings.state import SettingsState
 from sonare.settings.updates_view import check_updates_row
-from sonare.settings.variables_view import env_dialog, variable_dialog, variables
+from sonare.settings.variables.view import env_dialog, variable_dialog, variables
 from sonare.settings.voice import voice
 from sonare.state import SYSTEM_DEVICE, Sonare
 from sonare.telephony.captures import MAX_CALLS
@@ -444,7 +444,7 @@ def nat(s: Sonare):
         yield TextArea(
             p.stun,
             label=t('STUN servers'),
-            placeholder='stun.exemplo.com:3478',
+            placeholder='stun.example.com:3478',
             rows=3,
             description=t('One per line, host:port.'),
             key='stun',

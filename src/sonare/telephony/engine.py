@@ -22,7 +22,7 @@ from simple_phone import AsyncPhone, Call, PhoneError, RegistrationFailed, WaitT
 from simple_phone import Event as SipEvent
 
 from sonare.i18n import t
-from sonare.settings.variables import expand
+from sonare.settings.variables.variables import expand
 from sonare.telephony import convert, dialplan
 from sonare.telephony.captures import Captures
 from sonare.telephony.models import (
@@ -460,6 +460,10 @@ class SipEngine:
             self.events.put(AccountFailed(account_id, f'{exc.code} {exc.reason}'))
         except WaitTimeout:
             self.events.put(AccountFailed(account_id, t('No response from the server')))
+        except PhoneError as exc:  # it did not even go out: the account shows why, like a refusal
+            unknown = 'PJ_ERESOLVE' in str(exc)
+            why = t('Server name not found in DNS') if unknown else str(exc)
+            self.events.put(AccountFailed(account_id, why))
 
     async def _unregister(self, account_id: str) -> None:
         await self._phone(account_id).unregister()

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from sonare.i18n import t
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
 
 DIRECTIONS = ('sendrecv', 'sendonly', 'recvonly', 'inactive')
 # static payloads (RFC 3551) that usually come without rtpmap
@@ -63,6 +63,7 @@ class Sdp:
     direction: str | None
     media: tuple[Media, ...]
     errors: tuple[str, ...]  # lines that could not be understood
+    crypto: bool = False  # a=fingerprint in the session applies to every media
 
 
 def parse_sdp(text: str) -> Sdp:
@@ -87,7 +88,8 @@ def parse_sdp(text: str) -> Sdp:
                 head = _session_line(head, kind, value)
         except ValueError as exc:
             errors.append(t('{line}: {error}', line=line[:60], error=exc))
-    return replace(head, media=tuple(media), errors=tuple(errors))
+    secured = tuple(replace(m, crypto=m.crypto or head.crypto) for m in media)
+    return replace(head, media=secured, errors=tuple(errors))
 
 
 def _session_line(head: Sdp, kind: str, value: str) -> Sdp:
@@ -102,6 +104,8 @@ def _session_line(head: Sdp, kind: str, value: str) -> Sdp:
         return replace(head, connection=_connection(value))
     if kind == 'a' and value in DIRECTIONS:
         return replace(head, direction=value)
+    if kind == 'a' and value.startswith('fingerprint:'):
+        return replace(head, crypto=True)
     return head
 
 
@@ -154,26 +158,31 @@ def _connection(value: str) -> str:
 
 def problems(sdp: Sdp, *, behind_nat: bool = False, codecs: Sequence[str] = ()) -> tuple[str, ...]:
     """What usually causes mute or one-way audio. `codecs`: the engine's ("PCMA/8000/1")."""
-    found = list(sdp.errors)
+    found = located(sdp, behind_nat=behind_nat, codecs=codecs)
+    return (*sdp.errors, *(text for text, _, _ in found))
+
+
+def located(
+    sdp: Sdp, *, behind_nat: bool = False, codecs: Sequence[str] = ()
+) -> Iterator[tuple[str, str, int]]:
+    """Each problem with the kind of line it is on ("m=", "c=") and the index of the media."""
     ours = {_codec(c) for c in codecs} - set(NOT_CODECS)
-    for m in sdp.media:
+    for n, m in enumerate(sdp.media):
         label = t('Media {kind}', kind=m.kind)
         if m.port == 0:
-            found.append(t('{label} with port 0: flow refused or disabled', label=label))
+            yield t('{label} with port 0: flow refused or disabled', label=label), 'm=', n
             continue
         if problem := _address_problem(m.connection or sdp.connection, behind_nat=behind_nat):
-            found.append(f'{label}{problem}')
+            yield f'{label}{problem}', 'c=', n
         offered = {_codec(f.name) for f in m.formats if f.name} - set(NOT_CODECS)
         if m.kind == 'audio' and ours and not offered & ours:
             names = ', '.join(sorted(offered)) or t('none recognized')
-            found.append(
-                t(
-                    '{label} has no codec in common with the engine (offered: {names})',
-                    label=label,
-                    names=names,
-                )
+            text = t(
+                '{label} has no codec in common with the engine (offered: {names})',
+                label=label,
+                names=names,
             )
-    return tuple(found)
+            yield text, 'm=', n
 
 
 def _codec(name: str) -> str:

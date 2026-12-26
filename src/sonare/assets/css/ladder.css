@@ -11,8 +11,12 @@
 .ladder-row { cursor: pointer; }
 .ladder-row:hover, .ladder-row.is-selected { background: var(--muted); }
 .ladder-row.is-repeat { opacity: 0.55; }
-/* History > Compare and SDP: the row that differs stands out by weight, and long values wrap */
-.diff-table td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.ladder-who > * { overflow: hidden; text-overflow: ellipsis; }
+/* Two sides: the row that differs stands out by weight, long values wrap, both sides as wide */
+.diff-table { table-layout: fixed; }
+.diff-table th:first-child { width: 24%; }
+.diff-table th:last-child { width: 2.5rem; }
+.diff-table.scr-table :is(th, td) { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 .diff-table tr.is-different td { font-weight: 600; background: var(--muted); }
 .ladder-time { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted-foreground); padding: 0 0.75rem; align-self: center; line-height: 1rem; }
 .ladder-lanes { position: relative; height: 2.5rem; }
@@ -47,3 +51,10 @@
   .ladder-time { padding: 0 0.5rem; }
   .ladder-label small { display: none; }
 }
+.ladder-mark {
+  display: inline-block; width: 1rem; margin-right: 0.375rem; border-radius: 9999px; text-align: center;
+  background: var(--warning); color: var(--background); font-style: normal; font-weight: 700;
+}
+
+.wide-table { overflow-x: auto; }
+.wide-table th.num { text-align: right; font-family: inherit; }

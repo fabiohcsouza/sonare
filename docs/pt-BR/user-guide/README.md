@@ -60,9 +60,9 @@ guarda conta, período e direção, e diz quantos estão ligados. O período tem
 no topo. O ícone de baixar salva as chamadas da lista em CSV.
 
 À direita, a chamada escolhida: cronômetro, codec, MOS, jitter, RTT, perda, PDD e "Encerrada por", os
-controles (Mudo, Espera, Teclado, Transferir, Tocar áudio, Desligar e o "…") e as abas Ladder SIP, Log, SDP,
-Relatório RTP, Notas e Texto. Durante a chamada, duas barras mostram o nível do microfone e do outro lado, e **Volume** muda os
-dois. Chamada encerrada tem "Ligar de novo" e, se houver, a gravação. O "…" dela exporta a ladder, as
+controles (Mudo, Espera, Teclado, Transferir, Tocar áudio, Desligar e o "…") e as abas Ladder SIP, SDP, Diálogo,
+Tempos, Relatório RTP, Notas, Texto e Log. Durante a chamada, duas barras mostram o nível do microfone e do outro lado, e **Volume** muda os
+dois. Chamada encerrada tem "Comparar", "Ligar de novo" e, se houver, a gravação. O "…" dela exporta a ladder, as
 mensagens SIP, um `.pcap` e o relatório, tudo sem credenciais. O `.pcap` abre no Wireshark e traz só as
 mensagens SIP que o Sonare viu, não o áudio. Para ter o áudio também, ligue "Guardar os pacotes de áudio de cada
 chamada" em Ajustes > Gravação antes da chamada. O "…" das 5 últimas chamadas encerradas passa a ter **Exportar como
@@ -187,22 +187,38 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
 
 - **Logs**: Tudo, Erros, SIP, RTP e DTMF; busca, filtro por conta, pausar, copiar e limpar. A linha
   escolhida mostra a mensagem SIP inteira e a causa provável do erro.
-- **Ferramentas**: escolha uma no menu à esquerda: OPTIONS, inspetores de URI, SDP e mensagem, códigos SIP, DNS, plano de discagem.
-- **Rede** (em Ferramentas): DNS e TCP; **Testar TLS** mostra o certificado ou por que foi recusado;
-  **Testar NAT** pergunta a um servidor STUN que você digita como ele vê esta máquina.
-- **Trace** (em Ferramentas): cole mensagens SIP do sngrep, do ngrep ou de um log do Asterisk, ou abra
-  um `.pcap` ou `.pcapng` (SIP sobre UDP ou TCP, não TLS), e veja a ladder e o que chama atenção. Nada sai
-  desta máquina.
-- **Comparar** (uma aba de uma chamada encerrada no Histórico): escolha outra chamada e veja as duas ladders
-  lado a lado, com uma tabela do que difere: a resposta, as mensagens, tempos, codecs, endereço de mídia e
-  cabeçalhos.
+- **Ferramentas**: escolha uma no menu à esquerda: OPTIONS, URI, trace, códigos SIP, rede, plano de discagem.
+- **OPTIONS** (em Ferramentas): clique num resultado para ver a mensagem enviada e a resposta.
+- **URI** (em Ferramentas): cole uma URI ou a linha inteira de um From, To, Contact ou Via. Ela mostra o nome, cada parte
+  e para que serve cada parâmetro, como `tag` e `branch`.
+- **Rede** (em Ferramentas): **Testar** roda tudo de uma vez. DNS e TCP; TLS, com o certificado ou por que foi recusado
+  (porta 5061 quando a porta é 5060); SIP ALG; e NAT, como um servidor STUN vê esta máquina, quando você digita um ou
+  tem um nos Ajustes.
+- **SIP ALG** (em Rede): manda um OPTIONS por UDP ao host e compara o que voltou. Use um servidor SIP fora da sua rede,
+  na porta 5060. Uma mudança prova que algo no caminho, em geral o roteador, reescreve o SIP. Sem mudança, ainda pode
+  haver um.
+- **Trace** (em Ferramentas): cole um trace do sngrep, do ngrep ou de um log do Asterisk, uma mensagem SIP ou um SDP, ou abra
+  um `.pcap` ou `.pcapng` (SIP sobre UDP ou TCP, não TLS), e veja a ladder e o que chama atenção. Ele tem as abas
+  de uma chamada: SDP, Diálogo, Tempos e Log. **RTP** mede o áudio do `.pcap`: pacotes, perda, jitter e o maior intervalo.
+  Nada sai desta máquina.
+- **Verificar** (sob uma mensagem no Trace e na ladder de uma chamada): o que há de errado nela e o que fazer. Olha os
+  cabeçalhos, o `Content-Length`, endereços privados, o motivo de uma recusa e a resposta SDP contra a oferta. Clique
+  num problema para ver a linha. A ladder marca com **!** as mensagens que têm algum.
+- **Comparar** (um botão de uma chamada encerrada no Histórico): escolha outra chamada e veja uma tabela do
+  que difere (a resposta, as mensagens, tempos, codecs, endereço de mídia e cabeçalhos) e depois as duas ladders lado a
+  lado, cada uma com a mensagem escolhida embaixo. As abas mostram SDP, Diálogo, Tempos, RTP ou Log
+  das duas. No Trace, **Comparar** faz o mesmo com dois traces, colados ou de um `.pcap`.
 - **Calculadoras** (um grupo de Ferramentas): banda por codec e uma tabela de todos os codecs, troncos para uma
   carga (Erlang B), MOS para um atraso, jitter e perda, timers de retransmissão SIP, a resposta digest de um
   401 ou 407 e sub-redes. Preencha uma e aperte **Calcular** ou Enter.
 - **Achados**: a aba Log de uma chamada lista o que chama atenção nela: retransmissões, endereço privado no
   SDP enviado a um destino público, SIP reescrito no caminho (o SIP ALG de um roteador), autenticação repetida,
   a recusa e demora para começar a chamar.
-- **SDP** (uma aba de uma chamada no Histórico): cada oferta ao lado da resposta, com destaque para o que mudou.
+- **SDP** (uma aba de uma chamada e de um trace): cada oferta ao lado da resposta, com destaque para o que mudou.
+- **Diálogo** (uma aba de uma chamada e de um trace): quem é cada lado. Endereço, URI, tag, programa, `Contact`, o que
+  ele aceita, a identidade que informa, quem desviou a chamada e os cabeçalhos `X-` do PBX.
+- **Tempos** (uma aba de uma chamada e de um trace): quanto a chamada levou para ter resposta, tocar, ser atendida e
+  receber o ACK. Abaixo, cada requisição com a primeira resposta, a final e quantas vezes foi reenviada.
 - **Exportar tudo em um .zip** (o "…" de uma chamada encerrada): resumo, ladder, mensagens SIP, `.pcap`,
   relatório e as linhas de log em torno da chamada. Credenciais, notas e etiquetas ficam de fora; números e
   endereços vão junto. O log só existe para chamadas desta sessão.

@@ -3,6 +3,30 @@
 ## 0.0.40
 
 - A aba ativa mostra o foco quando você anda pelo teclado. Ardor 0.0.61.
+- Ferramentas > Trace também recebe uma mensagem SIP ou um SDP, no lugar das ferramentas SDP e Mensagem. A escada e a
+  mensagem aparecem como numa chamada.
+- Uma caixa nova, Verificar, sob a mensagem no Trace e no Histórico, aponta o que há de errado nela e o que fazer:
+  cabeçalhos que faltam ou estão errados, endereços privados, o que quer dizer uma recusa e uma resposta SDP que não
+  combina com a oferta. Clique num problema para ver a linha; a escada marca as mensagens que têm algum.
+- Ferramentas > OPTIONS: clique num resultado para ver o que foi enviado e recebido.
+- Ferramentas > Rede: um só botão **Testar** roda todos os testes juntos. Um novo, SIP ALG, diz se algo no caminho
+  reescreve o SIP.
+- Ferramentas > URI também aceita um From, To, Contact ou Via inteiro, e mostra o nome, a tag, o branch e para que
+  serve cada parâmetro.
+- Uma chamada no Histórico e um trace em Ferramentas têm duas abas novas. **Diálogo** mostra quem é cada lado: endereço,
+  tag, programa, o que aceita. **Tempos** mostra quanto levou cada etapa e qual requisição ficou sem resposta. Log é a
+  última aba.
+- Ferramentas > Trace também tem as abas SDP e Log, e **RTP**, com a perda, o jitter e o maior intervalo do áudio de um
+  `.pcap`.
+- **Comparar** agora é um botão da chamada encerrada, e Ferramentas > Trace compara dois traces. A tabela do que
+  difere vem primeiro, depois as duas ladders, cada uma com a mensagem escolhida embaixo, e
+  abas para SDP, Diálogo, Tempos, RTP e Log dos dois lados.
+- Uma chamada recebida mostra o endereço desta máquina na escada e no `.pcap`, não mais o de quem ligou. Comparar mostra
+  a resposta final da chamada, não o 401 antes dela.
+- Não perturbe, Atender automático e Gravar no telefone mostram quando estão ligados.
+- Arraste o botão redondo do telefone para onde quiser. Ele fica lá, e o telefone abre ao lado dele.
+- Um nome de servidor que não existe aparece como falha da conta, não mais como um aviso a cada vez que o Sonare abre.
+- Copiar uma mensagem SIP funciona antes de escolher uma. Um OPTIONS sem corpo não mostra mais "(SDP)" na escada.
 
 ## 0.0.39
 

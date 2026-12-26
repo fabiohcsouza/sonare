@@ -23,9 +23,9 @@ from sonare.desk import layout
 from sonare.i18n import t
 from sonare.settings import bundle as bundle_mod
 from sonare.settings import prefs as prefs_mod
-from sonare.settings import variables as vars_mod
 from sonare.settings import webhooks as hooks_mod
 from sonare.settings.state import look_of
+from sonare.settings.variables import variables as vars_mod
 from sonare.storage import Store
 
 if TYPE_CHECKING:

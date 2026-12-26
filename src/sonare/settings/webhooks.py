@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 from sonare.i18n import t
-from sonare.settings.variables import expand
+from sonare.settings.variables.variables import expand
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping

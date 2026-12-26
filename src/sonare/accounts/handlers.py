@@ -18,7 +18,7 @@ from ardor import Field, confirm, navigate, open_file, save_file, toast
 from sonare.accounts.form import AccountForm, build, form_of, rule_form, rule_of
 from sonare.i18n import t
 from sonare.runtime import rt
-from sonare.settings import variables as vars_mod
+from sonare.settings.variables import variables as vars_mod
 from sonare.storage import account_from
 from sonare.telephony.audio import is_wav
 from sonare.telephony.models import (

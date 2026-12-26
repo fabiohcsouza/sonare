@@ -11,12 +11,14 @@ import struct
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from sonare.diagnostics.streams import Collector
 from sonare.diagnostics.trace import MAX_MESSAGES, START, Block, message
 from sonare.i18n import t
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from sonare.diagnostics.streams import Stream
     from sonare.telephony.models import SipMsg
 
 PCAP_MAGICS = {
@@ -36,6 +38,7 @@ IPV4_MIN, IPV6_HEAD, UDP_HEAD, TCP_MIN = 20, 40, 8, 20
 LENGTH = re.compile(rb'^(?:content-length|l)[ \t]*:[ \t]*(\d+)', re.I | re.M)
 MAX_PENDING = 65536  # bytes kept of a TCP stream that has not completed a message
 SEQ_HALF = 1 << 31
+MAX_FIRST_LINE = 4096  # bytes read to see if a packet is SIP
 
 Frame = tuple[float, int, bytes]  # when, link type, bytes on the wire
 
@@ -174,19 +177,25 @@ def _payloads(data: bytes) -> Iterator[tuple[float, str, str, str, bytes]]:
                 yield at, 'tcp', *ends, whole
 
 
-def parse_pcap(data: bytes) -> tuple[SipMsg, ...]:
-    """The SIP messages of a .pcap or .pcapng file. Raises `ValueError` when it is neither."""
+def parse_pcap(data: bytes) -> tuple[tuple[SipMsg, ...], tuple[Stream, ...]]:
+    """The SIP messages and the RTP streams of a .pcap or .pcapng file. Raises `ValueError` when it
+    is neither."""
     blocks: list[tuple[Block, str]] = []
+    media = Collector()
     for at, transport, source, target, payload in _payloads(data):
-        lines = payload.decode('utf-8', 'replace').replace('\r\n', '\n').split('\n')
-        if START.match(lines[0]):
+        first = payload[:MAX_FIRST_LINE].partition(b'\n')[0].decode('utf-8', 'replace')
+        if START.match(first.rstrip('\r')):
+            lines = payload.decode('utf-8', 'replace').replace('\r\n', '\n').split('\n')
             blocks.append((Block(source, target, at, None, lines), transport))
+        elif transport == 'udp':
+            media.add(at, source, target, payload)
         if len(blocks) >= MAX_MESSAGES:
             break
     left = blocks[0][0].source if blocks else ''
-    return tuple(
+    messages = tuple(
         message(
             b, b.at or 0.0, b.source == left, b.target if b.source == left else b.source, transport
         )
         for b, transport in blocks
     )
+    return messages, media.streams(messages)

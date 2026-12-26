@@ -59,7 +59,7 @@ end. Calls in progress stay at the top. The download icon saves the calls in the
 
 On the right, the chosen call: timer, codec, MOS, jitter, RTT, loss, PDD and "Ended by". During the call, two bars show
 how loud the microphone and the other side are, and **Volume** changes both. Controls: Mute, Hold, Keypad, Transfer,
-Play audio, Hang up and "…". Tabs: SIP Ladder, Log, SDP, RTP Report, Notes and Text. An ended call has "Call again" and its
+Play audio, Hang up and "…". Tabs: Ladder SIP, SDP, Dialog, Timing, RTP report, Notes, Text and Log. An ended call has "Compare", "Call again" and its
 recording, if there is one. Its "…" exports the ladder, the SIP messages, a `.pcap` and the report, all without
 credentials. The `.pcap` opens in Wireshark and holds only the SIP messages Sonare saw, not the audio.
 For a file with the audio too, turn on "Keep the audio packets of each call" in Settings > Recording before the call.
@@ -180,21 +180,37 @@ says so ("use Python 3.14").
 
 - **Logs**: All, Errors, SIP, RTP and DTMF. Search, account filter, pause, copy and clear. The chosen line shows the
   whole SIP message and the likely cause of the error.
-- **Tools**: pick one in the menu at the left: OPTIONS, URI, SDP and message inspectors, SIP codes, DNS, dial plan.
-- **Network** (in Tools): DNS and TCP; **Test TLS** shows the certificate or why it was refused;
-  **Test NAT** asks a STUN server you type how it sees this machine.
-- **Trace** (in Tools): paste SIP messages from sngrep, ngrep or an Asterisk log, or open a `.pcap`
-  or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder and what stands out. Nothing leaves this
-  machine.
-- **Compare** (a tab of an ended call in History): choose another call and see both ladders side by side,
-  with a table of what differs: the answer, the messages, timings, codecs, media address and headers.
+- **Tools**: pick one in the menu at the left: OPTIONS, URI, trace, SIP codes, network, dial plan.
+- **OPTIONS** (in Tools): click a result to see the message sent and the answer.
+- **URI** (in Tools): paste a URI or a whole From, To, Contact or Via line. It shows the name, each part and what each
+  parameter is for, such as `tag` and `branch`.
+- **Network** (in Tools): **Test** runs everything at once. DNS and TCP; TLS, with the certificate or why it was refused
+  (port 5061 when the port is 5060); SIP ALG; and NAT, how a STUN server sees this machine, when you type one or have
+  one in Settings.
+- **SIP ALG** (in Network): sends an OPTIONS over UDP to the host and compares what came back. Use a SIP server outside
+  your network, on port 5060. A change proves that something on the way, usually the router, rewrites SIP. No change
+  does not rule it out.
+- **Trace** (in Tools): paste a trace from sngrep, ngrep or an Asterisk log, one SIP message or an SDP, or open a `.pcap`
+  or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder, and what stands out. It has the tabs of a call: SDP,
+  Dialog, Timing and Log. **RTP** measures the audio of the `.pcap`: packets, loss, jitter and the longest gap. Nothing
+  leaves this machine.
+- **Check** (under a message in Trace and in the ladder of a call): what is wrong with it and what to do. It looks at the
+  headers, `Content-Length`, private addresses, the reason of a refusal, and the SDP answer against its offer. Click a
+  problem to see its line. The ladder marks with **!** the messages that have one.
+- **Compare** (a button of an ended call in History): choose another call and see a table of what differs (the
+  answer, the messages, timings, codecs, media address and headers), then both ladders side by side, each with its
+  chosen message below. The tabs show the SDP, Dialog, Timing, RTP or Log of both. In Trace, **Compare** does the same with two traces, pasted or from a `.pcap`.
 - **Calculators** (a group in Tools): bandwidth per codec and a table of all codecs, trunks for a load (Erlang B),
   MOS for a given delay, jitter and loss, SIP retransmission timers, the digest response of a 401 or 407, and
   subnets. Fill one and press **Calculate** or Enter.
 - **Findings**: the Log tab of a call lists what stands out in it: retransmissions, a private address in the
   SDP sent to a public peer, SIP rewritten on the way (the SIP ALG of a router), repeated authentication, the
   refusal and a slow start of ringing.
-- **SDP** (a tab of a call in History): each offer beside its answer, with what changed standing out.
+- **SDP** (a tab of a call and of a trace): each offer beside its answer, with what changed standing out.
+- **Dialog** (a tab of a call and of a trace): who each side is. Address, URI, tag, program, `Contact`, what it accepts,
+  the identity it states, who diverted the call and the `X-` headers of the PBX.
+- **Timing** (a tab of a call and of a trace): how long the call took to be answered, to ring, to be picked up and to
+  get its ACK. Below, each request with its first and final answers and how many times it went again.
 - **Export all in a .zip** (the "…" of an ended call): summary, ladder, SIP messages, `.pcap`, report and the
   log lines around the call. Credentials, notes and tags stay out; numbers and addresses stay in. The log is
   there only for calls of this session.

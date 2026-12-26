@@ -11,7 +11,7 @@ from sonare.i18n import t
 
 if TYPE_CHECKING:
     from sonare.state import Sonare
-    from sonare.ui.history_detail import Shown
+    from sonare.ui.history.detail import Shown
 
 
 def summary_text(s: Sonare, x: Shown) -> str:

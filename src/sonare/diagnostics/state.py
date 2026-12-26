@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ardor import Field, State, copy, navigate, save_file, toast
+from ardor import Field, State, copy, navigate, save_file, scroll_to, toast
 from simple_phone import redact
 
 from sonare.diagnostics import export, mask, package, pcap, sipp
@@ -31,8 +31,13 @@ class DiagState(State):
     other: str = ''  # the history id of the call compared with the open one
     other_record: CallRecord | None = None
     other_sip: tuple[SipMsg, ...] = ()
+    other_rtp: tuple[RtpSample, ...] = ()
+    comparing: bool = False  # the comparison takes the place of the tabs
+    compare_tab: str = 'ladder'  # the tab both sides show
     summary: str = ''  # the call's summary, kept while the package waits for a file name
     message: int = -1  # the message chosen on the ladder
+    other_message: int = -1  # the one chosen on the second ladder of a comparison
+    mark: str = ''  # "message:line" of the problem clicked in the check
     tab: str = 'ladder'
     note: Field = Field()  # notes and tags of the open history call
     note_tags: Field = Field()
@@ -53,15 +58,21 @@ class DiagState(State):
     # ------------------------------------------------------------ what to show
 
     def choose(self, selected: str) -> None:
-        self.selected, self.message = selected, -1
+        self.selected, self.message, self.mark = selected, -1, ''
         self.note, self.note_tags = Field(), Field()
-        self.other, self.other_record, self.other_sip = '', None, ()
+        self.other, self.other_record, self.other_sip, self.other_rtp = '', None, (), ()
+        self.other_message = -1
+        self.comparing = False
 
     def compare_with(self, call_id: str) -> None:
         store = rt().store
         record = next((r for r in store.calls(limit=100_000) if str(r.id) == call_id), None)
         self.other, self.other_record = (call_id, record) if record else ('', None)
-        self.other_sip = store.trace(record.id)[0] if record else ()
+        self.other_sip, self.other_rtp = store.trace(record.id) if record else ((), ())
+        self.other_message = -1
+
+    def toggle_compare(self) -> None:
+        self.comparing = not self.comparing
 
     def open_live(self, call_id: str) -> None:
         self.choose(call_id)
@@ -88,7 +99,14 @@ class DiagState(State):
         self.choose(CLOSED)
 
     def select_message(self, index: int) -> None:
-        self.message = index
+        self.message, self.mark = index, ''
+
+    def select_other_message(self, index: int) -> None:
+        self.other_message = index
+
+    def mark_line(self, value: str) -> None:
+        self.mark = value
+        scroll_to(f'sip-line-{value.partition(":")[2]}')
 
     def copy_text(self, text: str) -> None:
         copy(text)
@@ -100,11 +118,9 @@ class DiagState(State):
             return self.sip
         return tuple(rt().journal.sip.get(self.selected, ()))
 
-    def copy_message(self) -> None:
-        messages = self.messages()
-        if 0 <= self.message < len(messages):
-            copy(redact(messages[self.message].raw))
-            toast(t('Message copied, without credentials'))
+    def copy_message(self, raw: str) -> None:
+        copy(redact(raw))
+        toast(t('Message copied, without credentials'))
 
     # ------------------------------------------------------------ export
 

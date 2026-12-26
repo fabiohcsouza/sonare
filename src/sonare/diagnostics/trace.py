@@ -18,6 +18,7 @@ ASTERISK = re.compile(  # chan_sip and chan_pjsip markers
 )
 HEADER = re.compile(r'^(call-id|i|cseq|via|v)\s*:\s*(.*)$', re.I | re.M)
 STEP_S = 0.001  # between messages that carry no time
+DAY_S = 86400  # below it `at` only orders the messages: the text had no time
 MAX_MESSAGES = 2000
 
 
@@ -71,6 +72,10 @@ def _headers(raw: str) -> dict[str, str]:
         key = {'i': 'call-id', 'v': 'via'}.get(name.lower(), name.lower())
         found.setdefault(key, value.strip())
     return found
+
+
+def timed(at: float) -> bool:
+    return at >= DAY_S
 
 
 def message(block: Block, at: float, outgoing: bool, peer: str, transport: str = 'udp') -> SipMsg:

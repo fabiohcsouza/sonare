@@ -11,7 +11,7 @@ from sonare.fmt import measured
 from sonare.i18n import t
 
 if TYPE_CHECKING:
-    from sonare.ui.history_detail import Shown
+    from sonare.ui.history.detail import Shown
 
 
 def metrics_row(x: Shown):

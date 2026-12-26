@@ -31,7 +31,7 @@ from sonare.automation import store as scripts
 from sonare.automation.templates import build as template
 from sonare.diagnostics.state import DiagState
 from sonare.paths import root_dir
-from sonare.settings import variables
+from sonare.settings.variables import variables
 from sonare.state import Sonare
 from sonare.storage import Store
 from sonare.telephony.models import (
@@ -77,77 +77,98 @@ SHOTS = (
 
 
 # a call refused by the trunk, as sngrep shows it
-TRACE = """\
-2026/12/22 10:00:00.100 192.0.2.10:5070 -> 198.51.100.20:5060
-INVITE sip:+15550100@pbx.example.com SIP/2.0
-CSeq: 1 INVITE
-
-2026/12/22 10:00:00.142 198.51.100.20:5060 -> 192.0.2.10:5070
-SIP/2.0 401 Unauthorized
-CSeq: 1 INVITE
-
-2026/12/22 10:00:00.150 192.0.2.10:5070 -> 198.51.100.20:5060
-ACK sip:+15550100@pbx.example.com SIP/2.0
-CSeq: 1 ACK
-
-2026/12/22 10:00:00.162 192.0.2.10:5070 -> 198.51.100.20:5060
-INVITE sip:+15550100@pbx.example.com SIP/2.0
-CSeq: 2 INVITE
-
-2026/12/22 10:00:00.205 198.51.100.20:5060 -> 192.0.2.10:5070
-SIP/2.0 100 Trying
-CSeq: 2 INVITE
-
-2026/12/22 10:00:01.480 198.51.100.20:5060 -> 192.0.2.10:5070
-SIP/2.0 503 Service Unavailable
-CSeq: 2 INVITE
-
-2026/12/22 10:00:01.488 192.0.2.10:5070 -> 198.51.100.20:5060
-ACK sip:+15550100@pbx.example.com SIP/2.0
-CSeq: 2 ACK
-"""
+HERE, THERE = '192.0.2.10:5070', '198.51.100.20:5060'
+STEPS = (  # (time, sent, first line, CSeq, branch)
+    ('00.100', True, 'INVITE', '1 INVITE', 1),
+    ('00.142', False, '401 Unauthorized', '1 INVITE', 1),
+    ('00.150', True, 'ACK', '1 ACK', 1),
+    ('00.162', True, 'INVITE', '2 INVITE', 2),
+    ('00.205', False, '100 Trying', '2 INVITE', 2),
+    ('01.480', False, '503 Service Unavailable', '2 INVITE', 2),
+    ('01.488', True, 'ACK', '2 ACK', 2),
+)
 
 
-def dialog(start: float) -> tuple[SipMsg, ...]:
-    """A call from INVITE to BYE, as the ladder shows it."""
-    steps = (
-        (0.0, True, f'INVITE {PEER} SIP/2.0', 'INVITE', None, '1 INVITE'),
-        (0.02, False, 'SIP/2.0 100 Trying', None, 100, '1 INVITE'),
-        (0.48, False, 'SIP/2.0 180 Ringing', None, 180, '1 INVITE'),
-        (6.1, False, 'SIP/2.0 200 OK', None, 200, '1 INVITE'),
-        (6.12, True, f'ACK {PEER} SIP/2.0', 'ACK', None, '1 ACK'),
-        (192.1, False, 'BYE sip:2001@192.0.2.10:5070 SIP/2.0', 'BYE', None, '7 BYE'),
-        (192.12, True, 'SIP/2.0 200 OK', None, 200, '7 BYE'),
+def step(time_: str, sent: bool, line: str, cseq: str, branch: int) -> str:
+    ends = (HERE, THERE) if sent else (THERE, HERE)
+    first = f'{line} sip:+15550100@pbx.example.com SIP/2.0' if sent else f'SIP/2.0 {line}'
+    extra = 'Max-Forwards: 70\n' if sent else ''
+    extra += f'Contact: <sip:2001@{HERE}>\n' if line == 'INVITE' else ''
+    extra += 'Reason: Q.850;cause=34;text="No circuit available"\n' if line[:3] == '503' else ''
+    return (
+        f'2026/12/22 10:00:{time_} {ends[0]} -> {ends[1]}\n{first}\n'
+        f'Via: SIP/2.0/UDP {HERE};branch=z9hG4bK{branch}\n'
+        'From: "Support" <sip:2001@sip.example.com>;tag=a1b2c3\n'
+        'To: <sip:+15550100@pbx.example.com>\n'
+        f'Call-ID: demo@192.0.2.10\nCSeq: {cseq}\n{extra}Content-Length: 0\n\n'
     )
-    found = []
-    for after, outgoing, first, method, code, cseq in steps:
-        address = '192.0.2.10' if outgoing else '198.51.100.20'
-        head = (
-            f'{first}\r\nVia: SIP/2.0/UDP 192.0.2.10:5070;rport;branch=z9hG4bKPj7f3a\r\n'
-            f'From: "Support line" <sip:2001@sip.example.com>;tag=8d1f\r\nTo: <{PEER}>;tag=c40e\r\n'
-            f'Call-ID: demo-call@192.0.2.10\r\nCSeq: {cseq}\r\nUser-Agent: Sonare\r\n'
+
+
+TRACE = ''.join(step(*each) for each in STEPS)
+
+
+PAYLOADS = {'PCMA': '8 PCMA/8000', 'PCMU': '0 PCMU/8000', 'G722': '9 G722/8000'}
+OURS, THEIRS = '192.0.2.10', '198.51.100.20'
+
+
+def dialog(r: CallRecord) -> tuple[SipMsg, ...]:
+    """A call from INVITE to its end, as the ladder shows it."""
+    out = not r.incoming
+    target = r.remote if out else f'sip:2001@{OURS}:5070'
+    start, end = r.started_at, r.ended_at
+    steps: list[tuple[float, bool, str, str | None, int | None, str]] = [
+        (start, out, f'INVITE {target} SIP/2.0', 'INVITE', None, '1 INVITE'),
+        (start + 0.02, not out, 'SIP/2.0 100 Trying', None, 100, '1 INVITE'),
+    ]
+    if r.code not in (404, 503):
+        ring = start + (r.pdd or 0.48)
+        steps.append((ring, not out, 'SIP/2.0 180 Ringing', None, 180, '1 INVITE'))
+    answered = r.answered_at or end
+    steps += [
+        (answered, not out, f'SIP/2.0 {r.code} {r.reason}', None, r.code, '1 INVITE'),
+        (answered + 0.02, out, f'ACK {target} SIP/2.0', 'ACK', None, '1 ACK'),
+    ]
+    if r.answered_at is not None:
+        ours = r.ended_by == 'local'
+        bye = r.remote if ours else f'sip:2001@{OURS}:5070'
+        steps += [
+            (end, ours, f'BYE {bye} SIP/2.0', 'BYE', None, '7 BYE'),
+            (end + 0.02, not ours, 'SIP/2.0 200 OK', None, 200, '7 BYE'),
+        ]
+    return tuple(message(r, *step) for step in steps)
+
+
+def message(
+    r: CallRecord, at: float, outgoing: bool, first: str, method: str | None, code: int | None,
+    cseq: str,
+) -> SipMsg:  # fmt: skip
+    address = OURS if outgoing else THEIRS
+    here, there = (
+        f'"{r.account_label}" <sip:2001@sip.example.com>;tag=8d1f',
+        f'<{r.remote}>;tag=c40e',
+    )
+    # who asked: the caller in the INVITE and its ACK, who hung up in the BYE
+    asked = not r.incoming if cseq != '7 BYE' else r.ended_by == 'local'
+    sender, receiver = (here, there) if asked else (there, here)
+    head = (
+        f'{first}\r\n'
+        f'Via: SIP/2.0/UDP {OURS if asked else THEIRS}:5070;rport;branch=z9hG4bKPj7f3a\r\n'
+        f'From: {sender}\r\nTo: {receiver}\r\n'
+        f'Call-ID: {r.call_id}\r\nCSeq: {cseq}\r\nUser-Agent: Sonare\r\n'
+    )
+    if method is not None:
+        head += 'Max-Forwards: 70\r\n'
+    if cseq == '1 INVITE' and code in (None, 200):
+        payload = PAYLOADS.get(r.codec or 'PCMA', '96 opus/48000/2')
+        head += (
+            f'Contact: <sip:2001@{address}>\r\n'
+            f'Content-Type: application/sdp\r\n\r\nv=0\r\no=- 1 1 IN IP4 {address}\r\ns=-\r\n'
+            f'c=IN IP4 {address}\r\nt=0 0\r\nm=audio 40000 RTP/AVP {payload.split()[0]} 101\r\n'
+            f'a=rtpmap:{payload}\r\na=rtpmap:101 telephone-event/8000\r\n'
         )
-        if cseq == '1 INVITE' and code in (None, 200):
-            head += (
-                f'Content-Type: application/sdp\r\n\r\nv=0\r\no=- 1 1 IN IP4 {address}\r\ns=-\r\n'
-                f'c=IN IP4 {address}\r\nt=0 0\r\nm=audio 40000 RTP/AVP 8 101\r\n'
-                'a=rtpmap:8 PCMA/8000\r\na=rtpmap:101 telephone-event/8000\r\n'
-            )
-        found.append(
-            SipMsg(
-                start + after,
-                outgoing,
-                '198.51.100.20:5060',
-                'udp',
-                first,
-                method,
-                code,
-                cseq,
-                'demo-call@192.0.2.10',
-                head + '\r\n',
-            )
-        )
-    return tuple(found)
+    return SipMsg(
+        at, outgoing, f'{THEIRS}:5060', 'udp', first, method, code, cseq, r.call_id, head + '\r\n'
+    )
 
 
 def calls(store: Store) -> None:
@@ -165,27 +186,26 @@ def calls(store: Store) -> None:
         talk = rnd.uniform(20, 600) if ok else 0.0
         peer = f'sip:+1555{rnd.randint(100, 199)}01{rnd.randint(0, 99):02d}@{account.server}'
         incoming = rnd.random() < 0.4
-        store.add_call(
-            CallRecord(
-                f'd{n}',
-                account.id,
-                incoming,
-                peer,
-                start,
-                start + wait if ok else None,
-                start + wait + talk,
-                talk,
-                code,
-                reason,
-                call_id=f'demo-{n}',
-                codec=rnd.choice(('PCMA', 'PCMU', 'opus', 'G722')) if ok else None,
-                mos=min(4.5, round(rnd.gauss(4.25, 0.15), 2)) if ok else None,
-                answer_time=wait if ok else None,
-                account_label=account.label,
-                pdd=None if incoming else rnd.uniform(0.4, 2.5),
-                ended_by=rnd.choice(('local', 'remote')),
-            )
+        record = CallRecord(
+            f'd{n}',
+            account.id,
+            incoming,
+            peer,
+            start,
+            start + wait if ok else None,
+            start + wait + talk,
+            talk,
+            code,
+            reason,
+            call_id=f'demo-{n}',
+            codec=rnd.choice(('PCMA', 'PCMU', 'opus', 'G722')) if ok else None,
+            mos=min(4.5, round(rnd.gauss(4.25, 0.15), 2)) if ok else None,
+            answer_time=wait if ok else None,
+            account_label=account.label,
+            pdd=None if incoming else rnd.uniform(0.4, 2.5),
+            ended_by=rnd.choice(('local', 'remote')),
         )
+        store.add_call(record, dialog(record))
 
 
 def traced_call(store: Store) -> None:
@@ -195,29 +215,26 @@ def traced_call(store: Store) -> None:
         RtpSample(start + 7 + n * 5, 'PCMA', 250 * n, 0, 0.0, 2.1, 250 * n, 0, 1.8, 24.0, 4.38)
         for n in range(1, 37)
     )
-    store.add_call(
-        CallRecord(
-            'demo',
-            'a1',
-            False,
-            PEER,
-            start,
-            start + 6.1,
-            start + 192.1,
-            186.0,
-            200,
-            'OK',
-            call_id='demo-call@192.0.2.10',
-            codec='PCMA',
-            mos=4.38,
-            answer_time=6.1,
-            account_label='Support line',
-            pdd=0.48,
-            ended_by='remote',
-        ),
-        dialog(start),
-        rtp,
+    record = CallRecord(
+        'demo',
+        'a1',
+        False,
+        PEER,
+        start,
+        start + 6.1,
+        start + 192.1,
+        186.0,
+        200,
+        'OK',
+        call_id='demo-call@192.0.2.10',
+        codec='PCMA',
+        mos=4.38,
+        answer_time=6.1,
+        account_label='Support line',
+        pdd=0.48,
+        ended_by='remote',
     )
+    store.add_call(record, dialog(record), rtp)
 
 
 def filled(

@@ -31,7 +31,7 @@ from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirt
 from sonare.desk.panes import page_top
 from sonare.i18n import t
 from sonare.literal import Alert
-from sonare.settings.variables import expand
+from sonare.settings.variables.variables import expand
 from sonare.settings.views import codec_picker
 from sonare.state import Sonare
 
@@ -186,7 +186,7 @@ def essentials(f: AccountForm, stored: bool):
             yield Input(
                 f.server,
                 label=t('Server'),
-                placeholder=t('127.0.0.1 (optional)') if local else 'pbx.exemplo.com.br',
+                placeholder=t('127.0.0.1 (optional)') if local else 'pbx.example.com',
                 key='f-server',
                 grow=True,
             )

@@ -64,14 +64,19 @@ def message_number(s: Sonare) -> None:
 
 def floating(s: Sonare):
     """The round button and, loose, the dialer."""
+    fab = s.desk.fab
+    place = {'--fab-x': str(fab[0]), '--fab-y': str(fab[1])} if fab else {}
     yield Fab(
         'x' if s.desk.dialer else 'phone',
         t('Close the phone') if s.desk.dialer else t('Phone'),
         on_click=DeskState.toggle_dialer,
+        css=place,
         key='fab',
-    )
+    ).on('place', DeskState.place_fab)
     if s.desk.dialer and not s.desk.docked:
-        yield Element('div', *dialer(s), classes=phone_class(s, 'dialer'), key='dialer')
+        side = '' if fab is None else ' beside-left' if fab[0] > 0.5 else ' beside-right'
+        classes = phone_class(s, 'dialer') + side
+        yield Element('div', *dialer(s), classes=classes, style=place, key='dialer')
 
 
 def phone_class(s: Sonare, name: str) -> str:

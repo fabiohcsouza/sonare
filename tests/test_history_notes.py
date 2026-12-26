@@ -15,7 +15,7 @@ from sonare.diagnostics.state import DiagState
 from sonare.state import Sonare
 from sonare.storage import Store
 from sonare.telephony.models import CallEnded
-from sonare.ui.history_notes import clean
+from sonare.ui.history.notes import clean
 from test_diagnostics import RECORD
 
 DAY = 86400.0

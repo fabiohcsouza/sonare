@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from sonare.diagnostics import export
 from sonare.diagnostics.compare import Row
+from sonare.diagnostics.findings import AUTH_CODES
 from sonare.i18n import t
 from sonare.tools.sdp import parse_sdp
 
@@ -14,8 +15,6 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sonare.telephony.models import SipMsg
-
-AUTH_CODES = (401, 407)
 
 
 @dataclass(frozen=True)

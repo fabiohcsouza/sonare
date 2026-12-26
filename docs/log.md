@@ -1,5 +1,55 @@
 # Work log
 
+## 2026-12-26 · 0.0.40: Dialog, Timing and RTP, Compare for traces, a phone button that moves
+
+- Did: `diagnostics/details.py` draws SDP, Dialog, Timing and Log for a call and for a trace, so both have the same tabs.
+  `dialog.py` reads who each side is; `timing.py` pairs each request with its answers by `CSeq` and the side that asked.
+- Did: `streams.py` measures the RTP of a `.pcap` (RFC 3550 jitter, loss by sequence number, longest gap). The capture is
+  read once, for SIP and RTP.
+- Did: Compare left the tabs of a call for a button, and Trace compares two traces. A side without SIP marks no
+  difference; a row empty on both sides is left out.
+- Did: the round phone button can be dragged (`fabdrag.js`). Its place is kept as a part of the free space, so it stays on
+  the screen in another window size.
+- Did: files that shared a prefix are folders: `ui/history/`, `ui/home/`, `automation/runs/`, `settings/variables/` and
+  `settings/transfer/`. One `source()` draws the bar and the text of a trace, alone or in a comparison; Compare uses the
+  ladder and the message pane of a call.
+- Did: Compare has the tabs of a call. `details.tab_view` draws any of them for a call, a trace and each side.
+- Did: every made-up call of `tests/shots.py` has its SIP. With only one, Compare never had a second ladder to draw.
+- Bug: a received call showed the caller's address as ours, in the `.pcap` too → the Via of our answers is the caller's →
+  only requests count → `test_the_local_address_of_a_received_call_is_where_its_invite_went`.
+- Bug: Compare gave 401 as the answer of a call refused with 503 → the first final answer was taken →
+  `test_two_traces_are_compared`.
+- Bug: DND, Auto and Record looked the same on and off → `--accent` is `--secondary` in the neutral theme → "on" uses
+  `--primary`.
+- Bug: a notice "The SIP engine refused the command" on each start → an unknown server name is a `PhoneError` that
+  `_register` did not catch → a failure to register is a state of the account →
+  `test_a_server_name_that_does_not_exist_is_a_state_of_the_account`.
+- Bug: long values cut in the tables of Compare and SDP → `.scr-table td` came later and won over `.diff-table td`.
+- Checked: 775 tests without SIP and 29 with it, 1 skipped; lint, types and security clean. DND, Compare and its tabs seen in the
+  browser at 1280 and 390 px.
+
+## 2026-12-26 · 0.0.40: one Trace tool, the messages of an OPTIONS and a SIP ALG test
+
+- Did: the SDP and Message tools went into Trace. `trace_view` (`diagnostics/views.py`) draws the ladder, the message
+  and its check for a call, a pasted trace and an OPTIONS, with the same rule to stack them in a narrow window.
+- Did: an OPTIONS result opens its messages. The engine gives the result without a Call-ID, so `_sip_of` takes the
+  first dialog to that URI that no other result has.
+- Did: `tools/alg.py` sends an OPTIONS over UDP and compares the `Via`, `From` and `Call-ID` that came back
+  (RFC 3261, 8.2.6.2). A change proves an ALG; no change does not rule one out, and the screen says so.
+- Did: `diagnostics/check.py` checks each message of a dialog: mandatory headers, `CSeq`, `branch`, `Content-Length`,
+  a private `Contact` or `c=` with a public peer, what an error code and its `Reason` mean, and the SDP answer against
+  its offer. It finds the NAT from the addresses, so the "behind NAT" switch is gone.
+- Did: a `c=` that differs from the source address is not a problem: a separate media server is normal.
+- Did: one Test button in Network runs DNS, TCP, TLS, SIP ALG and, with a STUN server, NAT. `parse_header`
+  (`tools/sip.py`) reads whole address headers and `Via` for the URI tool.
+- Bug: a message opened scrolled to where the one before it was → same element for both → its key has the message.
+- Bug: the ladder said "(SDP)" for an OPTIONS → `has_sdp` searched the whole message and `Accept` names the type →
+  look at the type of the body → `test_diagnostics`.
+- Bug: the copy button did nothing before a message was chosen → it read the choice, not the message on screen →
+  the button carries its message → `test_tools`.
+- Checked: 786 tests on Python 3.15, lint, types and security. On screen: a trace with a private address and a 200 OK
+  without the offered codec, an OPTIONS, and Network against a local server that rewrites the `Via`.
+
 ## 2026-12-26 · 0.0.40: Ardor 0.0.61
 
 - Did: Ardor 0.0.61. Its `markdown_escape` takes the place of our `literal()`; `literal.py` keeps only the `Item` and

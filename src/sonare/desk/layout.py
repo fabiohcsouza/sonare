@@ -26,6 +26,16 @@ def clamp_dock(raw: str | None) -> int:
         return DOCK_WIDTH
 
 
+def fab_place(raw: str | None) -> tuple[float, float] | None:
+    """Where the round phone button is, from 0 to 1 of the free width and height; `None` for its
+    usual corner."""
+    try:
+        x, y = (float(n) for n in json.loads(raw or ''))
+    except ValueError, TypeError:
+        return None
+    return (x, y) if 0 <= x <= 1 and 0 <= y <= 1 else None
+
+
 def load(raw: str | None) -> Columns:
     """Reads what was stored; anything in a bad format falls back to the default."""
     try:

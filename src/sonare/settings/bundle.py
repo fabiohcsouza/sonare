@@ -34,11 +34,11 @@ from sonare.i18n import t
 from sonare.paths import data_dir
 from sonare.settings import prefs as prefs_mod
 from sonare.settings import secrets as secrets_mod
-from sonare.settings import variables as vars_mod
 from sonare.settings import webhooks as hooks_mod
 from sonare.settings.sections import LOCAL_PREFS, Bundle, parse
 from sonare.settings.state import look_of
 from sonare.settings.tomlfile import dumps
+from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
     from sonare.storage import Store

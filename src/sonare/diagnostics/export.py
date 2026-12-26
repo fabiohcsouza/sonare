@@ -19,11 +19,16 @@ if TYPE_CHECKING:
 
 
 def local_address(messages: Sequence[SipMsg]) -> str:
-    """This side's address: the Via of the first request that left here."""
-    for m in messages:
-        found = re.search(r'^Via:\s*SIP/2\.0/\w+\s+([^;\s,]+)', m.raw, re.MULTILINE | re.IGNORECASE)
-        if m.outgoing and found is not None:
-            return str(found.group(1))
+    """This side's address: the Via of the first request that left here. In a call that only came
+    in, where its request was sent to; the Via of our answers is the caller's."""
+    for wanted, pattern in (
+        (True, r'^Via:\s*SIP/2\.0/\w+\s+([^;\s,]+)'),
+        (False, r'\A\w+ sips?:(?:[^@\s]*@)?(\d+(?:\.\d+){3}(?::\d+)?|\[[\da-f:]+\](?::\d+)?)'),
+    ):
+        for m in messages:
+            found = re.search(pattern, m.raw, re.MULTILINE | re.IGNORECASE)
+            if m.method is not None and m.outgoing == wanted and found is not None:
+                return str(found.group(1))
     return ''
 
 

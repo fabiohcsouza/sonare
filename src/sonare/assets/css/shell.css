@@ -87,7 +87,7 @@
   transform: scale(0.98);
 }
 
-.scr-row:hover, .acc-card:hover, .ui-table tbody tr:hover { background: var(--accent); }
+.scr-row:hover, .acc-card:hover, :is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
 .ui-collapsible-summary { cursor: pointer; }
 /* Advanced is one card: the groups inside are told apart by title and space. */
 .acc-advanced .ui-card { border: 0; background: none; box-shadow: none; padding: 0.5rem 0 0.75rem; }

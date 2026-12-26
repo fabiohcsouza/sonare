@@ -128,17 +128,21 @@ library). The engine is simple-phone 0.1.38.
 | Logs: PJSIP errors and warnings (origin `pjsip`)                       | done    | `test_logs`                      | Only levels 1 and 2; this is where a refused TLS certificate shows |
 | Logs: AMD                                                              | blocked |                                  | The engine does not deliver it                                     |
 | Logs: scrolling up pauses                                              | blocked |                                  | Ardor does not report scrolling                                    |
-| Standalone OPTIONS                                                     | done    | `test_tools`                     | Results only in memory                                             |
+| Standalone OPTIONS, with the messages sent and received                | done    | `test_tools`                     | Results only in memory                                             |
 | Calculators: bandwidth per codec; trunks for a load (Erlang B)         | done    | `test_tools`                     |                                                                    |
-| URI, SDP and message inspectors                                        | done    | `test_tools`                     | Does not check Content-Length                                      |
+| URI and address header inspector                                       | done    | `test_tools`                     |                                                                    |
+| Message check: headers, NAT, refusal, SDP answer against its offer     | done    | `test_check`                     | In the trace, an OPTIONS and a call                                |
 | SIP code reference                                                     | done    | `test_tools`                     |                                                                    |
 | Dial plan tester                                                       | done    | `test_tools`                     |                                                                    |
 | DNS A/AAAA, SRV and TCP test                                           | done    | `test_tools`                     | No SRV on Windows                                                  |
 | TLS test: certificate, validity, why it was refused                    | partial | `test_tools`                     | A refused certificate shows the reason, not its fields             |
 | STUN test: the address seen from outside                               | done    | `test_tools`                     | IPv4; does not test whether the RTP port answers                   |
+| SIP ALG test: an OPTIONS and what came back changed                    | done    | `test_tools`                     | UDP, IPv4; an ALG that undoes its change does not show             |
 | Calculators: MOS (E-model), SIP timers, digest, subnet, codec table    | done    | `test_tools`                     | MOS is an estimate, for five codecs                                |
 | Trace from outside: pasted text, `.pcap` or `.pcapng`, as a ladder     | done    | `test_diagnostics`, `test_tools` | UDP and TCP, IPv4 and IPv6; no TLS, no IP fragments                |
-| Compare two calls side by side                                         | done    | `test_diagnostics`               | Calls from history only                                            |
+| Compare two calls side by side                                         | done    | `test_diagnostics`               | Two calls from history, or two traces                              |
+| RTP of a `.pcap`: loss, jitter and longest gap                         | done    | `test_diagnostics`               | RTP over UDP                                                       |
+| Dialog and Timing tabs: who each side is, how long each step took      | done    | `test_diagnostics`, `test_tools` | In a call and in a trace                                           |
 | SDP offer beside its answer                                            | done    | `test_diagnostics`               | Audio only                                                         |
 | Call package in a `.zip`                                               | done    | `test_diagnostics`               | SIP only in the `.pcap`; log of this session only                  |
 | Rewritten SIP (SIP ALG) warning                                        | done    | `test_diagnostics`               | From the Via of the answers                                        |

@@ -3,6 +3,29 @@
 ## 0.0.40
 
 - The active tab shows its focus when you move with the keyboard. Ardor 0.0.61.
+- Tools > Trace also takes one SIP message or an SDP, in place of the SDP and Message tools. The ladder and the message
+  show as in a call.
+- A new Check box, under the message in Trace and in History, points out what is wrong with it and what to do: missing
+  or wrong headers, private addresses, what a refusal means, and an SDP answer that does not match its offer. Click a
+  problem to see its line; the ladder marks the messages that have one.
+- Tools > OPTIONS: click a result to see what was sent and received.
+- Tools > Network: one **Test** button runs every test together. A new one, SIP ALG, tells if something on the way
+  rewrites SIP.
+- Tools > URI also takes a whole From, To, Contact or Via, and shows the name, the tag, the branch and what each
+  parameter is for.
+- A call in History and a trace in Tools have two new tabs. **Dialog** shows who each side is: address, tag, program, what
+  it accepts. **Timing** shows how long each step took and which request got no answer. Log is the last tab.
+- Tools > Trace also has the SDP and Log tabs, and **RTP**, with the loss, jitter and longest gap of the audio in a
+  `.pcap`.
+- **Compare** is now a button of the ended call, and Tools > Trace compares two traces. The table of what
+  differs comes first, then both ladders, each with its chosen message below, and
+  tabs for the SDP, Dialog, Timing, RTP and Log of both sides.
+- A received call shows this machine's address on the ladder and in the `.pcap`, no longer the caller's. Compare shows
+  the final answer of a call, not the 401 before it.
+- DND, Auto and Record on the phone show when they are on.
+- Drag the round phone button anywhere. It stays there, and the phone opens beside it.
+- A server name that does not exist shows as a failure of the account, no longer as a notice each time Sonare opens.
+- Copying a SIP message works before you choose one. An OPTIONS without a body no longer shows "(SDP)" on the ladder.
 
 ## 0.0.39
 

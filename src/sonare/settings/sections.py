@@ -21,8 +21,8 @@ from sonare.contacts import formats
 from sonare.desk import layout
 from sonare.i18n import t
 from sonare.settings import prefs as prefs_mod
-from sonare.settings import variables as vars_mod
 from sonare.settings import webhooks as hooks_mod
+from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping

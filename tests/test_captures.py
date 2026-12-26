@@ -58,7 +58,7 @@ def test_capture_has_the_audio_and_the_sip_only_when_asked(keep) -> None:
 
         assert (data is not None) is keep
         if data is not None:
-            assert 'INVITE' in {m.method for m in capture.parse_pcap(data)}
+            assert 'INVITE' in {m.method for m in capture.parse_pcap(data)[0]}
             packets = engine.captures._calls[ref].rtp
             assert {p.direction for p in packets} == {'TX', 'RX'}
             assert len(data) > sum(len(p.data) for p in packets) > 20 * 160

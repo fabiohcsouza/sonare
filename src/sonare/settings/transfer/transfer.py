@@ -19,7 +19,7 @@ from sonare.i18n import t
 from sonare.runtime import rt
 from sonare.settings import bundle, restore, suggest
 from sonare.settings import secrets as secrets_mod
-from sonare.settings import variables as vars_mod
+from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
     from ardor import CodeCompletion, CodePosition

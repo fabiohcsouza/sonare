@@ -47,7 +47,7 @@ from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.paths import ASSETS, DEFAULT_PROFILE, active_profile
 from sonare.settings.state import SettingsState
-from sonare.settings.transfer_view import pack_dialog
+from sonare.settings.transfer.view import pack_dialog
 from sonare.settings.views import LOOK_LABELS
 from sonare.state import Sonare
 from sonare.ui.commands import ALL_PAGES, PAGES, brand_menu, dialogs, menubar, palette

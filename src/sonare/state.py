@@ -48,7 +48,7 @@ from sonare.logs.state import LogsState
 from sonare.runtime import rt
 from sonare.settings import prefs as prefs_mod
 from sonare.settings.state import SettingsState
-from sonare.settings.transfer import ConfigMixin
+from sonare.settings.transfer.transfer import ConfigMixin
 from sonare.storage import DIRECT_TEXT
 from sonare.telephony import dialplan
 from sonare.telephony.audio import ring_file, write_tone

@@ -31,9 +31,9 @@ from sonare.i18n import t
 from sonare.state import Sonare
 from sonare.tools import metrics
 from sonare.tools.state import PERIODS, ToolsState
-from sonare.ui.home_cards import alerts_card, mode_card, quality_card
-from sonare.ui.home_lists import RECENT, accounts_card, outcome, recent_card
-from sonare.ui.home_stats import STATS
+from sonare.ui.home.cards import alerts_card, mode_card, quality_card
+from sonare.ui.home.lists import RECENT, accounts_card, outcome, recent_card
+from sonare.ui.home.stats import STATS
 
 __all__ = ('home', 'outcome')  # history.py reads outcome from here
 

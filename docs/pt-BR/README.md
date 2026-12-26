@@ -73,15 +73,15 @@ Mais em [installation.md](installation.md).
 
 Para testar e ler SIP sem fazer uma chamada.
 
-| Ferramenta    | O que faz                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| OPTIONS       | Pergunta se um servidor responde, e em quanto tempo                                           |
-| Trace         | Cole SIP do sngrep, ngrep ou Asterisk, ou abra um `.pcap`: a escada e o que falhou            |
-| Rede          | DNS (A, AAAA, SRV) e TCP, o certificado TLS, o endereço visto de fora (STUN)                  |
-| URI, SDP, SIP | Separa as partes de uma URI, de um SDP ou de uma mensagem inteira e aponta o que há de errado |
-| Códigos SIP   | O que cada código quer dizer                                                                  |
-| Discagem      | O que um número digitado vira sem a pontuação, e se é uma chamada direta                      |
-| Calculadoras  | Banda por codec, troncos (Erlang B), MOS, timers SIP, digest, sub-rede                        |
+| Ferramenta   | O que faz                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| OPTIONS      | Pergunta se um servidor responde, e em quanto tempo; um clique mostra o que foi enviado e recebido         |
+| Trace        | Cole um trace, uma mensagem SIP ou um SDP, ou abra um `.pcap`: a escada, o que falhou e o que há de errado |
+| Rede         | DNS (A, AAAA, SRV) e TCP, o certificado TLS, o endereço visto de fora (STUN), SIP ALG                      |
+| URI          | Separa as partes de uma URI ou de um cabeçalho From, To, Contact ou Via                                    |
+| Códigos SIP  | O que cada código quer dizer                                                                               |
+| Discagem     | O que um número digitado vira sem a pontuação, e se é uma chamada direta                                   |
+| Calculadoras | Banda por codec, troncos (Erlang B), MOS, timers SIP, digest, sub-rede                                     |
 
 Uma chamada encerrada tem mais, no Histórico: duas chamadas lado a lado, cada oferta SDP ao lado da
 resposta, e exportar como `.pcap`, como cenário SIPp ou num `.zip` com as mensagens, o relatório e o log.

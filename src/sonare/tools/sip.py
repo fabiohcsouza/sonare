@@ -14,7 +14,10 @@ from urllib.parse import unquote
 from sonare.i18n import t
 from sonare.tools.sdp import Sdp, parse_sdp
 
-__all__ = ['SipMessage', 'SipUri', 'parse_message', 'parse_sdp', 'parse_uri']
+__all__ = [
+    'Address', 'SipMessage', 'SipUri', 'Via', 'parse_header', 'parse_message', 'parse_sdp',
+    'parse_uri',
+]  # fmt: skip
 
 _LABEL = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
 _HOSTNAME = re.compile(rf'(?=.{{1,253}}$){_LABEL}(?:\.{_LABEL})*\.?')
@@ -22,6 +25,14 @@ _TEL_NUMBER = re.compile(r'\+?[0-9A-Fa-f*#().\-]+')
 _REQUEST = re.compile(r'([A-Z][A-Z-]*) (\S+) SIP/2\.0')
 _RESPONSE = re.compile(r'SIP/2\.0 ([1-6][0-9]{2})(?: (.*))?')
 MAX_PORT = 65535
+_NAMED = re.compile(r'(?:"((?:[^"\\]|\\.)*)"|([^<"]*?))\s*<([^<>]*)>\s*(?:;(.*))?', re.S)
+_VIA = re.compile(r'SIP\s*/\s*2\.0\s*/\s*(\w+)\s+([^;\s]+)\s*(?:;(.*))?', re.I | re.S)
+_FIELD = re.compile(r'([A-Za-z][A-Za-z-]*)\s*:\s*(.*)', re.S)
+# headers whose value is an address or a Via
+ADDRESS_HEADERS = (
+    'From', 'To', 'Contact', 'Via', 'Route', 'Record-Route', 'Path', 'Service-Route', 'Refer-To',
+    'Referred-By', 'Reply-To', 'Diversion', 'P-Asserted-Identity', 'P-Preferred-Identity',
+)  # fmt: skip
 # compact header forms (RFC 3261 and common extensions)
 COMPACT = {
     'i': 'Call-ID',
@@ -51,6 +62,24 @@ class SipUri:
     port: int | None
     params: tuple[tuple[str, str], ...]
     headers: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
+class Address:
+    """The value of a From, To, Contact...: `"Ana" <sip:ana@pbx>;tag=1`."""
+
+    header: str  # empty when only the value was given
+    name: str
+    uri: SipUri
+    params: tuple[tuple[str, str], ...]  # of the header, outside the angle brackets
+
+
+@dataclass(frozen=True)
+class Via:
+    transport: str
+    host: str
+    port: int | None
+    params: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -108,6 +137,30 @@ def parse_uri(text: str) -> SipUri:
         scheme, unquote(user), bool(has_colon and password), host, port,
         _pairs(raw_params), _pairs(query.split('&')) if query else (),
     )  # fmt: skip
+
+
+def parse_header(text: str) -> Address | Via:
+    """A URI alone, with a name and parameters, or the whole header line, `Via` included."""
+    header, value = '', text.strip()
+    if field := _FIELD.fullmatch(value):
+        name = COMPACT.get(field.group(1).lower(), field.group(1)).lower()
+        header = next((x for x in ADDRESS_HEADERS if x.lower() == name), '')
+        value = field.group(2).strip() if header else value
+    if via := _VIA.fullmatch(value):
+        host, port = _hostport(via.group(2))
+        return Via(via.group(1).upper(), host, port, _params(via.group(3)))
+    if named := _NAMED.fullmatch(value):
+        quoted, plain, uri, params = named.groups()
+        shown = re.sub(r'\\(.)', r'\1', quoted) if quoted is not None else plain.strip()
+        return Address(header, shown, parse_uri(uri), _params(params))
+    if header and '<' not in value:  # without brackets the parameters belong to the header
+        uri, _, params = value.partition(';')
+        return Address(header, '', parse_uri(uri), _params(params))
+    return Address(header, '', parse_uri(value), ())
+
+
+def _params(text: str | None) -> tuple[tuple[str, str], ...]:
+    return _pairs([x.strip() for x in text.split(';')]) if text is not None else ()
 
 
 def _tel(rest: str) -> SipUri:

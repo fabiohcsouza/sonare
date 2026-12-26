@@ -30,7 +30,7 @@
   :is(.bottom-nav, .more-pages) .ui-nav-badge { position: absolute; top: 0.125rem; left: 50%; margin: 0; }
   :is(.bottom-nav, .more-pages) .ui-nav-label { max-width: 100%; flex: none; }
   .more-pages .ui-nav-item { height: 4.5rem; background: var(--secondary); }
-  .more-pages .ui-nav-item.active { background: var(--accent); }
+  .more-pages .ui-nav-item.active { background: color-mix(in oklab, var(--foreground) 16%, var(--secondary)); }
 
   /* the phone takes the screen above the menu */
   .dialer, .dialer.dock {

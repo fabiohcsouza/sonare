@@ -42,10 +42,11 @@ def lines(raw: str, tone: str) -> Iterator[list[Span]]:
         body = body or not line.strip()
 
 
-def render(raw: str, tone: str):
+def render(raw: str, tone: str, marked: int = -1):
     """The text (already without credentials) as HTML; Ardor escapes each span."""
     rows = [
-        t'<div class="hl-line">{[t"<span class={c}>{text}</span>" for c, text in row]}</div>'
-        for row in lines(raw.strip('\n'), tone)
+        t'<div class={["hl-line", n == marked and "is-marked"]} data-key={f"sip-line-{n}"}>'
+        t'{[t"<span class={c}>{text}</span>" for c, text in row]}</div>'
+        for n, row in enumerate(lines(raw.strip('\n'), tone))
     ]
     return Html(t'<div class="hl-raw">{rows}</div>', key='sip-raw')

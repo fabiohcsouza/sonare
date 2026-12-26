@@ -103,7 +103,7 @@ def hook_dialog(p: SettingsState):
         yield Input(
             p.hook_url,
             label='URL',
-            placeholder='https://exemplo.com/hooks/sonare',
+            placeholder='https://example.com/hooks/sonare',
             key='hook-url',
         )
         yield Input(
