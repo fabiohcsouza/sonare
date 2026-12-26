@@ -17,8 +17,13 @@ Desktop SIP softphone with call diagnostics, written in Python. Em português:
 ## Install
 
 Download from the [latest release](https://github.com/oornnery/sonare/releases/latest): the `.msi`
-or the portable `.zip` for Windows, the `.AppImage` for Linux. They are not signed, so Windows
-warns before running them ([code signing policy](https://github.com/oornnery/sonare/blob/master/docs/security.md#code-signing-policy)).
+or the portable `.zip` for Windows, the `.dmg` for macOS on Apple silicon (M1 or newer), the
+`.AppImage` for Linux. They are not signed, so Windows and macOS warn before the first run:
+[how to open them](https://github.com/oornnery/sonare/blob/master/docs/installation.md#first-run).
+
+| Windows                                                                                                | macOS                                                                                              | Linux                                                                                              |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ![Sonare on Windows](https://raw.githubusercontent.com/oornnery/sonare/master/docs/images/windows.png) | ![Sonare on macOS](https://raw.githubusercontent.com/oornnery/sonare/master/docs/images/macos.png) | ![Sonare on Linux](https://raw.githubusercontent.com/oornnery/sonare/master/docs/images/linux.png) |
 
 Or from PyPI, with [uv](https://docs.astral.sh/uv/):
 

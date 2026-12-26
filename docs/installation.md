@@ -78,11 +78,31 @@ GitHub Release with them and `SHA256SUMS`, and publishes the wheel and the sdist
 | `.msi`          | Windows installer (Briefcase). Its last page offers to open Sonare         |
 | `.zip`          | Portable Windows build: unzip and run                                      |
 | `.AppImage`     | Linux: a standalone Python with Sonare installed, packed with appimagetool |
+| `.dmg`          | macOS on Apple silicon (Briefcase). No Intel build yet                     |
 | wheel and sdist | From `uv build`                                                            |
 
-Nothing is signed. Windows SmartScreen warns: choose "More info", then "Run anyway".
+Before the release, the workflow opens the packaged app on Windows, macOS and Linux and takes a picture of
+its window. With made-up data:
 
-On Arch, with the project's `PKGBUILD`, which installs the AppImage of the release:
+| System  | Window                                   |
+| ------- | ---------------------------------------- |
+| Windows | ![Sonare on Windows](images/windows.png) |
+| macOS   | ![Sonare on macOS](images/macos.png)     |
+| Linux   | ![Sonare on Linux](images/linux.png)     |
+
+### First run
+
+Nothing is signed yet, so the system warns the first time.
+
+- **Windows:** in the SmartScreen warning choose "More info", then "Run anyway".
+- **macOS:** open the `.dmg` and drag Sonare to Applications. Open it once and close the warning, then go to
+  System Settings › Privacy & Security and choose "Open Anyway". Allow the microphone when Sonare asks:
+  without it, the other side hears nothing. To change it later: Privacy & Security › Microphone.
+- **Linux:** make the file executable: `chmod +x Sonare-*.AppImage`.
+
+### On Arch
+
+The project's `PKGBUILD` installs the AppImage of the release:
 
 ```bash
 curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/oornnery/sonare/dev/packaging/aur/PKGBUILD
@@ -92,10 +112,11 @@ curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.
 makepkg -si -D ~/sonare-bin
 ```
 
-By hand:
+### By hand
 
 ```bash
 uvx --python 3.14 briefcase package windows -p msi   # on Windows; -p zip for the portable build
+uvx --python 3.14 briefcase package macOS -p dmg --adhoc-sign   # on macOS; needs a wheel of proxy-tools, as in publish.yml
 packaging/appimage.sh                                # on Linux; needs uv, curl, a C compiler and Qt's X11 libraries
 ```
 

@@ -81,11 +81,31 @@ GitHub Release com eles e o `SHA256SUMS`, e publica o wheel e o sdist no PyPI.
 | `.msi`        | Instalador de Windows (Briefcase). A última tela oferece abrir o Sonare        |
 | `.zip`        | Windows portátil: descompacte e rode                                           |
 | `.AppImage`   | Linux: um Python isolado com o Sonare instalado, empacotado com o appimagetool |
+| `.dmg`        | macOS com chip Apple (Briefcase). Ainda sem versão para Intel                  |
 | wheel e sdist | Saem de `uv build`                                                             |
 
-Nada é assinado. O SmartScreen do Windows avisa: escolha "Mais informações" e depois "Executar assim mesmo".
+Antes da release, o workflow abre o app empacotado no Windows, no macOS e no Linux e fotografa a janela.
+Com dados inventados:
 
-No Arch, pelo `PKGBUILD` do projeto, que instala o AppImage da release:
+| Sistema | Janela                                      |
+| ------- | ------------------------------------------- |
+| Windows | ![Sonare no Windows](../images/windows.png) |
+| macOS   | ![Sonare no macOS](../images/macos.png)     |
+| Linux   | ![Sonare no Linux](../images/linux.png)     |
+
+### Primeira vez
+
+Nada é assinado ainda, então o sistema avisa na primeira vez.
+
+- **Windows:** no aviso do SmartScreen, escolha "Mais informações" e depois "Executar assim mesmo".
+- **macOS:** abra o `.dmg` e arraste o Sonare para Aplicativos. Abra uma vez e feche o aviso; depois vá em
+  Ajustes do Sistema › Privacidade e Segurança e escolha "Abrir Mesmo Assim". Permita o microfone quando o
+  Sonare pedir: sem ele, o outro lado não ouve nada. Para mudar depois: Privacidade e Segurança › Microfone.
+- **Linux:** torne o arquivo executável: `chmod +x Sonare-*.AppImage`.
+
+### No Arch
+
+O `PKGBUILD` do projeto instala o AppImage da release:
 
 ```bash
 curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/oornnery/sonare/dev/packaging/aur/PKGBUILD
@@ -95,10 +115,11 @@ curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.
 makepkg -si -D ~/sonare-bin
 ```
 
-À mão:
+### À mão
 
 ```bash
 uvx --python 3.14 briefcase package windows -p msi   # no Windows; -p zip para o portátil
+uvx --python 3.14 briefcase package macOS -p dmg --adhoc-sign   # no macOS; pede um wheel do proxy-tools, como no publish.yml
 packaging/appimage.sh                                # no Linux; pede uv, curl, um compilador C e as bibliotecas X11 do Qt
 ```
 
