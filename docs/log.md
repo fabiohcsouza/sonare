@@ -4,7 +4,10 @@
 
 - Did: Ardor 0.0.63 → 0.0.64: on Linux a notification with buttons no longer needs gdbus and a click on a GNOME
   notification reaches the app; no API change, no change in our code.
-- Checked: 896 passed and 1 skipped, plus 30 SIP tests, on Python 3.15; lint, types, security and docs clean.
+- Did: simple-phone 0.1.39 → 0.1.43: removed `message.truncated` is unused in Sonare; no code change. SIP messages now
+  reach 8000 bytes, SRTP audio returns after a hold, and Linux with PipeWire and no RTKit no longer kills the process.
+- Checked: simple-phone 0.1.43 installed; 896 passed and 1 skipped, plus 30 SIP tests, on Python 3.15; lint, types,
+  security and docs clean.
 
 ## 2026-12-27 · lighter interface, side panels, Check rules, tutorials
 

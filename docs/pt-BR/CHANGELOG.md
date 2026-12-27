@@ -3,6 +3,7 @@
 ## Ainda não lançado
 
 - Ardor 0.0.64.
+- simple-phone 0.1.43: mensagens SIP maiores, áudio de volta após a espera em SRTP e sem fechar ao abrir com PipeWire.
 
 ## 0.0.42
 
