@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.67: cards, tables, lists, menus, dialogs, buttons and fields have no outline.
+- The logo in the app is the same bars as the site and the app icon.
+- Long account lists come in pages: 5 in the Home card, 10 on the Accounts page.
+
 ## 0.0.43
 
 - Ardor 0.0.65.
@@ -81,7 +87,7 @@
 - Linux: the AppImage also opens on small systems, without the `libxcb-shape` and `libxcb-xkb` libraries.
 - Home in a small window: the numbers of Today and the buttons of the alerts fit their cards.
 - macOS: an app to download, the `.dmg`, for Apple silicon (M1 or newer). It asks for the microphone, and the log
-  says so when macOS denies it. Not signed by Apple: [how to open it](docs/installation.md#first-run).
+  says so when macOS denies it. Not signed by Apple: [how to open it](https://fabiohcsouza.github.io/sonare/installation/#first-run).
 - Linux: with the `gdbus` program missing, the log names the package that brings the buttons of the notifications.
   Ardor 0.0.60.
 - Names, numbers and folders show as they are, also with `*`, `[` or `\` in them: `*97*` turned italic.

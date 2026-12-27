@@ -124,6 +124,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
     ] = ()  # accounts with a password in the session or the vault (the list "No password")
     form: AccountForm = AccountForm()
     account_search: Field = Field()
+    account_page: int = 1  # of the Accounts list
     account_tab: str = 'all'  # all, ready, failed, off
     account_kind: str = 'all'  # all, register, ip, local, nopass, dnd
     bulk: BulkForm = BulkForm()  # accounts picked in the list for bulk edit

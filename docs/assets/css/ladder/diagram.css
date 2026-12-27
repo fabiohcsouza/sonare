@@ -1,44 +1,56 @@
-/* The call in the hero: bar, parties and ladder. */
-.ladder {
-  --time: 3.6rem;
-  --edge: 17%; /* the two lifelines, from the sides of the track */
-  --row: 1.5rem;
-  --band: 3rem;
-  --text: 10rem; /* the message panel: a short message and some; the SDP scrolls */
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  margin: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line);
-  font-family: var(--md-code-font-family);
-  font-size: 0.6rem;
-  line-height: 1.4;
+/* The colours of the SIP messages. A colour always means something: the kind of the message. */
+[data-md-color-scheme] {
+  --sig-request: #d32f2f;
+  --sig-trying: #6b6b6b;
+  --sig-ringing: #9a5b00;
+  --sig-ok: #137a39;
+  --sig-rtp: #0f766e;
+  --sig-rtp-back: #1d63c9;
 }
 
-/* One faint light behind it. */
-.ladder::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -12% -14%;
-  background: radial-gradient(closest-side, var(--glow), transparent);
-  pointer-events: none;
+[data-md-color-scheme="slate"] {
+  --sig-request: #ff6b6b;
+  --sig-trying: #9a9a9a;
+  --sig-ringing: #f2b14c;
+  --sig-ok: #46d17c;
+  --sig-rtp: #2dd4bf;
+  --sig-rtp-back: #60a5fa;
+}
+
+/* The call on the home: bar, parties, ladder, message and figures. Small, in the theme's variables. */
+.ladder-slot {
+  margin-top: var(--folio-8);
+}
+
+.ladder {
+  --time: 3.2rem;
+  --edge: 17%; /* the two lifelines, from the sides of the track */
+  --row: 1.35rem;
+  --band: 2.4rem;
+  --text: 9rem; /* the message panel: a short message and some; the SDP scrolls */
+  box-sizing: border-box;
+  max-width: 30rem;
+  min-width: 0;
+  margin: 0;
+  border-radius: var(--folio-radius);
+  background: var(--surface);
+  font-family: var(--md-code-font-family);
+  font-size: 0.55rem;
+  line-height: 1.4;
 }
 
 .ladder__bar {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  height: 2.2rem;
-  padding-inline: 0.8rem;
+  gap: var(--folio-3);
+  height: 2rem;
+  padding-inline: var(--folio-4);
   border-bottom: 1px solid var(--line);
 }
 
 .ladder__number {
   flex: 1;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   white-space: nowrap;
 }
 
@@ -110,27 +122,27 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 1.5rem;
+  height: 1.4rem;
   padding-left: var(--time);
 }
 
 .ladder__parties > span {
   min-width: calc(var(--edge) * 2);
-  font: 500 0.6rem var(--md-text-font-family);
+  font: 500 0.55rem var(--md-text-font-family);
   text-align: center;
   white-space: nowrap;
 }
 
 .ladder__parties small {
-  margin-left: 0.25rem;
-  font: 0.55rem var(--md-code-font-family);
+  margin-left: var(--folio-1);
+  font: 0.5rem var(--md-code-font-family);
   color: var(--muted);
 }
 
 .ladder__body {
   position: relative;
   margin: 0;
-  padding: 0 0 0.3rem;
+  padding: 0 0 var(--folio-2);
   list-style: none;
 }
 
@@ -175,7 +187,7 @@
 }
 
 .msg[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--raised) 75%, transparent);
+  background: color-mix(in srgb, var(--solid) 75%, transparent);
 }
 
 .msg:focus-visible {
@@ -184,7 +196,7 @@
 
 .msg__time {
   align-self: center;
-  padding-left: 0.8rem;
+  padding-left: var(--folio-3);
   color: var(--muted);
 }
 
@@ -254,24 +266,16 @@
   --sig: var(--sig-ok);
 }
 
-@media screen and (min-width: 68.75em) and (max-height: 47.5em) {
-  .ladder {
-    --row: 1.25rem;
-    --band: 2.6rem;
-    --text: 8.4rem;
-  }
-}
-
 @media screen and (max-width: 44.984375em) {
   .ladder {
-    --time: 2.7rem;
+    --time: 2.6rem;
     --edge: 12%;
-    --row: 1.8rem;
+    --row: 1.6rem;
   }
 
   .msg__time {
-    padding-left: 0.5rem;
-    font-size: 0.55rem;
+    padding-left: var(--folio-2);
+    font-size: 0.5rem;
   }
 
   .ladder__body::before {
@@ -284,6 +288,6 @@
   }
 
   .ladder__parties {
-    padding-right: 0.3rem;
+    padding-right: var(--folio-2);
   }
 }

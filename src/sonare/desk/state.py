@@ -67,6 +67,7 @@ class DeskState(State):
     history_search: Field = Field()
     history_rows: int = HISTORY_ROWS  # how many calls the list draws; more come as it scrolls
     accounts_tab: str = 'accounts'  # accounts, keepalive
+    accounts_page: int = 1  # of Home's accounts card
     account_search: Field = Field()
     contact_search: Field = Field()
     home_cols: layout.Columns = layout.DEFAULT  # the Home cards, per column

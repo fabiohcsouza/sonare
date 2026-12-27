@@ -14,6 +14,7 @@ from ardor import (
     Input,
     MenuItem,
     MenuSeparator,
+    Pagination,
     Row,
     Select,
     Switch,
@@ -88,6 +89,9 @@ def needs_password(s: Sonare, view: AccountView) -> bool:
     return view.account.register and view.account.id not in s.passwords
 
 
+PER_PAGE = 10
+
+
 def visible(s: Sonare) -> list[AccountView]:
     words = s.account_search.value.strip().lower().split()
     found = []
@@ -137,8 +141,12 @@ def page(s: Sonare):
     yield from bulk.toolbar(s, shown)
     yield from bulk.dialog(s)
     with Column(gap=2):
-        for view in shown:
+        pages = -(-len(shown) // PER_PAGE)
+        first = (max(1, min(s.account_page, pages)) - 1) * PER_PAGE
+        for view in shown[first : first + PER_PAGE]:
             yield row(s, view)
+        if pages > 1:
+            yield Pagination(Sonare.account_page, pages=pages, key='account-pages')
 
 
 def header_actions(s: Sonare):

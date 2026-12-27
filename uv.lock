@@ -1204,7 +1204,7 @@ wheels = [
 
 [[package]]
 name = "pyardor"
-version = "0.0.65"
+version = "0.0.67"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyside6", marker = "sys_platform == 'linux'" },
@@ -1212,9 +1212,9 @@ dependencies = [
     { name = "qtpy", marker = "sys_platform == 'linux'" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8b/f4/3315c3d5b2b0a081ad0254b8ee1283134bab2ad77f9f84daa130afc81732/pyardor-0.0.65.tar.gz", hash = "sha256:dc6406d8946ab2bf20ef2243779b18c2363afd0264fc745caa810c1cc5cf08e5", size = 3162490, upload-time = "2026-12-27T17:59:19.85Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/46/24/b691b7ea4513950974b18b64b27066bc2ef935817c1c6eeef36f9a15a468/pyardor-0.0.67.tar.gz", hash = "sha256:41f9e9f4fa3211be5cacb773e42df9b8f8ca048813913468666e42b8eb8164db", size = 3163417, upload-time = "2026-12-27T21:34:45.239Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/2b/5aacb5c54ba8f888df0ab4dbd907d1519ef6e6122ee030b58ea6b52b8532/pyardor-0.0.65-py3-none-any.whl", hash = "sha256:41e61d45bcba956f10ddfccfe05d321c4dfe47bd8bf2a438ee1f9a2964a49e1a", size = 3357421, upload-time = "2026-12-27T17:59:18.338Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/73/2b6f1121d3c56aad832b4f1dbce75a47fb3b25c2bfc4a522c75275fc28ce/pyardor-0.0.67-py3-none-any.whl", hash = "sha256:5e2a4b1b7de617feab45a2f9c41d8e622cab0ab5ff14ee4dc4c382bb4a941e61", size = 3358419, upload-time = "2026-12-27T21:34:43.677Z" },
 ]
 
 [[package]]
@@ -1769,6 +1769,7 @@ dev = [
 ]
 docs = [
     { name = "zensical" },
+    { name = "zensical-folio" },
 ]
 
 [package.metadata]
@@ -1776,7 +1777,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=46" },
     { name = "desktop-notifier", marker = "sys_platform == 'darwin'", specifier = ">=6.3.0" },
     { name = "keyring", specifier = ">=25" },
-    { name = "pyardor", specifier = ">=0.0.65,<0.0.66" },
+    { name = "pyardor", specifier = ">=0.0.67,<0.0.68" },
     { name = "pynput", specifier = ">=1.8.2" },
     { name = "pystray", marker = "sys_platform == 'darwin'", specifier = ">=0.19.5" },
     { name = "simple-phone", specifier = ">=0.1.43" },
@@ -1796,7 +1797,10 @@ dev = [
     { name = "taskipy", specifier = ">=1.14" },
     { name = "ty", specifier = ">=0.0.26" },
 ]
-docs = [{ name = "zensical", specifier = "==0.1.8" }]
+docs = [
+    { name = "zensical", specifier = "==0.1.8" },
+    { name = "zensical-folio", specifier = "==0.0.9" },
+]
 
 [[package]]
 name = "sortedcontainers"
@@ -2123,6 +2127,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/87/3b/5f7dfc85ac1b340ec7cf925dbd7b2335db333385d06edc486e5917491919/zensical-0.1.8-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:2975ced5ee6aca3bb8723ca763f9c0b777febf96a0605063c7b2bc40c30d7d2e", size = 9920346, upload-time = "2026-12-24T13:37:04.732Z" },
     { url = "https://files.pythonhosted.org/packages/3f/39/d2e6b19f03e5c99daef11a26977f250137c9c47faf2063b0077c1227cb88/zensical-0.1.8-cp311-abi3-win_amd64.whl", hash = "sha256:5d6600f4e93764c8913563eec3c0493dd439b7c05563597de375f40158dca739", size = 9863289, upload-time = "2026-12-24T13:37:06.874Z" },
     { url = "https://files.pythonhosted.org/packages/97/67/6949a527172bce37aea20a879a2a1a01b4a03c88bba831dd77e4bf91921c/zensical-0.1.8-cp311-abi3-win_arm64.whl", hash = "sha256:ba76f9ae5da036ae40408c66e093462e9d40a05b4830b251849a475b5155b91a", size = 9221751, upload-time = "2026-12-24T13:37:09.143Z" },
+]
+
+[[package]]
+name = "zensical-folio"
+version = "0.0.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "zensical" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/89/ce/37f95c16278426d8ad35878fd6cbf3f522b89e4f8f547ad871282181490b/zensical_folio-0.0.9.tar.gz", hash = "sha256:e885a5a3431990c58f7cbef97b76b4fb9a44606ba7b6dc47b9c4b688d9293970", size = 95550, upload-time = "2026-12-27T21:01:24.153Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/80/29eb77e45f0af5f96d14adefdf1146078262147e90eddcff0dde98b20b7d/zensical_folio-0.0.9-py3-none-any.whl", hash = "sha256:e7396832e15ed1fb37c5752ab2654761e352671aad2a2f1635bc03c76ac280b7", size = 105600, upload-time = "2026-12-27T21:01:23.016Z" },
 ]
 
 [[package]]
