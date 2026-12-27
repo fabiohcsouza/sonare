@@ -1,7 +1,7 @@
 # Maintainer: fabiohcsouza <https://github.com/fabiohcsouza>
 # Installs the AppImage of the GitHub release; nothing is built here.
 pkgname=sonare-bin
-pkgver=0.0.44
+pkgver=0.0.45
 pkgrel=1
 pkgdesc='Desktop SIP softphone with call diagnostics'
 arch=('x86_64')
@@ -19,7 +19,7 @@ source=(
 )
 noextract=("Sonare-${pkgver}-x86_64.AppImage")
 sha256sums=(
-  'ed9ef47483417ea9e00a1312103ce0d5bd8a39aff2327dc17adde05ac536d023'
+  '56f553e9df094cbd636ea1eb959e028dc454a8263269be261885cbe99606e722'
   'SKIP'
   'SKIP'
 )
