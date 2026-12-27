@@ -1,6 +1,6 @@
 # Changelog
 
-## Ainda não lançado
+## 0.0.42
 
 - Regras do Verificar: escreva as suas verificações de mensagens SIP e desligue os apontamentos que não quer ver.
 - O que se cria, edita ou lê ao lado da página (variáveis, webhooks, scripts, perguntas de uma execução, edição

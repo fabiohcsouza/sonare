@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.42
 
 - Check rules: write your own checks for SIP messages, and turn off built-in findings you do not want.
 - What you create, edit or read beside the page (variables, webhooks, scripts, run questions, bulk edit,
