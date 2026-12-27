@@ -8,7 +8,7 @@ from pathlib import Path
 
 def test_no_two_tracked_paths_differ_only_by_case() -> None:
     git = shutil.which('git')
-    assert git
+    assert git is not None
     names = subprocess.run(  # noqa: S603
         [git, 'ls-files'], cwd=Path(__file__).parents[1], capture_output=True, text=True, check=True
     ).stdout.splitlines()
