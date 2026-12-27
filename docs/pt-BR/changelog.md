@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.45
 
 - Ardor 0.0.68: o botão com contorno fica mais visível no tema escuro.
 

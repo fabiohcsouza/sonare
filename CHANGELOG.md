@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.45
 
 - Ardor 0.0.68: the outline button is easier to see in the dark theme.
 
