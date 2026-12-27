@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.68: o botão com contorno fica mais visível no tema escuro.
+
 ## 0.0.44
 
 - Ardor 0.0.67: cards, tabelas, listas, menus, diálogos, botões e campos sem contorno.

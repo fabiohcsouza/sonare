@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.68: the outline button is easier to see in the dark theme.
+
 ## 0.0.44
 
 - Ardor 0.0.67: cards, tables, lists, menus, dialogs, buttons and fields have no outline.
