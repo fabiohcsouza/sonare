@@ -15,7 +15,7 @@ dependencies = [
     "cryptography>=46",
     "desktop-notifier>=6.3.0 ; sys_platform != 'linux'",
     "keyring>=25",
-    "pyardor>=0.0.61,<0.0.62",
+    "pyardor>=0.0.62,<0.0.63",
     "pynput>=1.8.2",
     "pystray>=0.19.5 ; sys_platform == 'darwin'",
     "simple-phone>=0.1.39",
