@@ -1,0 +1,28 @@
+{#- The theme's header, full width: name at the window's left edge, search at its right edge. -#}
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner" aria-label="{{ lang.t('header') }}">
+    <label class="md-header__button md-icon" for="__drawer">
+      {% include ".icons/lucide/menu.svg" %}
+      <span class="md-visually-hidden">{{ lang.t('nav') }}</span>
+    </label>
+    <a href="{{ nav.homepage.url | url }}" class="brand" data-md-component="logo">
+      {% include "partials/logo.html" %}<span>{{ config.site_name }}</span>
+    </a>
+    {% if page.meta and page.meta.home %}
+      <div class="header-links">
+        {% for l in page.meta.home.nav %}<a href="{{ l.href if '//' in l.href else l.href | url }}">{{ l.name }}</a>{% endfor %}
+      </div>
+    {% endif %}
+    <span class="header-space"></span>
+    {% if config.extra.alternate %}
+      {% include "partials/alternate.html" %}
+    {% endif %}
+    {% if config.theme.palette %}
+      {% include "partials/palette.html" %}
+      {% include "partials/javascripts/palette.html" %}
+    {% endif %}
+    {% if "search" in config.plugins %}
+      {% include "partials/search.html" %}
+    {% endif %}
+  </nav>
+</header>

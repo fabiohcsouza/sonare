@@ -1,0 +1,238 @@
+/* The call itself: audio, figures, replay, the timeline and its fallbacks. */
+.media {
+  margin-top: 0.3rem;
+  height: 3.6rem;
+}
+
+.media__band {
+  position: relative;
+  margin-inline: var(--edge);
+  background: color-mix(in srgb, var(--sig-rtp) 7%, transparent);
+  border-block: 1px dashed color-mix(in srgb, var(--sig-rtp) 45%, transparent);
+}
+
+.media__wave {
+  position: absolute;
+  inset: 0.45rem 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.media__wave svg {
+  display: block;
+  width: 200%;
+  height: 100%;
+  animation: wave 14s linear infinite;
+}
+
+.media__wave path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.wave-tx {
+  stroke: var(--sig-rtp);
+}
+
+.wave-rx {
+  stroke: var(--sig-rtp-back);
+}
+
+.media__name,
+.media__timer {
+  position: absolute;
+  bottom: -0.55rem;
+  padding: 0 0.3rem;
+  font-size: 0.55rem;
+  background: var(--surface);
+}
+
+.media__name {
+  left: 0.5rem;
+  color: var(--sig-rtp);
+}
+
+.media__timer {
+  right: 0.5rem;
+}
+
+.ladder__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.45rem 0.45rem 0.45rem 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  margin: 0;
+}
+
+.figures div {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.figures dt {
+  color: var(--muted);
+}
+
+.figures dd {
+  margin: 0;
+}
+
+.ladder__replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.4rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  font: 0.6rem var(--md-text-font-family);
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms;
+}
+
+.ladder__replay:hover {
+  color: var(--text);
+  background: var(--line);
+}
+
+.ladder__replay svg {
+  width: 0.65rem;
+  height: 0.65rem;
+  fill: none;
+  stroke: currentcolor;
+}
+
+/* The timeline: each row starts at its own --at. */
+.play .msg__line {
+  animation: draw 0.45s var(--ease) var(--at) backwards;
+}
+
+.play .msg__run {
+  animation: run 0.45s var(--ease) var(--at) backwards;
+}
+
+.play .msg--back .msg__run {
+  animation-name: run-back;
+}
+
+.play :is(.msg__name, .msg__sub, .msg__time) {
+  animation: show 0.35s var(--ease) var(--at) backwards;
+}
+
+.play :is(.media, .figures div) {
+  animation: show 0.5s var(--ease) var(--at) backwards;
+}
+
+.ladder.is-paused .media__wave svg {
+  animation-play-state: paused;
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes run {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  15% {
+    opacity: 1;
+  }
+}
+
+@keyframes run-back {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  15% {
+    opacity: 1;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media screen and (max-width: 44.984375em) {
+  .ladder {
+    --time: 2.7rem;
+    --edge: 12%;
+  }
+
+  .msg__time {
+    padding-left: 0.45rem;
+    font-size: 0.55rem;
+  }
+
+  .ladder__body::before {
+    left: calc(var(--time) + (100% - var(--time)) * 0.12);
+    right: calc((100% - var(--time)) * 0.12);
+  }
+
+  .ladder__state {
+    display: none;
+  }
+
+  .ladder__party {
+    width: auto;
+    min-width: calc(var(--edge) * 2);
+    padding-inline: 0.3rem;
+  }
+
+  .ladder__replay {
+    height: 2rem;
+    width: 2rem;
+    justify-content: center;
+  }
+
+  .ladder__replay span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+
+  .figures {
+    gap: 0 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder * {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .ladder * {
+    animation: none !important;
+  }
+}

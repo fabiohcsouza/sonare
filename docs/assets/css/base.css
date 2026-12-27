@@ -1,0 +1,103 @@
+/* Fonts, colours and type. 1rem = 20px at every width: the theme would grow it on wide screens. */
+@font-face {
+  font-family: "Geist";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist-mono-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --md-text-font: "Geist";
+  --md-code-font: "Geist Mono";
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html {
+  font-size: 125%;
+}
+
+/* The colours of the app and of its SIP ladder. A signal colour always means something. */
+[data-md-color-scheme] {
+  --page: #fafafa;
+  --surface: #fff;
+  --raised: #f0f0f0;
+  --text: #171717;
+  --muted: #5c5c5c;
+  --line: #00000017;
+  --sig-request: #d32f2f;
+  --sig-trying: #6b6b6b;
+  --sig-ringing: #9a5b00;
+  --sig-ok: #137a39;
+  --sig-rtp: #0f766e;
+  --sig-rtp-back: #1d63c9;
+  --glow: #0f766e14;
+}
+
+[data-md-color-scheme="slate"] {
+  --page: #0a0a0a;
+  --surface: #171717;
+  --raised: #262626;
+  --text: #ededed;
+  --muted: #a1a1a1;
+  --line: #ffffff17;
+  --sig-request: #ff6b6b;
+  --sig-trying: #9a9a9a;
+  --sig-ringing: #f2b14c;
+  --sig-ok: #46d17c;
+  --sig-rtp: #2dd4bf;
+  --sig-rtp-back: #60a5fa;
+  --glow: #2dd4bf0f;
+}
+
+[data-md-color-scheme][data-md-color-primary] {
+  --md-default-fg-color: var(--text);
+  --md-default-fg-color--light: var(--muted);
+  --md-default-fg-color--lighter: #8886;
+  --md-default-fg-color--lightest: var(--line);
+  --md-default-bg-color: var(--page);
+  --md-typeset-color: var(--text);
+  --md-typeset-a-color: var(--text);
+  --md-accent-fg-color: var(--text);
+  --md-accent-fg-color--transparent: var(--line);
+  --md-code-bg-color: var(--surface);
+  --md-code-fg-color: var(--text);
+  --md-code-hl-color: var(--text);
+  --md-code-hl-color--light: var(--line);
+  --md-code-hl-constant-color: var(--text);
+  --md-code-hl-function-color: var(--text);
+  --md-code-hl-keyword-color: var(--text);
+  --md-code-hl-number-color: var(--text);
+  --md-code-hl-string-color: var(--text);
+}
+
+::selection {
+  background: #2dd4bf47;
+}
+
+body {
+  background: var(--page);
+  caret-color: var(--sig-rtp);
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: #8885 transparent;
+}
+
+/* Keyboard focus. */
+body :is(a, button, label, summary, [tabindex="0"]):focus-visible,
+body :is(a, button, label, summary).focus-visible,
+body input.focus-visible + label {
+  outline: 2px solid var(--sig-rtp-back);
+  outline-offset: 2px;
+}
+
+[hidden].ladder__replay,
+[hidden].cmd__copy,
+[hidden].window__tabs {
+  display: none;
+}

@@ -4,8 +4,12 @@ site_name = "Sonare"
 site_url = "https://fabiohcsouza.github.io/sonare/"
 site_description = "Open-source desktop SIP softphone with call diagnostics."
 copyright = "Sonare is GPL-2.0-or-later."
-watch = ["packaging"]  # docs/assets/icons/sonare.svg is a link to packaging/
-extra_css = ["assets/css/site.css"]
+watch = ["packaging", "overrides"]  # docs/assets/icons/sonare.svg is a link to packaging/
+extra_css = [
+  "assets/css/base.css", "assets/css/header.css", "assets/css/home.css",
+  "assets/css/showcase.css", "assets/css/ladder/diagram.css", "assets/css/ladder/call.css", "assets/css/docs.css",
+]
+extra_javascript = ["assets/js/site.js"]
 
 # Only the pages listed here are published: a new internal document stays out.
 exclude_docs = """
@@ -31,8 +35,9 @@ nav = [
 ]
 
 [project.theme]
+custom_dir = "overrides"
 language = "en"
-font = false  # system fonts, nothing from Google Fonts
+font = false  # nothing from Google Fonts: Geist is in docs/assets/fonts
 logo = "assets/icons/sonare.svg"
 favicon = "assets/icons/sonare.svg"
 features = ["content.code.copy", "navigation.footer"]

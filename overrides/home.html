@@ -1,0 +1,73 @@
+{% extends "main.html" %}
+{#- The home page. All text is in the front matter of docs/index.md and docs/pt-BR/index.md. -#}
+{% set t = page.meta.home %}
+{% block container %}
+<div class="md-content home" data-md-component="content">
+  <a id="__skip" tabindex="-1"></a>
+
+  <section class="hero wrap">
+    <div class="hero__text">
+      <h1>{% for line in t.title %}<span>{{ line }}</span> {% endfor %}</h1>
+      <p class="hero__lead">{{ t.lead }}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="https://github.com/fabiohcsouza/sonare/releases/latest"
+           data-download="{{ t.download_for | e }}">{% include ".icons/lucide/download.svg" %}<span>{{ t.download }}</span></a>
+        <a class="btn" href="{{ 'installation/' | url }}">{{ t.guide }}</a>
+      </div>
+      <div class="cmd">
+        <code><span aria-hidden="true">$ </span><span data-cmd>uvx sonare</span></code>
+        <button type="button" class="cmd__copy" data-copy data-done="{{ t.copied | e }}" aria-label="{{ t.copy | e }}" title="{{ t.copy | e }}" hidden>
+          {% include ".icons/lucide/copy.svg" %}{% include ".icons/lucide/check.svg" %}
+        </button>
+        <span class="md-visually-hidden" role="status"></span>
+      </div>
+    </div>
+    {% set t = t.ladder %}{% include "partials/ladder.html" %}{% set t = page.meta.home %}
+  </section>
+
+  <section class="app wrap" data-reveal>
+    <h2>{{ t.app }}</h2>
+    <div class="window" data-screens>
+      <div class="window__tabs" role="tablist" aria-label="{{ t.app | e }}" hidden>
+        {% for s in t.screens %}
+        <button type="button" role="tab" id="tab-{{ s.image }}" aria-controls="panel-{{ s.image }}"
+          aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ s.name }}</button>
+        {% endfor %}
+      </div>
+      <div class="window__stage">
+        {% for s in t.screens %}
+        <figure class="screen{% if loop.first %} is-on{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
+          {% if s.image == "home" %}
+          <img class="screen__dark" src="/sonare/images/home.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
+          <img class="screen__light" src="/sonare/images/home-light.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
+          {% else %}
+          <img src="/sonare/images/{{ s.image }}.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
+          {% endif %}
+          <figcaption>{{ s.line }}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="facts wrap" data-reveal>
+    <h2>{{ t.more }}</h2>
+    <dl>
+      {% for f in t.facts %}
+      <div><dt>{{ f.name }}</dt><dd>{{ f.text }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="foot">
+  <div class="wrap">
+    <span>{{ config.copyright }}</span>
+    <nav aria-label="{{ t.footer | e }}">
+      {% for l in t.links %}<a href="{{ l.href if '//' in l.href else l.href | url }}">{{ l.name }}</a>{% endfor %}
+    </nav>
+  </div>
+</footer>
+{% endblock %}
