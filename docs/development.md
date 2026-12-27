@@ -85,7 +85,7 @@ Stat(t('Missed', ctx='plural'), n)  # same English, another translation
 - Effects only inside a handler: `toast`, `confirm`, `prompt`, `open_file`, `save_file`, `copy`, `every`,
   `navigate`.
 - Signatures: `.venv/lib/python3.15/site-packages/ardor/`. Project README:
-  <https://github.com/oornnery/ardor>. The PyPI package is `pyardor` (`import ardor`); the version is pinned
+  <https://github.com/fabiohcsouza/ardor>. The PyPI package is `pyardor` (`import ardor`); the version is pinned
   in `pyproject.toml`. Icons are Lucide names; a wrong name errors with suggestions.
 - Menu and palette items take `key=` (`item('new-contact', ...)` in `ui/commands.py`). The event is
   `item:<key>`, not the position. Tests find the item by text and send `item["i"]`.
@@ -128,7 +128,7 @@ A headless test does not prove the look. Before calling a screen done, open the 
 
 ## Documentation site
 
-<https://oornnery.github.io/sonare/>, built with Zensical; only the pages listed in `zensical.toml` and
+<https://fabiohcsouza.github.io/sonare/>, built with Zensical; only the pages listed in `zensical.toml` and
 `zensical.pt-BR.toml` are published. `uv run --group docs task docs` builds both into `site/`;
 `uv run --group docs zensical serve` previews the English one (with `-f zensical.pt-BR.toml`, the Portuguese one, without the shared style and icon).
 The `docs` workflow builds it on every pull request to `master` and publishes it from `master`.

@@ -68,7 +68,7 @@ The folder holds `sonare.db` (accounts without passwords, history, contacts, mes
 
 ## Packages
 
-Each [release](https://github.com/oornnery/sonare/releases/latest) has these files and `SHA256SUMS`:
+Each [release](https://github.com/fabiohcsouza/sonare/releases/latest) has these files and `SHA256SUMS`:
 
 | File            | What it is                                                                 |
 | --------------- | -------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ Nothing is signed yet, so the system warns the first time.
 The project's `PKGBUILD` installs the AppImage of the release:
 
 ```bash
-curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/oornnery/sonare/dev/packaging/aur/PKGBUILD
+curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
 ```
 
 ```bash

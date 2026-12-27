@@ -6,7 +6,7 @@ UpgradeBehavior: install
 ReleaseDate: 2026-12-26
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/oornnery/sonare/releases/download/v0.0.40/Sonare-0.0.40.msi
+    InstallerUrl: https://github.com/fabiohcsouza/sonare/releases/download/v0.0.40/Sonare-0.0.40.msi
     InstallerSha256: D38749B4E8EC9E442D2F894D672E0CBD5155203006DA5C575B02B1F3E47DC646
     ProductCode: '{2EB6A054-FCDA-48AA-B8BC-16DAC19F8146}'
     AppsAndFeaturesEntries:

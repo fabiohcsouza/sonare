@@ -1,17 +1,17 @@
-# Maintainer: oornnery <https://github.com/oornnery>
+# Maintainer: fabiohcsouza <https://github.com/fabiohcsouza>
 # Installs the AppImage of the GitHub release; nothing is built here.
 pkgname=sonare-bin
 pkgver=0.0.40
 pkgrel=1
 pkgdesc='Desktop SIP softphone with call diagnostics'
 arch=('x86_64')
-url='https://github.com/oornnery/sonare'
+url='https://github.com/fabiohcsouza/sonare'
 license=('GPL-2.0-or-later')
 depends=('fuse2' 'glib2')
 provides=('sonare')
 conflicts=('sonare')
 options=('!strip' '!debug')
-_raw="https://raw.githubusercontent.com/oornnery/sonare/v${pkgver}"
+_raw="https://raw.githubusercontent.com/fabiohcsouza/sonare/v${pkgver}"
 source=(
   "Sonare-${pkgver}-x86_64.AppImage::${url}/releases/download/v${pkgver}/Sonare-${pkgver}-x86_64.AppImage"
   "sonare-${pkgver}.desktop::${_raw}/packaging/sonare.desktop"

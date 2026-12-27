@@ -1,23 +1,23 @@
 # Sonare
 
-[![lint](https://img.shields.io/github/actions/workflow/status/oornnery/sonare/lint.yml?branch=master&label=lint)](https://github.com/oornnery/sonare/actions/workflows/lint.yml)
-[![test](https://img.shields.io/github/actions/workflow/status/oornnery/sonare/test.yml?branch=master&label=test)](https://github.com/oornnery/sonare/actions/workflows/test.yml)
-[![release](https://img.shields.io/github/v/release/oornnery/sonare)](https://github.com/oornnery/sonare/releases/latest)
+[![lint](https://img.shields.io/github/actions/workflow/status/fabiohcsouza/sonare/lint.yml?branch=master&label=lint)](https://github.com/fabiohcsouza/sonare/actions/workflows/lint.yml)
+[![test](https://img.shields.io/github/actions/workflow/status/fabiohcsouza/sonare/test.yml?branch=master&label=test)](https://github.com/fabiohcsouza/sonare/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/fabiohcsouza/sonare)](https://github.com/fabiohcsouza/sonare/releases/latest)
 [![PyPI](https://img.shields.io/pypi/v/sonare)](https://pypi.org/project/sonare/)
 [![Python](https://img.shields.io/pypi/pyversions/sonare)](https://pypi.org/project/sonare/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/sonare)](https://pypistats.org/packages/sonare)
-[![GitHub downloads](https://img.shields.io/github/downloads/oornnery/sonare/total)](https://github.com/oornnery/sonare/releases)
-[![license](https://img.shields.io/github/license/oornnery/sonare)](../../LICENSE)
+[![GitHub downloads](https://img.shields.io/github/downloads/fabiohcsouza/sonare/total)](https://github.com/fabiohcsouza/sonare/releases)
+[![license](https://img.shields.io/github/license/fabiohcsouza/sonare)](../../LICENSE)
 
 Softphone SIP para desktop com diagnóstico de chamadas, em Python. Site:
-<https://oornnery.github.io/sonare/pt-BR/>. In English:
+<https://fabiohcsouza.github.io/sonare/pt-BR/>. In English:
 [README](../../README.md).
 
 ![Início](../images/home.png)
 
 ## Instalar
 
-Baixe da [última release](https://github.com/oornnery/sonare/releases/latest): o `.msi` ou o `.zip`
+Baixe da [última release](https://github.com/fabiohcsouza/sonare/releases/latest): o `.msi` ou o `.zip`
 portátil para Windows, o `.dmg` para macOS com chip Apple (M1 ou mais novo), o `.AppImage` para
 Linux. Não são assinados, então o Windows e o macOS avisam na primeira vez:
 [como abrir](installation.md#primeira-vez).
@@ -35,7 +35,7 @@ uvx sonare
 No Arch, pelo `PKGBUILD` do projeto, que instala o AppImage da release:
 
 ```bash
-curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/oornnery/sonare/dev/packaging/aur/PKGBUILD
+curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
 ```
 
 ```bash

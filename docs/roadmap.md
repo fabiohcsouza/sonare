@@ -18,4 +18,4 @@ The order follows the specification. Item states are in the [feature matrix](fea
 1. AUR and winget packages.
 2. Optional AI, always local or with explicit consent.
 
-Open tasks: [the issues](https://github.com/oornnery/sonare/issues).
+Open tasks: [the issues](https://github.com/fabiohcsouza/sonare/issues).
