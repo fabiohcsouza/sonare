@@ -26,7 +26,7 @@ from sonare.i18n import t
 from sonare.runtime import rt
 from sonare.settings import webhooks
 from sonare.settings.webhooks import check_secret
-from sonare.telephony import dialplan
+from sonare.telephony import dialplan, isup_bodies
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -81,7 +81,7 @@ async def dial(ctx: Ctx, v: dict[str, str]) -> str:
         await phone.configure(amd=True)  # the detector is born with the call
     headers = dict(_header(line) for line in v['headers'].splitlines() if ':' in line)
     ctx.row = run.add_row(CallRow(len(run.rows) + 1, target, account))
-    call = await phone.dial(target, headers=headers or None)
+    call = await phone.dial(target, headers=headers or None, bodies=isup_bodies.iam(phone, target))
     run.live.mark(call.ref)
     run.opened.append(call)
     run.calls[ctx.row] = ctx.call = call
@@ -120,7 +120,7 @@ async def answer(ctx: Ctx, v: dict[str, str]) -> str:
     call = ctx.need_call(t('Answer'))
     await asyncio.sleep(_num(v['delay'], t('After')))
     code = int(_num(v['code'], t('Code')))
-    await call.answer(code)
+    await call.answer(code, bodies=isup_bodies.answer(call.phone, code))
     if code == 200:
         await call.answered()
     return str(code)
@@ -260,7 +260,7 @@ def latest_stats(call: Any) -> Any:
 
 async def hangup(ctx: Ctx, v: dict[str, str]) -> str:
     call = ctx.need_call(t('Hang up'))
-    report = await call.hangup()
+    report = await call.hangup(bodies=isup_bodies.rel(call.phone))
     ctx.call = None
     ctx.finish_row(call, report)
     if v['expect_code'] and str(report.code) != v['expect_code']:

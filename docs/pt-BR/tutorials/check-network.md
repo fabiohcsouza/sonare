@@ -29,7 +29,7 @@ Clique num resultado para ver o que foi enviado e recebido.
 | Host e porta               | Os endereços do nome (A/AAAA) e se o TCP conecta, com o tempo                                                                 | `conectou em` poucos ms                     |
 | Registros SRV              | Onde o domínio diz que ficam os servidores SIP. `nenhum registro` não é problema se você usa o endereço direto                | Não se aplica a um endereço IP              |
 | TLS                        | Se o TLS responde, para quem é o certificado, quem emitiu e quantos dias faltam                                               | Conexão recusada: o laboratório não tem TLS |
-| NAT (com um servidor STUN) | O seu endereço visto de fora. **Atrás de NAT: o endereço foi reescrito na saída** é comum e não é problema quando o PBX trata | Não testado sem STUN                        |
+| NAT (com um servidor STUN) | O seu endereço visto de fora. **Atrás de NAT: o endereço foi reescrito na saída** é comum e não é problema quando o PBX trata | Não aparece sem um servidor STUN            |
 | SIP ALG                    | Se um roteador altera o SIP no caminho                                                                                        | Pede um servidor fora da sua rede           |
 | MTU                        | O maior pacote que chega inteiro                                                                                              | Uma rede local comum leva 1500 bytes        |
 

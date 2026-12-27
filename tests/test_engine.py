@@ -7,12 +7,12 @@ import threading
 import time
 import wave
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 import pytest
-from simple_phone import AsyncPhone, Call, PhoneError
+from simple_phone import AsyncPhone, Body, Call, PhoneError
 
 from sonare.telephony.engine import SipEngine
 from sonare.telephony.models import (
@@ -34,11 +34,13 @@ from sonare.telephony.models import (
     LogSeen,
     PresenceChanged,
     RequestResult,
+    SipMsg,
     SipSeen,
     TextSeen,
     TransferProgress,
     TypingSeen,
 )
+from sonare.tools import isup
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -211,6 +213,23 @@ def test_call_event_without_a_call_is_ignored_instead_of_raising() -> None:
     engine._on_event(event)
 
     assert engine.events.empty()
+
+
+def test_received_info_becomes_a_log_line_for_its_call() -> None:
+    engine = SipEngine(audio=False, sip_port=15096)
+    event = Call.Info(
+        bodies=[Body('text/plain', b'hello')],
+        call=SimpleNamespace(ref='r1'),
+        phone=SimpleNamespace(account_id='alice'),
+    )
+
+    engine._on_event(event)
+
+    seen = engine.events.get_nowait()
+    assert isinstance(seen, LogSeen)
+    assert (seen.source, seen.ref) == ('call', 'r1')
+    assert 'text/plain' in seen.text
+    assert 'hello' in seen.text
 
 
 def test_saving_an_open_account_reopens_it_on_the_new_port(engine: SipEngine) -> None:
@@ -619,3 +638,112 @@ def test_delayed_answer_is_cancelled_when_the_call_ends_first(engine: SipEngine)
         event = engine.events.get_nowait()
         assert not isinstance(event, CommandFailed), event
         assert not (isinstance(event, CallChanged) and event.call.state == 'CONFIRMED')
+
+
+class Seen(queue.SimpleQueue[Event]):
+    """The engine's queue, keeping every SIP message that passed through it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.sip: list[tuple[str, SipMsg]] = []
+
+    @override
+    def put(self, item: Event, block: bool = True, timeout: float | None = None) -> None:
+        if isinstance(item, SipSeen):
+            self.sip.append((item.account_id, item.message))
+        super().put(item, block, timeout)
+
+
+def sip_i_engine() -> tuple[SipEngine, Seen]:
+    """Pip, with SIP-I, dials Eve's number through Eve herself as the proxy; Eve has SIP-I too."""
+    engine = SipEngine(audio=False, sip_port=15150)
+    engine.events = seen = Seen()
+    eve = Account(
+        id='eve', label='Eve', server='127.0.0.1', user='552198877', register=False, sipi=True,
+        local_port=15199,
+    )  # fmt: skip
+    pip = Account(
+        id='pip', label='Pip', server='127.0.0.1', user='55119999', register=False, sipi=True,
+        domain='127.0.0.1', proxy='sip:127.0.0.1:15199',
+    )  # fmt: skip
+    engine.start([(pip, None), (eve, None)])
+    wait_for(engine, EngineStarted)
+    wait_for(engine, AccountOpened, lambda e: e.account_id == 'pip')
+    wait_for(engine, AccountOpened, lambda e: e.account_id == 'eve')
+    return engine, seen
+
+
+def isup_at(seen: Seen, account_id: str, first_line: str) -> list[isup.Isup]:
+    """The ISUP of the messages `account_id` saw start with `first_line`."""
+    return [
+        found.isup
+        for owner, message in seen.sip
+        if owner == account_id and message.first_line.startswith(first_line)
+        for found in isup.of(message.raw)
+        if found.isup is not None
+    ]
+
+
+def test_sip_i_call_carries_isup_from_invite_to_bye() -> None:
+    """IAM in the INVITE, ANM in the 200, REL in the BYE; the log keeps the bytes, and the ladder
+    and the Check read them."""
+    from sonare.diagnostics import check, views
+
+    engine, seen = sip_i_engine()
+    try:
+        time.sleep(0.2)
+        engine.dial('pip', '552198877')
+        incoming = wait_for(engine, CallChanged, lambda e: e.call.incoming).call
+        engine.answer(incoming.ref)
+        mine = wait_for(
+            engine,
+            CallChanged,
+            lambda e: e.call.ref != incoming.ref and e.call.state == 'CONFIRMED',
+        )
+        engine.hangup(mine.call.ref)
+        wait_for(engine, CallEnded, lambda e: e.record.account_id == 'pip')
+        time.sleep(0.3)
+
+        (iam,) = isup_at(seen, 'eve', 'INVITE')
+        assert (iam.name, iam.called, iam.calling) == ('IAM', '552198877', '55119999')
+        assert not iam.cut
+        (anm,) = isup_at(seen, 'pip', 'SIP/2.0 200 OK')
+        assert anm.name == 'ANM'
+        (rel,) = isup_at(seen, 'eve', 'BYE')
+        assert (rel.name, rel.cause) == ('REL', 16)
+
+        invite = next(m for owner, m in seen.sip if owner == 'eve' and m.method == 'INVITE')
+        html = str(views.table_rows(invite.raw.replace('\r\n', '\n'), 'request').props['html'])
+        assert 'ISUP IAM' in html
+        assert '552198877' in html
+        bye = next(m for owner, m in seen.sip if owner == 'eve' and m.method == 'BYE')
+        assert not check.flagged(check.check((invite, bye), ())[0])  # nothing wrong with the ISUP
+        other = replace(invite, raw=invite.raw.replace('INVITE sip:552198877@', 'INVITE sip:2000@'))
+        assert 'O IAM chama 552198877, a URI 2000' in str(check.check((other,), ())[0])
+    finally:
+        engine.stop()
+
+
+def test_sip_i_refusal_and_cancel_carry_a_rel() -> None:
+    """A refused call answers 486 with REL 17; cancelled while ringing, the CANCEL has REL 16."""
+    engine, seen = sip_i_engine()
+    try:
+        time.sleep(0.2)
+        engine.dial('pip', '552198877')
+        engine.reject(wait_for(engine, CallChanged, lambda e: e.call.incoming).call.ref)
+        wait_for(engine, CallEnded, lambda e: e.record.account_id == 'pip')
+
+        engine.dial('pip', '552198877')
+        wait_for(engine, CallChanged, lambda e: e.call.incoming)
+        time.sleep(0.2)
+        mine = next(c for c in engine._calls.values() if c.phone.account_id == 'pip')
+        engine.hangup(mine.ref)
+        wait_for(engine, CallEnded, lambda e: e.record.account_id == 'pip')
+        time.sleep(0.3)
+
+        (busy,) = isup_at(seen, 'pip', 'SIP/2.0 486')
+        assert (busy.name, busy.cause) == ('REL', 17)
+        (cancelled,) = isup_at(seen, 'eve', 'CANCEL')
+        assert (cancelled.name, cancelled.cause) == ('REL', 16)
+    finally:
+        engine.stop()

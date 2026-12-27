@@ -171,6 +171,8 @@ home:
         - "Open source, GPL-2.0-or-later"
   footer: Project links
   links:
+    - { name: PyPI, href: "https://pypi.org/project/sonare/" }
+    - { name: Releases, href: "https://github.com/fabiohcsouza/sonare/releases" }
     - { name: Changelog, href: "https://github.com/fabiohcsouza/sonare/blob/master/CHANGELOG.md" }
     - { name: GitHub, href: "https://github.com/fabiohcsouza/sonare" }
     - { name: Security, href: security/ }

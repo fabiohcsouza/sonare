@@ -13,9 +13,13 @@ from sonare.telephony.models import CallRecord, Digit, RtpSample, SipMsg
 from sonare.tools.body import readable, wire_size
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
+
+    from simple_phone import Body
 
 PASSWORD_REF = re.compile(r'\$\{[A-Za-z_][\w.-]*\}')
+_CONTROL = re.compile(r'[\x00-\x08\x0b-\x1f\x7f]')
+MAX_INFO_TEXT = 2000  # characters of a received INFO text body kept in the log line
 
 
 def real_password(stored: str | None, variables: Mapping[str, str]) -> str | None:
@@ -42,6 +46,23 @@ def sip(message: Any) -> SipMsg:
         raw=redact(text),  # no secret reaches the journal or the database
         size=wire_size(message.raw, by_header=True),  # the text of a big one is cut short
     )
+
+
+def info(bodies: Sequence[Body]) -> str:
+    """A received INFO for the log: each body's type and text, or type and size."""
+    if not bodies:
+        return t('INFO received without a body')
+    parts = []
+    for body in bodies:
+        kind = body.content_type.strip() or 'application/octet-stream'
+        if kind.lower().startswith('text/'):
+            text = _CONTROL.sub('', redact(body.data.decode('utf-8', 'replace')))
+            text = ' '.join(text.split())[:MAX_INFO_TEXT]
+            parts.append(f'{kind}: {text}')
+        else:
+            size = t('{n} bytes', n=len(body.data))
+            parts.append(f'{kind} ({size})')
+    return f'{t("INFO received")} — {"; ".join(parts)}'
 
 
 def not_sent(exc: PhoneError) -> str:

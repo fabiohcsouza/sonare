@@ -23,7 +23,7 @@ from simple_phone import Event as SipEvent
 
 from sonare.i18n import t
 from sonare.settings.variables.variables import expand
-from sonare.telephony import convert, dialplan
+from sonare.telephony import convert, dialplan, isup_bodies
 from sonare.telephony.captures import Captures
 from sonare.telephony.convert import real_password
 from sonare.telephony.models import (
@@ -75,7 +75,7 @@ _NATIVE_PREFIX = re.compile(r'^[\d:.]+\s+\S+\s+\.*')  # time, source file, depth
 ANY_INTERFACE = '0.0.0.0'  # noqa: S104  # nosec B104
 
 _NEEDS_CALL = (
-    Call.Ended, Call.MediaChanged, Call.Stats, Call.Text, Call.TransferStatus,
+    Call.Ended, Call.MediaChanged, Call.Stats, Call.Text, Call.TransferStatus, Call.Info,
     Call.Dtmf, Call.DtmfEnded, Call.DtmfSent,
 )  # fmt: skip
 
@@ -187,14 +187,14 @@ class SipEngine:
         self._submit('early media', self._on_call, ref, 'answer', EARLY_MEDIA)
 
     def reject(self, ref: str, code: int = BUSY_HERE) -> None:
-        self._submit('reject', self._on_call, ref, 'reject', code)
+        self._submit('reject', self._reject, ref, code)
 
     def ring(self, ref: str, path: str) -> None:
         """Plays the WAV in a loop on the speaker until the call is answered or ends."""
         self._submit('play ringtone', self._ring, ref, path)
 
     def hangup(self, ref: str) -> None:
-        self._submit('hang up', self._on_call, ref, 'hangup')
+        self._submit('hang up', self._hangup, ref)
 
     def hold(self, ref: str, on: bool) -> None:
         self._submit('hold', self._on_call, ref, 'hold' if on else 'unhold')
@@ -422,6 +422,7 @@ class SipEngine:
     async def _opened(self, account: Account, phone: AsyncPhone) -> None:
         self._phones[account.id] = phone
         self._accounts[account.id] = account
+        isup_bodies.enable(phone, account)
         self._listen(phone)
         self.events.put(LogSeen('info', 'account', f'{account.label}: account open'))
         s = phone.settings
@@ -488,7 +489,9 @@ class SipEngine:
                 name, _, value = line.partition(':')
                 headers[name.strip()] = expand(value.strip(), self.variables)
             await self._pace(account)
-        call = await phone.dial(target, headers=headers or None)
+        call = await phone.dial(
+            target, headers=headers or None, bodies=isup_bodies.iam(phone, target)
+        )
         self._changed(call)
 
     async def _pace(self, account: Account) -> None:
@@ -502,6 +505,14 @@ class SipEngine:
 
     async def _on_call(self, ref: str, method: str, *args: Any) -> None:
         await getattr(self._call(ref), method)(*args)
+
+    async def _reject(self, ref: str, code: int) -> None:
+        call = self._call(ref)
+        await call.reject(code, bodies=isup_bodies.rel(call.phone, code))
+
+    async def _hangup(self, ref: str) -> None:
+        call = self._call(ref)
+        await call.hangup(bodies=isup_bodies.rel(call.phone))
 
     async def _dtmf(self, ref: str, digits: str) -> None:
         call = self._call(ref)
@@ -518,7 +529,7 @@ class SipEngine:
                 self._tasks.pop((ref, 'auto'), None)
         call = self._call(ref)
         self._drop(ref, 'ring')
-        await call.answer()
+        await call.answer(bodies=isup_bodies.anm(call.phone))
 
     async def _ring(self, ref: str, path: str) -> None:
         if not self._audible or ref not in self._calls:
@@ -709,6 +720,8 @@ class SipEngine:
                 put(DtmfEnded(call.ref, event.digit, event.duration_ms))
             case Call.Text():
                 put(TextSeen(call.ref, event.text, sent=False))
+            case Call.Info():
+                put(LogSeen('info', 'call', convert.info(event.bodies), ref=call.ref))
             case Call.Amd():  # only on accounts with AMD on
                 verdict = f'{event.amd.result} ({event.amd.reason})'
                 put(LogSeen('info', 'call', f'AMD: {verdict} on {call.remote_uri}'))

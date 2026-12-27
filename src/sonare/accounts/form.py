@@ -62,6 +62,7 @@ class AccountForm(State):
     dnd: bool = False
     monitor: bool = False
     auto_answer: bool = False
+    sipi: bool = False
     auto_answer_delay: Field = Field('0')
     dtmf: str = 'rfc4733'
     ringtone: str = ''  # empty: the app one; 'none': silence; otherwise the path of a WAV
@@ -119,7 +120,7 @@ def rule_of(form: RuleForm) -> DialRule:
 _SAME = (
     'kind', 'enabled', 'srtp', 'prack', 'session_timer', 'ice', 'accept_transfers',
     'follow_redirects', 'mwi', 'busy_if_in_call', 'dnd', 'monitor', 'auto_answer', 'dtmf',
-    'ringtone', 'amd', 'rtt',
+    'ringtone', 'amd', 'rtt', 'sipi',
 )  # fmt: skip
 _TEXT = ('label', 'description', 'server', 'domain', 'proxy', 'user', 'auth_user', 'display_name')
 _TEXT += ('prefix', 'suffix', 'dialplan')

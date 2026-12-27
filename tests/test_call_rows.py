@@ -20,7 +20,7 @@ class Rejected(FakeCall):
 
 class Busy(FakePhone):
     @override
-    async def dial(self, target: str, headers: Any = None) -> FakeCall:
+    async def dial(self, target: str, headers: Any = None, *, bodies: Any = ()) -> FakeCall:
         return Rejected(self, target)
 
 

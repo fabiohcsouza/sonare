@@ -15,14 +15,14 @@ dependencies = [
     "cryptography>=46",
     "desktop-notifier>=6.3.0 ; sys_platform == 'darwin'",
     "keyring>=25",
-    "pyardor>=0.0.63,<0.0.64",
+    "pyardor>=0.0.65,<0.0.66",
     "pynput>=1.8.2",
     "pystray>=0.19.5 ; sys_platform == 'darwin'",
-    "simple-phone>=0.1.39",
+    "simple-phone>=0.1.43",
 ]
 
 [project.optional-dependencies]
-voz = ["simple-phone[stt,tts]>=0.1.35"]  # Speak and Listen steps; on Python 3.15 it installs no engine yet
+voz = ["simple-phone[stt,tts]>=0.1.43"]  # Speak and Listen steps; on Python 3.15 it installs no engine yet
 
 [project.urls]
 Repository = "https://github.com/fabiohcsouza/sonare"

@@ -2,7 +2,10 @@
 
 from typing import TYPE_CHECKING
 
+from simple_phone import Body
+
 from sonare.logs import causes
+from sonare.telephony import convert
 from sonare.telephony.models import (
     DIRECT,
     CallChanged,
@@ -235,6 +238,38 @@ def test_sent_digit_is_not_written_in_the_log(desk) -> None:
     desk.ui.navigate('logs')
     desk.ui.change('log-kind', 'dtmf')
     assert [line.text for line in rows(desk)] == ['Sent a digit (info)']
+
+
+def test_received_info_text_is_logged_with_its_type_and_call(desk) -> None:
+    a = add_account(desk)
+    desk.emit(
+        call(a.id),
+        LogSeen('info', 'call', convert.info([Body('text/plain', b'hello')]), ref='r1'),
+    )
+    desk.ui.navigate('logs')
+    pick(desk, 'text/plain')
+
+    assert 'hello' in desk.state.logs.selected.text
+    assert a.label in desk.ui.find('log-meta').props['text']
+    assert desk.ui.find('log-call')
+
+
+def test_received_info_binary_body_is_logged_with_its_type_and_size(desk) -> None:
+    desk.emit(
+        LogSeen('info', 'call', convert.info([Body('application/isup', b'\x00\x01\x02\x03')]))
+    )
+    desk.ui.navigate('logs')
+
+    assert [line.text for line in rows(desk)] == ['INFO recebido — application/isup (4 bytes)']
+
+
+def test_received_info_text_hides_credentials_and_is_limited() -> None:
+    text = convert.info([Body('text/plain', b'sip:1001:segredo@pbx.test ' + b'x' * 5000)])
+    body = text.partition('text/plain: ')[2]
+
+    assert 'segredo' not in text
+    assert body.startswith('sip:1001:<removed>@pbx.test ')
+    assert len(body) == convert.MAX_INFO_TEXT
 
 
 def test_refused_tls_certificate_is_named_even_with_a_sip_code_in_the_line() -> None:

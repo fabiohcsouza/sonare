@@ -45,7 +45,7 @@ class VoicePhone(FakePhone):
         self.made: list[VoiceCall] = []
 
     @override
-    async def dial(self, target: str, headers: Any = None) -> VoiceCall:
+    async def dial(self, target: str, headers: Any = None, *, bodies: Any = ()) -> VoiceCall:
         made = VoiceCall(self, target)
         self.made.append(made)
         return made

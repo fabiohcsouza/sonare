@@ -60,7 +60,7 @@ class FakeCall:
             raise CallFailed(self.phone.answer, 'Busy Here', 'answered')
         self.code, self.reason = 200, 'OK'
 
-    async def hangup(self, timeout: float = 10) -> Any:
+    async def hangup(self, timeout: float = 10, *, bodies: Any = ()) -> Any:
         await asyncio.sleep(self.phone.hangup_delay)
         self.report = SimpleNamespace(
             code=self.code, reason=self.reason, connected_seconds=1.5, answer_time_seconds=0.2,
@@ -88,7 +88,7 @@ class FakePhone:
         self.calls: list[FakeCall] = []
         self.settings = SimpleNamespace(amd=False)
 
-    async def dial(self, target: str, headers: Any = None) -> FakeCall:
+    async def dial(self, target: str, headers: Any = None, *, bodies: Any = ()) -> FakeCall:
         call = FakeCall(self, target)
         self.calls.append(call)
         return call

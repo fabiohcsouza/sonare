@@ -88,6 +88,7 @@ class Account:
     dialplan: str = ''  # MicroSIP style: <0:+55>xx.|<:+5511>xxxxxxxx
     dial_rules: tuple[DialRule, ...] = ()
     local_port: int = 0  # SIP port of this account; 0: the next free one
+    sipi: bool = False  # sends ISUP in SIP-I (RFC 3204): IAM in INVITE, ANM in 200, REL on end
 
     def __post_init__(self) -> None:
         from sonare.i18n import t  # late: i18n reads storage, which reads this module
@@ -399,6 +400,7 @@ class LogSeen:
     level: str  # info, warning, error
     source: str  # engine, sip, register, call, account, rtp, dtmf...
     text: str
+    ref: str = ''  # call reference, when the line belongs to a call
 
 
 @dataclass(frozen=True)

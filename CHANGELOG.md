@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.65.
+- simple-phone 0.1.43: longer SIP messages, audio back after SRTP hold, and no crash on opening with PipeWire.
+- A SIP INFO received in a call appears in Logs, with the type and text of its body.
+- Account option "SIP-I (ISUP)": calls to a phone number carry ISUP (IAM, ANM, REL) inside SIP.
+
 ## 0.0.42
 
 - Check rules: write your own checks for SIP messages, and turn off built-in findings you do not want.
