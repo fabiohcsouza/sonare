@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.41
+
+- The project moved to <https://github.com/fabiohcsouza/sonare>. The new-version notice asks there.
+- Documentation website, in English and Portuguese: <https://fabiohcsouza.github.io/sonare/>.
+
 ## 0.0.40
 
 - The active tab shows its focus when you move with the keyboard. Ardor 0.0.61 and simple-phone 0.1.39.

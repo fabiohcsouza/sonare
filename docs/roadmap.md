@@ -2,7 +2,7 @@
 
 The order follows the specification. Item states are in the [feature matrix](feature-matrix.md).
 
-| Phase          | State in 0.0.40                                                                           |
+| Phase          | State in 0.0.41                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------- |
 | 0 Discovery    | Done                                                                                      |
 | 1 Foundation   | Done                                                                                      |
