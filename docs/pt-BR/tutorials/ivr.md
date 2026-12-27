@@ -8,7 +8,7 @@ Prontos para **Scripts** > **Importar**: [ivr-answer.json](scripts/ivr-answer.js
 
 Importe o `ivr-answer.json`. Ele faz isto:
 
-![O script da URA no editor (app em inglês)](../../images/tutorials/script-ivr.png)
+![O script da URA no editor (app em inglês)](../../assets/images/tutorials/script-ivr.png)
 
 1. **Gatilho** **Chamada recebida**: qualquer número, qualquer conta.
 2. **Atender**.

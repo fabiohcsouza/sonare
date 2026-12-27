@@ -61,7 +61,7 @@ CSeq: 1 ACK
 Content-Length: 0
 ```
 
-![O trace colado, o problema encontrado e a escada (app em inglês)](../../images/tutorials/trace-refused.png)
+![O trace colado, o problema encontrado e a escada (app em inglês)](../../assets/images/tutorials/trace-refused.png)
 
 A caixa acima da escada diz **A chamada foi recusada com 488 Not Acceptable Here.** Um `488` costuma ser problema de mídia: os dois lados não têm codec ou criptografia em comum. Abra **SDP** para ver o que foi oferecido (`PCMA` e `PCMU`) e compare com o que o outro lado aceita. Mensagens com `!` têm uma observação: clique nelas.
 

@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
     from sonare.journal import LogLine
 
-OUT = Path(__file__).parents[2] / 'docs' / 'images' / 'app'
+OUT = Path(__file__).parents[2] / 'docs' / 'assets' / 'images' / 'app'
 SIZE = (1180, 738)
 TALL = {  # page -> window height: the ones whose content runs past SIZE, as tall as the content
     'home': 1700,

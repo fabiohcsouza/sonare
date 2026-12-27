@@ -15,9 +15,9 @@ Take the file for your system from the
 
 <div class="systems" markdown>
 
-![Sonare on Windows](images/windows.png)
-![Sonare on macOS](images/macos.png)
-![Sonare on Linux](images/linux.png)
+![Sonare on Windows](assets/images/windows.png)
+![Sonare on macOS](assets/images/macos.png)
+![Sonare on Linux](assets/images/linux.png)
 
 </div>
 

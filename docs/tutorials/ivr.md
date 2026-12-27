@@ -8,7 +8,7 @@ Ready to import with **Scripts** > **Import**: [ivr-answer.json](scripts/ivr-ans
 
 Import `ivr-answer.json`. It does this:
 
-![The IVR script in the editor](../images/tutorials/script-ivr.png)
+![The IVR script in the editor](../assets/images/tutorials/script-ivr.png)
 
 1. **Trigger** **Incoming call**: any caller, any account.
 2. **Answer**.

@@ -14,7 +14,7 @@ Import [test-numbers.json](scripts/test-numbers.json) with **Scripts** > **Impor
 2. Click **Run**. **Numbers** takes one per line, already filled with `600`, `700` and `486`. **Seconds on the line** is `5`.
 3. Click **Run**.
 
-![The run of the list: the 486 call failed](../images/tutorials/script-numbers.png)
+![The run of the list: the 486 call failed](../assets/images/tutorials/script-numbers.png)
 
 The run fails with `1 of 3 failed · #3 486: Call: 486 Busy Here, expected 200`: two numbers answered, one was busy.
 

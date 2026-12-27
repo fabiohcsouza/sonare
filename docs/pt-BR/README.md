@@ -13,7 +13,7 @@ Softphone SIP para desktop com diagnóstico de chamadas, em Python. Site:
 <https://fabiohcsouza.github.io/sonare/pt-BR/>. In English:
 [README](../../README.md).
 
-![Início](../images/home.png)
+![Início](../assets/images/home.png)
 
 ## Instalar
 
@@ -22,9 +22,9 @@ portátil para Windows, o `.dmg` para macOS com chip Apple (M1 ou mais novo), o 
 Linux. Não são assinados, então o Windows e o macOS avisam na primeira vez:
 [como abrir](installation.md#primeira-vez).
 
-| Windows                                     | macOS                                   | Linux                                   |
-| ------------------------------------------- | --------------------------------------- | --------------------------------------- |
-| ![Sonare no Windows](../images/windows.png) | ![Sonare no macOS](../images/macos.png) | ![Sonare no Linux](../images/linux.png) |
+| Windows                                            | macOS                                          | Linux                                          |
+| -------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| ![Sonare no Windows](../assets/images/windows.png) | ![Sonare no macOS](../assets/images/macos.png) | ![Sonare no Linux](../assets/images/linux.png) |
 
 Ou pelo PyPI, com o [uv](https://docs.astral.sh/uv/):
 
@@ -66,9 +66,9 @@ Mais em [installation.md](installation.md).
 | Ajustes     | Variáveis, áudio, rede e NAT, gravação, webhooks; exportar e importar num .zip |
 | Interface   | Inglês e português, temas, paleta (Ctrl+K), bandeja, atalhos globais           |
 
-![Uma chamada no Histórico, com a escada SIP](../images/history.png)
+![Uma chamada no Histórico, com a escada SIP](../assets/images/history.png)
 
-![Scripts](../images/scripts.png)
+![Scripts](../assets/images/scripts.png)
 
 ## Ferramentas
 
@@ -87,17 +87,17 @@ Para testar e ler SIP sem fazer uma chamada.
 Uma chamada encerrada tem mais, no Histórico: duas chamadas lado a lado, cada oferta SDP ao lado da
 resposta, e exportar como `.pcap`, como cenário SIPp ou num `.zip` com as mensagens, o relatório e o log.
 
-![Trace: um trace colado, por que a chamada falhou e a escada](../images/tools.png)
+![Trace: um trace colado, por que a chamada falhou e a escada](../assets/images/tools.png)
 
 ## Temas
 
 Claro, escuro ou o do sistema, com um tom de base e uma cor de destaque.
 
-| Claro, violeta                          | Escuro, azul                             |
-| --------------------------------------- | ---------------------------------------- |
-| ![Início](../images/home-light.png)     | ![Ajustes](../images/settings-blue.png)  |
-| **Escuro, verde**                       | **Escuro, laranja**                      |
-| ![Scripts](../images/scripts-green.png) | ![Contas](../images/accounts-orange.png) |
+| Claro, violeta                                 | Escuro, azul                                    |
+| ---------------------------------------------- | ----------------------------------------------- |
+| ![Início](../assets/images/home-light.png)     | ![Ajustes](../assets/images/settings-blue.png)  |
+| **Escuro, verde**                              | **Escuro, laranja**                             |
+| ![Scripts](../assets/images/scripts-green.png) | ![Contas](../assets/images/accounts-orange.png) |
 
 O que está pronto e o que falta: [feature-matrix.md](feature-matrix.md).
 

@@ -61,7 +61,7 @@ CSeq: 1 ACK
 Content-Length: 0
 ```
 
-![The pasted trace, the finding and its ladder](../images/tutorials/trace-refused.png)
+![The pasted trace, the finding and its ladder](../assets/images/tutorials/trace-refused.png)
 
 The box above the ladder says **The call was refused with 488 Not Acceptable Here.** A `488` is usually about media: the two sides have no codec or encryption in common. Open **SDP** to see what was offered (`PCMA` and `PCMU`) and compare it with what the other side accepts. Messages with a `!` have a note: click them.
 

@@ -30,7 +30,7 @@ Scripts only dial what you allow. Open **Scripts**, click **Authorized destinati
 
 Click **Run**, keep `600` and click **Run** again. The panel at the bottom shows each step.
 
-![The script after a run: six steps passed](../images/tutorials/script-first.png)
+![The script after a run: six steps passed](../assets/images/tutorials/script-first.png)
 
 **Steps** says what each one saw, such as `MOS 4.39 · loss 0.0 %`. **Calls** has one row per call, and **Summary** the averages. If a step fails, the run stops there and the line at the top says why.
 

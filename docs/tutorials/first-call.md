@@ -20,7 +20,7 @@ You end up with an extension registered, one call to the echo and its ladder and
 
 Open **History** and click the call.
 
-![A call to the echo in History: quality on top, SIP ladder below](../images/tutorials/echo-ladder.png)
+![A call to the echo in History: quality on top, SIP ladder below](../assets/images/tutorials/echo-ladder.png)
 
 - **SIP** `200 OK`: the call was answered.
 - **MOS** from 1 to 5 is the voice quality. On the lab it stays near 4.4. Below 3.8 people notice.

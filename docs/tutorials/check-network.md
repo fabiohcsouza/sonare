@@ -22,7 +22,7 @@ Click a result to see what was sent and received.
 2. Fill **Host** and **Port**. On the lab: `127.0.0.1` and `5060`.
 3. Fill **STUN server (optional)** to test NAT, and click **Test**.
 
-![Network test of the lab](../images/tutorials/network-test.png)
+![Network test of the lab](../assets/images/tutorials/network-test.png)
 
 | Card                     | What it tells you                                                                                                                      | On the lab                                |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
