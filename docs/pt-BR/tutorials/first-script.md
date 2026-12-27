@@ -30,7 +30,7 @@ Um script só disca o que você autoriza. Abra **Scripts**, clique em **Destinos
 
 Clique em **Executar**, deixe `600` e clique em **Executar** de novo. O painel de baixo mostra cada passo.
 
-![O script depois de rodar: seis passos ok (app em inglês)](../../images/tutorials/script-first.png)
+![O script depois de rodar: seis passos ok (app em inglês)](../../assets/images/tutorials/script-first.png)
 
 **Passos** diz o que cada um viu, como o MOS e a perda. **Chamadas** tem uma linha por chamada e **Resumo** as médias. Se um passo falha, a execução para nele e a linha do alto diz por quê.
 

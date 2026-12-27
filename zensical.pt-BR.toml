@@ -80,6 +80,6 @@ links = [
   { name = "Sobre", href = "about/" },
 ]
 
-# The images are in docs/images, outside this docs_dir, and land in site/images. rumdl (lint) checks the links.
+# The images are in docs/assets/images, outside this docs_dir, and land in site/assets/images. rumdl (lint) checks the links.
 [project.validation]
 invalid_links = false

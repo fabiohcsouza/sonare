@@ -20,7 +20,7 @@ No fim você tem um ramal registrado, uma chamada para o eco e, na tela, a escad
 
 Abra **Histórico** e clique na chamada.
 
-![Uma chamada para o eco no Histórico: qualidade em cima, escada SIP embaixo (app em inglês)](../../images/tutorials/echo-ladder.png)
+![Uma chamada para o eco no Histórico: qualidade em cima, escada SIP embaixo (app em inglês)](../../assets/images/tutorials/echo-ladder.png)
 
 - **SIP** `200 OK`: a chamada foi atendida.
 - **MOS**, de 1 a 5, é a qualidade da voz. No laboratório fica perto de 4,4. Abaixo de 3,8 dá para notar.

@@ -13,7 +13,7 @@ Desktop SIP softphone with call diagnostics, written in Python. Website:
 Desktop SIP softphone with call diagnostics, written in Python. Website:
 <https://fabiohcsouza.github.io/sonare/>. Em português: <https://fabiohcsouza.github.io/sonare/pt-BR/>.
 
-![Home](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/home.png)
+![Home](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/home.png)
 
 ## Install
 
@@ -22,9 +22,9 @@ or the portable `.zip` for Windows, the `.dmg` for macOS on Apple silicon (M1 or
 `.AppImage` for Linux. They are not signed, so Windows and macOS warn before the first run:
 [how to open them](https://github.com/fabiohcsouza/sonare/blob/master/docs/installation.md#first-run).
 
-| Windows                                                                                                    | macOS                                                                                                  | Linux                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| ![Sonare on Windows](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/windows.png) | ![Sonare on macOS](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/macos.png) | ![Sonare on Linux](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/linux.png) |
+| Windows                                                                                                           | macOS                                                                                                         | Linux                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ![Sonare on Windows](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/windows.png) | ![Sonare on macOS](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/macos.png) | ![Sonare on Linux](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/linux.png) |
 
 Or from PyPI, with [uv](https://docs.astral.sh/uv/):
 
@@ -66,9 +66,9 @@ More in [docs/installation.md](https://github.com/fabiohcsouza/sonare/blob/maste
 | Settings  | Variables, audio, network and NAT, recording, webhooks; export and import as a .zip |
 | Interface | English and Portuguese, themes, command palette (Ctrl+K), tray, global shortcuts    |
 
-![A call in History, with its SIP ladder](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/history.png)
+![A call in History, with its SIP ladder](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/history.png)
 
-![Scripts](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/scripts.png)
+![Scripts](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/scripts.png)
 
 ## Tools
 
@@ -87,17 +87,17 @@ For testing and reading SIP without placing a call.
 An ended call has more, in History: two calls side by side, each SDP offer beside its answer, and an
 export as `.pcap`, as a SIPp scenario or as a `.zip` with the messages, the report and the log.
 
-![Trace: a pasted trace, why the call failed and its ladder](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/tools.png)
+![Trace: a pasted trace, why the call failed and its ladder](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/tools.png)
 
 ## Themes
 
 Light, dark or the system's, with a base tone and an accent colour.
 
-| Light, violet                                                                                          | Dark, blue                                                                                                |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| ![Home](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/home-light.png)       | ![Settings](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/settings-blue.png)   |
-| **Dark, green**                                                                                        | **Dark, orange**                                                                                          |
-| ![Scripts](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/scripts-green.png) | ![Accounts](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/accounts-orange.png) |
+| Light, violet                                                                                                 | Dark, blue                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Home](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/home-light.png)       | ![Settings](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/settings-blue.png)   |
+| **Dark, green**                                                                                               | **Dark, orange**                                                                                                 |
+| ![Scripts](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/scripts-green.png) | ![Accounts](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/accounts-orange.png) |
 
 What is done and what is missing: [docs/feature-matrix.md](https://github.com/fabiohcsouza/sonare/blob/master/docs/feature-matrix.md).
 

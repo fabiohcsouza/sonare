@@ -21,7 +21,9 @@
         <figure class="screen{% if loop.first %} is-on is-seen{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
           {#- One picture in layers: the header and sidebar stay, only the content scrolls (app.css).
               Home is taken with the sidebar open, the others with it collapsed. -#}
-          {% set shots %}{% for scheme, suffix in [('light', '-light'), ('dark', '')] %}<img class="screen--{{ scheme }}" src="{{ ('images/app/' ~ s.image ~ suffix ~ '.png') | url }}" alt="" loading="lazy">{% endfor %}{% endset %}
+          {#- The pictures are in the English site, one level above pt-BR. #}
+          {% set up = '../' if '/pt-BR/' in config.site_url else '' %}
+          {% set shots %}{% for scheme, suffix in [('light', '-light'), ('dark', '')] %}<img class="screen--{{ scheme }}" src="{{ up ~ (('assets/images/app/' ~ s.image ~ suffix ~ '.png') | url) }}" alt="" loading="lazy">{% endfor %}{% endset %}
           <div class="screen__view{% if s.image == 'home' %} screen__view--sidebar{% endif %}" role="group" aria-label="{{ s.alt | e }}">
             {{ shots }}
             <div class="screen__scroll" tabindex="0"><div class="screen__page">{{ shots }}</div></div>

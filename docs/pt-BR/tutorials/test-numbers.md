@@ -14,7 +14,7 @@ Importe o [test-numbers.json](scripts/test-numbers.json) em **Scripts** > **Impo
 2. Clique em **Executar**. **Números** recebe um por linha e já vem com `600`, `700` e `486`. **Segundos na linha** é `5`.
 3. Clique em **Executar**.
 
-![A execução da lista: a chamada para 486 falhou (app em inglês)](../../images/tutorials/script-numbers.png)
+![A execução da lista: a chamada para 486 falhou (app em inglês)](../../assets/images/tutorials/script-numbers.png)
 
 A execução falha com `1 de 3 falharam` e aponta o `486` com `486 Busy Here, esperava 200`: dois números atenderam e um estava ocupado.
 

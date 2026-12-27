@@ -22,7 +22,7 @@ Clique num resultado para ver o que foi enviado e recebido.
 2. Preencha **Host** e **Porta**. No laboratório: `127.0.0.1` e `5060`.
 3. Preencha **Servidor STUN (opcional)** para testar NAT e clique em **Testar**.
 
-![Teste de rede do laboratório (app em inglês)](../../images/tutorials/network-test.png)
+![Teste de rede do laboratório (app em inglês)](../../assets/images/tutorials/network-test.png)
 
 | Cartão                     | O que ele conta                                                                                                               | No laboratório                              |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |

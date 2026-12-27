@@ -18,7 +18,7 @@ from sonare.telephony.models import TRANSPORTS, EngineStarted, RegistrationChang
 from sonare.vault import Vault
 
 SIMPLE_PHONE = version('simple-phone')
-OUT = Path(__file__).parents[2] / 'docs' / 'images'
+OUT = Path(__file__).parents[2] / 'docs' / 'assets' / 'images'
 SIZE = (1440, 900)
 HISTORY_PANE = 23  # % of the split, about 300 px at SIZE: the call gets the room
 # file, page, look: the default accent keeps the Sonare icon white on dark
