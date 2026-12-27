@@ -264,6 +264,12 @@ def _name(parts: Any) -> str:
     return next((v for k, v in pairs if k == 'commonName'), pairs[0][1] if pairs else '')
 
 
+# OpenSSL's reasons for a plain answer to a TLS client: plaintext, bad record, or closed
+NOT_TLS = frozenset(
+    {'WRONG_VERSION_NUMBER', 'RECORD_LAYER_FAILURE', 'UNEXPECTED_EOF_WHILE_READING'}
+)
+
+
 def tls_check(host: str, port: int, timeout: float = TIMEOUT_S) -> TlsReport:
     """Handshake checking the certificate against the system's authorities. Never raises."""
     context = ssl.create_default_context()
@@ -278,7 +284,7 @@ def tls_check(host: str, port: int, timeout: float = TIMEOUT_S) -> TlsReport:
         return TlsReport(host, port, t('Certificate refused: {why}', why=exc.verify_message))
     except (OSError, ssl.SSLError) as exc:
         silent = connected and isinstance(exc, TimeoutError)
-        if silent or getattr(exc, 'reason', '') == 'WRONG_VERSION_NUMBER':
+        if silent or getattr(exc, 'reason', '') in NOT_TLS:
             return TlsReport(
                 host,
                 port,
