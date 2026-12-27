@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.41
+
+- O projeto mudou para <https://github.com/fabiohcsouza/sonare>. O aviso de versão nova consulta esse endereço.
+- Site da documentação, em inglês e português: <https://fabiohcsouza.github.io/sonare/pt-BR/>.
+
 ## 0.0.40
 
 - A aba ativa mostra o foco quando você anda pelo teclado. Ardor 0.0.61 e simple-phone 0.1.39.
