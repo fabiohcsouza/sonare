@@ -18,4 +18,4 @@ A ordem segue a especificação. O estado de cada item está na [matriz de funci
 1. Pacotes no AUR e no winget.
 2. IA opcional, sempre local ou com consentimento explícito.
 
-Tarefas abertas: [as issues](https://github.com/oornnery/sonare/issues).
+Tarefas abertas: [as issues](https://github.com/fabiohcsouza/sonare/issues).

@@ -17,8 +17,8 @@ if TYPE_CHECKING:
 
     from sonare.telephony.models import Event
 
-REPO = 'https://github.com/oornnery/sonare'
-LATEST = 'https://api.github.com/repos/oornnery/sonare/releases/latest'
+REPO = 'https://github.com/fabiohcsouza/sonare'
+LATEST = 'https://api.github.com/repos/fabiohcsouza/sonare/releases/latest'
 TIMEOUT_S = 8
 ANSWER_LIMIT = 1 << 20  # bytes read from the answer
 _TAG = re.compile(r'v(\d+)\.(\d+)\.(\d+)')

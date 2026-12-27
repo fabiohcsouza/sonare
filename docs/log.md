@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-26 · GitHub account renamed to fabiohcsouza
+
+- Did: every address moved from `oornnery` to `fabiohcsouza`: links, badges, package metadata, the site and the update
+  check. `.mailmap` joins the two author names.
+- Did: `oornnery` stays in the app id (`io.github.oornnery`), because a new id would install a second app beside the old
+  one, and in the winget identifier, because the package is under review with it.
+
 ## 2026-12-26 · documentation website
 
 - Did: a site built with Zensical 0.1.8 for GitHub Pages: home, install, user guide, user flows, troubleshooting and

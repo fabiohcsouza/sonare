@@ -86,7 +86,7 @@ Stat(t('Missed', ctx='plural'), n)  # mesmo inglês, outra tradução
 - Efeitos só dentro de handler: `toast`, `confirm`, `prompt`, `open_file`, `save_file`, `copy`, `every`,
   `navigate`.
 - As assinaturas estão em `.venv/lib/python3.15/site-packages/ardor/` (README do projeto:
-  <https://github.com/oornnery/ardor>). O pacote no PyPI é `pyardor` (`import ardor`); a versão vai fixada em
+  <https://github.com/fabiohcsouza/ardor>). O pacote no PyPI é `pyardor` (`import ardor`); a versão vai fixada em
   `pyproject.toml`. Ícones: nomes do Lucide; um nome errado dá erro com sugestões.
 - Itens de menu e da paleta levam `key=` (`item('new-contact', ...)` em `ui/commands.py`): o evento é
   `item:<chave>`, não a posição. Os testes acham o item pelo texto e mandam `item["i"]`.
@@ -129,7 +129,7 @@ Um teste headless não garante o visual. Antes de dar uma tela por pronta, abra 
 
 ## Site da documentação
 
-<https://oornnery.github.io/sonare/pt-BR/>, feito com Zensical; só as páginas listadas em `zensical.toml` e
+<https://fabiohcsouza.github.io/sonare/pt-BR/>, feito com Zensical; só as páginas listadas em `zensical.toml` e
 `zensical.pt-BR.toml` são publicadas. `uv run --group docs task docs` gera os dois sites em `site/`;
 `uv run --group docs zensical serve` mostra o em inglês (com `-f zensical.pt-BR.toml`, o em português, sem o estilo e o ícone comuns).
 O workflow `docs` gera o site em todo pull request para `master` e publica a partir do `master`.

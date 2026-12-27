@@ -8,9 +8,9 @@ hide:
 
 Softphone SIP de código aberto com diagnóstico de chamadas, para Windows, macOS e Linux.
 
-[Baixar](https://github.com/oornnery/sonare/releases/latest){ .md-button .md-button--primary }
+[Baixar](https://github.com/fabiohcsouza/sonare/releases/latest){ .md-button .md-button--primary }
 [Como instalar](installation.md){ .md-button }
-[Código-fonte](https://github.com/oornnery/sonare){ .md-button }
+[Código-fonte](https://github.com/fabiohcsouza/sonare){ .md-button }
 
 Ou rode pelo PyPI: `uvx sonare`
 

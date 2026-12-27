@@ -77,7 +77,7 @@ dígitos digitados na chamada" estiver desligado (Ajustes > Gravação). Olhe an
 ## Política de assinatura de código
 
 - Os arquivos de Windows e de macOS ainda não são assinados. Eles saem do workflow `publish`, gerados a partir da tag.
-- Quem altera, revisa e aprova: [oornnery](https://github.com/oornnery).
+- Quem altera, revisa e aprova: [fabiohcsouza](https://github.com/fabiohcsouza).
 - O Sonare não manda nenhuma informação a outros sistemas sem o usuário pedir. Veja [Rede](#rede).
 
 ## Relatar um problema

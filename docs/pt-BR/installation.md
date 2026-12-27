@@ -71,7 +71,7 @@ Lá ficam `sonare.db` (contas sem senha, histórico, contatos, mensagens, automa
 
 ## Pacotes
 
-Cada [release](https://github.com/oornnery/sonare/releases/latest) traz estes arquivos e o `SHA256SUMS`:
+Cada [release](https://github.com/fabiohcsouza/sonare/releases/latest) traz estes arquivos e o `SHA256SUMS`:
 
 | Arquivo       | O que é                                                                        |
 | ------------- | ------------------------------------------------------------------------------ |
@@ -104,7 +104,7 @@ Nada é assinado ainda, então o sistema avisa na primeira vez.
 O `PKGBUILD` do projeto instala o AppImage da release:
 
 ```bash
-curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/oornnery/sonare/dev/packaging/aur/PKGBUILD
+curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
 ```
 
 ```bash

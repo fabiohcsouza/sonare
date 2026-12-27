@@ -1,7 +1,7 @@
 # English site. Portuguese: zensical.pt-BR.toml, built after this one.
 [project]
 site_name = "Sonare"
-site_url = "https://oornnery.github.io/sonare/"
+site_url = "https://fabiohcsouza.github.io/sonare/"
 site_description = "Open-source desktop SIP softphone with call diagnostics."
 copyright = "Sonare is GPL-2.0-or-later."
 watch = ["packaging"]  # docs/assets/icons/sonare.svg is a link to packaging/
@@ -26,8 +26,8 @@ nav = [
   { "User flows" = "user-flows.md" },
   { "Troubleshooting" = "troubleshooting.md" },
   { "Security and privacy" = "security.md" },
-  { "Changelog" = "https://github.com/oornnery/sonare/blob/master/CHANGELOG.md" },
-  { "GitHub" = "https://github.com/oornnery/sonare" },
+  { "Changelog" = "https://github.com/fabiohcsouza/sonare/blob/master/CHANGELOG.md" },
+  { "GitHub" = "https://github.com/fabiohcsouza/sonare" },
 ]
 
 [project.theme]

@@ -2,7 +2,7 @@ name: publish
 
 # A tag vX.Y.Z builds the Windows installer, the Linux AppImage, the macOS app, the wheel and the sdist, opens a GitHub
 # Release and publishes the same wheel and sdist to PyPI. Trusted Publishing (OIDC): no stored token.
-# PyPI publisher: owner oornnery, repository sonare, workflow publish.yml, environment pypi.
+# PyPI publisher: owner fabiohcsouza, repository sonare, workflow publish.yml, environment pypi.
 # Run by hand (Actions > publish > Run workflow) it builds everything and keeps
 # the installer and the AppImage as artifacts, without a Release.
 on:
