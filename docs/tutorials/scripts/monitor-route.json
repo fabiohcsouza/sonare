@@ -1,0 +1,84 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "Monitor the route",
+  "description": "Calls every 15 minutes and fails if the call or the audio fails.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 10,
+  "inputs": [],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "interval",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "number",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "value": "600",
+        "each": "1"
+      }
+    },
+    {
+      "kind": "dial",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "account": "",
+        "expect": "200",
+        "timeout": "30",
+        "headers": ""
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "seconds": "5"
+      }
+    },
+    {
+      "kind": "quality",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "min_mos": "3.8",
+        "max_loss": "2"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    },
+    {
+      "kind": "webhook",
+      "label": "",
+      "enabled": false,
+      "params": {
+        "url": "http://127.0.0.1:8099/sonare",
+        "text": "Route ok: ${number}",
+        "secret": ""
+      }
+    }
+  ]
+}

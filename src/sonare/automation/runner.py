@@ -43,6 +43,7 @@ class Live:
     cancelled: bool = False
     prefs: Prefs = field(default_factory=Prefs)  # the voice and model for Speak and Listen
     chain: int = 0  # how many "After" triggers led to this run
+    manual: bool = False  # started by the button: the trigger step says so
     task: asyncio.Task[Any] | None = None
     loop: asyncio.AbstractEventLoop | None = None
     future: Future[bool] | None = None  # the one from `engine.run`
@@ -107,6 +108,7 @@ async def _attempt(run: Run, variables: dict[str, str], incoming_ref: str) -> tu
         if incoming_ref:
             _adopt_incoming(ctx, incoming_ref)
         await _steps(ctx, 0, len(run.steps))
+        await ctx.hangup()  # a script without Hang up: its call row closes with what it measured
     except StepError as exc:
         await run.hangup_all()
         return False, str(exc)
@@ -122,6 +124,7 @@ def _adopt_incoming(ctx: Ctx, ref: str) -> None:
     ctx.number = str(call.remote_uri or '')
     ctx.run.opened.append(call)
     ctx.row = ctx.run.add_row(CallRow(len(ctx.run.rows) + 1, ctx.number, ctx.account))
+    ctx.run.calls[ctx.row] = call
 
 
 async def _cleanup_shielded(run: Run) -> None:
@@ -279,7 +282,12 @@ async def _do_step(ctx: Ctx, index: int) -> None:
     try:
         values = _values(ctx, index)
         act = actions.ACTIONS.get(step.kind)
-        detail = await act(ctx, values) if act is not None else summary(step)
+        if act is not None:
+            detail = await act(ctx, values)
+        elif step.kind == 'trigger' and run.live.manual:
+            detail = t('manual')
+        else:
+            detail = summary(step)
     except (StepError, PhoneError, OSError, ValueError, TimeoutError) as exc:
         text = str(exc) or type(exc).__name__
         ctx.failed = True

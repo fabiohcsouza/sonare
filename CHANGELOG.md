@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- Check rules: write your own checks for SIP messages, and turn off built-in findings you do not want.
+- What you create, edit or read beside the page (variables, webhooks, scripts, run questions, bulk edit,
+  export and import, shortcuts) opens in a side panel; short questions and confirmations stay centred.
+- History counts the calls in progress, and opening the app no longer warns about contacts followed before their account
+  was open.
+- Bar charts draw their bars again. Alignment and spacing fixed in the SIP message table and ladder, the Check rules,
+  the History filter tabs, Variables and Logs.
+- Live call controls are one row of icons, and what is on (mute, hold, recording) is filled.
+- Ladder requests are neutral and answers follow their class; the home chart colors SIP codes by class. Small layout
+  fixes: the "i" sits beside its title, call numbers fit, and the phone button no longer covers the last row.
+- Lighter interface: buttons with a clear icon show only the icon, with its name on hover; explanations moved to an "i"; SIP messages no longer wrap, they scroll sideways.
+- The sound of a call in progress is a moving wave: what you send goes up, what you receive goes down, with the codec and
+  the time. It stands still when the system asks for less motion.
+- The webhook events **Test finished** and **Test failed** are sent when a script ends. They could be chosen, but nothing
+  sent them.
+- Windows: the notification of an incoming call stays on screen until you answer, decline or the call ends.
+- The notification of an incoming call shows who calls as the app does, without `<sip:…>`.
+- Tools > Network says in plain words that nothing answers on the port, or that the port does not speak TLS.
+- Script templates name their variables in English. Your saved scripts do not change.
+- Ardor 0.0.63.
+
 ## 0.0.41
 
 - The project moved to <https://github.com/fabiohcsouza/sonare>. The new-version notice asks there.

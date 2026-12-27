@@ -114,7 +114,7 @@
   "Off: the account is saved but does not register or receive calls.": "Desligada: a conta fica salva, mas não registra nem recebe chamadas.",
   "Off": "Desligado",
   "Off: the password is valid only until Sonare closes.": "Desligado: a senha vale só até fechar o Sonare.",
-  "Turn off on a local network. STUN lives in Settings > Network and NAT.": "Desligue em rede local. O STUN fica em Ajustes > Rede e NAT.",
+  "ICE and STUN find a path for the audio through NAT. Turn off on a local network. STUN servers are in Settings > Network and NAT.": "ICE e STUN encontram um caminho para o áudio através do NAT. Desligue em rede local. Os servidores STUN ficam em Ajustes > Rede e NAT.",
   "Invalid destination": "Destino inválido",
   "Details": "Detalhes",
   "Detects a dropped call.": "Detecta chamada que caiu.",
@@ -402,7 +402,7 @@
   "Invalid URL: use http:// or https://": "URL inválida: use http:// ou https://",
   "A file inside the .zip is too large": "Um arquivo de dentro do .zip é grande demais",
   "One per line, Name: value. Sent on every call of this account; they accept ${var}.": "Um por linha, Nome: valor. Vão em toda chamada desta conta e aceitam ${var}.",
-  "One per line, host:port.": "Um por linha, host:porta.",
+  "STUN tells Sonare the address seen from outside. One server per line, host:port.": "O STUN informa ao Sonare o endereço visto de fora. Um servidor por linha, host:porta.",
   "A label": "Um rótulo",
   "A tag": "Uma tag",
   "Use the default": "Usar a padrão",
@@ -525,5 +525,6 @@
   "PBX extension (Register), IP trunk or Local account for tests. Click an account's name to edit.": "Ramal do PABX (Registro), tronco por IP ou conta Local para testes. Clique no nome da conta para editar.",
   "date and time, like 2026-01-31 16:11:47": "data e hora, como 2026-01-31 16:11:47",
   "date, like 2026-01-31": "data, como 2026-01-31",
-  "time, like 16:11:47": "hora, como 16:11:47"
+  "time, like 16:11:47": "hora, como 16:11:47",
+  "BLF shows whether the extension is free, ringing or on a call.": "O BLF mostra se o ramal está livre, tocando ou em ligação."
 }

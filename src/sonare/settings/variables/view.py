@@ -11,6 +11,7 @@ from ardor import (
     Badge,
     Button,
     Card,
+    CardAction,
     DescriptionList,
     Dialog,
     Element,
@@ -25,6 +26,7 @@ from ardor import (
 
 from sonare.accounts.importing import variable_for
 from sonare.automation.check import dump
+from sonare.desk.panes import form_end, info, side_sheet
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings.state import SettingsState
@@ -73,7 +75,8 @@ def variables(s: Sonare):
                 yield Text(t('Nothing found'), size='sm', muted=True)
             else:
                 yield from table(p, shown, used)
-    with Card(title=t('System'), description=t('Ready to use; no need to create them.')):
+    with Card(title=t('System')):
+        yield CardAction(info(t('Ready to use; no need to create them.')))
         yield DescriptionList({f'${{{name}}}': text for name, text in vars_mod.SYSTEM.items()})
 
 
@@ -93,7 +96,6 @@ def environment_card(p: SettingsState):
                 t('New environment'),
                 icon='plus',
                 variant='outline',
-                size='sm',
                 on_click=SettingsState.new_env,
                 key='new-env',
             )
@@ -227,10 +229,10 @@ def secret_cell(p: SettingsState, v: vars_mod.Variable):
 def variable_dialog(p: SettingsState):
     title = t('Edit ${{{name}}}', name=p.var_editing) if p.var_editing else t('New variable')
     env = t('Default') if p.env == vars_mod.DEFAULT_ENV else p.env
-    with Dialog(
+    with side_sheet(
+        title,
         open=p.var_open,
         on_change=SettingsState.close_variable,
-        title=title,
         description=t('Value in environment {env}.', env=markdown_escape(env)),
         key='var-dialog',
     ):
@@ -245,14 +247,10 @@ def variable_dialog(p: SettingsState):
                 key='var-kind',
             )
         yield variable_value_input(p)
-        with Row(justify='end'):
-            yield Button(t('Cancel'), variant='ghost', on_click=SettingsState.close_variable)
-            yield Button(
-                t('Save'),
-                variant='primary',
-                on_click=SettingsState.save_variable,
-                key='var-save',
-            )
+        save = Button(
+            t('Save'), variant='primary', on_click=SettingsState.save_variable, key='var-save'
+        )
+        yield form_end(SettingsState.close_variable, save)
 
 
 def variable_value_input(p: SettingsState):
@@ -270,7 +268,7 @@ def variable_value_input(p: SettingsState):
         key='var-value',
         autocomplete='off',
         placeholder=placeholder,
-        description=description,
+        info=description,
     )
 
 
@@ -289,7 +287,7 @@ def env_dialog(p: SettingsState):
             label=t('Name'),
             placeholder=t('lab, prod…'),
             key='env-name',
-            description=t(
+            info=t(
                 'Each environment keeps its own value for each variable. '
                 'Without a value, the Default one applies.'
             ),

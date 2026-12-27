@@ -80,8 +80,8 @@ def logs(s: Sonare):
             clearable=True, debounce=150, key='log-search', grow=True,
         )  # fmt: skip
         yield Select(
-            LogsState.account, [('', t('All accounts')), *accounts.items()], size='sm',
-            key='log-account', width='12rem',
+            LogsState.account, [('', t('All accounts')), *accounts.items()], key='log-account',
+            width='12rem',
         )  # fmt: skip
     with panes(s, 'logs', 'log-grid'):
         with Card(pad=0, css={'min-height': '0', 'display': 'flex', 'flex-direction': 'column'}):
@@ -121,17 +121,17 @@ def toolbar(paused_at: float, shown: int, total: int, waiting: int):
     with Row(gap=1, align='center', pad='0.5rem 0.75rem 0.5rem 1rem', key='log-bar'):
         yield Text(count, size='xs', muted=True, grow=True, key='log-count')
         yield Button(
-            t('Follow') if paused_at else t('Pause'), icon='play' if paused_at else 'pause',
-            variant='ghost', size='sm', tooltip=t('Pause or follow new lines'),
+            icon='play' if paused_at else 'pause', variant='ghost', size='sm',
+            tooltip=t('Follow') if paused_at else t('Pause'),
             on_click=LogsState.toggle_follow, key='log-follow',
         )  # fmt: skip
         yield Button(
-            t('Copy'), icon='copy', variant='ghost', size='sm',
+            icon='copy', variant='ghost', size='sm',
             tooltip=t('Copy the filtered lines'),
             on_click=LogsState.copy_lines, disabled=not shown, key='log-copy',
         )  # fmt: skip
         yield Button(
-            t('Clear'), icon='trash-2', variant='ghost', size='sm',
+            icon='trash-2', variant='ghost', size='sm',
             tooltip=t('Clear the list (does not delete the history)'), on_click=LogsState.clear,
             disabled=not total, key='log-clear',
         )  # fmt: skip
@@ -181,7 +181,7 @@ def detail(line: LogLine, tag: Tag | None, accounts: dict[str, str]):
         yield Badge(line.source.upper(), tone='outline', dot=tone_of(line))
         yield Text(redact(line.text), weight='medium', truncate=True, grow=True, key='log-title')
         yield Button(
-            t('Copy'), icon='copy', variant='ghost', size='sm',
+            icon='copy', variant='ghost', size='sm',
             tooltip=t('Copy the line, without credentials'), on_click=LogsState.copy_line,
             key='log-copy-line',
         )  # fmt: skip
@@ -193,7 +193,7 @@ def detail(line: LogLine, tag: Tag | None, accounts: dict[str, str]):
         yield Text(f'{when} · {where}', size='xs', muted=True, key='log-meta')
         if tag and tag.call_id:
             yield Button(
-                t('View the call'), icon='phone', variant='outline', size='sm',
+                icon='phone', tooltip=t('View the call'), variant='outline', size='sm',
                 on_click=DiagState.open_live, value=tag.call_id, key='log-call',
             )  # fmt: skip
     cause = causes.probable(line.text, sip.code if sip else None, line.level)

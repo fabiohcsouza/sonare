@@ -20,6 +20,7 @@ from ardor import (
     pick_folder,
 )
 
+from sonare.desk.panes import explained
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.voice import STT_LANGUAGES, missing, model_problem, no_engines, voice_problem
@@ -91,7 +92,10 @@ def voice(s: Sonare):
             key='voice-extra',
         )
     with Card(title=t('Speak (Piper voice)')):
-        yield Text(t('Voice file (.onnx)'), weight='medium', size='sm')
+        yield explained(
+            Text(t('Voice file (.onnx)'), weight='medium', size='sm'),
+            t("The voice's .onnx.json sits next to the file. Sonare does not download voices."),
+        )
         with Row(gap=2, align='center'):
             yield Text(
                 p.tts_voice or t('No voice chosen'),
@@ -103,8 +107,8 @@ def voice(s: Sonare):
                 key='voice-file',
             )
             yield Button(
-                t('Choose...'),
                 icon='folder-open',
+                tooltip=t('Choose...'),
                 variant='outline',
                 size='sm',
                 on_click=VoiceForm.choose_voice,
@@ -112,7 +116,8 @@ def voice(s: Sonare):
             )
             if p.tts_voice:
                 yield Button(
-                    t('Clear'),
+                    icon='x',
+                    tooltip=t('Clear'),
                     variant='ghost',
                     size='sm',
                     on_click=VoiceForm.clear_voice,
@@ -120,11 +125,6 @@ def voice(s: Sonare):
                 )
         if problem := voice_problem(p.tts_voice):
             yield Text(problem, size='xs', css={'color': 'var(--destructive)'}, key='voice-error')
-        yield Text(
-            t("The voice's .onnx.json sits next to the file. Sonare does not download voices."),
-            size='xs',
-            muted=True,
-        )
     with Card(title=t('Listen (Whisper model)')):
         yield Input(
             p.stt_model,
@@ -132,15 +132,15 @@ def voice(s: Sonare):
             placeholder='base',
             error=model_problem(p.stt_model.value.strip()) or None,
             key='stt-model',
-            description=t(
+            info=t(
                 'A name already on this computer (base, small) or the folder of '
                 'a faster-whisper model. Sonare does not download models.'
             ),
         )
         with Row():
             yield Button(
-                t('Choose folder...'),
                 icon='folder-open',
+                tooltip=t('Choose folder...'),
                 variant='outline',
                 size='sm',
                 on_click=VoiceForm.choose_model,

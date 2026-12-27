@@ -84,7 +84,8 @@ async def dial(ctx: Ctx, v: dict[str, str]) -> str:
     call = await phone.dial(target, headers=headers or None)
     run.live.mark(call.ref)
     run.opened.append(call)
-    ctx.call, ctx.account = call, account
+    run.calls[ctx.row] = ctx.call = call
+    ctx.account = account
     return await _answered(
         ctx, call, int(_num(v['expect'], t('Response'))), _num(v['timeout'], t('Hold'))
     )

@@ -6,13 +6,13 @@ from ardor import (
     Appearance,
     Button,
     Card,
+    CardAction,
     Column,
     DescriptionList,
     Element,
     Grid,
     Icon,
     Input,
-    PageHeader,
     Row,
     Select,
     Separator,
@@ -25,7 +25,7 @@ from ardor import (
 )
 
 from sonare import autostart, i18n
-from sonare.desk.panes import nav_button, page_top
+from sonare.desk.panes import explained, info, nav_button, page_header, page_top
 from sonare.desk.state import DeskState, tray_running
 from sonare.i18n import t
 from sonare.literal import Alert
@@ -127,7 +127,7 @@ def page(s: Sonare):
                 yield from nav(p)
             with Column(gap=4, key='settings-section', css={'min-width': '0'}):
                 title, _, description = SECTIONS[p.section]
-                yield PageHeader(title, *section_actions(p), description=description)
+                yield page_header(title, *section_actions(p), description=description)
                 yield Separator()
                 yield from SECTION_VIEWS[p.section](s)
                 if p.section in FORM_SECTIONS:
@@ -213,8 +213,8 @@ def save_bar(p: SettingsState):
             key='prefs-save',
         )
         yield Button(
-            t('Discard'),
             icon='undo-2',
+            tooltip=t('Discard'),
             variant='ghost',
             size='sm',
             on_click=SettingsState.discard,
@@ -245,10 +245,8 @@ def devices(s: Sonare):
     inputs = system + [(str(d.id), d.name) for d in s.devices if d.inputs]
     outputs = system + [(str(d.id), d.name) for d in s.devices if d.outputs]
     running = s.engine == 'running'
-    with Card(
-        title=t('Devices'),
-        description=t('They apply right away, also on the following calls.'),
-    ):
+    with Card(title=t('Devices')):
+        yield CardAction(info(t('They apply right away, also on the following calls.')))
         with Grid(cols=2, gap=3):
             yield Select(
                 str(s.capture),
@@ -267,19 +265,21 @@ def devices(s: Sonare):
         yield from gains(s)
         with Row(gap=2):
             yield Button(
-                t('Play a test tone'),
                 icon='volume-2',
+                tooltip=t('Play a test tone'),
                 variant='outline',
                 size='sm',
                 on_click=Sonare.test_speaker,
+                key='test-speaker',
                 disabled=not running,
             )
             yield Button(
-                t('Refresh devices'),
                 icon='refresh-cw',
+                tooltip=t('Refresh devices'),
                 variant='ghost',
                 size='sm',
                 on_click=Sonare.refresh_devices,
+                key='refresh-devices',
                 disabled=not running,
             )
 
@@ -304,27 +304,25 @@ def gains(s: Sonare):
 
 
 def media(p: SettingsState):
-    with Card(
-        title=t('Media'),
-        description=t('They apply from the next connection: saving reconnects.'),
-    ):
+    with Card(title=t('Media')):
+        yield CardAction(info(t('They apply from the next connection: saving reconnects.')))
         yield ToggleGroup(
             SettingsState.media,
             [('mic', 'mic'), ('silent', 'silent'), ('echo', 'echo')],
             required=True,
             label=t('Call media'),
+            info=t('silent and echo are for testing.'),
             key='media',
         )
-        yield Text(t('silent and echo are for testing.'), size='xs', muted=True)
         yield Slider(
             p.ec_tail,
             max=500,
             step=25,
             label=t('Echo cancellation: {value} ms', value=p.ec_tail),
             on_change=SettingsState.set_ec_tail,
+            info=t('200 ms works for most. 0 turns it off.'),
             key='ec-tail',
         )
-        yield Text(t('200 ms works for most. 0 turns it off.'), size='xs', muted=True)
     with Card(
         title=t('Simulate packet loss'),
         description=t('Throws away part of the audio of every call, to hear a bad network.'),
@@ -347,12 +345,12 @@ def media(p: SettingsState):
 
 
 def codecs(s: Sonare):
-    with Card(
-        title=t('Codecs'),
-        description=t(
-            'Drag to change the order; the first one is preferred. Applies to all accounts.'
-        ),
-    ):
+    with Card(title=t('Codecs')):
+        yield CardAction(
+            info(
+                t('Drag to change the order; the first one is preferred. Applies to all accounts.')
+            )
+        )
         yield from codec_picker(s)
 
 
@@ -377,17 +375,21 @@ def codec_picker(s: Sonare):
 
 def keyboard_and_incoming():
     with Card(title=t('Keypad and incoming calls')):
-        yield Switch(
-            SettingsState.key_tones,
-            t('Key tones'),
-            description=t("Plays each dialer key's DTMF tone on the speaker."),
-            key='key-tones',
+        yield explained(
+            Switch(
+                SettingsState.key_tones,
+                t('Key tones'),
+                key='key-tones',
+            ),
+            t("Plays each dialer key's DTMF tone on the speaker."),
         )
-        yield Switch(
-            SettingsState.early_media,
-            t('Early media (183)'),
-            description=t('The caller hears your audio before you answer.'),
-            key='early-media',
+        yield explained(
+            Switch(
+                SettingsState.early_media,
+                t('Early media (183)'),
+                key='early-media',
+            ),
+            t('The caller hears your audio before you answer.'),
         )
 
 
@@ -402,21 +404,21 @@ def network(s: Sonare):
                 p.sip_port,
                 label=t('Local SIP port'),
                 type='number',
-                description=t('Other accounts use the next free ones.'),
+                info=t('Other accounts use the next free ones.'),
                 key='sip-port',
             )
             yield Input(
                 p.rtp_port,
                 label=t('Initial RTP port'),
                 type='number',
-                description=t('200 ports per account.'),
+                info=t('200 ports per account.'),
                 key='rtp-port',
             )
         yield Input(
             p.bind_address,
             label=t('Interface (bind)'),
             placeholder=t('all'),
-            description=t('Empty: all. With an IP, SIP only listens on it.'),
+            info=t('Empty: all. With an IP, SIP only listens on it.'),
             key='bind-address',
         )
         yield ToggleGroup(
@@ -424,9 +426,9 @@ def network(s: Sonare):
             [(x, x.upper()) for x in TRANSPORTS if x in s.transports or x == p.transport],
             required=True,
             label=t('Transport'),
+            info=t('Applies to all accounts. TLS usually uses port 5061.'),
             key='transport',
         )
-        yield Text(t('Applies to all accounts. TLS usually uses port 5061.'), size='xs', muted=True)
     yield from nat(s)
 
 
@@ -437,7 +439,7 @@ def nat(s: Sonare):
             p.user_agent,
             label='User-Agent',
             placeholder='Sonare',
-            description=t('Empty: Sonare. Saving reconnects.'),
+            info=t('Empty: Sonare. Saving reconnects.'),
             key='user-agent',
         )
     with Card(title='NAT'):
@@ -446,14 +448,16 @@ def nat(s: Sonare):
             label=t('STUN servers'),
             placeholder='stun.example.com:3478',
             rows=3,
-            description=t('One per line, host:port.'),
+            info=t(
+                'STUN tells Sonare the address seen from outside. One server per line, host:port.'
+            ),
             key='stun',
         )
         yield Input(
             p.public_address,
             label=t('Public address'),
             placeholder=t('automatic', ctx='masc'),
-            description=t('Empty: automatic.'),
+            info=t('Empty: automatic.'),
             key='public-address',
         )
         with Row(gap=2, align='center'):
@@ -482,12 +486,14 @@ def nat(s: Sonare):
 def recording(s: Sonare):
     p = s.prefs
     with Card(title=t('When to record')):
-        yield Switch(
-            s.auto_record,
-            t('Record automatically'),
-            key='auto-record',
-            on_change=Sonare.set_auto_record,
-            description=t(
+        yield explained(
+            Switch(
+                s.auto_record,
+                t('Record automatically'),
+                key='auto-record',
+                on_change=Sonare.set_auto_record,
+            ),
+            t(
                 'Starts recording when the call is answered. The Record toggle '
                 'on the phone does the same.'
             ),
@@ -502,25 +508,29 @@ def recording(s: Sonare):
     yield from record_files(p)
     yield from retention(p)
     with Card(title=t('Packet capture')):
-        yield Switch(
-            SettingsState.capture_rtp,
-            t('Keep the audio packets of each call'),
-            description=t(
+        yield explained(
+            Switch(
+                SettingsState.capture_rtp,
+                t('Keep the audio packets of each call'),
+                key='capture-rtp',
+            ),
+            t(
                 'Adds "Export as PCAP (with audio)" to the last {n} ended calls, for Wireshark. '
                 'The packets stay in memory until Sonare quits. Saving reconnects the accounts.',
                 n=MAX_CALLS,
             ),
-            key='capture-rtp',
         )
     with Card(title=t('Report and .zip of a call')):
-        yield Switch(
-            SettingsState.hide_digits,
-            t('Hide the digits typed in the call'),
-            description=t(
+        yield explained(
+            Switch(
+                SettingsState.hide_digits,
+                t('Hide the digits typed in the call'),
+                key='hide-digits',
+            ),
+            t(
                 'Each DTMF digit becomes "x", so a PIN does not leave with the file. '
                 'Its time, method and duration stay.'
             ),
-            key='hide-digits',
         )
 
 
@@ -531,16 +541,16 @@ def record_files(p: SettingsState):
             folder = p.record_folder or p.default_folder_path
             yield Text(folder, mono=True, size='sm', truncate=True, grow=True, key='record-folder')
             yield Button(
-                t('Choose...'),
                 icon='folder-open',
+                tooltip=t('Choose...'),
                 variant='outline',
                 size='sm',
                 on_click=SettingsState.choose_folder,
                 key='choose-folder',
             )
             yield Button(
-                t('Open folder'),
                 icon='external-link',
+                tooltip=t('Open folder'),
                 variant='outline',
                 size='sm',
                 on_click=SettingsState.open_folder,
@@ -548,7 +558,8 @@ def record_files(p: SettingsState):
             )
             if p.record_folder:
                 yield Button(
-                    t('Use the default'),
+                    icon='rotate-ccw',
+                    tooltip=t('Use the default'),
                     variant='ghost',
                     size='sm',
                     on_click=SettingsState.default_folder,
@@ -560,9 +571,7 @@ def record_files(p: SettingsState):
             label=t('File name'),
             placeholder='{date}-{time}_{number}',
             key='record-name',
-            description=t(
-                'Fields: {fields}. The .wav extension is added automatically.', fields=fields
-            ),
+            info=t('Fields: {fields}. The .wav extension is added automatically.', fields=fields),
         )
         example = record_name(
             p.record_name.value or '{date}',
@@ -600,61 +609,73 @@ def retention(p: SettingsState):
 def window_card(d: DeskState):
     """The window options: apply immediately, without going through Save."""
     with Card(title=t('Window'), icon='app-window'):
-        yield Switch(
-            d.autostart,
-            t('Start with the system'),
-            on_change=DeskState.set_autostart,
-            disabled=not autostart.supported(),
-            description=t('Opens Sonare when you log in.')
+        yield explained(
+            Switch(
+                d.autostart,
+                t('Start with the system'),
+                on_change=DeskState.set_autostart,
+                disabled=not autostart.supported(),
+                key='opt-autostart',
+            ),
+            t('Opens Sonare when you log in.')
             if autostart.supported()
             else t('Does not work on this system yet.'),
-            key='opt-autostart',
         )
-        yield Switch(
-            d.start_minimized,
-            t('Start minimized'),
-            on_change=DeskState.set_start_minimized,
-            description=t('Opens the window minimized.'),
-            key='opt-minimized',
+        yield explained(
+            Switch(
+                d.start_minimized,
+                t('Start minimized'),
+                on_change=DeskState.set_start_minimized,
+                key='opt-minimized',
+            ),
+            t('Opens the window minimized.'),
         )
         tray = tray_running()
-        yield Switch(
-            d.close_to_tray and tray,
-            t('Close to tray'),
-            on_change=DeskState.set_close_to_tray,
-            disabled=not tray,
-            description=t('Closing the window only hides it; Sonare keeps running in the tray.')
+        yield explained(
+            Switch(
+                d.close_to_tray and tray,
+                t('Close to tray'),
+                on_change=DeskState.set_close_to_tray,
+                disabled=not tray,
+                key='opt-tray',
+            ),
+            t('Closing the window only hides it; Sonare keeps running in the tray.')
             if tray
             else t('Needs the system tray, which is not running.'),
-            key='opt-tray',
         )
-        yield Switch(
-            d.check_updates,
-            t('Check for a new version'),
-            on_change=DeskState.set_check_updates,
-            description=t(
+        yield explained(
+            Switch(
+                d.check_updates,
+                t('Check for a new version'),
+                on_change=DeskState.set_check_updates,
+                key='opt-updates',
+            ),
+            t(
                 'Asks GitHub for the latest version when Sonare opens, and shows it on Home. '
                 'Off, nothing is asked until you press Check now.'
             ),
-            key='opt-updates',
         )
         yield from check_updates_row(d)
-        yield Switch(
-            d.on_top,
-            t('Always on top'),
-            on_change=DeskState.set_on_top,
-            description=t('Keeps the window above the others.'),
-            key='opt-on-top',
+        yield explained(
+            Switch(
+                d.on_top,
+                t('Always on top'),
+                on_change=DeskState.set_on_top,
+                key='opt-on-top',
+            ),
+            t('Keeps the window above the others.'),
         )
-        yield Switch(
-            d.global_keys,
-            t('Global shortcuts'),
-            on_change=DeskState.set_global_keys,
-            description=t(
+        yield explained(
+            Switch(
+                d.global_keys,
+                t('Global shortcuts'),
+                on_change=DeskState.set_global_keys,
+                key='opt-global-keys',
+            ),
+            t(
                 'Ctrl+Alt+A answers, Ctrl+Alt+H hangs up and Ctrl+Alt+S shows the window, '
                 'from any app. Not available on Wayland.'
             ),
-            key='opt-global-keys',
         )
 
 
@@ -675,21 +696,23 @@ def general(s: Sonare):
             p.monitor_interval_text,
             label=t('OPTIONS monitor every (s)'),
             type='number',
-            description=t('From 5 to 3600 s. Applies to accounts with Monitor on.'),
+            info=t('From 5 to 3600 s. Applies to accounts with Monitor on.'),
             key='monitor-interval',
         )
         yield Input(
             p.mos_alert,
             label=t('Alert when MOS is below'),
-            description=t('Sends a call.low_mos webhook. 0 turns it off.'),
+            info=t('Sends a call.low_mos webhook. 0 turns it off.'),
             key='mos-alert',
         )
     with Card(title=t('Messages')):
-        yield Switch(
-            SettingsState.send_typing,
-            t('Send the typing notice'),
-            description=t('The other side sees that you are writing a message.'),
-            key='send-typing',
+        yield explained(
+            Switch(
+                SettingsState.send_typing,
+                t('Send the typing notice'),
+                key='send-typing',
+            ),
+            t('The other side sees that you are writing a message.'),
         )
     with Card(title=t('SIP engine'), icon='cpu'):
         from sonare.ui.manage import ENGINE
@@ -702,23 +725,27 @@ def general(s: Sonare):
             }
         )
         yield Button(
-            t('Network changed'),
             icon='refresh-cw',
+            tooltip=f'{t("Network changed")}: '
+            + t('Redoes transports and registrations after a network change'),
+            key='network-changed',
             variant='outline',
             size='sm',
-            tooltip=t('Redoes transports and registrations after a network change'),
             on_click=Sonare.network_changed,
             disabled=s.engine != 'running',
         )
 
 
 def appearance(s: Sonare):
-    with Card(
-        title=t('Theme'),
-        description=t(
-            'Light, dark or system mode, base color, accent color, radius, scale and animations.'
-        ),
-    ):
+    with Card(title=t('Theme')):
+        yield CardAction(
+            info(
+                t(
+                    'Light, dark or system mode, base color, accent color, radius, scale '
+                    'and animations.'
+                )
+            )
+        )
         yield Appearance(
             SettingsState.look,
             heading=False,

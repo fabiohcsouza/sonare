@@ -139,16 +139,16 @@ def new_button(key: str) -> Button:
 
 def list_actions():
     yield Button(
-        t('Import'),
         icon='upload',
+        tooltip=t('Import'),
         variant='outline',
         size='sm',
         on_click=AutomationState.ask_import,
         key='scr-import',
     )
     yield Button(
-        t('Authorized destinations'),
         icon='shield-check',
+        tooltip=t('Authorized destinations'),
         variant='outline',
         size='sm',
         on_click=AutomationState.show_dialog,
@@ -247,6 +247,8 @@ def row_actions(sc: Script, asks: str, live: bool):
     )
     yield DropdownMenu(
         trigger_icon='ellipsis',
+        tooltip=t('More'),
+        size='sm',
         align='end',
         key=f'scr-menu-{sc.id}',
         items=[

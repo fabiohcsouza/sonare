@@ -51,7 +51,7 @@ def trace_tab(s: Sonare):
         return
     label = t('Trace, message or SDP')
     beside = Button(
-        t('Compare'), icon='columns-2', variant='ghost', size='sm', key='trace-compare',
+        icon='columns-2', tooltip=t('Compare'), variant='ghost', size='sm', key='trace-compare',
         on_click=ToolsState.toggle_compare,
     )  # fmt: skip
     yield from source(FIRST, ts.trace, ts.trace_name, label, lasted(messages), beside)
@@ -153,7 +153,7 @@ def source(
                 yield Text(note, size='sm', muted=True, key=f'{side.key}-count')
             yield Spacer()
             yield Button(
-                t('Open a .pcap...'), icon='folder-open', variant='ghost', size='sm',
+                icon='folder-open', tooltip=t('Open a .pcap...'), variant='ghost', size='sm',
                 key=f'{side.key}-open', on_click=side.open,
             )  # fmt: skip
             if file or text.value:

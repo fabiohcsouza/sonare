@@ -30,6 +30,7 @@ class Finding:
     text: str
     detail: str = ''  # what it causes or what to do
     line: int = -1  # of the message, from 0; -1: no line of its own
+    rule: str = ''  # the key of a built-in one (`rules.BUILTIN`); empty: cannot be turned off
 
 
 def is_private(host: str) -> bool:

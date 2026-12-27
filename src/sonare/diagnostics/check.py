@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from sonare.diagnostics import negotiation, sipi, size
+from sonare.diagnostics import negotiation, rules, sipi, size
 from sonare.diagnostics.findings import AUTH_CODES, FAILED, Finding, is_address, is_private
 from sonare.i18n import t
 from sonare.tools import codes
@@ -66,9 +66,15 @@ class Read:
 
 
 @lru_cache(maxsize=4)
-def check(messages: tuple[SipMsg, ...], codecs: tuple[str, ...]) -> tuple[tuple[Finding, ...], ...]:
-    """The findings of each message, the worst first."""
-    found: list[list[Finding]] = [list(_message(m, codecs)) for m in messages]
+def check(
+    messages: tuple[SipMsg, ...],
+    codecs: tuple[str, ...],
+    own: tuple[rules.Rule, ...] = (),
+    muted: frozenset[str] = frozenset(),
+) -> tuple[tuple[Finding, ...], ...]:
+    """The findings of each message, the worst first. `own`: the user's rules; `muted`: the
+    built-in ones they turned off."""
+    found: list[list[Finding]] = [list(_message(m, codecs, own)) for m in messages]
     place = {id(m): n for n, m in enumerate(messages)}
     dialogs: dict[str, list[SipMsg]] = {}
     for m in messages:
@@ -83,12 +89,16 @@ def check(messages: tuple[SipMsg, ...], codecs: tuple[str, ...]) -> tuple[tuple[
                 answer, start = _sdp_of(exchange.answer)
                 if answer is not None:
                     found[place[id(exchange.answer)]] += _compare(offer, answer, start)
-    return tuple(tuple(sorted(x, key=lambda f: TONES.index(f.tone))) for x in found)
+    return tuple(
+        tuple(sorted((f for f in x if f.rule not in muted), key=lambda f: TONES.index(f.tone)))
+        for x in found
+    )
 
 
 def flagged(found: Sequence[Finding]) -> bool:
     """Worth a mark on the ladder. An error answer (line 0) has a red arrow already."""
-    return any(f.tone != 'info' and f.line != 0 for f in found)
+    # a user rule (no key) may point at line 0 too: the first line
+    return any(f.tone != 'info' and (f.line != 0 or not f.rule) for f in found)
 
 
 def check_sdp(text: str, codecs: tuple[str, ...]) -> list[Finding]:
@@ -101,7 +111,9 @@ def check_sdp(text: str, codecs: tuple[str, ...]) -> list[Finding]:
 # ---------------------------------------------------------------- one message
 
 
-def _message(seen: SipMsg, codecs: tuple[str, ...]) -> Iterator[Finding]:
+def _message(
+    seen: SipMsg, codecs: tuple[str, ...], own: tuple[rules.Rule, ...]
+) -> Iterator[Finding]:
     text = seen.raw.replace('\r\n', '\n')
     try:
         msg = parse_message(text)
@@ -111,7 +123,8 @@ def _message(seen: SipMsg, codecs: tuple[str, ...]) -> Iterator[Finding]:
     read = Read(seen, msg, tuple(text.split('\n')))
     yield from _answer(read)
     for error in msg.errors:
-        yield Finding('warning', error)
+        yield Finding('warning', error, rule='bad-line')
+    yield from rules.findings(own, read)
     yield from _headers(read)
     yield from _length(read)
     yield from size.check(seen)
@@ -134,6 +147,7 @@ def _headers(read: Read) -> Iterator[Finding]:
             'warning',
             t('Missing: {names}', names=', '.join(missing)),
             t('These headers are mandatory here; the other side may refuse the message.'),
+            rule='missing-headers',
         )
     yield from _cseq(read)
     if msg.method is not None:
@@ -146,7 +160,12 @@ def _cseq(read: Read) -> Iterator[Finding]:
     if cseq is not None:
         number = _CSEQ.fullmatch(cseq)
         if number is None:
-            yield Finding('warning', t('CSeq is not a number and a method'), line=read.line('CSeq'))
+            yield Finding(
+                'warning',
+                t('CSeq is not a number and a method'),
+                line=read.line('CSeq'),
+                rule='cseq-format',
+            )
         elif msg.method is not None and number.group(1) != msg.method:
             yield Finding(
                 'warning',
@@ -157,6 +176,7 @@ def _cseq(read: Read) -> Iterator[Finding]:
                 ),
                 t('The other side answers 400 or drops it.'),
                 read.line('CSeq'),
+                'cseq-method',
             )
 
 
@@ -170,6 +190,7 @@ def _request(read: Read) -> Iterator[Finding]:
             t('The branch of the Via does not start with z9hG4bK'),
             t('Old SIP (RFC 2543): answers and repeated messages may not be matched.'),
             read.line('Via'),
+            'via-branch',
         )
     if msg.header('Max-Forwards') == '0':
         yield Finding(
@@ -177,6 +198,7 @@ def _request(read: Read) -> Iterator[Finding]:
             t('Max-Forwards reached 0'),
             t('The next proxy refuses it with 483. Look for a loop in the routes.'),
             read.line('Max-Forwards'),
+            'max-forwards',
         )
 
 
@@ -188,11 +210,14 @@ def _length(read: Read) -> Iterator[Finding]:
                 'warning',
                 t('No Content-Length over {transport}', transport=read.seen.transport.upper()),
                 t('The other side cannot tell where the message ends.'),
+                rule='content-length-missing',
             )
         return
     line = read.line('Content-Length')
     if not said.isdecimal():
-        yield Finding('warning', t('Content-Length is not a number'), line=line)
+        yield Finding(
+            'warning', t('Content-Length is not a number'), line=line, rule='content-length'
+        )
         return
     text = '\n'.join(read.lines).rstrip('\n')
     sizes = {  # pasted text loses CR, and ISUP is kept in hexadecimal
@@ -205,6 +230,7 @@ def _length(read: Read) -> Iterator[Finding]:
             t('Content-Length says {said}, the body has {size}', said=said, size=max(sizes)),
             t('Something cut or changed the message. In pasted text, it may be the copy.'),
             line,
+            'content-length',
         )
 
 
@@ -227,6 +253,7 @@ def _nat(read: Read) -> Iterator[Finding]:
             ),
             t('Usual behind a router. If audio or incoming calls fail, set up STUN or ICE.'),
             read.line('Via'),
+            'via-nat',
         )
     if not is_address(peer) or is_private(peer):
         return
@@ -244,6 +271,7 @@ def _nat(read: Read) -> Iterator[Finding]:
             t('The Contact has the private address {address}', address=host),
             t('From outside, the other side may not reach it: calls or the BYE get lost.'),
             read.line('Contact'),
+            'contact-private',
         )
 
 
@@ -256,7 +284,7 @@ def _answer(read: Read) -> Iterator[Finding]:
     said = list(_said(read.msg))
     if code < REDIRECT:
         if said and read.msg.header('Reason') is not None:
-            yield Finding('info', said[0], line=read.line('Reason'))
+            yield Finding('info', said[0], line=read.line('Reason'), rule='reason-header')
         return
     known = next((c for c in codes.CODES if c.code == code), None)
     meaning = known.meaning if known else codes.describe(code)
@@ -266,6 +294,7 @@ def _answer(read: Read) -> Iterator[Finding]:
         f'{code}: {meaning}',
         ' '.join([*([known.cause] if known is not None else []), *said]),
         0,
+        'error-answer',
     )
 
 
@@ -319,9 +348,13 @@ def _sdp(
 ) -> Iterator[Finding]:
     """`outside`: the other side has a public address; `None`: not known."""
     for error in sdp.errors:
-        yield Finding('warning', error)
+        yield Finding('warning', error, rule='sdp-line')
     for text, kind, media in located(sdp, behind_nat=bool(outside), codecs=codecs):
-        yield Finding('warning', text, line=_sdp_line(lines, kind, media))
+        if kind == 'c=':
+            key = 'sdp-address'
+        else:
+            key = 'sdp-codec' if sdp.media[media].port else 'sdp-port-zero'
+        yield Finding('warning', text, line=_sdp_line(lines, kind, media), rule=key)
     if outside is not None:
         return
     for n, m in enumerate(sdp.media):
@@ -332,6 +365,7 @@ def _sdp(
                 t('The audio address {address} is private', address=address),
                 t('It works only when both sides are on the same network.'),
                 _sdp_line(lines, 'c=', n),
+                'sdp-private',
             )
             return
 
@@ -355,6 +389,7 @@ def _no_dtmf(sdp: Sdp, lines: Sequence[str]) -> Iterator[Finding]:
                 t('No telephone-event: digits do not go by RFC 4733'),
                 t('Use SIP INFO or in-band DTMF for this call.'),
                 _sdp_line(lines, 'm=', n),
+                'no-dtmf',
             )
 
 
@@ -364,6 +399,7 @@ def _compare(offer: Sdp, answer: Sdp, lines: Sequence[str]) -> Iterator[Finding]
             'warning',
             t('The offer has {n} media, the answer {m}', n=len(offer.media), m=len(answer.media)),
             t('The answer needs one m= for each one offered; a refused one has port 0.'),
+            rule='answer-media',
         )
     for n, (asked, given) in enumerate(zip(offer.media, answer.media, strict=False)):
         if asked.port and given.port:
@@ -382,6 +418,7 @@ def _codec_pair(asked: Media, given: Media, line: int) -> Iterator[Finding]:
             t('No codec of the answer was in the offer'),
             t('Offered: {names}.', names=', '.join(f.name or f.payload for f in asked.formats)),
             line,
+            'answer-codec',
         )
     if ('SAVP' in asked.proto) != ('SAVP' in given.proto):
         yield Finding(
@@ -393,6 +430,7 @@ def _codec_pair(asked: Media, given: Media, line: int) -> Iterator[Finding]:
             ),
             t('Use SRTP on both sides or on neither, or the audio is noise or silence.'),
             line,
+            'answer-srtp',
         )
     there, here = _dtmf(asked), _dtmf(given)
     if there and not here:
@@ -401,6 +439,7 @@ def _codec_pair(asked: Media, given: Media, line: int) -> Iterator[Finding]:
             t('The answer left out telephone-event'),
             t('Digits by RFC 4733 do not work in this call. Use SIP INFO or in-band.'),
             line,
+            'answer-dtmf',
         )
     elif there and here and there != here:
         yield Finding(
@@ -408,6 +447,7 @@ def _codec_pair(asked: Media, given: Media, line: int) -> Iterator[Finding]:
             t('telephone-event is {there} in the offer and {here} here', there=there, here=here),
             t('It is allowed, but some devices send the digits with the wrong number.'),
             line,
+            'dtmf-payload',
         )
     if asked.ptime is not None and given.ptime is not None and asked.ptime != given.ptime:
         yield Finding(
@@ -419,6 +459,7 @@ def _codec_pair(asked: Media, given: Media, line: int) -> Iterator[Finding]:
             ),
             t('If the audio is choppy, use the same value on both sides.'),
             line,
+            'ptime',
         )
 
 
@@ -430,4 +471,5 @@ def _direction_pair(asked: str, given: str, line: int) -> Iterator[Finding]:
             t('{offer} was answered with {answer}', offer=asked, answer=given),
             t('Expected {names}. The audio may stay silent.', names=t(' or ').join(allowed)),
             line,
+            'answer-direction',
         )

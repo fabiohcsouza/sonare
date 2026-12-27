@@ -44,6 +44,7 @@ from sonare import __version__
 from sonare.desk.state import DeskState
 from sonare.fmt import clock, party
 from sonare.i18n import t
+from sonare.icons import HANG_UP
 from sonare.literal import Alert
 from sonare.paths import ASSETS, DEFAULT_PROFILE, active_profile
 from sonare.settings.state import SettingsState
@@ -289,7 +290,7 @@ def ringing(s: Sonare, call: CallInfo):
         )
         yield Button(
             t('Decline'),
-            icon='phone-off',
+            icon=HANG_UP,
             variant='destructive',
             size='sm',
             on_click=Sonare.reject,

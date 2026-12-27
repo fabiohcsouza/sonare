@@ -25,6 +25,7 @@ from sonare.i18n import t
 from sonare.settings.variables.variables import expand
 from sonare.telephony import convert, dialplan
 from sonare.telephony.captures import Captures
+from sonare.telephony.convert import real_password
 from sonare.telephony.models import (
     DIRECT,
     DTMF_METHODS,
@@ -35,7 +36,6 @@ from sonare.telephony.models import (
     CallChanged,
     CallEnded,
     CallInfo,
-    CallRecord,
     CommandFailed,
     DevicesListed,
     DtmfEnded,
@@ -65,7 +65,6 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 STOP_TIMEOUT_S = 15
-PASSWORD_REF = re.compile(r'\$\{[A-Za-z_][\w.-]*\}')
 BUSY_HERE = 486
 NO_CARD = 'calls go on without sound; plug a device in, then Call > Reconnect accounts'
 EARLY_MEDIA = 183
@@ -79,14 +78,6 @@ _NEEDS_CALL = (
     Call.Ended, Call.MediaChanged, Call.Stats, Call.Text, Call.TransferStatus,
     Call.Dtmf, Call.DtmfEnded, Call.DtmfSent,
 )  # fmt: skip
-
-
-def real_password(stored: str | None, variables: Mapping[str, str]) -> str | None:
-    """A stored password that is exactly one `${NAME}` becomes that variable's value; any other
-    text is the password itself, even with `${` inside."""
-    if stored is not None and PASSWORD_REF.fullmatch(stored):
-        return expand(stored, variables)
-    return stored
 
 
 class SipEngine:
@@ -119,6 +110,7 @@ class SipEngine:
         self._sending: dict[str, str] = {}  # the WAV each call is hearing from us
         self._accounts: dict[str, Account] = {}  # open accounts, for the dialing rules
         self._paced: dict[str, float] = {}  # when each account may dial again (CPS)
+        self._watched: dict[tuple[str, str], bool] = {}  # (account, uri) followed -> BLF
         # what runs around a call, by (call, 'ring' | 'auto' | 'file')
         self._tasks: dict[tuple[str, str], asyncio.Task[Any] | None] = {}
         self.config = EngineConfig(sip_port=sip_port)
@@ -381,6 +373,7 @@ class SipEngine:
         self._accounts.clear()
         self._calls.clear()
         self._scripted.clear()
+        self._watched.clear()
         self._tasks.clear()
         for task in asyncio.all_tasks() - {asyncio.current_task()}:
             task.cancel()  # a REGISTER still waiting for a response does not hold up shutdown
@@ -424,6 +417,9 @@ class SipEngine:
         except (PhoneError, ValueError) as exc:
             self.events.put(AccountFailed(account.id, str(exc)))
             return
+        await self._opened(account, phone)
+
+    async def _opened(self, account: Account, phone: AsyncPhone) -> None:
         self._phones[account.id] = phone
         self._accounts[account.id] = account
         self._listen(phone)
@@ -431,6 +427,10 @@ class SipEngine:
         s = phone.settings
         where = s.bind_address or ANY_INTERFACE
         self.events.put(AccountOpened(account.id, f'{where}:{s.local_port}'))
+        # asked for before the account was open (contacts, at startup), or lost in a reopen
+        for (owner, uri), blf in tuple(self._watched.items()):
+            if owner == account.id:
+                await self._guard('subscribe', self._watch(owner, uri, blf))
         if account.register:
             await self._register(account.id)
 
@@ -618,12 +618,19 @@ class SipEngine:
         self.events.put(RequestResult(key, method, uri, response.code, response.reason, elapsed))
 
     async def _subscribe(self, account_id: str, uri: str, blf: bool) -> None:
+        self._watched[account_id, uri] = blf
+        if account_id in (DIRECT, *self._phones):  # else `_opened` asks when the account opens
+            await self._watch(account_id, uri, blf)
+
+    async def _watch(self, account_id: str, uri: str, blf: bool) -> None:
         phone = self._phone(account_id)
         await phone.subscribe(phone.settings.uri(uri), dialog=blf)
 
     async def _unsubscribe(self, account_id: str, uri: str) -> None:
-        phone = self._phone(account_id)
-        await phone.unsubscribe(phone.settings.uri(uri))
+        self._watched.pop((account_id, uri), None)
+        if account_id in (DIRECT, *self._phones):
+            phone = self._phone(account_id)
+            await phone.unsubscribe(phone.settings.uri(uri))
 
     async def _devices(self) -> None:
         found = await self._phone(DIRECT).devices()
@@ -758,7 +765,6 @@ class SipEngine:
         )
 
     def _ended(self, call: Call, event: Any) -> None:
-        report = event.report
         if self.config.capture_rtp:
             self.captures.keep(call)
         started = self._started.pop(call.ref, event.at)
@@ -773,28 +779,5 @@ class SipEngine:
         if call.text_received:  # RTT: one line when the call ends, not one per character
             text = call.text_received[:MAX_RTT_LOG]
             self.events.put(LogSeen('info', 'call', f'RTT from {call.remote_uri}: {text}'))
-        self.events.put(
-            CallEnded(
-                CallRecord(
-                    ref=call.ref,
-                    account_id=call.phone.account_id,
-                    incoming=call.incoming,
-                    remote=call.remote_uri or call.destination or '',
-                    started_at=started,
-                    answered_at=call.answered_at,
-                    ended_at=event.at,
-                    duration=report.connected_seconds,
-                    code=report.code,
-                    reason=report.reason or '',
-                    call_id=call.call_id or '',
-                    codec=report.stats.codec if report.stats else None,
-                    mos=report.mos,
-                    answer_time=report.answer_time_seconds,
-                    recording=recording,
-                    script=self._scripted.pop(call.ref, ''),
-                    pdd=report.pdd_seconds,
-                    ended_by=report.ended_by or '',
-                    end_reason=report.end_reason or '',
-                )
-            )
-        )
+        script = self._scripted.pop(call.ref, '')
+        self.events.put(CallEnded(convert.record(call, event, started, recording, script)))

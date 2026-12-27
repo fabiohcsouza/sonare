@@ -165,11 +165,11 @@ def test_scrolling_up_pauses_the_list_and_coming_back_to_the_end_follows(desk) -
     desk.ui.send('log-scroll', 'scroll', {'top': 40, 'at_top': False, 'at_bottom': False})
     desk.emit(LogSeen('info', 'engine', 'segunda'))
     assert [line.text for line in rows(desk)] == ['primeira']
-    assert desk.ui.find('log-follow').props['text'] == 'Seguir'
+    assert desk.ui.find('log-follow').props['tooltip'] == 'Seguir'
 
     desk.ui.send('log-scroll', 'scroll', {'top': 90, 'at_top': False, 'at_bottom': True})
     assert [line.text for line in rows(desk)] == ['primeira', 'segunda']
-    assert desk.ui.find('log-follow').props['text'] == 'Pausar'
+    assert desk.ui.find('log-follow').props['tooltip'] == 'Pausar'
 
 
 def test_copy_takes_the_filtered_lines_without_credentials(desk) -> None:

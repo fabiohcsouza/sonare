@@ -1,0 +1,37 @@
+{#- What Sonare does besides calling. The flow is a script with the app's own step names and icons. -#}
+{%- set k = t.toolset -%}
+{%- set n = k.steps -%}
+{% macro node(icon, name, detail) %}
+<span class="node">{% include ".icons/lucide/" ~ icon ~ ".svg" %}<b>{{ name }}</b><code>{{ detail | e }}</code></span>
+{% endmacro %}
+<section class="toolset wrap" data-reveal>
+  <h2>{{ k.heading }}</h2>
+  <p class="toolset__lead">{{ k.lead }}</p>
+  <div class="toolset__body">
+    <div class="toolset__ivr">
+      <h3>{{ k.ivr.title }}</h3>
+      <p>{{ k.ivr.line }}</p>
+      <ol class="flow">
+        <li>{{ node("zap", n.trigger, "1001") }}</li>
+        <li>{{ node("phone-incoming", n.answer, "200") }}</li>
+        <li>{{ node("workflow", n.menu, "menu.wav") }}
+          <ul>
+            <li><i>1</i>{{ node("phone-forwarded", n.transfer, "2001") }}</li>
+            <li><i>2</i>{{ node("play", n.play, "hours.wav") }}</li>
+            <li><i>9</i>{{ node("corner-up-left", n.goto, n.back) }}</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+    <div class="toolset__uses">
+      {% for u in k.uses %}
+      <div>
+        <h3>{{ u.title }}</h3>
+        <p>{{ u.line }}</p>
+        <code>{{ u.example | e }}</code>
+      </div>
+      {% endfor %}
+      <a class="btn" href="tutorials/">{{ k.tutorials }}</a>
+    </div>
+  </div>
+</section>

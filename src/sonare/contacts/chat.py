@@ -50,8 +50,8 @@ def bubble(m: Message) -> ChatMessage:
     actions = (
         [
             Button(
-                t('Try again'),
                 icon='rotate-ccw',
+                tooltip=t('Try again'),
                 variant='ghost',
                 size='sm',
                 on_click=MessagesState.retry,

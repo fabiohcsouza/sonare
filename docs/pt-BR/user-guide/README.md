@@ -1,5 +1,9 @@
 # Guia do usuário
 
+Muitos botões mostram só o ícone: pare o ponteiro sobre um deles (ou chegue com Tab) para ver o nome, o mesmo em
+negrito neste guia. O "i" ao lado de um título ou campo explica o item. As mensagens SIP nunca quebram a linha:
+role para o lado.
+
 ## Início
 
 O resumo do dia (chamadas, atendidas, perdidas, falhas, tempo em linha, MOS médio), os scripts fixados,
@@ -60,9 +64,12 @@ guarda conta, período e direção, e diz quantos estão ligados. O período tem
 no topo. O ícone de baixar salva as chamadas da lista em CSV.
 
 À direita, a chamada escolhida: cronômetro, codec, MOS, jitter, RTT, perda, PDD e "Encerrada por", os
-controles (Mudo, Espera, Teclado, Transferir, Tocar áudio, Desligar e o "…") e as abas Ladder SIP, SDP, Diálogo,
-Tempos, Relatório RTP, Notas, Texto e Log. Durante a chamada, duas barras mostram o nível do microfone e do outro lado, e **Volume** muda os
-dois. Chamada encerrada tem "Comparar", "Exportar", "Ligar de novo" e, se houver, a gravação. "Exportar" salva um `.zip` com tudo, a ladder, as
+controles da chamada e as abas Ladder SIP, SDP, Diálogo,
+Tempos, Relatório RTP, Notas, Texto e Log. Durante a chamada, uma onda desenha o som dos últimos segundos, o microfone acima da linha e o
+outro lado abaixo. Os controles são uma linha de ícones,
+com o nome e o atalho ao passar o ponteiro: Mudo, Espera, Teclado, Transferir, Gravar, Tocar áudio, **Volume** (o de cada
+lado), "…" e, no fim, Desligar. O que está ligado fica preenchido e o nome diz o que o clique faz: Tirar o mudo, Tirar da
+espera, Parar a gravação. Na ladder, os pedidos são neutros e cada resposta tem a cor da sua classe; só erro é vermelho. Chamada encerrada tem "Comparar", "Exportar", "Ligar de novo" e, se houver, a gravação. "Exportar" salva um `.zip` com tudo, a ladder, as
 mensagens SIP, um `.pcap` e o relatório, tudo sem credenciais. O `.pcap` abre no Wireshark e traz só as
 mensagens SIP que o Sonare viu, não o áudio. Para ter o áudio também, ligue "Guardar os pacotes de áudio de cada
 chamada" em Ajustes > Gravação antes da chamada. "Exportar" nas 5 últimas chamadas encerradas passa a ter **Exportar como
@@ -150,6 +157,8 @@ cada conta. As contas reconectam como depois de uma edição.
 
 ## Scripts
 
+Passo a passo, com arquivos prontos para importar: [Tutoriais](../tutorials/index.md) e [referência de scripts](../tutorials/script-reference.md).
+
 Fluxos de teste montados com passos (ligar, esperar, DTMF, verificar qualidade, repetir...). Rodam à mão,
 por intervalo, por cron, quando chega uma chamada, quando uma conta registra ou depois de outro script, e
 só discam para destinos autorizados. No editor, arraste o cartão de um passo sobre outro para mudar a
@@ -188,6 +197,8 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
 
 ## Logs e Ferramentas
 
+Na prática: [por que a chamada falhou](../tutorials/why-it-failed.md) e [conferir a rede](../tutorials/check-network.md).
+
 - **Logs**: Tudo, Erros, SIP, RTP e DTMF; busca, filtro por conta, pausar, copiar e limpar. A linha
   escolhida mostra a mensagem SIP inteira e a causa provável do erro.
 - **Ferramentas**: escolha uma no menu à esquerda: OPTIONS, URI, trace, códigos SIP, rede, plano de discagem.
@@ -210,6 +221,11 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
 - **Verificar** (sob uma mensagem no Trace e na ladder de uma chamada): o que há de errado nela e o que fazer. Olha os
   cabeçalhos, o `Content-Length`, endereços privados, o motivo de uma recusa e a resposta SDP contra a oferta. Clique
   num problema para ver a linha. A ladder marca com **!** as mensagens que têm algum.
+- **Regras do Verificar** (o ícone de ajustes ao lado de "Verificar"): as suas próprias verificações. Uma regra diz a
+  quais mensagens se aplica, onde olha (um cabeçalho, a primeira linha, o SDP ou a mensagem inteira), a condição, um
+  valor (`*` vale por qualquer texto), o nível e uma orientação. A chave desliga a regra; o "…" edita, duplica e apaga.
+  Para não ver mais um apontamento do próprio Sonare, use **Não mostrar mais** na linha dele. Ele passa para
+  "Desligados" em Regras do Verificar, onde dá para religar.
 - **Tamanho** (na linha acima de uma mensagem): os bytes dela na rede e em quantos fragmentos IP ela veio. Um `~` indica que
   a conta foi feita pelo texto. Em UDP, o Verificar avisa acima de 1300 bytes, quando a RFC 3261 pede TCP, e quando a
   mensagem não cabe em um pacote de 1500. Se falta um fragmento depois do primeiro no `.pcap`, a mensagem aparece até a falha e o Verificar diz.

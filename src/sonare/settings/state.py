@@ -27,6 +27,7 @@ from sonare.telephony.models import (
     Event,
     MessageReceived,
     NatDetected,
+    ScriptEnded,
     WebhookSent,
 )
 
@@ -612,6 +613,10 @@ class SettingsState(VoiceForm):
                     'message.received',
                     {'account': event.account_id, 'from': event.sender, 'body': event.body},
                 )
+            case ScriptEnded():
+                self.fire('test.finished', asdict(event))
+                if not event.ok:
+                    self.fire('test.failed', asdict(event))
             case _:
                 pass
 

@@ -12,7 +12,7 @@ from typing import Any
 
 from sonare.i18n import t
 from sonare.tools.alg import MAX_DATAGRAM, TRIES, request
-from sonare.tools.net import TIMEOUT_S
+from sonare.tools.net import TIMEOUT_S, why
 
 ETHERNET = 1500
 UDP_HEAD, IPV4_HEAD, IPV6_HEAD = 8, 20, 40
@@ -97,7 +97,7 @@ def path_mtu(host: str, port: int, timeout: float = TIMEOUT_S) -> MtuReport:
     except TimeoutError:
         return MtuReport(server, error=t('The server did not answer OPTIONS over UDP'))
     except (OSError, ValueError) as exc:
-        return MtuReport(server, error=str(exc) or type(exc).__name__)
+        return MtuReport(server, error=why(exc))
     return MtuReport(server, fits, fits - path.heads, told)
 
 

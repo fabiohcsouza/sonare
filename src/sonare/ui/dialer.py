@@ -204,7 +204,8 @@ def dial_button(s: Sonare):
 def hangup_button():
     return Button(
         t('Hang up'),
-        icon='phone-off',
+        icon='phone',
+        cls='hang-up',
         variant='destructive',
         size='lg',
         key='dial',

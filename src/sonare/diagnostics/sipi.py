@@ -45,6 +45,7 @@ def check(msg: SipMessage, raw: str, line_of: Callable[[str], int]) -> Iterator[
                 t('The ISUP cannot be read here'),
                 t('It is binary, and copied text loses it. Open the .pcap.'),
                 found.line,
+                'isup-unreadable',
             )
             continue
         if found.isup.cut:
@@ -53,6 +54,7 @@ def check(msg: SipMessage, raw: str, line_of: Callable[[str], int]) -> Iterator[
                 t('The {name} ends before it should', name=found.name),
                 t('Something cut the ISUP, or its version is not the ITU-T one.'),
                 found.line,
+                'isup-cut',
             )
         yield from _cause(msg, found, line_of)
         if msg.method == 'INVITE' and found.name == 'IAM':
@@ -72,6 +74,7 @@ def _cause(msg: SipMessage, found: Found, line_of: Callable[[str], int]) -> Iter
             t('Expected {codes} (Q.1912.5 and RFC 3398). The caller hears or logs another reason.',
               codes=t(' or ').join(map(str, expected(cause)))),
             found.line,
+            'isup-cause',
         )  # fmt: skip
     said = _REASON.search(', '.join(v for n, v in msg.headers if n.lower() == 'reason'))
     if said and int(said[1]) != cause:
@@ -80,6 +83,7 @@ def _cause(msg: SipMessage, found: Found, line_of: Callable[[str], int]) -> Iter
             t('The Reason says cause {said}, the REL says {cause}', said=said[1], cause=cause),
             t('Each side of the gateway will log a different reason.'),
             line_of('Reason'),
+            'isup-reason',
         )
 
 
@@ -109,6 +113,7 @@ def _numbers(msg: SipMessage, found: Found, line_of: Callable[[str], int]) -> It
             t('The IAM calls {isup}, the URI {sip}', isup=iam.called, sip=uri),
             t('The switch routes by the IAM: the call may reach another number.'),
             0,
+            'isup-called',
         )
     header = 'From' if msg.header('P-Asserted-Identity') is None else 'P-Asserted-Identity'
     caller = _user(msg.header(header))
@@ -119,4 +124,5 @@ def _numbers(msg: SipMessage, found: Found, line_of: Callable[[str], int]) -> It
               isup=iam.calling, sip=caller, header=header),
             t('In SIP-I the caller of the IAM is usually the one that counts.'),
             line_of(header),
+            'isup-caller',
         )  # fmt: skip

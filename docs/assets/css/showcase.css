@@ -1,27 +1,28 @@
-/* Under the hero: the app's screens in one window, the list of facts and the footer. */
+/* Under the hero: the app's screens in one window, the list of features and the footer. */
 .app {
   padding-block: 0 3.2rem;
 }
 
+/* No border: the picture keeps the column's whole width, 2 device pixels for each of its own. */
 .window {
-  border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
   background: var(--surface);
-  box-shadow: 0 30px 60px -30px #00000059;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px #00000059;
 }
 
 .window__tabs {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 0.15rem;
   padding: 0.3rem;
   border-bottom: 1px solid var(--line);
-  overflow-x: auto;
 }
 
 .window__tabs button {
   height: 1.5rem;
-  padding: 0 0.75rem;
+  padding: 0 0.2rem;
   border: 0;
   border-radius: 6px;
   font: 500 0.65rem var(--md-text-font-family);
@@ -78,8 +79,13 @@
   display: block !important;
 }
 
+/* A lazy picture without a box is not fetched: site.js marks the screens near the one shown. */
+.screen:not(.is-seen) img {
+  display: none !important;
+}
+
 .screen figcaption {
-  padding: 0.6rem 0.9rem;
+  padding: 0.4rem 0.9rem;
   border-top: 1px solid var(--line);
   font-size: 0.65rem;
   color: var(--muted);
@@ -87,30 +93,28 @@
 
 /* The track (site.js adds the class): the window stays put while the page scrolls through its screens. */
 @media screen {
-  /* 65svh of scrolling for each of the four screens. */
   .track.is-live::after {
     content: "";
     display: block;
-    height: calc(4 * 65svh);
+    height: calc(var(--n) * 45svh);
   }
 
   .is-live .track__stick {
     position: sticky;
-    top: 3.3rem;
-    /* The 8:5 picture plus tabs, caption and gaps must fit the height. */
-    max-width: calc((100svh - 3.3rem - 4.9rem) * 1.6);
+    top: calc(2.4rem + 4px);
+    /* The 2360x1476 picture plus tabs and caption must fit under the header. */
+    max-width: max(34rem, round(down, (100svh - 6.5rem - 8px) * 1.5989, 2px));
     margin-inline: auto;
   }
 
-  /* Equal tabs, so one pill can slide between them by transform alone. */
+  /* Equal tabs, so one pill can slide between them. */
   .is-live .window__tabs {
-    --step: 5.15rem;
+    --pill: calc((100% - 0.6rem - (var(--n) - 1) * 0.15rem) / var(--n));
     position: relative;
   }
 
   .is-live .window__tabs button {
     position: relative;
-    flex: 0 0 5rem;
     background: none;
   }
 
@@ -118,7 +122,6 @@
   .is-live .window__tabs::after {
     content: "";
     position: absolute;
-    translate: calc(var(--i, 0) * var(--step)) 0;
     transition: translate 350ms var(--ease);
     pointer-events: none;
   }
@@ -126,17 +129,19 @@
   .is-live .window__tabs::before {
     top: 0.3rem;
     left: 0.3rem;
-    width: 5rem;
+    width: var(--pill);
     height: 1.5rem;
     border-radius: 6px;
     background: var(--raised);
+    translate: calc(var(--i, 0) * (100% + 0.15rem));
   }
 
   /* How far through the screen the reader is. */
   .is-live .window__tabs::after {
     top: calc(1.8rem - 4px);
-    left: 1rem;
-    width: 3.6rem;
+    left: 0.8rem;
+    width: calc(var(--pill) - 1rem);
+    translate: calc(var(--i, 0) * (100% + 1.15rem));
     height: 2px;
     background: var(--muted);
     opacity: 0.5;
@@ -165,30 +170,53 @@
   }
 }
 
-.facts {
+.features {
   padding-bottom: 3.2rem;
 }
 
-.facts dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+.features__groups {
+  columns: 13rem 4;
   column-gap: 2rem;
+  margin-bottom: 0.6rem;
+}
+
+.features__groups > div {
+  break-inside: avoid;
+  padding-bottom: 1.4rem;
+}
+
+.home .features h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.features h3 :is(span, svg) {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.features h3 svg {
+  fill: none;
+  stroke: var(--muted);
+}
+
+.features ul {
   margin: 0;
-}
-
-.facts dl div {
-  padding: 0.7rem 0 0.9rem;
-  border-top: 1px solid var(--line);
-}
-
-.facts dt {
-  font-weight: 500;
-}
-
-.facts dd {
-  margin: 0.1rem 0 0;
+  padding: 0 0 0 1.2rem;
+  list-style: none;
   font-size: 0.65rem;
   color: var(--muted);
+}
+
+.features li {
+  margin: 0;
+  padding-block: 0.08rem;
 }
 
 .foot {
@@ -218,15 +246,31 @@
   color: var(--text);
 }
 
-@media screen and (max-width: 44.984375em) {
+@media screen and (min-width: 44em) and (max-width: 56em) {
+  .window__tabs button {
+    padding: 0;
+    font-size: 0.55rem;
+  }
+}
+
+@media screen and (max-width: 43.984375em) {
+  .window__tabs {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
   .window__tabs button {
     flex: 1 0 auto;
     height: 2rem;
-    padding: 0 0.4rem;
+    padding: 0 0.6rem;
     font-size: 0.7rem;
   }
+}
 
-  .facts dd {
+@media screen and (max-width: 44.984375em) {
+  .features ul {
     font-size: 0.7rem;
   }
 

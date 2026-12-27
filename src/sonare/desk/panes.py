@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 from ardor import (
@@ -12,14 +13,21 @@ from ardor import (
     Resizable,
     Row,
     Separator,
+    Sheet,
     Text,
+    Tooltip,
     markdown_escape,
 )
 
 from sonare.desk import layout
 from sonare.desk.state import DeskState
+from sonare.i18n import t
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from ardor.app import Handler
+
     from sonare.state import Sonare
 
 # page content width (without the sidebar): ~1000px window with the sidebar open
@@ -43,10 +51,29 @@ def panes(
     ).on('change', DeskState.resize, page)
 
 
-def page_top(title: str, *actions: Any, description: str, **props: Any):
-    """The top of every page: title, description, actions at the right and a line below."""
-    text = markdown_escape(description)
-    yield PageHeader(markdown_escape(title), *actions, description=text, cls='page-top', **props)
+def info(text: str, **props: Any) -> Tooltip:
+    """The "i" with an explanation: it opens on hover and on keyboard focus."""
+    button = Button(icon='info', variant='ghost', size='sm', aria_label=text, cls='info-tip')
+    return Tooltip(button, text, **props)
+
+
+def explained(control: Any, text: str, **props: Any) -> Row:
+    """A control with no `info=` of its own (Switch), followed by its "i"."""
+    return Row(control, info(text), gap=1, align='center', **props)
+
+
+def page_header(
+    title: str, *actions: Any, description: str = '', subtitle: str = '', **props: Any
+) -> PageHeader:
+    """Title with its "i" and the actions at the right. `subtitle` is data: it stays in sight."""
+    tip = [info(description, cls='title-info')] if description else []
+    under = markdown_escape(subtitle) if subtitle else None
+    return PageHeader(markdown_escape(title), *tip, *actions, description=under, **props)
+
+
+def page_top(title: str, *actions: Any, **props: Any):
+    """The top of every page: `page_header` one size up, and a line below."""
+    yield page_header(title, *actions, cls='page-top', **props)
     yield Separator()
 
 
@@ -61,6 +88,22 @@ def nav_button(label: str, icon: str, *, chosen: bool, **props: Any) -> Button:
         aria_current='page' if chosen else None,
         **props,
     )
+
+
+@contextmanager
+def side_sheet(title: str, *, key: str, size: str = 'lg', **props: Any) -> Generator[None]:
+    """What is created, edited or read beside the page. A confirmation, or one or two short
+    fields, stays a `Dialog`. Use with `with`; `open` follows the state given (open by default).
+    """
+    props.setdefault('open', True)
+    with Sheet(title=title, size=size, key=key, **props), Column(gap=3):
+        yield
+
+
+def form_end(cancel: Handler, ok: Button, *, cancel_key: str | None = None) -> Row:
+    """The end of a form: Cancel and the button that does it, at the right."""
+    back = Button(t('Cancel'), variant='ghost', on_click=cancel, key=cancel_key)
+    return Row(back, ok, gap=2, justify='end')
 
 
 def list_head(search: Any, placeholder: str, count: str, extra: Any = None, *, key: str):

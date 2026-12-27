@@ -32,47 +32,6 @@
     });
   }
 
-  // The call in the hero: the timer, replay, and a rest while it is off screen.
-  const ladder = document.querySelector('[data-ladder]');
-  if (ladder) {
-    const timer = ladder.querySelector('[data-timer]');
-    const media = ladder.querySelector('[data-media]');
-    const replay = ladder.querySelector('[data-replay]');
-    let seconds = 0;
-    let visible = true;
-    let tick;
-    const paint = () => {
-      timer.textContent = [seconds / 60, seconds % 60]
-        .map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
-    };
-    const start = () => {
-      clearTimeout(tick);
-      if (still.matches) return;
-      seconds = 0;
-      paint();
-      const wait = parseFloat(media.style.getPropertyValue('--at')) * 1000;
-      tick = setTimeout(function count() {
-        if (visible && !document.hidden) {
-          seconds += 1;
-          paint();
-        }
-        tick = setTimeout(count, 1000);
-      }, wait);
-    };
-    start();
-    replay.hidden = still.matches;
-    replay.addEventListener('click', () => {
-      ladder.classList.remove('play');
-      void ladder.offsetWidth; // restarts the CSS animations
-      ladder.classList.add('play');
-      start();
-    });
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      ladder.classList.toggle('is-paused', !visible);
-    }).observe(ladder);
-  }
-
   // The theme's search box is in English only: give it the word of its button, in the page's language.
   document.addEventListener('focusin', ({ target }) => {
     const input = target.shadowRoot?.querySelector('input[name=search]');
@@ -88,16 +47,26 @@
   if (tabs) {
     const all = [...tabs.querySelectorAll('[role=tab]')];
     const stick = road.querySelector('.track__stick');
-    const roomy = matchMedia('(min-width: 45em) and (min-height: 30em) and (prefers-reduced-motion: no-preference)');
+    const roomy = matchMedia('(min-width: 44em) and (min-height: 30em) and (prefers-reduced-motion: no-preference)');
     let track = false;
-    const select = (tab) => {
+    const panels = all.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+    let wanted = 0;
+    const select = async (tab) => {
+      const i = all.indexOf(tab);
+      wanted = i;
       for (const other of all) {
         const on = other === tab;
         other.setAttribute('aria-selected', on);
         other.tabIndex = on ? 0 : -1;
-        document.getElementById(other.getAttribute('aria-controls')).classList.toggle('is-on', on);
       }
-      tabs.style.setProperty('--i', all.indexOf(tab));
+      tabs.style.setProperty('--i', i);
+      // Phones: the chosen tab comes into view inside the bar, and the page stays where it is.
+      tabs.scrollTo({ left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+      for (const panel of [panels[i - 1], panels[i], panels[i + 1]]) panel?.classList.add('is-seen');
+      const picture = [...panels[i].querySelectorAll('img')].find((img) => getComputedStyle(img).display !== 'none');
+      // No blank frame: the screen on show stays until the next picture is ready.
+      if (picture && !picture.complete) await picture.decode().catch(() => {});
+      if (wanted === i) panels.forEach((panel, n) => panel.classList.toggle('is-on', n === i));
     };
     // The page position where the track starts, and how far it runs.
     const span = () => ({
@@ -121,6 +90,7 @@
     };
 
     tabs.hidden = false;
+    panels[1]?.classList.add('is-seen');
     tabs.addEventListener('click', (event) => {
       const tab = event.target.closest('[role=tab]');
       if (tab) open(tab);

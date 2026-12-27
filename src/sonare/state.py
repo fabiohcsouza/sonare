@@ -78,11 +78,12 @@ from sonare.telephony.models import (
     SipSeen,
     TextSeen,
     TransferProgress,
+    keep_levels,
 )
 from sonare.tools.state import ToolsState
 
 PUMP_SECONDS = 0.1
-LEVEL_SECONDS = 0.25  # how often the open call's level bars move
+LEVEL_SECONDS = 0.25  # how often the open call's sound is measured: one bar of the wave
 DIRECT_LABEL = t(DIRECT_TEXT)
 DTMF_KEYS = frozenset('0123456789*#')
 UNAVAILABLE = 480  # "Temporarily Unavailable": the refusal for whoever does not want to answer now
@@ -111,7 +112,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
     now: float = 0.0  # clock for durations; only ticks while there is a call
     mic_gain: int = 100  # % applied to answered calls
     speaker_gain: int = 100
-    levels: LevelsSeen | None = None  # the latest measure of the open call
+    levels: tuple[LevelsSeen, ...] = ()  # the last measures of the open call, oldest first
     capture: int = SYSTEM_DEVICE
     playback: int = SYSTEM_DEVICE
     auto_record: bool = False  # starts off: recording is the user's choice
@@ -164,7 +165,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
         """The sub-states that load data at startup and follow the engine events."""
         return (
             self.prefs, self.contacts, self.messages, self.automation, self.tools, self.desk,
-            self.logs,
+            self.logs, self.diag,
         )  # fmt: skip
 
     def shutdown(self) -> None:
@@ -246,7 +247,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
             case RtpSeen():
                 journal.add_rtp(event.ref, event.sample)
             case LevelsSeen():
-                self.levels = event
+                self.levels = keep_levels(self.levels, event, self.calls)
                 return  # a field of its own: the journal has nothing new
             case LogSeen():
                 journal.log(event.level, event.source, event.text)
@@ -338,10 +339,10 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
             engine.early_media(call.ref)
         self._ring(call, account.ringtone if account is not None else '')
         if (notifier := rt().notifier) is not None:
-            notifier.incoming(call.ref, call.remote, self.label_of(call.account_id))
+            notifier.incoming(call.ref, party(call.remote), self.label_of(call.account_id))
         if time.time() - self.ring_toast_at >= RING_TOAST_GAP_S:
             self.ring_toast_at = time.time()
-            toast(t('Incoming call'), description=call.remote, tone='info')
+            toast(t('Incoming call'), description=party(call.remote), tone='info')
 
     def _ring(self, call: CallInfo, ringtone: str) -> None:
         """The account ring, looping until the call is answered, rejected or ends."""

@@ -108,6 +108,7 @@ if you ask, encrypted with a passphrase. No telemetry. The new-version check is 
 
 ## Docs
 
+[Tutorials](https://github.com/fabiohcsouza/sonare/blob/master/docs/tutorials/index.md) ·
 [User guide](https://github.com/fabiohcsouza/sonare/blob/master/docs/user-guide/README.md) · [Architecture](https://github.com/fabiohcsouza/sonare/blob/master/docs/architecture.md) ·
 [Development](https://github.com/fabiohcsouza/sonare/blob/master/docs/development.md) · [Changelog](https://github.com/fabiohcsouza/sonare/blob/master/CHANGELOG.md) · [Contributing](https://github.com/fabiohcsouza/sonare/blob/master/CONTRIBUTING.md)
 

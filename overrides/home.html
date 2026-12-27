@@ -7,7 +7,8 @@
 
   <section class="hero wrap">
     <div class="hero__text">
-      <h1>{% for line in t.title %}<span>{{ line }}</span> {% endfor %}</h1>
+      <h1>{% include "partials/logo.html" %}<span>{{ config.site_name }}</span></h1>
+      <p class="hero__title">{% for line in t.title %}<span>{{ line }}</span> {% endfor %}</p>
       <p class="hero__lead">{{ t.lead }}</p>
       <div class="hero__actions">
         <a class="btn btn--primary" href="https://github.com/fabiohcsouza/sonare/releases/latest"
@@ -27,7 +28,7 @@
 
   <section class="app wrap" data-reveal>
     <h2>{{ t.app }}</h2>
-    <div class="track"><div class="track__stick">
+    <div class="track" style="--n: {{ t.screens | length }}"><div class="track__stick">
       <div class="window" data-screens>
         <div class="window__tabs" role="tablist" aria-label="{{ t.app | e }}" hidden>
           {% for s in t.screens %}
@@ -37,9 +38,9 @@
         </div>
         <div class="window__stage">
           {% for s in t.screens %}
-          <figure class="screen{% if loop.first %} is-on{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
-            <img class="screen__dark" src="/sonare/images/{{ s.image }}.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
-            <img class="screen__light" src="/sonare/images/{{ s.image }}-light.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
+          <figure class="screen{% if loop.first %} is-on is-seen{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
+            <img class="screen__dark" src="/sonare/images/app/{{ s.image }}.png" alt="{{ s.alt | e }}" width="2360" height="1476" loading="lazy">
+            <img class="screen__light" src="/sonare/images/app/{{ s.image }}-light.png" alt="{{ s.alt | e }}" width="2360" height="1476" loading="lazy">
             <figcaption>{{ s.line }}</figcaption>
           </figure>
           {% endfor %}
@@ -48,13 +49,20 @@
     </div></div>
   </section>
 
-  <section class="facts wrap" data-reveal>
-    <h2>{{ t.more }}</h2>
-    <dl>
-      {% for f in t.facts %}
-      <div><dt>{{ f.name }}</dt><dd>{{ f.text }}</dd></div>
+  {% include "partials/toolset.html" %}
+
+  {% set icons = ["phone", "users", "message-square", "house", "history", "wrench", "calculator", "scroll-text", "monitor", "shield-check"] %}
+  <section class="features wrap" data-reveal>
+    <h2>{{ t.features }}</h2>
+    <div class="features__groups">
+      {% for g in t.groups %}
+      <div>
+        <h3><span aria-hidden="true">{% include ".icons/lucide/" ~ icons[loop.index0] ~ ".svg" %}</span>{{ g.name }}</h3>
+        <ul>{% for item in g["items"] %}<li>{{ item | e }}</li>{% endfor %}</ul>
+      </div>
       {% endfor %}
-    </dl>
+    </div>
+    <a class="btn" href="{{ 'user-guide/' | url }}">{{ t.manual }}</a>
   </section>
 </div>
 {% endblock %}

@@ -176,8 +176,8 @@ def head(peer: str, owner: Contact | None):
     sub = peer if owner else t('Not in contacts')
     if owner is not None:
         other = Button(
-            t('View contact'),
             icon='user',
+            tooltip=t('View contact'),
             variant='outline',
             size='sm',
             on_click=bridge.show_contact,
@@ -186,8 +186,8 @@ def head(peer: str, owner: Contact | None):
         )
     else:
         other = Button(
-            t('Save contact'),
             icon='user-plus',
+            tooltip=t('Save contact'),
             variant='outline',
             size='sm',
             on_click=bridge.save_stranger,
@@ -224,8 +224,8 @@ def head(peer: str, owner: Contact | None):
             grow=True,
         ),
         Button(
-            t('Call', ctx='verb'),
             icon='phone',
+            tooltip=t('Call', ctx='verb'),
             size='sm',
             on_click=ContactsState.call,
             value=peer,
@@ -233,7 +233,12 @@ def head(peer: str, owner: Contact | None):
         ),
         other,
         DropdownMenu(
-            trigger_icon='ellipsis', items=menu, align='end', tooltip=t('More'), key='talk-more'
+            trigger_icon='ellipsis',
+            items=menu,
+            size='sm',
+            align='end',
+            tooltip=t('More'),
+            key='talk-more',
         ),
         gap=3,
         align='center',

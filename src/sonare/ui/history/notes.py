@@ -76,7 +76,7 @@ def notes_tab(s: Sonare, r: CallRecord | None):
     yield Input(
         d.note_tags,
         label=t('Tags'),
-        description=t('Comma-separated. They show in the list and in the search.'),
+        info=t('Comma-separated. They show in the list and in the search.'),
         placeholder=t('echo, customer, test'),
         debounce=DEBOUNCE_MS,
         key='call-tags',

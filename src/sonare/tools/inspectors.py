@@ -6,10 +6,12 @@ from typing import TYPE_CHECKING
 
 from ardor import (
     Badge,
+    Button,
     Card,
     Column,
     DescriptionList,
     Grid,
+    Icon,
     Input,
     Row,
     Text,
@@ -124,7 +126,7 @@ def _address_rows(found: Address) -> dict[str, str]:
 def check_sdp(s: Sonare, text: str):
     """What is wrong with an SDP, then what is in it."""
     try:
-        found = check.check_sdp(text, tuple(s.codecs))
+        found = [f for f in check.check_sdp(text, tuple(s.codecs)) if f.rule not in s.diag.muted]
     except ValueError as exc:
         yield Alert(t('Invalid SDP'), str(exc), tone='destructive', key='sdp-error')
         return
@@ -143,16 +145,37 @@ def check_message(raw: str, found: Sequence[Finding], chosen: int):
         yield from sdp_view(sdp)
 
 
+def ok_line(title: str, text: str = '', *, key: str):
+    """A good result is one line, not a box."""
+    with Row(gap=2, align='start', key=key):
+        yield Icon('check', size=16, cls='ok-check')
+        with Column(gap=0):
+            yield Text(title, size='sm')
+            if text:
+                yield Text(text, size='sm', muted=True)
+
+
 def problems_view(found: Sequence[Finding], chosen: int = -1):
     labels = {'destructive': t('Error'), 'warning': t('Warning'), 'info': t('Note')}
     if all(f.tone == 'info' for f in found):
-        yield Alert(t('No common problem found'), tone='success', key='check-ok')
+        yield ok_line(t('No common problem found'), key='check-ok')
     for n, f in enumerate(found):
         linked = chosen >= 0 and f.line >= 0
+        mute = f.rule and Button(
+            icon='eye-off',
+            variant='ghost',
+            size='sm',
+            tooltip=t('Do not show this again'),
+            on_click=DiagState.mute,
+            value=f.rule,
+            key=f'mute-{n}',
+        )
         yield Item(
             title=f.text,
             description=f.detail or None,
             media=Badge(labels[f.tone], tone='outline' if f.tone == 'info' else f.tone),
+            actions=[mute] if mute else [],
+            actions_on_hover=True,
             size='sm',
             on_click=DiagState.mark_line if linked else None,
             value=f'{chosen}:{f.line}' if linked else None,

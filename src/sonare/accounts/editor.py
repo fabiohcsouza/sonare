@@ -10,6 +10,7 @@ from ardor import (
     Badge,
     Button,
     Card,
+    CardAction,
     Collapsible,
     Column,
     Element,
@@ -28,7 +29,7 @@ from ardor import (
 )
 
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
-from sonare.desk.panes import page_top
+from sonare.desk.panes import explained, info, page_top
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings.variables.variables import expand
@@ -109,22 +110,25 @@ def page(s: Sonare):
     title = (saved.label if saved else '') or t('New account')
     if saved:
         kind = dict(KINDS)[saved.kind]
-        description = f'{kind} · {saved.user}@{saved.server}:{saved.port}'
+        head = {'subtitle': f'{kind} · {saved.user}@{saved.server}:{saved.port}'}
     else:
-        description = t(
-            'PBX extension (Register), IP trunk or Local account for tests. It '
-            'only joins the list when saved.'
-        )
+        head = {
+            'description': t(
+                'PBX extension (Register), IP trunk or Local account for tests. It '
+                'only joins the list when saved.'
+            )
+        }
     actions = []
     if saved:
         actions.append(
             Button(
-                t('Test'),
+                icon='activity',
                 variant='outline',
                 size='sm',
                 on_click=Sonare.test_account,
                 value=saved.id,
-                tooltip=t('REGISTER again and an OPTIONS to the server (with what is saved)'),
+                tooltip=f'{t("Test")}: '
+                + t('REGISTER again and an OPTIONS to the server (with what is saved)'),
                 disabled=not saved.enabled or s.engine != 'running',
                 key='f-test',
             )
@@ -133,7 +137,7 @@ def page(s: Sonare):
         yield from page_top(
             title,
             *actions,
-            description=description,
+            **head,
             back=t('Accounts'),
             on_back=Sonare.cancel_form,
         )
@@ -172,14 +176,14 @@ def essentials(f: AccountForm, stored: bool):
             KINDS,
             required=True,
             label=t('Type'),
+            info=KIND_INFO[f.kind],
             key='f-kind',
         )
-        yield Text(KIND_INFO[f.kind], size='xs', muted=True)
         yield Input(
             f.label,
             label=t('Name'),
             placeholder=t('Extension 1001'),
-            description=t('How the account appears in the app.'),
+            info=t('How the account appears in the app.'),
             key='f-label',
         )
         with Row(gap=3):
@@ -196,7 +200,7 @@ def essentials(f: AccountForm, stored: bool):
                 f.user,
                 label=t('User (extension)'),
                 placeholder='1001',
-                description=t('Goes in From and Contact.'),
+                info=t('Goes in From and Contact.'),
                 key='f-user',
             )
             if f.kind == 'register':
@@ -209,20 +213,18 @@ def general(f: AccountForm):
             yield Input(
                 f.display_name,
                 label=t('Display name'),
-                description=t('The name the other side sees.'),
+                info=t('The name the other side sees.'),
                 key='f-display',
             )
             yield Input(
                 f.description,
                 label=t('Description'),
-                description=t('Free text, just for you. Shows in the account list.'),
+                info=t('Free text, just for you. Shows in the account list.'),
                 key='f-description',
             )
-        yield Switch(
-            AccountForm.enabled,
-            t('Active'),
-            description=t('Off: the account is saved but does not register or receive calls.'),
-            key='f-enabled',
+        yield explained(
+            Switch(AccountForm.enabled, t('Active'), key='f-enabled'),
+            t('Off: the account is saved but does not register or receive calls.'),
         )
 
 
@@ -232,32 +234,34 @@ def server(f: AccountForm, transport: str):
             yield Input(
                 f.domain,
                 label=t('Domain'),
-                description=t('Empty: uses the server.'),
+                info=t('Empty: uses the server.'),
                 key='f-domain',
             )
             yield Input(
                 f.proxy,
                 label=t('Outbound proxy'),
                 placeholder=t('none'),
-                description=t('Leave empty if you are not sure.'),
+                info=t('Leave empty if you are not sure.'),
                 key='f-proxy',
             )
             if f.kind == 'register':
                 yield Input(
                     f.auth_user,
                     label=t('Authentication user'),
-                    description=t(
+                    info=t(
                         'Only when it differs from the extension (auth_user). '
                         'Common in Asterisk with its own user.'
                     ),
                     key='f-auth',
                 )
         if f.kind == 'register':
-            yield Switch(
-                AccountForm.remember,
-                t('Store the password in the system vault'),
-                key='f-remember',
-                description=t('Off: the password is valid only until Sonare closes.'),
+            yield explained(
+                Switch(
+                    AccountForm.remember,
+                    t('Store the password in the system vault'),
+                    key='f-remember',
+                ),
+                t('Off: the password is valid only until Sonare closes.'),
             )
         yield Text(
             t(
@@ -287,7 +291,7 @@ def password(f: AccountForm, stored: bool):
             placeholder=placeholder,
             disabled=f.clear_password,
             grow=True,
-            description=t(
+            info=t(
                 'On save, it goes to the system vault. Never stored in the database or in exports.'
             ),
         )
@@ -312,39 +316,39 @@ def media(s: Sonare):
                 AccountForm.dtmf,
                 DTMF,
                 label='DTMF',
-                description=t('RFC 4733 is the most widely accepted.'),
+                info=t('RFC 4733 is the most widely accepted.'),
             )
             yield Select(
                 AccountForm.prack,
                 PRACK,
                 label='100rel (PRACK)',
-                description=t('Some trunks require it.'),
+                info=t('Some trunks require it.'),
             )
             yield Select(
                 AccountForm.session_timer,
                 TIMER,
                 label='Session timer',
-                description=t('Detects a dropped call.'),
+                info=t('Detects a dropped call.'),
             )
             yield Select(
                 AccountForm.srtp,
                 SRTP,
                 label='SRTP',
-                description=t('Encrypts the audio. Needs TLS transport; both sides must accept.'),
+                info=t('Encrypts the audio. Needs TLS transport; both sides must accept.'),
             )
-        yield Switch(
-            AccountForm.ice,
-            'ICE / STUN',
-            description=t('Turn off on a local network. STUN lives in Settings > Network and NAT.'),
+        yield explained(
+            Switch(AccountForm.ice, 'ICE / STUN'),
+            t(
+                'ICE and STUN find a path for the audio through NAT. Turn off on a local '
+                'network. STUN servers are in Settings > Network and NAT.'
+            ),
         )
 
 
 def features(f: AccountForm):
     with Card(title=t('Features')):
         for name, label, description in FEATURES:
-            yield Switch(
-                getattr(AccountForm, name), label, description=description, key=f'f-{name}'
-            )
+            yield explained(Switch(getattr(AccountForm, name), label, key=f'f-{name}'), description)
         yield from incoming(f)
 
 
@@ -358,9 +362,8 @@ def incoming(f: AccountForm):
             options,
             label=t('Ringtone'),
             on_change=Sonare.choose_ringtone,
-            description=markdown_escape(f.ringtone)
-            if custom
-            else t("For incoming calls: the app's, none or your own WAV."),
+            description=markdown_escape(f.ringtone) if custom else None,
+            info=None if custom else t("For incoming calls: the app's, none or your own WAV."),
             key='f-ringtone',
         )
         yield Input(
@@ -368,27 +371,29 @@ def incoming(f: AccountForm):
             label=t('Answer after (s)'),
             type='number',
             disabled=not f.auto_answer,
-            description=t('Rings this long before answering on its own. 0 answers at once.'),
+            info=t('Rings this long before answering on its own. 0 answers at once.'),
             key='f-auto-delay',
         )
 
 
 def dialing(s: Sonare):
     f = s.form
-    with Card(
-        title=t('Dialing'),
-        description=t(
-            'Applied to every number dialed through this account: dial plan, '
-            'rules, prefix and suffix, in that order.'
-        ),
-    ):
+    with Card(title=t('Dialing')):
+        yield CardAction(
+            info(
+                t(
+                    'Applied to every number dialed through this account: dial plan, '
+                    'rules, prefix and suffix, in that order.'
+                )
+            )
+        )
         yield affixes(f)
         yield Input(
             f.dialplan,
             label=t('Dial plan'),
             placeholder='<0:+55>xx.|<:+5511>xxxxxxxx',
             key='f-dialplan',
-            description=t(
+            info=t(
                 'Patterns separated by |, as in MicroSIP. x is one digit, [2-9] '
                 'one digit from the range, . repeats the previous one and '
                 '<0:+55> replaces 0 with +55. The first pattern that matches '
@@ -403,9 +408,7 @@ def dialing(s: Sonare):
             placeholder=t('number to test'),
             key='f-probe',
             debounce=250,
-            description=t(
-                'Shows the number as it will go out with what is in the form (before saving).'
-            ),
+            info=t('Shows the number as it will go out with what is in the form (before saving).'),
         )
         result = preview(f, lambda text: expand(text, s.prefs.preview_values()))
         if result:
@@ -419,7 +422,7 @@ def affixes(f: AccountForm):
             f.prefix,
             label=t('Prefix'),
             placeholder=t('none'),
-            description=t(
+            info=t(
                 'Goes in front of every number, after the rules. E.g.: 0 to get an outside line.'
             ),
             key='f-prefix',
@@ -428,20 +431,18 @@ def affixes(f: AccountForm):
             f.suffix,
             label=t('Suffix'),
             placeholder=t('none'),
-            description=t('Goes at the end of every number, after the rules.'),
+            info=t('Goes at the end of every number, after the rules.'),
             key='f-suffix',
         )
 
 
 def rules(f: AccountForm):
-    yield Text(t('Dialing rules'), weight='medium', size='sm')
-    yield Text(
+    yield explained(
+        Text(t('Dialing rules'), weight='medium', size='sm'),
         t(
             'They run in order; stop ends the list. Drag to reorder; removing '
             'it from the list turns the rule off.'
         ),
-        size='xs',
-        muted=True,
     )
     if not f.rules:
         yield Text(
@@ -536,7 +537,7 @@ def advanced(f: AccountForm):
             placeholder='X-Cliente: ${cliente}',
             rows=3,
             key='f-headers',
-            description=t(
+            info=t(
                 'One per line, Name: value. Sent on every call of this account; they accept ${var}.'
             ),
         )
@@ -546,7 +547,7 @@ def advanced(f: AccountForm):
                 f.id,
                 label=t('Account ID'),
                 readonly=True,
-                description=t('Fixed: links the account to history and contacts.'),
+                info=t('Fixed: links the account to history and contacts.'),
                 key='f-id',
             )
 
@@ -557,14 +558,14 @@ def limits(f: AccountForm):
             f.max_calls,
             label=t('Simultaneous calls'),
             type='number',
-            description=t('Limit for this account, for dialing and incoming calls.'),
+            info=t('Limit for this account, for dialing and incoming calls.'),
             key='f-max-calls',
         )
         yield Input(
             f.calls_per_second,
             label=t('Calls per second'),
             placeholder=t('no limit'),
-            description=t('Empty: no limit.'),
+            info=t('Empty: no limit.'),
             key='f-cps',
         )
         yield Input(
@@ -572,21 +573,21 @@ def limits(f: AccountForm):
             label=t('Local SIP port'),
             type='number',
             placeholder=t('automatic'),
-            description=t('Empty: the next free one after the Settings port.'),
+            info=t('Empty: the next free one after the Settings port.'),
             key='f-local-port',
         )
         yield Input(
             f.keepalive,
             label=t('UDP keep alive (s)'),
             type='number',
-            description=t('Packet to keep the NAT open. 0 turns it off.'),
+            info=t('Packet to keep the NAT open. 0 turns it off.'),
             key='f-keepalive',
         )
         yield Input(
             f.register_expires,
             label=t('Registration expiry (s)'),
             type='number',
-            description=t('The Expires requested in REGISTER.'),
+            info=t('The Expires requested in REGISTER.'),
             key='f-expires',
         )
 
@@ -605,11 +606,10 @@ def save_bar(f: AccountForm, saved):
             )
         yield Spacer()
         yield Button(
-            t('Discard'),
             icon='undo-2',
             variant='ghost',
             size='sm',
-            tooltip=t('Reverts to what is saved'),
+            tooltip=f'{t("Discard")}: {t("Reverts to what is saved")}',
             on_click=Sonare.discard_form,
             disabled=not changed,
             key='f-discard',

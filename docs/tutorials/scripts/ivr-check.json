@@ -1,0 +1,111 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "Check the IVR",
+  "description": "Calls an IVR, presses a key and checks the digits it sends back.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 10,
+  "inputs": [
+    {
+      "name": "destination",
+      "label": "Destination",
+      "kind": "numbers",
+      "default": "700",
+      "required": true,
+      "many": false
+    },
+    {
+      "name": "option",
+      "label": "Key to press",
+      "kind": "text",
+      "default": "1",
+      "required": true,
+      "many": false
+    },
+    {
+      "name": "reply",
+      "label": "Digits expected back",
+      "kind": "text",
+      "default": "11",
+      "required": true,
+      "many": false
+    }
+  ],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "manual",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "number",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "value": "${destination}",
+        "each": "1"
+      }
+    },
+    {
+      "kind": "dial",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "account": "",
+        "expect": "200",
+        "timeout": "30",
+        "headers": ""
+      }
+    },
+    {
+      "kind": "expect_audio",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "min_ms": "200",
+        "timeout": "8",
+        "level": "500"
+      }
+    },
+    {
+      "kind": "send_dtmf",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "digits": "${option}",
+        "method": "rfc4733"
+      }
+    },
+    {
+      "kind": "expect_dtmf",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "digits": "${reply}",
+        "timeout": "10",
+        "finish_on": "#"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    }
+  ]
+}

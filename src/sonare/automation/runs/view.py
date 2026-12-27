@@ -254,8 +254,8 @@ def summary_panel(run: RunRecord, *, full: bool):
     with Row(gap=2):
         if not full:
             yield Button(
-                t('View charts'),
                 icon='chart-column',
+                tooltip=t('View charts'),
                 variant='outline',
                 size='sm',
                 on_click=S.show_dialog,
@@ -263,11 +263,10 @@ def summary_panel(run: RunRecord, *, full: bool):
                 key='scr-charts',
             )
         yield Button(
-            t('Export CSV'),
             icon='download',
             variant='ghost',
             size='sm',
-            tooltip=t('One line per call, with the metrics'),
+            tooltip=f'{t("Export CSV")}: {t("One line per call, with the metrics")}',
             on_click=S.ask_csv,
             value=run.id,
             disabled=not run.id,
@@ -368,5 +367,6 @@ def charts(a: AutomationState, run: RunRecord):
                 )
             else:
                 yield Text(t('No call with measured MOS.'), size='sm', muted=True)
-    yield Text(t('SIP codes'), size='sm', weight='medium')
-    yield BarChart(list(sm.codes(list(run.calls))), horizontal=True, label=t('SIP codes'))
+        with Column(gap=2):  # half the width: across the whole sheet its bars are huge
+            yield Text(t('SIP codes'), size='sm', weight='medium')
+            yield BarChart(list(sm.codes(list(run.calls))), horizontal=True, label=t('SIP codes'))

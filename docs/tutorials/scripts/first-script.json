@@ -1,0 +1,83 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "Echo check",
+  "description": "Calls a number, stays 5 seconds and checks the audio quality.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 10,
+  "inputs": [
+    {
+      "name": "destination",
+      "label": "Destination",
+      "kind": "numbers",
+      "default": "600",
+      "required": true,
+      "many": false
+    }
+  ],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "manual",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "number",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "value": "${destination}",
+        "each": "1"
+      }
+    },
+    {
+      "kind": "dial",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "account": "",
+        "expect": "200",
+        "timeout": "30",
+        "headers": ""
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "seconds": "5"
+      }
+    },
+    {
+      "kind": "quality",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "min_mos": "3.8",
+        "max_loss": "2"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    }
+  ]
+}

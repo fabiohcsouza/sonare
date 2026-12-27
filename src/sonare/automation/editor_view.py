@@ -110,7 +110,6 @@ def toolbar(a: AutomationState, sc: Script):
             key='scr-trigger',
         )
         yield Button(
-            t('Inputs'),
             icon='text-cursor-input',
             variant='ghost',
             size='sm',
@@ -137,7 +136,14 @@ def toolbar(a: AutomationState, sc: Script):
             tooltip=t('Pinned to Home') if sc.pinned else t('Pin to Home'),
             key='scr-pin',
         )
-        yield DropdownMenu(trigger_icon='ellipsis', align='end', items=more(sc), key='scr-more')
+        yield DropdownMenu(
+            trigger_icon='ellipsis',
+            tooltip=t('More'),
+            size='sm',
+            align='end',
+            items=more(sc),
+            key='scr-more',
+        )
         if mine:
             yield Button(
                 t('Stop'),

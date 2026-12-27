@@ -26,8 +26,10 @@ from ardor import (
 )
 
 from sonare import __version__, paths
+from sonare.desk.panes import side_sheet
 from sonare.desk.state import DeskState
 from sonare.i18n import t
+from sonare.icons import HANG_UP
 from sonare.paths import data_dir
 from sonare.settings.views import SECTIONS
 from sonare.state import Sonare
@@ -73,7 +75,7 @@ def call_items(s: Sonare) -> list[MenuItem]:
     ringing = [item('answer', t('Answer'), Sonare.answer_ringing, 'phone', 'answer')]
     return [
         *(ringing if s.ringing_call() is not None else []),
-        item('hangup', t('Hang up'), Sonare.hangup_live, 'phone-off', 'hangup'),
+        item('hangup', t('Hang up'), Sonare.hangup_live, HANG_UP, 'hangup'),
         item(
             'mute',
             t('Unmute') if call.muted else t('Mute'),
@@ -299,8 +301,11 @@ def dialogs(s: Sonare):
         description=t('SIP softphone for testing and answering calls.'),
         key='about',
     )
-    with Dialog(
-        open=s.desk.shortcuts, on_change=DeskState.set_shortcuts, title=t('Shortcuts'), size='xl'
+    with side_sheet(
+        t('Shortcuts'),
+        open=s.desk.shortcuts,
+        on_change=DeskState.set_shortcuts,
+        key='shortcuts-sheet',
     ):
         if s.desk.shortcuts:
             yield Shortcuts(shortcuts(), key='shortcuts')

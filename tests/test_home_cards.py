@@ -208,7 +208,7 @@ def test_mode_account_switches_are_disabled_on_a_direct_call(desk) -> None:
 
 
 def test_new_cards_join_the_customize_system(desk) -> None:
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     desk.ui.click('home-hide-alerts')
     assert 'alerts' in layout.hidden(desk.state.desk.home_cols)
     desk.ui.send('home-add', 'item:0')

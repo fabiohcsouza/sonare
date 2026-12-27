@@ -19,11 +19,11 @@ class Template:
     inputs: tuple[Ask, ...] = ()
 
 
-NUMBERS = Ask('numeros', t('Numbers'), many=True)
-NUMBER = Ask('numero', t('Number'))
+NUMBERS = Ask('numbers', t('Numbers'), many=True)
+NUMBER = Ask('destination', t('Number'))
 
 
-def _call(*middle: Step, value: str = '${numeros}') -> tuple[Step, ...]:
+def _call(*middle: Step, value: str = '${numbers}') -> tuple[Step, ...]:
     return (sd('trigger'), sd('number', value=value), sd('dial'), *middle, sd('hangup'))
 
 
@@ -33,26 +33,26 @@ TEMPLATES = (
              'phone-outgoing', _call(sd('wait', seconds='5')), (NUMBERS,)),
     Template('repeat', t('Repeat call'), t('Calls the same number several times.'),
              'repeat', (
-        sd('trigger'), sd('number', value='${numero}'), sd('repeat', times='${vezes}'),
+        sd('trigger'), sd('number', value='${destination}'), sd('repeat', times='${times}'),
         sd('dial'), sd('wait', seconds='5'), sd('hangup'), sd('end'),
-    ), (NUMBER, Ask('vezes', t('Times'), 'count', '5'))),
+    ), (NUMBER, Ask('times', t('Times'), 'count', '5'))),
     Template('load', t('Load'), t('Many calls at once to one number.'), 'gauge', (
-        sd('trigger'), sd('number', value='${numero}'),
-        sd('repeat', times='${chamadas}', parallel='${simultaneas}', cps='2'),
+        sd('trigger'), sd('number', value='${destination}'),
+        sd('repeat', times='${calls}', parallel='${simultaneous}', cps='2'),
         sd('dial'), sd('wait', seconds='10'), sd('quality'), sd('hangup'), sd('end'),
-    ), (NUMBER, Ask('chamadas', t('Calls'), 'count', '10'),
-        Ask('simultaneas', t('Simultaneous'), 'count', '5'))),
+    ), (NUMBER, Ask('calls', t('Calls'), 'count', '10'),
+        Ask('simultaneous', t('Simultaneous'), 'count', '5'))),
     Template('accounts', t('Call from several accounts'), t('Each account calls each number.'),
              'users', (
-        sd('trigger'), sd('for_each', value='${contas}', var='conta', dial=''),
-        sd('for_each', value='${numeros}', var='number'), sd('dial', account='${conta}'),
+        sd('trigger'), sd('for_each', value='${accounts}', var='account', dial=''),
+        sd('for_each', value='${numbers}', var='number'), sd('dial', account='${account}'),
         sd('wait', seconds='5'), sd('hangup'), sd('end'), sd('end'),
-    ), (Ask('contas', t('Accounts'), 'accounts'), NUMBERS)),
+    ), (Ask('accounts', t('Accounts'), 'accounts'), NUMBERS)),
     Template('check_ivr', t('Validate IVR'), t('Calls, listens to the menu and presses an option.'),
              'headphones',
-             _call(sd('expect_audio'), sd('send_dtmf', digits='${opcao}'),
-                   sd('expect_audio', min_ms='400'), value='${numero}'),
-             (NUMBER, Ask('opcao', t('Option'), 'text', '1'))),
+             _call(sd('expect_audio'), sd('send_dtmf', digits='${option}'),
+                   sd('expect_audio', min_ms='400'), value='${destination}'),
+             (NUMBER, Ask('option', t('Option'), 'text', '1'))),
     Template('check_mos', t('Validate MOS'), t('Calls each number and checks the quality.'),
              'activity', _call(sd('wait', seconds='15'), sd('quality', min_mos='${mos}')),
              (NUMBERS, Ask('mos', t('Minimum MOS'), 'text', '3.8', required=False))),
@@ -63,11 +63,11 @@ TEMPLATES = (
             'charts in the run Summary.'
         ),
         'chart-column', (
-            sd('trigger'), sd('for_each', value='${numeros}', var='number', keep_going='1'),
-            sd('repeat', times='${vezes}', keep_going='1'), sd('dial'),
-            sd('wait', seconds='${segundos}'), sd('hangup'), sd('end'), sd('end'),
-        ), (NUMBERS, Ask('vezes', t('Times per number'), 'count', '5'),
-            Ask('segundos', t('Seconds on the line'), 'count', '15')),
+            sd('trigger'), sd('for_each', value='${numbers}', var='number', keep_going='1'),
+            sd('repeat', times='${times}', keep_going='1'), sd('dial'),
+            sd('wait', seconds='${seconds}'), sd('hangup'), sd('end'), sd('end'),
+        ), (NUMBERS, Ask('times', t('Times per number'), 'count', '5'),
+            Ask('seconds', t('Seconds on the line'), 'count', '15')),
     ),
     # runs on its own: the number stays in the step (inputs only apply when run from the button)
     Template('monitor', t('Monitor'), t('Calls every 15 min and warns if it fails.'), 'radar', (
@@ -76,9 +76,9 @@ TEMPLATES = (
     )),
     Template('ivr', t('Simulate IVR'), t('Answers and plays an options menu.'), 'workflow', (
         sd('trigger', mode='incoming'), sd('answer'),
-        sd('menu', 'inicio', options='1:vendas, 2:suporte, 9:inicio'),
-        sd('send_dtmf', 'vendas', digits='1'), sd('wait', seconds='2'), sd('goto', target='fim'),
-        sd('send_dtmf', 'suporte', digits='2'), sd('wait', seconds='2'), sd('hangup', 'fim'),
+        sd('menu', 'start', options='1:sales, 2:support, 9:start'),
+        sd('send_dtmf', 'sales', digits='1'), sd('wait', seconds='2'), sd('goto', target='end'),
+        sd('send_dtmf', 'support', digits='2'), sd('wait', seconds='2'), sd('hangup', 'end'),
     )),
 )  # fmt: skip
 

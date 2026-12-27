@@ -1,11 +1,12 @@
-"""The export and import dialogs: the passphrase of the passwords in the .zip."""
+"""The export and import side panels: the passphrase of the passwords in the .zip."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ardor import Button, Dialog, Input, Row, Switch, Text
+from ardor import Button, Input, Switch, Text
 
+from sonare.desk.panes import form_end, side_sheet
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings.state import SettingsState
@@ -17,23 +18,22 @@ if TYPE_CHECKING:
 
 def pack_dialog(p: SettingsState):
     exporting = p.pack != 'import'
-    with Dialog(
+    with side_sheet(
+        t('Export the configuration') if exporting else t('Import the configuration?'),
         open=bool(p.pack),
         on_change=SettingsState.close_pack,
-        title=t('Export the configuration') if exporting else t('Import the configuration?'),
         key='pack-dialog',
     ):
         if p.pack_error:
             yield Alert(p.pack_error, tone='destructive')
         yield from export_form(p) if exporting else import_form(p)
-        with Row(justify='end'):
-            yield Button(t('Cancel'), variant='ghost', on_click=SettingsState.close_pack)
-            yield Button(
-                t('Export') if exporting else t('Import'),
-                variant='primary',
-                on_click=Sonare.confirm_export if exporting else Sonare.apply_locked,
-                key='pack-go',
-            )
+        go = Button(
+            t('Export') if exporting else t('Import'),
+            variant='primary',
+            on_click=Sonare.confirm_export if exporting else Sonare.apply_locked,
+            key='pack-go',
+        )
+        yield form_end(SettingsState.close_pack, go)
 
 
 def export_form(p: SettingsState) -> Iterator[object]:

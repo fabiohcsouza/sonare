@@ -342,6 +342,28 @@ def test_bulk_edit_applies_only_the_filled_fields_to_the_selected_accounts(desk)
     assert desk.services.vault.get(first.id) == 'segredo'  # empty password keeps it
 
 
+def test_closing_bulk_edit_discards_the_draft_and_keeps_the_selection(desk) -> None:
+    account = add(desk)
+    desk.ui.change(f'select-{account.id}', True)
+    desk.ui.click('bulk-edit')
+    desk.ui.type('bulk-server', 'draft.test')
+    desk.ui.type('bulk-port', '5070')
+    desk.ui.type('bulk-password', 'draft')
+    desk.ui.change('bulk-enabled', 'off')
+
+    desk.ui.change('bulk-dialog', False)
+
+    assert desk.ui.find('bulk-dialog').props['open'] is False
+    assert desk.store.accounts() == (account,)
+    assert desk.services.vault.get(account.id) == 'segredo'
+    assert desk.state.bulk.selected == (account.id,)
+    desk.ui.click('bulk-edit')
+    assert desk.ui.find('bulk-dialog').props['open'] is True
+    for key in ('bulk-server', 'bulk-port', 'bulk-password'):
+        assert desk.ui.find(key).props['value'] == ''
+    assert desk.ui.find('bulk-enabled').props['value'] == 'keep'
+
+
 def test_bulk_edit_on_select_all_sets_a_password_reference(desk) -> None:
     accounts = [add(desk), add(desk)]
     desk.ui.change('account-select-all', True)

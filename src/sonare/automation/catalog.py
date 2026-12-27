@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from sonare.automation.model import Step
 from sonare.i18n import t
+from sonare.icons import HANG_UP
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -64,14 +65,14 @@ IF_OPS = (
 )
 
 
-def _loop(what: str, one: str, var: str) -> tuple[Param, ...]:
+def _loop(how_many: str, keep_going: str, var: str) -> tuple[Param, ...]:
+    """Whole sentences from each block: in other languages the noun changes the words around."""
     return (
         Param('var', t('Variable'), default=var, help=t('Each iteration goes to ${var}')),
-        Param('parallel', t('In parallel'), 'number', '1',
-              t('How many {what} at once. Accepts ${{var}}', what=what)),
+        Param('parallel', t('In parallel'), 'number', '1', how_many),
         Param('cps', t('Calls per second'), 'number', '0',
               t('0: no limit. Accepts ${var}')),
-        Param('keep_going', t('Keep going if one {one} fails', one=one), 'bool', NO,
+        Param('keep_going', keep_going, 'bool', NO,
               t('The block only fails at the end, with the count of failures')),
     )  # fmt: skip
 
@@ -222,7 +223,11 @@ KINDS: dict[str, Kind] = {
                 YES,
                 t('On: each item becomes ${number} and Call dials it'),
             ),
-            *_loop(t('items'), t('item'), 'number'),
+            *_loop(
+                t('How many items at once. Accepts ${var}'),
+                t('Keep going if one item fails'),
+                'number',
+            ),
         ),
     ),
     'if': Kind(
@@ -231,7 +236,7 @@ KINDS: dict[str, Kind] = {
         'git-branch',
         'Fluxo',
         (
-            Param('left', t('Value'), default='${opcao}', help=t('Accepts ${var}')),
+            Param('left', t('Value'), default='${option}', help=t('Accepts ${var}')),
             Param(
                 'op',
                 t('Condition'),
@@ -254,7 +259,11 @@ KINDS: dict[str, Kind] = {
         'Fluxo',
         (
             Param('times', t('Times'), 'number', '3', t('Accepts ${var}')),
-            *_loop(t('iterations'), t('iteration'), 'i'),
+            *_loop(
+                t('How many iterations at once. Accepts ${var}'),
+                t('Keep going if one iteration fails'),
+                'i',
+            ),
         ),
     ),
     'end': Kind(
@@ -382,7 +391,10 @@ KINDS: dict[str, Kind] = {
     ),
     'amd': Kind(
         'AMD',
-        t('Classifies who answered and compares with the expected result.'),
+        t(
+            'Answering machine detection: says whether a person or a machine answered, and '
+            'compares with the expected result.'
+        ),
         'bot',
         'Verificar',
         (
@@ -410,7 +422,7 @@ KINDS: dict[str, Kind] = {
     'hangup': Kind(
         t('Hang up'),
         t('Ends the call.'),
-        'phone-off',
+        HANG_UP,
         'Chamada',
         (Param('expect_code', t('Expected end'), help=t('Empty accepts any end')),),
     ),
@@ -450,7 +462,7 @@ KINDS: dict[str, Kind] = {
                 t('No answer goes to'),
                 help=t('Label after the attempts; empty fails the script'),
             ),
-            Param('save_as', t('Save in'), default='opcao', help=t('Variable with the digit')),
+            Param('save_as', t('Save in'), default='option', help=t('Variable with the digit')),
         ),
     ),
     'goto': Kind(

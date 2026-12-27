@@ -25,8 +25,8 @@ from ardor import (
 )
 from simple_phone import redact
 
-from sonare.desk.panes import panes
-from sonare.diagnostics import check, export, highlight, media, size
+from sonare.desk.panes import info, panes
+from sonare.diagnostics import check, export, highlight, media, rules_view, size
 from sonare.diagnostics.state import DiagState
 from sonare.diagnostics.trace import timed
 from sonare.fmt import measured
@@ -272,7 +272,7 @@ def trace_view(
     """The ladder and the chosen message, side by side, or one above the other without room;
     below them, what the check of that message found."""
     m = messages[chosen]
-    found = check.check(tuple(messages), tuple(s.codecs))
+    found = check.check(tuple(messages), tuple(s.codecs), s.diag.rules, frozenset(s.diag.muted))
     warned = {n for n, x in enumerate(found) if check.flagged(x)}
     with Element('div', classes=f'trace {cls}'.strip()):
         with panes(s, 'trace', 'trace-grid', stack_below=TRACE_STACK_BELOW):
@@ -282,8 +282,19 @@ def trace_view(
         with Element('div', classes='trace-pane', key='sip-check'):
             with Element('div', classes='trace-head'):
                 yield Text(t('Check'), size='sm', weight='medium')
+                yield info(
+                    t(
+                        'Reads each SIP message and points out common problems '
+                        'and what your own rules match.'
+                    )
+                )
+                yield Button(icon='sliders-horizontal', variant='ghost', size='sm',
+                             tooltip=t('Check rules'), on_click=DiagState.open_rules,
+                             key='check-rules')  # fmt: skip
             with Element('div', classes='msg-body'):
                 yield from check_message(redact(m.raw), found[chosen], chosen)
+    if s.diag.rules_open:
+        yield from rules_view.sheet(s.diag)
 
 
 def message_detail(s: Sonare, m: SipMsg, chosen: int, prefix: str = ''):

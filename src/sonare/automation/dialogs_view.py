@@ -9,13 +9,11 @@ from ardor import (
     Checkbox,
     Column,
     Dialog,
-    Grid,
     Icon,
     Input,
     Row,
     Select,
     Separator,
-    Sheet,
     Spacer,
     Switch,
     Text,
@@ -26,6 +24,7 @@ from ardor import (
 from sonare.automation.model import INPUT_KINDS, split_list
 from sonare.automation.state import AutomationState
 from sonare.automation.templates import TEMPLATES
+from sonare.desk.panes import form_end, side_sheet
 from sonare.i18n import t
 from sonare.literal import Alert, Item
 
@@ -53,26 +52,20 @@ def template_card(tpl):
 
 
 def new_dialog():
-    with (
-        Dialog(
-            open=True,
-            on_change=AutomationState.close_dialog,
-            title=t('New script'),
-            description=t('Start blank or from a template. You can change everything later.'),
-            size='lg',
-            key='scr-new-dialog',
-        ),
-        Grid(cols=2, gap=2),
+    with side_sheet(
+        t('New script'),
+        on_change=AutomationState.close_dialog,
+        description=t('Start blank or from a template. You can change everything later.'),
+        key='scr-new-dialog',
     ):
         for tpl in TEMPLATES:
             yield template_card(tpl)
 
 
 def destinations_dialog(a: AutomationState):
-    with Dialog(
-        open=True,
+    with side_sheet(
+        t('Authorized destinations'),
         on_change=AutomationState.close_dialog,
-        title=t('Authorized destinations'),
         key='scr-dest-dialog',
         description=markdown_escape(
             t(
@@ -123,10 +116,9 @@ def ask_dialog(a: AutomationState):
     if script is None:
         return
     answers = dict(a.answers)
-    with Dialog(
-        open=True,
+    with side_sheet(
+        markdown_escape(script.name),
         on_change=AutomationState.close_dialog,
-        title=markdown_escape(script.name),
         description=t('Fill in to run.'),
         key='scr-ask',
     ):
@@ -134,15 +126,14 @@ def ask_dialog(a: AutomationState):
             yield Alert(a.ask_error, tone='destructive')
         for ask in script.inputs:
             yield from ask_field(a, ask, answers.get(ask.name, ''))
-        with Row(justify='end', gap=2):
-            yield Button(t('Cancel'), variant='outline', on_click=AutomationState.close_dialog)
-            yield Button(
-                t('Run'),
-                icon='play',
-                variant='primary',
-                key='scr-ask-run',
-                on_click=AutomationState.confirm_ask,
-            )
+        run = Button(
+            t('Run'),
+            icon='play',
+            variant='primary',
+            key='scr-ask-run',
+            on_click=AutomationState.confirm_ask,
+        )
+        yield form_end(AutomationState.close_dialog, run)
 
 
 def ask_field(a: AutomationState, ask, value: str):
@@ -200,7 +191,7 @@ def rename_dialog(a: AutomationState):
             a.rename_description,
             label=t('Description'),
             rows=3,
-            description=t('Optional: what this script does.'),
+            info=t('Optional: what this script does.'),
             key='scr-rename-desc',
         )
         with Row(justify='end', gap=2):
@@ -214,11 +205,9 @@ def rename_dialog(a: AutomationState):
 
 
 def inputs_sheet(a: AutomationState, sc: Script):
-    with Sheet(
-        open=True,
+    with side_sheet(
+        t('Inputs'),
         on_change=S.close_dialog,
-        title=t('Inputs'),
-        size='lg',
         key='scr-inputs-sheet',
         description=t(
             'When run from the button, the app asks. Use in steps as ${nome}; '
@@ -274,7 +263,7 @@ def input_row(sc: Script, index: int, ask: Ask):
             yield Input(
                 ask.name,
                 label=t('Variable'),
-                placeholder='numeros',
+                placeholder='numbers',
                 description=markdown_escape(usage),
                 debounce=400,
                 on_change=S.set_input,

@@ -65,6 +65,6 @@ As decisões maiores estão em [adr/](adr/).
   chamada. Salvar, desligar ou remover uma conta fecha só ela.
 - Ajustes só oferece os transportes que o build do simple-phone tem (`capabilities()`, lido quando
   a engine sobe). Um transporte já salvo que sumiu continua visível para poder ser trocado.
-- A bandeja é a do Ardor no Linux e no Windows, e a do `pystray` no macOS. As notificações são as do Ardor no Linux e
-  as do `desktop-notifier` no Windows e no macOS, onde as do Ardor não têm botões.
+- A bandeja e as notificações são as do Ardor no Linux e no Windows. No macOS, onde o Ardor não tem bandeja nem
+  botões na notificação, são as do `pystray` e do `desktop-notifier`.
 - O idioma é lido uma vez, na abertura: trocar em Ajustes vale na próxima vez que o Sonare abrir.

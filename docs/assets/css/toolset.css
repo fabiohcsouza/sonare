@@ -1,0 +1,173 @@
+/* The home page: what Sonare does besides calling (overrides/partials/toolset.html). */
+.toolset {
+  padding-bottom: 3.2rem;
+}
+
+.home .toolset h2 {
+  margin-bottom: 0.3rem;
+}
+
+.toolset p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.toolset__body {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.4rem;
+}
+
+@media screen and (min-width: 56.25em) {
+  .toolset__body {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 3.4rem;
+  }
+}
+
+.home .toolset h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.toolset__ivr {
+  min-width: 0;
+}
+
+.toolset__uses {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1.4rem;
+}
+
+.home .toolset code {
+  padding: 0;
+  font-size: 0.6rem;
+  color: var(--muted);
+  background: none;
+}
+
+.toolset__uses code {
+  display: inline-block;
+  margin-top: 0.3rem;
+}
+
+/* The flow: steps as neutral blocks, joined by the same thin line as the ladder's lifelines. */
+.flow,
+.flow ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow {
+  display: grid;
+  justify-items: center;
+  margin-top: 1rem;
+}
+
+.flow li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  min-width: 0;
+}
+
+.flow > li {
+  justify-self: stretch;
+}
+
+.flow > li + li::before,
+.flow ul::before,
+.flow ul li::before {
+  content: "";
+  width: 1px;
+  height: 0.8rem;
+  background: var(--muted);
+  opacity: 0.4;
+}
+
+.flow ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-self: stretch;
+  gap: 0.4rem;
+}
+
+.flow ul::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+}
+
+.flow ul {
+  padding-top: 0.8rem;
+}
+
+/* The crossbar from the first branch to the last. */
+.flow ul::after {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  inset-inline: calc((100% - 0.8rem) / 6);
+  height: 1px;
+  background: var(--muted);
+  opacity: 0.4;
+}
+
+.flow i {
+  margin-block: 0.1rem 0.25rem;
+  font: 0.6rem var(--md-code-font-family);
+  color: var(--sig-rtp);
+}
+
+.node {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.4rem;
+  box-sizing: border-box;
+  width: min(100%, 11rem);
+  padding: 0.45rem 0.5rem;
+  border-radius: 6px;
+  background: var(--raised);
+  text-align: center;
+}
+
+.flow ul .node {
+  width: 100%;
+  height: 100%;
+  align-content: start;
+}
+
+.node svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: var(--muted);
+}
+
+.node b {
+  font-size: 0.65rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.node code {
+  grid-column: 1 / -1;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .node {
+    grid-template-columns: auto;
+    justify-items: center;
+    row-gap: 0.2rem;
+    padding-inline: 0.3rem;
+  }
+}

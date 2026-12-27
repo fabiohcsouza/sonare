@@ -9,6 +9,9 @@
 .ladder-who b { display: block; font-family: var(--font-sans, inherit); font-weight: 500; font-size: var(--text-sm); }
 .ladder-who small { color: var(--muted-foreground); }
 .ladder-row { cursor: pointer; }
+/* the first label clears the header as it clears the arrow above it; the lanes reach it */
+.ui-html:has(> .ladder-head) + .ui-html > .ladder-row { padding-top: 0.625rem; }
+.ui-html:has(> .ladder-head) + .ui-html .ladder-line { top: -0.625rem; }
 .ladder-row:hover, .ladder-row.is-selected { background: var(--muted); }
 .ladder-row.is-repeat { opacity: 0.55; }
 .ladder-who > * { overflow: hidden; text-overflow: ellipsis; }
@@ -38,7 +41,7 @@
 }
 .ladder-media > span { color: var(--muted-foreground); min-width: 0; overflow-wrap: anywhere; }
 .ladder-label small { color: var(--muted-foreground); margin-left: 0.375rem; }
-.tone-request { --tone: var(--destructive); }
+.tone-request { --tone: var(--foreground); }
 .tone-info { --tone: var(--muted-foreground); }
 .tone-ringing { --tone: var(--warning); }
 .tone-success { --tone: var(--success); }

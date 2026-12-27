@@ -2,13 +2,28 @@
 
 from __future__ import annotations
 
-from typing import Any
+import re
+from typing import TYPE_CHECKING, Any
 
 from simple_phone import Call, PhoneError, redact
 
 from sonare.i18n import t
-from sonare.telephony.models import Digit, RtpSample, SipMsg
+from sonare.settings.variables.variables import expand
+from sonare.telephony.models import CallRecord, Digit, RtpSample, SipMsg
 from sonare.tools.body import readable, wire_size
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+PASSWORD_REF = re.compile(r'\$\{[A-Za-z_][\w.-]*\}')
+
+
+def real_password(stored: str | None, variables: Mapping[str, str]) -> str | None:
+    """A stored password that is exactly one `${NAME}` becomes that variable's value; any other
+    text is the password itself, even with `${` inside."""
+    if stored is not None and PASSWORD_REF.fullmatch(stored):
+        return expand(stored, variables)
+    return stored
 
 
 def sip(message: Any) -> SipMsg:
@@ -64,3 +79,29 @@ def presence(event: Any) -> str:
     if not event.online:
         return 'offline'
     return 'busy' if 'busy' in f'{event.status} {event.note}'.lower() else 'available'
+
+
+def record(call: Call, event: Any, started: float, recording: str, script: str) -> CallRecord:
+    """The history entry of a call that ended."""
+    report = event.report
+    return CallRecord(
+        ref=call.ref,
+        account_id=call.phone.account_id,
+        incoming=call.incoming,
+        remote=call.remote_uri or call.destination or '',
+        started_at=started,
+        answered_at=call.answered_at,
+        ended_at=event.at,
+        duration=report.connected_seconds,
+        code=report.code,
+        reason=report.reason or '',
+        call_id=call.call_id or '',
+        codec=report.stats.codec if report.stats else None,
+        mos=report.mos,
+        answer_time=report.answer_time_seconds,
+        recording=recording,
+        script=script,
+        pdd=report.pdd_seconds,
+        ended_by=report.ended_by or '',
+        end_reason=report.end_reason or '',
+    )
