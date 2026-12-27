@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from ardor import Badge, Button, Card, CardAction, Element, Icon, Input, Tabs, Text
+from ardor import Badge, Button, Card, CardAction, Element, Icon, Input, Pagination, Tabs, Text
 
 from sonare.contacts.store import number_key, owner_of
 from sonare.desk.state import DeskState
@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from sonare.telephony.models import CallRecord
 
 RECENT = 6
+ACCOUNTS = 5  # per page of the accounts card
 ACTION = Callable[..., CardAction]  # the header corner: the link, or the Customize controls
 
 
@@ -141,8 +142,13 @@ def accounts_card(s: Sonare, action: ACTION):
                 size='sm',
                 muted=True,
             )
+        pages = -(-len(shown) // ACCOUNTS)
+        first = (max(1, min(d.accounts_page, pages)) - 1) * ACCOUNTS
+        row = keepalive_row if d.accounts_tab == 'keepalive' else account_row
+        yield Element(
+            'div', *(row(s, v) for v in shown[first : first + ACCOUNTS]), classes='list inset'
+        )
+        if pages > 1:
+            yield Pagination(DeskState.accounts_page, pages=pages, key='accounts-pages')
         if d.accounts_tab == 'keepalive':
-            yield Element('div', *(keepalive_row(s, v) for v in shown), classes='list inset')
             yield keepalive_footer(s)
-            return
-        yield Element('div', *(account_row(s, v) for v in shown), classes='list inset')

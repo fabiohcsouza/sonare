@@ -1,22 +1,18 @@
 ---
+description: An open-source SIP softphone for Windows, macOS and Linux. Make calls and troubleshoot them in real time.
 template: home.html
-hide:
-  - navigation
-  - toc
 home:
-  nav:
-    - { name: Install, href: installation/ }
-    - { name: Tutorials, href: tutorials/ }
-    - { name: Guide, href: user-guide/ }
-    - { name: GitHub, href: "https://github.com/fabiohcsouza/sonare" }
-  title:
-    - Make calls and troubleshoot them in real time.
-  lead: An open-source, cross-platform SIP softphone for Windows, macOS and Linux.
-  download: Download
-  download_for: Download for {os}
-  guide: Install guide
-  copy: Copy the command
-  copied: Copied
+  buttons:
+    - { label: Get started, href: installation/, icon: lucide/rocket }
+    - { label: GitHub, href: "https://github.com/fabiohcsouza/sonare", icon: fontawesome/brands/github }
+  highlights:
+    - { icon: lucide/phone, title: "Softphone", text: "Calls on several accounts at once: hold, transfer, conference and recording." }
+    - { icon: lucide/activity, title: "Why a call failed", text: "Each call keeps its SIP ladder, logs and RTP report, with the likely cause of an error." }
+    - { icon: lucide/workflow, title: "Scripts and IVR", text: "Scripts that call and answer on their own, built as a flow you drag and drop." }
+    - { icon: lucide/network, title: "Network tools", text: "OPTIONS, DNS, TCP, TLS, STUN, SIP ALG and MTU checks, a trace and a .pcap reader." }
+    - { icon: lucide/shield-check, title: "Private by default", text: "Passwords in the system vault, no telemetry, version check off." }
+    - { icon: lucide/monitor, title: "Windows, macOS and Linux", text: "The same app on the three systems, in English and Portuguese." }
+  install: uvx sonare
   ladder:
     label: >-
       A call from a softphone to a PBX: INVITE, 100 Trying, 180 Ringing, 200 OK, ACK, two-way RTP audio,
@@ -39,141 +35,8 @@ home:
     - { name: Tools, image: tools, alt: "The network tests in Tools", line: "Network tests: DNS, TCP, TLS, SIP ALG and NAT." }
     - { name: Scripts, image: scripts, alt: "A script open in the editor", line: "Test calls as flows: drag a step to reorder it." }
     - { name: Logs, image: logs, alt: "The Logs screen", line: "SIP, RTP and DTMF lines, with the likely cause of errors." }
-  toolset:
-    heading: More than a softphone
-    lead: "A SIP toolset too: scripts that call and answer on their own, and tools that show why a call failed."
-    tutorials: Tutorials
-    ivr: { title: Simulate an IVR, line: "Answer a call, play your menu and follow the digit." }
-    steps: { trigger: Incoming call, answer: Answer, menu: Menu (IVR), transfer: Transfer, play: Play audio, goto: Go to, back: the menu }
-    uses:
-      - { title: Test numbers in bulk, line: "Call each number several times and chart MOS, jitter, PDD and time to answer.", example: "2001, 2002, 2003 · 5 × 15 s" }
-      - { title: Watch a route, line: "Call every 15 minutes and get a warning when it fails.", example: "every 15 min → Call → Quality" }
-      - { title: Find why it failed, line: "Paste a trace or open a .pcap and check each message.", example: "488 Not Acceptable Here" }
-  features: Features
-  manual: Read the user guide
-  groups:
-    - name: Calls
-      items:
-        - "Hold and mute"
-        - "Keypad and DTMF"
-        - "Blind transfer"
-        - "Attended transfer"
-        - "Conference"
-        - "Several calls at once"
-        - "Call recording"
-        - "Play audio into a call"
-        - "Real-time text (RTT)"
-        - "Early media (183)"
-        - "Decline with 486 or 480"
-        - "Redial"
-    - name: Accounts
-      items:
-        - "Several accounts at once"
-        - "Registration, by IP, local"
-        - "Direct call by URI"
-        - "UDP, TCP and TLS"
-        - "SRTP"
-        - "DTMF: RFC 4733, INFO, in-band"
-        - "Codec order"
-        - "Dial plan rules"
-        - "Auto answer"
-        - "Do not disturb"
-        - "Ringtone per account"
-        - "Keep alive by OPTIONS"
-        - "Bulk import and edit"
-    - name: Contacts and messages
-      items:
-        - "Favorites and notes"
-        - "vCard and CSV import"
-        - "Free or busy (BLF)"
-        - "SIP MESSAGE conversations"
-        - "Delivery state and retry"
-        - "Typing notice"
-        - "Unread filter and badge"
-    - name: Home
-      items:
-        - "Day summary"
-        - "MOS, jitter and loss"
-        - "Alerts with fix buttons"
-        - "Keep alive latency"
-        - "Charts by period"
-        - "Pinned scripts"
-        - "Movable cards"
-    - name: History and diagnostics
-      items:
-        - "Search and filters"
-        - "SIP ladder"
-        - "SDP offer and answer"
-        - "Dialog and timing"
-        - "RTP report"
-        - "Logs: SIP, RTP, DTMF"
-        - "Probable cause of errors"
-        - "Notes and tags"
-        - "Compare two calls"
-        - "Recording player, two tracks"
-        - "Export .pcap, SIPp, .zip"
-        - "Call list as CSV"
-    - name: Tools
-      items:
-        - "OPTIONS"
-        - "DNS and TCP"
-        - "TLS certificate"
-        - "STUN, SIP ALG, MTU"
-        - "Trace and .pcap reader"
-        - "SIP-I (ISUP)"
-        - "Message check"
-        - "URI inspector"
-        - "SIP codes"
-        - "Dialing test"
-    - name: Calculators
-      items:
-        - "Bandwidth per codec"
-        - "Trunks (Erlang B)"
-        - "MOS"
-        - "SIP timers"
-        - "Digest response"
-        - "Subnets"
-    - name: Scripts and automation
-      items:
-        - "Drag-and-drop flow editor"
-        - "26 steps, 10 templates"
-        - "Manual, interval or cron"
-        - "On incoming call"
-        - "On account registration"
-        - "Speak and Listen (voz extra)"
-        - "Inputs and variables"
-        - "Summaries, charts and CSV"
-        - "Compare runs"
-        - "Webhooks and notifications"
-        - "Authorized destinations only"
-    - name: Desktop and platforms
-      items:
-        - "Windows, macOS, Linux"
-        - "On PyPI: uvx sonare"
-        - "English and Portuguese"
-        - "Themes and accent colors"
-        - "Command palette (Ctrl+K)"
-        - "Keyboard shortcuts"
-        - "Global shortcuts"
-        - "Tray and notifications"
-        - "Profiles"
-        - "Narrow window layout"
-        - "sip: and tel: links"
-    - name: Privacy and data
-      items:
-        - "Passwords in system vault"
-        - "No telemetry"
-        - "Variables and secrets"
-        - "Configuration as .zip"
-        - "Encrypted passwords on export"
-        - "Edit config.toml"
-        - "Version check off by default"
-        - "Open source, GPL-2.0-or-later"
-  footer: Project links
-  links:
-    - { name: PyPI, href: "https://pypi.org/project/sonare/" }
-    - { name: Releases, href: "https://github.com/fabiohcsouza/sonare/releases" }
-    - { name: Changelog, href: "https://github.com/fabiohcsouza/sonare/blob/master/CHANGELOG.md" }
-    - { name: GitHub, href: "https://github.com/fabiohcsouza/sonare" }
-    - { name: Security, href: security/ }
 ---
+
+<!-- rumdl-disable MD041 -->
+The [examples](examples.md) show the scripts at work: an IVR, a list of numbers, a watched route, a failed call.
+The full list of what Sonare does is in [features](features.md).

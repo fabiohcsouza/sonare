@@ -7,17 +7,19 @@ copyright = "Sonare é GPL-2.0-or-later."
 docs_dir = "docs/pt-BR"
 site_dir = "site/pt-BR"
 extra_css = [  # the files of the English site
-  "/sonare/assets/css/base.css", "/sonare/assets/css/header.css", "/sonare/assets/css/home.css",
-  "/sonare/assets/css/showcase.css", "/sonare/assets/css/ladder/diagram.css", "/sonare/assets/css/ladder/call.css", "/sonare/assets/css/docs.css",
-  "/sonare/assets/css/toolset.css",
+  "/sonare/assets/css/ladder/diagram.css", "/sonare/assets/css/ladder/call.css", "/sonare/assets/css/app.css",
 ]
-extra_javascript = ["/sonare/assets/js/site.js", "/sonare/assets/js/call.js", "/sonare/assets/js/zoom.js"]
+extra_javascript = ["/sonare/assets/js/call.js", "/sonare/assets/js/app.js"]
 
 # Only the pages listed here are published: a new internal document stays out.
 exclude_docs = """
 *.md
 !/index.md
 !/installation.md
+!/about.md
+!/examples.md
+!/features.md
+!/changelog.md
 !/tutorials/*.md
 !/user-guide/README.md
 !/user-flows.md
@@ -27,11 +29,14 @@ exclude_docs = """
 
 nav = [
   { "Início" = "index.md" },
-  { "Instalação" = "installation.md" },
-  { "Tutoriais" = [
-    { "Visão geral" = "tutorials/index.md" },
-    { "Laboratório de treino" = "tutorials/lab.md" },
+  { "Começar" = [
+    { "Instalação" = "installation.md" },
     { "Primeira chamada" = "tutorials/first-call.md" },
+    { "Problemas comuns" = "troubleshooting.md" },
+  ] },
+  { "Guias" = [
+    { "Tutoriais" = "tutorials/index.md" },
+    { "Laboratório de treino" = "tutorials/lab.md" },
     { "Por que a chamada falhou" = "tutorials/why-it-failed.md" },
     { "Conferir a rede" = "tutorials/check-network.md" },
     { "Seu primeiro script" = "tutorials/first-script.md" },
@@ -39,40 +44,40 @@ nav = [
     { "Testar uma lista de números" = "tutorials/test-numbers.md" },
     { "Monitorar uma rota" = "tutorials/monitor-route.md" },
     { "Referência de scripts" = "tutorials/script-reference.md" },
+    { "Fluxos de uso" = "user-flows.md" },
+    { "Exemplos" = "examples.md" },
   ] },
-  { "Guia de uso" = "user-guide/README.md" },
-  { "Fluxos de uso" = "user-flows.md" },
-  { "Problemas comuns" = "troubleshooting.md" },
-  { "Segurança e privacidade" = "security.md" },
-  { "Changelog" = "https://github.com/fabiohcsouza/sonare/blob/master/docs/pt-BR/CHANGELOG.md" },
-  { "GitHub" = "https://github.com/fabiohcsouza/sonare" },
+  { "Referência" = [
+    { "Guia de uso" = "user-guide/README.md" },
+    { "Recursos" = "features.md" },
+    { "Segurança e privacidade" = "security.md" },
+  ] },
+  { "Projeto" = [
+    { "Changelog" = "changelog.md" },
+    { "Sobre" = "about.md" },
+  ] },
 ]
 
 [project.theme]
+name = "folio"
 custom_dir = "overrides"
 language = "pt-BR"
-font = false
 logo = "/sonare/assets/icons/sonare.svg"
 favicon = "/sonare/assets/icons/sonare.svg"
-features = ["content.code.copy", "navigation.footer"]
-
-[[project.theme.palette]]
-scheme = "slate"
-primary = "black"
-toggle.icon = "lucide/sun"
-toggle.name = "Mudar para o tema claro"
-
-[[project.theme.palette]]
-scheme = "default"
-primary = "white"
-toggle.icon = "lucide/moon"
-toggle.name = "Mudar para o tema escuro"
 
 [project.extra]
 generator = false
 alternate = [
   { name = "English", link = "/sonare/", lang = "en" },
   { name = "Português", link = "/sonare/pt-BR/", lang = "pt-BR" },
+]
+
+[project.extra.folio]
+github = "fabiohcsouza/sonare"
+pypi = "sonare"
+links = [
+  { name = "Docs", href = "installation/" },
+  { name = "Sobre", href = "about/" },
 ]
 
 # The images are in docs/images, outside this docs_dir, and land in site/images. rumdl (lint) checks the links.

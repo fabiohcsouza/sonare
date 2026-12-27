@@ -4,7 +4,7 @@ name: docs
 on:
   push:
     branches: [master]
-    paths: ['docs/**', 'overrides/**', 'zensical*.toml', 'packaging/sonare.svg', 'pyproject.toml', 'uv.lock', '.github/workflows/docs.yml']
+    paths: ['docs/**', 'overrides/**', 'zensical*.toml', 'packaging/sonare.svg', 'CHANGELOG.md', 'pyproject.toml', 'uv.lock', '.github/workflows/docs.yml']
   pull_request:
     branches: [master]
   workflow_dispatch:

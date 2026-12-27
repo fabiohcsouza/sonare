@@ -47,6 +47,13 @@ if TYPE_CHECKING:
 
 OUT = Path(__file__).parents[2] / 'docs' / 'images' / 'app'
 SIZE = (1180, 738)
+TALL = {  # page -> window height: the ones whose content runs past SIZE, as tall as the content
+    'home': 1700,
+    'accounts': 1300,
+    'history': 1600,
+    'logs': 1180,
+    'tools': 1180,
+}
 HISTORY_PANE = 28  # % of the split, about 300 px at SIZE: the call gets the room
 SIP_PORT = 5100  # not 5070: a Sonare left open on this computer keeps it
 PING_SECONDS = 80  # one OPTIONS every 5 s: enough bars
@@ -103,7 +110,7 @@ class Session:
             self.do(SettingsState.restyle, look)
             self.do(Sonare.pump)
             shot = copy.copy(self.app)
-            shot.size, shot.theme = SIZE, mode
+            shot.size, shot.theme = (SIZE[0], TALL.get(name, SIZE[1])), mode
             shot.state, shot.start = self.ui.state, self.ui.page
             shot.on_start = shot.on_close = None
             path = OUT / f'{name}{suffix}.png'

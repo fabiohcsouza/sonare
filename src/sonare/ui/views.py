@@ -197,7 +197,7 @@ def header(s: Sonare):
         # only in a narrow window, where the sidebar and its menu are not on the screen
         yield DropdownMenu(
             items=brand_menu(s),
-            trigger_icon='audio-waveform',
+            trigger_icon='audio-lines',
             variant='primary',
             size='sm',
             tooltip='Sonare',
@@ -242,7 +242,7 @@ def sidebar(s: Sonare):
     with Sidebar(
         title='Sonare',
         subtitle=f'v{__version__}{named}',
-        icon='audio-waveform',
+        icon='audio-lines',
         menu=brand_menu(s),
         collapsed=s.collapsed,
     ):

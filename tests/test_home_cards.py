@@ -291,3 +291,19 @@ def test_start_minimized_minimizes_the_window_once_on_startup(desk) -> None:
 def test_desktop_entry_quotes_a_path_with_spaces(monkeypatch) -> None:
     monkeypatch.setattr(autostart, 'command', lambda: ['/opt/my app/python', '-m', 'sonare'])
     assert autostart._quoted(autostart.command()) == '"/opt/my app/python" -m sonare'
+
+
+# ---------------------------------------------------------------- long lists
+
+
+def test_accounts_card_and_accounts_page_show_one_page_of_accounts(desk) -> None:
+    for n in range(11):
+        add_local(desk, str(7000 + n))
+    ids = [v.account.id for v in desk.ui.state.accounts]
+
+    assert sum(has(desk, f'home-account-{i}') for i in ids) == 5
+    assert has(desk, 'accounts-pages')
+
+    desk.ui.navigate('accounts')
+
+    assert has(desk, 'account-pages')

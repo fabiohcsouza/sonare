@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.67: cards, tabelas, listas, menus, diálogos, botões e campos sem contorno.
+- O logo no app usa as mesmas barras do site e do ícone do app.
+- Listas longas de contas vêm em páginas: 5 no cartão do Início, 10 na tela Contas.
+
 ## 0.0.43
 
 - Ardor 0.0.65.
