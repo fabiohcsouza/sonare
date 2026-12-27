@@ -1,5 +1,9 @@
 # Changelog
 
+## Ainda não lançado
+
+- Ardor 0.0.64.
+
 ## 0.0.42
 
 - Regras do Verificar: escreva as suas verificações de mensagens SIP e desligue os apontamentos que não quer ver.

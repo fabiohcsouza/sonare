@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-27 · Ardor 0.0.64
+
+- Did: Ardor 0.0.63 → 0.0.64: on Linux a notification with buttons no longer needs gdbus and a click on a GNOME
+  notification reaches the app; no API change, no change in our code.
+- Checked: 896 passed and 1 skipped, plus 30 SIP tests, on Python 3.15; lint, types, security and docs clean.
+
 ## 2026-12-27 · lighter interface, side panels, Check rules, tutorials
 
 - Did: buttons with a clear icon show only the icon, with the name on hover; long explanations sit behind an "i"; the live
