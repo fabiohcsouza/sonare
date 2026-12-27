@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.46
 
 - Ardor 0.0.69: as dicas seguem o tema.
 
