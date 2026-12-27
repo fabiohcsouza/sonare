@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.69: tooltips follow the theme.
+
 ## 0.0.45
 
 - Ardor 0.0.68: the outline button is easier to see in the dark theme.

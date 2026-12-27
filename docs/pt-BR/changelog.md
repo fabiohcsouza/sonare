@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.69: as dicas seguem o tema.
+
 ## 0.0.45
 
 - Ardor 0.0.68: o botão com contorno fica mais visível no tema escuro.
