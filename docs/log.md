@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-26 · 0.0.41: the new address
+
+- Did: a release so that the installed app asks `fabiohcsouza/sonare` for new versions.
+- Checked: 822 passed and 1 skipped, plus 29 SIP tests, on Python 3.15 and 3.14; lint, types and security clean.
+- Checked: 0.0.41 published, with the PyPI publisher of the new account. The files match `SHA256SUMS`, GitHub and PyPI;
+  the AppImage and `uvx sonare` open; the `PKGBUILD` builds, and the winget manifests pass their schemas.
+
 ## 2026-12-26 · GitHub account renamed to fabiohcsouza
 
 - Did: every address moved from `oornnery` to `fabiohcsouza`: links, badges, package metadata, the site and the update
