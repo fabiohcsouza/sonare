@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.43
 
 - Ardor 0.0.65.
 - simple-phone 0.1.43: longer SIP messages, audio back after SRTP hold, and no crash on opening with PipeWire.
