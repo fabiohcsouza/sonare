@@ -6,7 +6,11 @@ site_description = "Softphone SIP para desktop, de código aberto, com diagnóst
 copyright = "Sonare é GPL-2.0-or-later."
 docs_dir = "docs/pt-BR"
 site_dir = "site/pt-BR"
-extra_css = ["/sonare/assets/css/site.css"]  # the files of the English site
+extra_css = [  # the files of the English site
+  "/sonare/assets/css/base.css", "/sonare/assets/css/header.css", "/sonare/assets/css/home.css",
+  "/sonare/assets/css/showcase.css", "/sonare/assets/css/ladder/diagram.css", "/sonare/assets/css/ladder/call.css", "/sonare/assets/css/docs.css",
+]
+extra_javascript = ["/sonare/assets/js/site.js"]
 
 # Only the pages listed here are published: a new internal document stays out.
 exclude_docs = """
@@ -31,6 +35,7 @@ nav = [
 ]
 
 [project.theme]
+custom_dir = "overrides"
 language = "pt-BR"
 font = false
 logo = "/sonare/assets/icons/sonare.svg"

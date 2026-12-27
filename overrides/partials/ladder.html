@@ -1,0 +1,53 @@
+{#- One call, drawn like the app's ladder. Texts come from the page's front matter. -#}
+<figure class="ladder play" data-ladder>
+  <div class="ladder__diagram" role="img" aria-label="{{ t.label | e }}">
+    <div class="ladder__parties">
+      <span class="ladder__state">
+        <b class="is-calling">{{ t.calling }}</b><b class="is-ringing">{{ t.ringing }}</b><b class="is-live">{{ t.live }}</b>
+      </span>
+      <span class="ladder__party">Softphone<small>192.0.2.10</small></span>
+      <span class="ladder__party">PBX<small>198.51.100.20</small></span>
+    </div>
+    <div class="ladder__body">
+      {% for m in [
+        ["+0.000", "INVITE (SDP)", "request", "out", "0.45s", "PCMA · PCMU · G722"],
+        ["+0.020", "100 Trying", "trying", "back", "1.05s", ""],
+        ["+0.460", "180 Ringing", "ringing", "back", "1.7s", ""],
+        ["+5.620", "200 OK (SDP)", "ok", "back", "2.9s", "PCMA"],
+        ["+0.020", "ACK", "request", "out", "3.5s", ""]
+      ] %}
+      <div class="msg msg--{{ m[2] }} msg--{{ m[3] }}" style="--at: {{ m[4] }}">
+        <span class="msg__time">{{ m[0] }}</span>
+        <div class="msg__track">
+          <span class="msg__name">{{ m[1] }}</span>
+          <span class="msg__wire"><i class="msg__line"></i><i class="msg__run"><i class="msg__head"></i></i></span>
+          <span class="msg__sub">{{ m[5] }}</span>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="media" style="--at: 4.1s" data-media>
+        <span class="msg__time">+0.010</span>
+        <div class="media__band">
+          <div class="media__wave">
+            <svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wave-tx" d="M2 19v-3.7M7 19v-7.4M12 19v-5.6M17 19v-6.2M22 19v-14.2M27 19v-15.5M32 19v-9.1M37 19v-3.4M42 19v-7.2M47 19v-4.6M52 19v-3.3M57 19v-2.4M62 19v-7.9M67 19v-14.1M72 19v-13.7M77 19v-5.8M82 19v-7.6M87 19v-11.5M92 19v-8.3M97 19v-3.2M102 19v-2.4M107 19v-6.9M112 19v-11.5M117 19v-9.9M122 19v-2.5M127 19v-11.7M132 19v-14.6M137 19v-10.0M142 19v-3.2M147 19v-3.4M152 19v-3.7M157 19v-7.4M162 19v-5.6M167 19v-6.2M172 19v-14.2M177 19v-15.5M182 19v-9.1M187 19v-3.4M192 19v-7.2M197 19v-4.6M202 19v-3.3M207 19v-2.4M212 19v-7.9M217 19v-14.1M222 19v-13.7M227 19v-5.8M232 19v-7.6M237 19v-11.5M242 19v-8.3M247 19v-3.2M252 19v-2.4M257 19v-6.9M262 19v-11.5M267 19v-9.9M272 19v-2.5M277 19v-11.7M282 19v-14.6M287 19v-10.0M292 19v-3.2M297 19v-3.4M302 19v-3.7M307 19v-7.4M312 19v-5.6M317 19v-6.2M322 19v-14.2M327 19v-15.5M332 19v-9.1M337 19v-3.4M342 19v-7.2M347 19v-4.6M352 19v-3.3M357 19v-2.4M362 19v-7.9M367 19v-14.1M372 19v-13.7M377 19v-5.8M382 19v-7.6M387 19v-11.5M392 19v-8.3M397 19v-3.2M402 19v-2.4M407 19v-6.9M412 19v-11.5M417 19v-9.9M422 19v-2.5M427 19v-11.7M432 19v-14.6M437 19v-10.0M442 19v-3.2M447 19v-3.4M452 19v-3.7M457 19v-7.4M462 19v-5.6M467 19v-6.2M472 19v-14.2M477 19v-15.5M482 19v-9.1M487 19v-3.4M492 19v-7.2M497 19v-4.6M502 19v-3.3M507 19v-2.4M512 19v-7.9M517 19v-14.1M522 19v-13.7M527 19v-5.8M532 19v-7.6M537 19v-11.5M542 19v-8.3M547 19v-3.2M552 19v-2.4M557 19v-6.9M562 19v-11.5M567 19v-9.9M572 19v-2.5M577 19v-11.7M582 19v-14.6M587 19v-10.0M592 19v-3.2M597 19v-3.4"/>
+              <path class="wave-rx" d="M2 22v7.3M7 22v5.4M12 22v3.2M17 22v8.7M22 22v12.9M27 22v13.9M32 22v11.3M37 22v6.2M42 22v3.1M47 22v6.5M52 22v6.9M57 22v5.0M62 22v2.4M67 22v2.8M72 22v2.5M77 22v5.9M82 22v9.8M87 22v12.0M92 22v11.0M97 22v6.7M102 22v3.4M107 22v8.9M112 22v11.8M117 22v11.2M122 22v8.0M127 22v4.1M132 22v2.3M137 22v2.3M142 22v3.8M147 22v6.4M152 22v7.3M157 22v5.4M162 22v3.2M167 22v8.7M172 22v12.9M177 22v13.9M182 22v11.3M187 22v6.2M192 22v3.1M197 22v6.5M202 22v6.9M207 22v5.0M212 22v2.4M217 22v2.8M222 22v2.5M227 22v5.9M232 22v9.8M237 22v12.0M242 22v11.0M247 22v6.7M252 22v3.4M257 22v8.9M262 22v11.8M267 22v11.2M272 22v8.0M277 22v4.1M282 22v2.3M287 22v2.3M292 22v3.8M297 22v6.4M302 22v7.3M307 22v5.4M312 22v3.2M317 22v8.7M322 22v12.9M327 22v13.9M332 22v11.3M337 22v6.2M342 22v3.1M347 22v6.5M352 22v6.9M357 22v5.0M362 22v2.4M367 22v2.8M372 22v2.5M377 22v5.9M382 22v9.8M387 22v12.0M392 22v11.0M397 22v6.7M402 22v3.4M407 22v8.9M412 22v11.8M417 22v11.2M422 22v8.0M427 22v4.1M432 22v2.3M437 22v2.3M442 22v3.8M447 22v6.4M452 22v7.3M457 22v5.4M462 22v3.2M467 22v8.7M472 22v12.9M477 22v13.9M482 22v11.3M487 22v6.2M492 22v3.1M497 22v6.5M502 22v6.9M507 22v5.0M512 22v2.4M517 22v2.8M522 22v2.5M527 22v5.9M532 22v9.8M537 22v12.0M542 22v11.0M547 22v6.7M552 22v3.4M557 22v8.9M562 22v11.8M567 22v11.2M572 22v8.0M577 22v4.1M582 22v2.3M587 22v2.3M592 22v3.8M597 22v6.4"/>
+            </svg>
+          </div>
+          <span class="media__name">RTP · PCMA</span>
+          <span class="media__timer" data-timer>00:07</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption class="ladder__foot">
+    <dl class="figures">
+      <div style="--at: 4.7s"><dt>MOS</dt><dd>4.38</dd></div>
+      <div style="--at: 4.85s"><dt>{{ t.jitter }}</dt><dd>2.1 ms</dd></div>
+      <div style="--at: 5s"><dt>{{ t.loss }}</dt><dd>0.0 %</dd></div>
+    </dl>
+    <button type="button" class="ladder__replay" data-replay hidden>
+      {% include ".icons/lucide/rotate-ccw.svg" %}<span>{{ t.replay }}</span>
+    </button>
+  </figcaption>
+</figure>

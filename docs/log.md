@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-26 · website: new home and install pages
+
+- Did: a home page of its own (`overrides/`): a SIP ladder that plays a call, the app's screens in tabs, one line per
+  feature. The Geist font is served from the site. Why: the first redesign was still big, grey and without character.
+- Did: the install page starts with the downloads; the search sits at the window's right edge, in the page's language.
+- Checked: strict build of both sites without issues; dark, light, phone, tabs, search and animation seen in the browser.
+
 ## 2026-12-26 · website: smaller and cleaner
 
 - Did: smaller text, buttons, gaps and header; the search ends at the right edge of the content; one line per feature on the

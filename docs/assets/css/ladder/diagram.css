@@ -1,0 +1,214 @@
+/* The call in the hero. Its resting state is the finished call; .play runs it from the start. */
+.ladder {
+  --time: 3.6rem;
+  --edge: 17%; /* the two lifelines, from the sides of the track */
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: var(--md-code-font-family);
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+
+/* One faint light behind it. */
+.ladder::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -22% -14%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  pointer-events: none;
+}
+
+.ladder__parties {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-left: var(--time);
+  border-bottom: 1px solid var(--line);
+}
+
+.ladder__party {
+  width: calc(var(--edge) * 2);
+  padding: 0.55rem 0;
+  font: 500 0.65rem/1.4 var(--md-text-font-family);
+  text-align: center;
+}
+
+.ladder__party small {
+  display: block;
+  font: 0.55rem var(--md-code-font-family);
+  color: var(--muted);
+}
+
+/* The call's state, in the colour of the message that set it. */
+.ladder__state {
+  position: absolute;
+  inset: 0 0 0 var(--time);
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+
+.ladder__state b {
+  grid-area: 1 / 1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 400;
+  opacity: 0;
+}
+
+.ladder__state b::before {
+  content: "";
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.ladder__state .is-calling {
+  color: var(--sig-request);
+}
+
+.ladder__state .is-ringing {
+  color: var(--sig-ringing);
+}
+
+.ladder__state .is-live {
+  color: var(--sig-ok);
+  opacity: 1;
+}
+
+.play .is-calling {
+  animation: during 1.3s 0.45s;
+}
+
+.play .is-ringing {
+  animation: during 1.15s 1.75s;
+}
+
+.play .is-live {
+  animation: show 0.3s var(--ease) 2.9s backwards;
+}
+
+@keyframes during {
+  8%,
+  92% {
+    opacity: 1;
+  }
+}
+
+.ladder__body {
+  position: relative;
+  padding-bottom: 1rem;
+}
+
+.ladder__body::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--edge) 0 calc(var(--time) + (100% - var(--time)) * 0.17);
+  border-inline: 1px solid var(--line);
+}
+
+.ladder__body::before {
+  right: calc((100% - var(--time)) * 0.17);
+}
+
+.msg,
+.media {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--time) minmax(0, 1fr);
+}
+
+.msg {
+  height: 2.6rem;
+}
+
+.msg__time {
+  align-self: center;
+  padding-left: 0.8rem;
+  color: var(--muted);
+}
+
+.msg__track {
+  position: relative;
+}
+
+.msg__name,
+.msg__sub {
+  position: absolute;
+  inset-inline: var(--edge);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.msg__name {
+  bottom: calc(50% + 0.15rem);
+}
+
+.msg__sub {
+  top: calc(50% + 0.2rem);
+  font-size: 0.55rem;
+  color: var(--muted);
+}
+
+.msg__wire {
+  position: absolute;
+  inset: 50% var(--edge) auto;
+  height: 1px;
+  color: var(--sig);
+  overflow: visible;
+}
+
+.msg__line,
+.msg__run {
+  position: absolute;
+  inset: 0;
+}
+
+.msg__line {
+  background: currentcolor;
+  transform-origin: left;
+}
+
+.msg__head {
+  position: absolute;
+  top: -3.5px;
+  right: 0;
+  border-block: 4px solid transparent;
+  border-left: 7px solid currentcolor;
+}
+
+.msg--back .msg__line {
+  transform-origin: right;
+}
+
+.msg--back .msg__head {
+  right: auto;
+  left: 0;
+  border-left: 0;
+  border-right: 7px solid currentcolor;
+}
+
+.msg--request {
+  --sig: var(--sig-request);
+}
+
+.msg--trying {
+  --sig: var(--sig-trying);
+}
+
+.msg--ringing {
+  --sig: var(--sig-ringing);
+}
+
+.msg--ok {
+  --sig: var(--sig-ok);
+}

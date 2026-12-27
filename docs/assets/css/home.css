@@ -1,0 +1,259 @@
+/* The home page (overrides/home.html). */
+.md-main__inner:has(> .home) {
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.md-main__inner:has(> .home) > .md-sidebar {
+  position: absolute;
+}
+
+.home {
+  font-size: 0.7rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+  overflow-x: clip;
+}
+
+.wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 61.2rem;
+  margin: 0 auto;
+  padding-inline: 1.1rem;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.home h1 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.home h1 span + span {
+  color: color-mix(in srgb, var(--text) 68%, var(--page));
+}
+
+.home h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.hero {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2.4rem 2.6rem;
+}
+
+@media screen and (min-width: 1100px) {
+  .hero {
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    gap: 3.4rem;
+    align-items: center;
+  }
+}
+
+.hero__lead {
+  max-width: 18rem;
+  text-wrap: balance;
+  margin: 0.8rem 0 1.2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 500;
+  transition: transform 150ms var(--ease), background-color 150ms, border-color 150ms, opacity 150ms;
+}
+
+.btn:hover {
+  background: var(--line);
+  border-color: #8886;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: currentcolor;
+}
+
+.md-content a.btn--primary {
+  color: var(--page);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.btn--primary:hover {
+  opacity: 0.86;
+}
+
+.cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 1.8rem;
+  margin-top: 1.4rem;
+  padding: 0 0.2rem 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.home .cmd code {
+  font-size: 0.65rem;
+  background: none;
+  white-space: nowrap;
+}
+
+.cmd code > span[aria-hidden] {
+  color: var(--muted);
+  user-select: none;
+}
+
+.cmd__copy {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms;
+}
+
+.cmd__copy:hover {
+  color: var(--text);
+  background: var(--line);
+}
+
+.cmd__copy svg {
+  grid-area: 1 / 1;
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: currentcolor;
+  transition: opacity 150ms, transform 150ms var(--ease);
+}
+
+.cmd__copy svg:last-child,
+.cmd__copy.is-done svg:first-child {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.cmd__copy.is-done svg:last-child {
+  opacity: 1;
+  transform: none;
+  color: var(--sig-ok);
+}
+
+.hero__text > * {
+  animation: rise 0.6s var(--ease) backwards;
+}
+
+.hero__text > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.hero__text > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.hero__text > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+[data-reveal] {
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+[data-reveal].is-below {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+@media screen and (max-width: 44.984375em) {
+  .home {
+    font-size: 0.75rem;
+  }
+
+  .hero {
+    padding-block: 1.6rem 2.4rem;
+  }
+
+  .home h1 {
+    font-size: min(1.7rem, 7.2vw);
+  }
+
+  .btn {
+    height: 2.1rem;
+    padding: 0 0.9rem;
+    font-size: 0.7rem;
+  }
+
+  .cmd {
+    height: 2.2rem;
+  }
+
+  .cmd__copy {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__text > * {
+    animation: none;
+  }
+
+  [data-reveal],
+  [data-reveal].is-below {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media print {
+  [data-reveal].is-below {
+    opacity: 1;
+    transform: none;
+  }
+}

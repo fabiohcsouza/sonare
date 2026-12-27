@@ -1,21 +1,51 @@
 # Instalação
 
-## Requisitos
+## Baixar { #pacotes }
 
-- Python 3.14 ou mais novo e [uv](https://docs.astral.sh/uv/).
-- Linux x86_64, Windows x86_64 ou macOS arm64: são as plataformas com wheel do simple-phone.
-- Um cofre de senhas do sistema (Secret Service no Linux, Credential Manager no Windows, Keychain
-  no macOS). Sem ele, as senhas valem só até fechar o Sonare.
+Pegue o arquivo do seu sistema na
+[release mais recente](https://github.com/fabiohcsouza/sonare/releases/latest), que também traz o `SHA256SUMS`.
 
-## Dependências nativas
+| Sistema               | Arquivo                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| Windows x86_64        | instalador `.msi` (oferece abrir o Sonare) ou `.zip` portátil  |
+| macOS com chip Apple  | `.dmg` (ainda sem versão para Intel)                           |
+| Linux x86_64          | `.AppImage`                                                    |
+| Arch Linux            | o `PKGBUILD` do projeto, [abaixo](#arch)                       |
+| PyPI                  | `uvx sonare`, [abaixo](#pypi)                                  |
 
-| Dependência  | De onde vem                         | Observação                                     |
-| ------------ | ----------------------------------- | ---------------------------------------------- |
-| PJSIP        | dentro do wheel do simple-phone     | Com TLS e SRTP no wheel de Linux               |
-| Qt WebEngine | PySide6, instalado junto no Linux   | No Linux pede as bibliotecas de X11 ou Wayland |
-| Áudio        | ALSA ou PulseAudio/PipeWire (Linux) | CoreAudio no macOS, WASAPI no Windows          |
+<div class="systems" markdown>
 
-## Pelo PyPI
+![Sonare no Windows](../images/windows.png)
+![Sonare no macOS](../images/macos.png)
+![Sonare no Linux](../images/linux.png)
+
+</div>
+
+### No Arch { #arch }
+
+O `PKGBUILD` instala o AppImage da release:
+
+```bash
+curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
+```
+
+```bash
+makepkg -si -D ~/sonare-bin
+```
+
+## Primeira vez { #primeira-vez }
+
+Nada é assinado ainda, então o sistema avisa na primeira vez.
+
+- **Windows:** no aviso do SmartScreen, escolha "Mais informações" e depois "Executar assim mesmo".
+- **macOS:** abra o `.dmg` e arraste o Sonare para Aplicativos. Abra uma vez e feche o aviso; depois vá em
+  Ajustes do Sistema › Privacidade e Segurança e escolha "Abrir Mesmo Assim". Permita o microfone quando o
+  Sonare pedir: sem ele, o outro lado não ouve nada. Para mudar depois: Privacidade e Segurança › Microfone.
+- **Linux:** torne o arquivo executável: `chmod +x Sonare-*.AppImage`.
+
+## Pelo PyPI { #pypi }
+
+Com o [uv](https://docs.astral.sh/uv/) e Python 3.14 ou mais novo:
 
 ```bash
 uvx sonare                # abre
@@ -32,22 +62,19 @@ sudo apt install build-essential
 
 ```bash
 uv sync
-```
-
-```bash
 uv run sonare
 ```
 
-### Falar e Ouvir (extra `voz`)
+## Falar e Ouvir (extra `voz`)
 
 ```bash
 uv sync --extra voz
 ```
 
 Instala `simple-phone[stt,tts]`: Piper e faster-whisper com o ONNX Runtime, cerca de 400 MB. No Python
-3.15 o extra instala sem os motores (o ONNX Runtime ainda não publica wheel): use o 3.14. Nenhum modelo vem junto: baixe
-você mesmo uma voz do Piper (`.onnx` e `.onnx.json`) e um modelo faster-whisper, e escolha os dois em
-Ajustes › Voz.
+3.15 o extra instala sem os motores (o ONNX Runtime ainda não publica wheel): use o 3.14. Nenhum modelo
+vem junto: baixe você mesmo uma voz do Piper (`.onnx` e `.onnx.json`) e um modelo faster-whisper, e
+escolha os dois em Ajustes › Voz.
 
 ## Abrir links `sip:` e `tel:` (Linux)
 
@@ -60,56 +87,24 @@ xdg-mime default sonare.desktop x-scheme-handler/sip x-scheme-handler/tel
 
 ## Onde ficam os dados
 
-| Sistema | Pasta                                   |
-| ------- | --------------------------------------- |
-| Linux   | `~/.local/share/sonare`                 |
-| macOS   | `~/Library/Application Support/sonare`  |
-| Windows | `%APPDATA%\sonare`                      |
+| Sistema | Pasta                                  |
+| ------- | -------------------------------------- |
+| Linux   | `~/.local/share/sonare`                |
+| macOS   | `~/Library/Application Support/sonare` |
+| Windows | `%APPDATA%\sonare`                     |
 
 Lá ficam `sonare.db` (contas sem senha, histórico, contatos, mensagens, automações) e
 `recordings/`.
 
-## Pacotes
+## Requisitos
 
-Cada [release](https://github.com/fabiohcsouza/sonare/releases/latest) traz estes arquivos e o `SHA256SUMS`:
-
-| Arquivo       | O que é                                                                        |
-| ------------- | ------------------------------------------------------------------------------ |
-| `.msi`        | Instalador de Windows (Briefcase). A última tela oferece abrir o Sonare        |
-| `.zip`        | Windows portátil: descompacte e rode                                           |
-| `.AppImage`   | Linux: um Python isolado com o Sonare instalado, empacotado com o appimagetool |
-| `.dmg`        | macOS com chip Apple (Briefcase). Ainda sem versão para Intel                  |
-| wheel e sdist | Saem de `uv build`                                                             |
-
-O app empacotado em cada sistema, com dados inventados:
-
-| Sistema | Janela                                      |
-| ------- | ------------------------------------------- |
-| Windows | ![Sonare no Windows](../images/windows.png) |
-| macOS   | ![Sonare no macOS](../images/macos.png)     |
-| Linux   | ![Sonare no Linux](../images/linux.png)     |
-
-### Primeira vez
-
-Nada é assinado ainda, então o sistema avisa na primeira vez.
-
-- **Windows:** no aviso do SmartScreen, escolha "Mais informações" e depois "Executar assim mesmo".
-- **macOS:** abra o `.dmg` e arraste o Sonare para Aplicativos. Abra uma vez e feche o aviso; depois vá em
-  Ajustes do Sistema › Privacidade e Segurança e escolha "Abrir Mesmo Assim". Permita o microfone quando o
-  Sonare pedir: sem ele, o outro lado não ouve nada. Para mudar depois: Privacidade e Segurança › Microfone.
-- **Linux:** torne o arquivo executável: `chmod +x Sonare-*.AppImage`.
-
-### No Arch
-
-O `PKGBUILD` do projeto instala o AppImage da release:
-
-```bash
-curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
-```
-
-```bash
-makepkg -si -D ~/sonare-bin
-```
+- Linux x86_64, Windows x86_64 ou macOS arm64: são as plataformas com wheel do simple-phone. O PJSIP vem
+  dentro desse wheel, com TLS e SRTP no Linux.
+- Python 3.14 ou mais novo e o uv, para rodar pelo PyPI ou pelo código.
+- Um cofre de senhas do sistema (Secret Service no Linux, Credential Manager no Windows, Keychain no
+  macOS). Sem ele, as senhas valem só até fechar o Sonare.
+- No Linux, as bibliotecas de X11 ou Wayland (para o Qt WebEngine) e ALSA ou PulseAudio/PipeWire. O macOS
+  usa CoreAudio; o Windows, WASAPI.
 
 ## Licença
 
