@@ -19,6 +19,7 @@ from sonare.accounts.handlers import imported_accounts
 from sonare.automation import check
 from sonare.contacts import formats
 from sonare.desk import layout
+from sonare.diagnostics import rules as check_rules
 from sonare.i18n import t
 from sonare.settings import prefs as prefs_mod
 from sonare.settings import webhooks as hooks_mod
@@ -55,6 +56,8 @@ class Bundle:
     webhooks: tuple[hooks_mod.Webhook, ...] = ()
     contacts: tuple[Contact, ...] = ()
     scripts: tuple[Script, ...] = ()
+    rules: tuple[check_rules.Rule, ...] = ()  # of the Check
+    muted: tuple[str, ...] | None = None  # built-in findings turned off; None: the file says none
     skipped: tuple[str, ...] = ()  # what did not pass validation
     locked: bool = False  # brings passwords, encrypted with a passphrase
 
@@ -85,6 +88,8 @@ def parse(config: dict[str, Any], people: dict[str, Any], scripts: Mapping[str, 
         webhooks=tuple(_each(_rows(config, 'webhooks'), _hook, skipped)),
         contacts=tuple(_each(_rows(people, 'contacts', formats.MAX_CONTACTS), _contact, skipped)),
         scripts=tuple(_scripts(scripts, skipped)),
+        rules=tuple(_each(_rows(config, 'check_rules', check_rules.MAX_RULES), _rule, skipped)),
+        muted=_muted(app['muted_checks']) if 'muted_checks' in app else None,
         skipped=tuple(skipped),
     )
 
@@ -201,6 +206,21 @@ def _hook(row: Any) -> hooks_mod.Webhook:
         enabled=False,
         secret=hooks_mod.check_secret(secret),
     )
+
+
+def _rule(row: Any) -> check_rules.Rule:
+    """Keeps its `enabled`: a rule only shows text."""
+    ident = _id(row)
+    known = {f.name for f in fields(check_rules.Rule)}
+    values = {k: v for k, v in row.items() if k in known and k != 'id'}
+    if not all(isinstance(v, bool if k == 'enabled' else str) for k, v in values.items()):
+        raise ValueError(t('Invalid rule'))
+    return check_rules.check_rule(check_rules.Rule(ident, **values))
+
+
+def _muted(value: Any) -> tuple[str, ...]:
+    """Keys this version does not know are dropped."""
+    return tuple(sorted({x for x in _strings(value) if x in check_rules.BUILTIN}))
 
 
 def _strings(value: Any) -> list[str]:

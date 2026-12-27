@@ -29,20 +29,20 @@ def problem(text: str) -> CodeDiagnostic | None:
 def config_actions(p: SettingsState):
     if p.config_opened:
         yield Button(
-            t('Reload config.toml'),
             icon='refresh-cw',
             variant='outline',
             size='sm',
-            tooltip=t('Reads the file back, asking before anything changes'),
+            tooltip=f'{t("Reload config.toml")}: '
+            + t('Reads the file back, asking before anything changes'),
             on_click=Sonare.reload_config_toml,
             key='reload-config',
         )
     yield Button(
-        t('Open in another app'),
         icon='external-link',
         variant='outline',
         size='sm',
-        tooltip=t('Writes the settings, without passwords, and opens the file in your editor'),
+        tooltip=f'{t("Open in another app")}: '
+        + t('Writes the settings, without passwords, and opens the file in your editor'),
         on_click=Sonare.open_config_toml,
         key='open-config',
     )
@@ -97,8 +97,8 @@ def save_row(p: SettingsState, wrong: CodeDiagnostic | None, stale: bool):
             key='config-save',
         )
         yield Button(
-            t('Discard'),
             icon='undo-2',
+            tooltip=t('Discard'),
             variant='ghost',
             size='sm',
             on_click=Sonare.discard_config_text,

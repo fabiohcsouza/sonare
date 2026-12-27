@@ -29,6 +29,7 @@ from sonare.automation.summary import CallRow
 from sonare.i18n import t
 from sonare.runtime import rt
 from sonare.settings import prefs as prefs_mod
+from sonare.telephony.models import ScriptEnded
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -135,6 +136,7 @@ class RunMixin(ScriptsData):
             script,
             prefs=prefs_mod.load(rt().store),
             chain=chain,
+            manual=trigger == 'manual',
             mark=lambda ref: rt().engine.mark_script(ref, script.id),
         )
         live.future = rt().engine.run(
@@ -215,6 +217,16 @@ class RunMixin(ScriptsData):
         db = rt().store.db
         self.last = replace(record, id=store.add_run(db, record))
         self.runs = store.runs(db)
+        rt().engine.events.put(
+            ScriptEnded(
+                record.name,
+                record.trigger,
+                ok,
+                record.reason,
+                record.duration or 0.0,
+                len(record.calls),
+            )
+        )
         toast(
             t('{name}: passed', name=record.name) if ok else t('{name}: failed', name=record.name),
             description=record.reason,
@@ -282,7 +294,7 @@ class RunMixin(ScriptsData):
             and incoming_matches(s.trigger, call.account_id, call.remote)
         ]
         if matches:
-            self._automatic(matches[0], 'chamada recebida', call.ref)
+            self._automatic(matches[0], t('incoming call'), call.ref)
 
     def on_registration(self, event: RegistrationChanged) -> None:
         """The Registration trigger: once when the account registers, not at each renewal."""

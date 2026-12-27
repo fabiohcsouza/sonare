@@ -332,6 +332,43 @@ def test_typed_target_is_validated(host: str, port: str, error: str) -> None:
         net.parse_target(host, port)
 
 
+def test_a_closed_port_is_explained_without_the_error_number() -> None:
+    with socket.socket() as busy:  # bound but not listening: refuses
+        busy.bind(('127.0.0.1', 0))
+        report = net.check('127.0.0.1', busy.getsockname()[1])
+    assert report.tcp_ms is None
+    assert 'Errno' not in report.tcp_error
+    assert 'porta' in report.tcp_error
+
+
+def test_an_open_port_without_tls_is_explained() -> None:
+    with socket.create_server(('127.0.0.1', 0)) as server:  # accepts and stays silent
+        report = net.tls_check('127.0.0.1', server.getsockname()[1], timeout=0.3)
+    assert 'não respondeu em TLS' in report.error
+
+
+def test_a_plain_text_reply_to_the_tls_handshake_is_explained() -> None:
+    with socket.create_server(('127.0.0.1', 0)) as server:
+        server.settimeout(2)
+
+        def answer() -> None:
+            with server.accept()[0] as connection:
+                connection.settimeout(2)
+                connection.recv(4096)
+                connection.sendall(b'HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n')
+
+        thread = threading.Thread(target=answer)
+        thread.start()
+        try:
+            report = net.tls_check('127.0.0.1', server.getsockname()[1], timeout=2)
+        finally:
+            thread.join()
+
+    assert report.error == (
+        'A porta está aberta, mas não respondeu em TLS. O SIP com TLS costuma ficar na porta 5061.'
+    )
+
+
 def test_check_measures_tcp_and_skips_srv_for_an_ip() -> None:
     with socket.create_server(('127.0.0.1', 0)) as server:
         report = net.check('127.0.0.1', server.getsockname()[1])

@@ -113,3 +113,9 @@ def test_simulated_loss_is_announced_in_the_header(desk) -> None:
     assert desk.state.prefs.saved.tx_drop_pct == 20
     desk.ui.navigate('home')
     assert desk.ui.find('loss-warning')
+
+
+def test_history_counts_the_calls_in_progress_with_the_ended_ones(desk) -> None:
+    desk.ui.navigate('history')
+    desk.emit(CallChanged(CALL), CallChanged(replace(CALL, ref='c2', call_id='dlg-2')))
+    assert '2 chamadas' in desk.ui.texts()

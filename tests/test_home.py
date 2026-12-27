@@ -74,20 +74,20 @@ def test_ctrl_number_beyond_the_list_changes_nothing(desk) -> None:
 
 
 def test_customize_hides_a_card_and_done_keeps_it_across_restarts(desk) -> None:
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     desk.ui.click('home-hide-recent')
     desk.ui.click('home-done')
     assert not desk.state.desk.home_editing
     saved = layout.load(desk.store.get('home_layout'))
     assert saved[0] == ('today', 'rates', 'codes', 'mos_day', 'pinned')
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     desk.ui.click('home-hide-today')
     desk.ui.click('home-discard')
     assert desk.state.desk.home_cols == saved
 
 
 def test_add_menu_only_appears_when_a_card_is_hidden(desk) -> None:
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     assert desk.ui.find('home-add') is not None  # the two MOS cards outside the default
     for card in ('mos_account', 'mos_target'):
         desk.ui.session.submit(desk.ui.session.apply_handler, DeskState.add_card, card).result()
@@ -97,7 +97,7 @@ def test_add_menu_only_appears_when_a_card_is_hidden(desk) -> None:
 
 
 def test_discard_throws_the_draft_away(desk) -> None:
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     desk.ui.click('home-hide-today')
     desk.ui.click('home-discard')
     assert desk.state.desk.home_cols == layout.DEFAULT
@@ -105,14 +105,14 @@ def test_discard_throws_the_draft_away(desk) -> None:
 
 
 def test_restore_default_brings_back_the_original_layout(desk) -> None:
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     desk.ui.click('home-hide-today')
     desk.ui.click('home-reset')
     assert desk.state.desk.home_cols == layout.DEFAULT
 
 
 def test_dropping_a_card_keeps_the_new_order_only_with_the_same_cards(desk) -> None:
-    desk.ui.click('Personalizar')
+    desk.ui.click('home-customize')
     left, right = layout.DEFAULT
     moved = [[*left[1:], right[0]], [left[0], *right[1:]]]
     drop = lambda raw: desk.ui.session.submit(  # noqa: E731

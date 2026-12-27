@@ -1,0 +1,110 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "Practice IVR",
+  "description": "Answers, plays two beeps and reads 1 or 2.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 10,
+  "inputs": [],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "incoming",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "answer",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "code": "200",
+        "delay": "0"
+      }
+    },
+    {
+      "kind": "menu",
+      "label": "menu",
+      "enabled": true,
+      "params": {
+        "wav": "",
+        "options": "1:sales, 2:support",
+        "digits": "1",
+        "timeout": "5",
+        "retries": "3",
+        "fallback": "end",
+        "save_as": "option"
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "sales",
+      "enabled": true,
+      "params": {
+        "seconds": "1"
+      }
+    },
+    {
+      "kind": "send_dtmf",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "digits": "11",
+        "method": "rfc4733"
+      }
+    },
+    {
+      "kind": "goto",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "target": "end"
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "support",
+      "enabled": true,
+      "params": {
+        "seconds": "1"
+      }
+    },
+    {
+      "kind": "send_dtmf",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "digits": "22",
+        "method": "rfc4733"
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "end",
+      "enabled": true,
+      "params": {
+        "seconds": "3"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    }
+  ]
+}

@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from sonare.automation.state import AutomationState
     from sonare.contacts.state import ContactsState
     from sonare.desk.state import DeskState
+    from sonare.diagnostics.state import DiagState
     from sonare.settings.state import SettingsState
     from sonare.telephony.models import Account
 
@@ -41,6 +42,7 @@ class ConfigMixin:
         contacts: ContactsState
         automation: AutomationState
         desk: DeskState
+        diag: DiagState
 
         def _reopen(self, account: Account) -> None: ...
 
@@ -269,4 +271,5 @@ class ConfigMixin:
             self.desk.dialer = self.desk.dialer or merged.docked
         if merged.home is not None:
             self.desk.home_cols = merged.home
+        self.diag.load_rules()
         self.prefs.reload()

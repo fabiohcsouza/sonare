@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ardor import Card, Grid, LineChart, PieChart, Progress, Row, Stat, Text
+from ardor import Card, Element, Grid, LineChart, PieChart, Progress, Row, Stat, Text
 
 from sonare.fmt import measured, num
 from sonare.i18n import t
@@ -43,16 +43,45 @@ def rates_card(s: Sonare, action, summary: Summary):
             yield Stat(t('Average MOS'), measured(summary.mos, digits=2), size='sm')
 
 
+# the color of a class of final codes; the others (no answer) are neutral
+CLASS_COLORS = {
+    '2': 'var(--success)',
+    '3': 'var(--info, #2563eb)',
+    '4': 'var(--warning)',
+    '5': 'var(--destructive)',
+    '6': 'var(--destructive)',
+}
+SHADES = (100, 65, 45, 30)  # percent of the class color: codes of one class stay apart
+
+
+def slice_colors(codes: list[str]) -> list[str]:
+    """One color per code, by class. The codes come sorted."""
+    seen: dict[str, int] = {}
+    colors = []
+    for code in codes:
+        base = CLASS_COLORS.get(code[:1], 'var(--muted-foreground)')
+        n = seen.get(base, 0)
+        seen[base] = n + 1
+        colors.append(f'color-mix(in srgb, {base} {SHADES[n % len(SHADES)]}%, var(--card))')
+    return colors
+
+
 def codes_card(s: Sonare, action, summary: Summary):
     with Card(title=t('Final SIP codes'), icon='chart-pie', meta=_meta(s), key='codes'):
         yield action('codes')
         if not summary.codes:
             yield Text(NO_CALLS, size='sm', muted=True)
             return
-        data = [
-            (f'{c} {codes.describe(int(c))}' if c.isdigit() else c, n) for c, n in summary.codes
-        ]
-        yield PieChart(data, donut=True, legend=True, center=(str(summary.total), t('calls')))
+        found = sorted(summary.codes)
+        data = [(f'{c} {codes.describe(int(c))}' if c.isdigit() else c, n) for c, n in found]
+        # the chart colors by position; home.css reads these, so slices and legend match the class
+        colors = slice_colors([c for c, _ in found])
+        yield Element(
+            'div',
+            PieChart(data, donut=True, legend=True, center=(str(summary.total), t('calls'))),
+            classes='class-colors',
+            style={f'--code-{n}': color for n, color in enumerate(colors, 1)},
+        )
 
 
 def mos_day_card(s: Sonare, action, summary: Summary):

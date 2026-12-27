@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.0.42
+
+- Regras do Verificar: escreva as suas verificações de mensagens SIP e desligue os apontamentos que não quer ver.
+- O que se cria, edita ou lê ao lado da página (variáveis, webhooks, scripts, perguntas de uma execução, edição
+  em massa, exportar e importar, atalhos) abre num painel lateral; perguntas curtas e confirmações continuam no centro.
+- O Histórico conta as chamadas em andamento, e abrir o app não avisa mais sobre contatos acompanhados antes de a conta
+  deles abrir.
+- Os gráficos de barras voltaram a desenhar as barras. Alinhamento e espaçamento corrigidos na tabela e na ladder das
+  mensagens SIP, nas regras do Verificar, nas abas de filtro do Histórico, em Variáveis e nos Logs.
+- Os controles da chamada são uma linha de ícones, e o que está ligado (mudo, espera, gravação) fica preenchido.
+- Na ladder, os pedidos são neutros e as respostas seguem a classe; o gráfico do início colore os códigos SIP por classe.
+  Ajustes de layout: o "i" fica ao lado do título, os números da chamada cabem e o botão do telefone não cobre a última linha.
+- Interface mais leve: botões com ícone claro mostram só o ícone, com o nome ao passar o ponteiro; explicações foram para um "i"; as mensagens SIP não quebram mais a linha, rolam para o lado.
+- O som de uma chamada em andamento virou uma onda em movimento: o que você envia sobe, o que recebe desce, com o codec e
+  o tempo. Ela fica parada quando o sistema pede menos movimento.
+- Os eventos de webhook **Teste terminou** e **Teste falhou** são enviados quando um script termina. Dava para escolher, mas
+  nada os enviava.
+- Windows: a notificação de chamada recebida fica na tela até você atender, recusar ou a chamada terminar.
+- A notificação de chamada recebida mostra quem liga como o app mostra, sem `<sip:…>`.
+- Ferramentas > Rede diz com palavras simples que nada responde na porta, ou que a porta não fala TLS.
+- Os modelos de script dão nomes em inglês às variáveis. Os scripts que você salvou não mudam.
+- Ardor 0.0.63.
+
 ## 0.0.41
 
 - O projeto mudou para <https://github.com/fabiohcsouza/sonare>. O aviso de versão nova consulta esse endereço.

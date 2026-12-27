@@ -8,8 +8,9 @@ watch = ["packaging", "overrides"]  # docs/assets/icons/sonare.svg is a link to 
 extra_css = [
   "assets/css/base.css", "assets/css/header.css", "assets/css/home.css",
   "assets/css/showcase.css", "assets/css/ladder/diagram.css", "assets/css/ladder/call.css", "assets/css/docs.css",
+  "assets/css/toolset.css",
 ]
-extra_javascript = ["assets/js/site.js"]
+extra_javascript = ["assets/js/site.js", "assets/js/call.js", "assets/js/zoom.js"]
 
 # Only the pages listed here are published: a new internal document stays out.
 exclude_docs = """
@@ -17,6 +18,7 @@ exclude_docs = """
 *.md
 !/index.md
 !/installation.md
+!/tutorials/*.md
 !/user-guide/README.md
 !/user-flows.md
 !/troubleshooting.md
@@ -26,6 +28,18 @@ exclude_docs = """
 nav = [
   { "Home" = "index.md" },
   { "Install" = "installation.md" },
+  { "Tutorials" = [
+    { "Overview" = "tutorials/index.md" },
+    { "Practice lab" = "tutorials/lab.md" },
+    { "First call" = "tutorials/first-call.md" },
+    { "Why a call failed" = "tutorials/why-it-failed.md" },
+    { "Check the network" = "tutorials/check-network.md" },
+    { "Your first script" = "tutorials/first-script.md" },
+    { "Simulate an IVR" = "tutorials/ivr.md" },
+    { "Test a list of numbers" = "tutorials/test-numbers.md" },
+    { "Monitor a route" = "tutorials/monitor-route.md" },
+    { "Script reference" = "tutorials/script-reference.md" },
+  ] },
   { "User guide" = "user-guide/README.md" },
   { "User flows" = "user-flows.md" },
   { "Troubleshooting" = "troubleshooting.md" },

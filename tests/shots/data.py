@@ -1,54 +1,20 @@
-"""Takes the pictures of the README and the docs again: `uv run python tests/shots.py`.
-
-The engine is the fake one of the tests and the data is made up, so nothing touches the network
-or the user's folder. Linux with Qt.
-
-`--fill` takes no picture: it puts the made-up data in the default profile, for the `publish`
-workflow to photograph the packaged app on each system. It stops if Sonare already has data there.
-"""
+"""The made-up data of the pictures: accounts, two weeks of calls, variables and scripts."""
 
 import json
-import os
 import random
-import sys
-import tempfile
 import time
 from dataclasses import replace
-from importlib.metadata import version
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-# the language is read once, at the import
-os.environ['SONARE_LANG'] = 'en'
-os.environ['QT_SCALE_FACTOR'] = '2'  # two pixels for each one of SIZE: sharp on any screen
-if '--fill' not in sys.argv:
-    os.environ['XDG_DATA_HOME'] = tempfile.mkdtemp()
-
-from ardor.testing import Tester, capture
-from ardor.tree import UNSET
-
-from sonare import runtime
-from sonare.app import build
 from sonare.automation import store as scripts
 from sonare.automation.templates import build as template
-from sonare.diagnostics.state import DiagState
-from sonare.paths import root_dir
 from sonare.settings.variables import variables
-from sonare.state import Sonare
 from sonare.storage import Store
-from sonare.telephony.models import (
-    TRANSPORTS,
-    Account,
-    CallRecord,
-    EngineStarted,
-    RegistrationChanged,
-    RtpSample,
-    SipMsg,
-)
-from sonare.vault import Vault
+from sonare.telephony.models import Account, CallRecord, RtpSample, SipMsg
 
-SIMPLE_PHONE = version('simple-phone')
-OUT = Path(__file__).parent.parent / 'docs' / 'images'
-SIZE = (1440, 900)
+if TYPE_CHECKING:
+    from pathlib import Path
+
 PEER = 'sip:+15551340179@sip.example.com'
 ACCOUNTS = (
     Account('a1', 'Support line', 'sip.example.com', '2001'),
@@ -64,22 +30,6 @@ VARIABLES = (
     ('ivr_number', 'text', '+15550100'),
     ('test_numbers', 'list', '+15550101\n+15550102\n+15550103'),
 )
-# file, page, look: the default accent keeps the Sonare icon white on dark
-SHOTS = (
-    ('home', 'home', 'dark', 'neutral', 'default'),
-    ('history', 'history', 'dark', 'neutral', 'default'),
-    ('scripts', 'automation', 'dark', 'neutral', 'default'),
-    ('tools', 'tools', 'dark', 'neutral', 'default'),
-    ('home-light', 'home', 'light', 'neutral', 'violet'),
-    ('history-light', 'history', 'light', 'neutral', 'violet'),
-    ('scripts-light', 'automation', 'light', 'neutral', 'violet'),
-    ('tools-light', 'tools', 'light', 'neutral', 'violet'),
-    ('settings-blue', 'settings', 'dark', 'slate', 'blue'),
-    ('scripts-green', 'automation', 'dark', 'stone', 'green'),
-    ('accounts-orange', 'accounts', 'dark', 'neutral', 'orange'),
-)
-
-
 # a call refused by the trunk, as sngrep shows it
 HERE, THERE = '192.0.2.10:5070', '198.51.100.20:5060'
 STEPS = (  # (time, sent, first line, CSeq, branch)
@@ -187,13 +137,13 @@ def message(
     )
 
 
-def calls(store: Store) -> None:
+def calls(store: Store, accounts=ACCOUNTS) -> None:
     rnd = random.Random(7)  # noqa: S311  the same pictures every time
     now = time.time()
     midnight = time.mktime((*time.localtime(now)[:3], 0, 0, 0, 0, 0, -1))
     today = min(8 * 3600, max(now - midnight - 900, 0))
     for n in range(180):
-        account = rnd.choice(ACCOUNTS)
+        account = rnd.choice(accounts)
         # the first ones are from today, the others spread over two weeks
         age = 900 + rnd.random() * today if n < 14 else rnd.random() ** 1.6 * 14 * 86400 + 4000
         start, wait = now - age, rnd.uniform(2, 11)
@@ -257,7 +207,7 @@ def filled(
     mode: str, base: str, accent: str, path: Path | str = ':memory:', register: bool = True
 ) -> Store:
     store = Store(path)
-    for account in ACCOUNTS if register else [replace(a, register=False) for a in ACCOUNTS]:
+    for account in ACCOUNTS if register else [replace(a, kind='ip') for a in ACCOUNTS]:
         store.save_account(account)
     calls(store)
     traced_call(store)
@@ -269,51 +219,3 @@ def filled(
     store.set('look', json.dumps({'mode': mode, 'base': base, 'accent': accent}))
     store.set('theme', mode)
     return store
-
-
-def shot(name: str, page: str, mode: str, base: str, accent: str) -> None:
-    from conftest import FakeEngine  # here: it asks for Portuguese, after the import above
-
-    store, engine = filled(mode, base, accent), FakeEngine()
-    folder, vault = Path(tempfile.mkdtemp()), Vault(persistent=False)
-    for account in ACCOUNTS:  # no "No password" badge; it stays in memory
-        vault.set(account.id, 'demo', remember=False)
-    app = build(runtime.Runtime(store, vault, engine, recordings=folder))
-
-    def ready(ui: Tester[Sonare]) -> None:
-        engine.events.put(EngineStarted(('PCMA', 'PCMU', 'opus', 'G722'), SIMPLE_PHONE, TRANSPORTS))
-        for account in ACCOUNTS:
-            if account.register:
-                engine.events.put(RegistrationChanged(account.id, 200, 'OK', True))
-        ui.session.submit(ui.session.apply_handler, Sonare.pump).result()
-        ui.navigate(page)
-        if page == 'history':
-            newest = store.calls(limit=1)[0]
-            ui.session.submit(
-                ui.session.apply_handler, DiagState.open_record, UNSET, newest.id
-            ).result()
-            ui.settle()
-            ui.send('sip-0', 'h1')
-        if page == 'tools':
-            ui.click('tool-trace')
-            ui.type('trace-input', TRACE)
-        ui.settle()
-
-    capture(app, OUT / f'{name}.png', size=SIZE, before=ready)
-    print(name)
-
-
-def fill() -> None:
-    database = root_dir() / 'sonare.db'
-    if database.exists():
-        raise SystemExit(f'{database} already exists')
-    # without registration: these servers do not exist, and the engine is the real one
-    filled('dark', 'neutral', 'default', database, register=False).close()
-
-
-if __name__ == '__main__':
-    if '--fill' in sys.argv:
-        fill()
-    else:
-        for each in SHOTS:
-            shot(*each)

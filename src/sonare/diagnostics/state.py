@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
+from uuid import uuid4
 
-from ardor import Field, State, copy, navigate, save_file, scroll_to, toast
+from ardor import Field, State, confirm, copy, navigate, save_file, scroll_to, toast
 from simple_phone import redact
 
 from sonare.diagnostics import export, mask, package, pcap, sipp
+from sonare.diagnostics import rules as check_rules
+from sonare.diagnostics.rules import Rule
 from sonare.i18n import t
 from sonare.runtime import rt
 from sonare.settings import prefs
@@ -56,8 +60,26 @@ class DiagState(State):
     log_paused: bool = False
     log_frozen: tuple[LogLine, ...] = ()  # what was on screen when paused
 
+    # the Check: the user's rules and the built-in findings turned off
+    rules: tuple[Rule, ...] = ()
+    muted: tuple[str, ...] = ()  # keys of `rules.BUILTIN`
+    rules_open: bool = False  # the rules sheet
+    rule_editing: bool = False  # its form
+    rule_id: str = ''  # the rule in the form; empty: new
+    rule_name: Field = Field()
+    rule_applies: str = 'any'  # a key of `rules.APPLIES`
+    rule_match: Field = Field()  # the method or the code, when `rule_applies` asks for one
+    rule_where: str = 'header'  # a key of `rules.WHERE`
+    rule_header: Field = Field()
+    rule_condition: str = 'present'
+    rule_value: Field = Field()
+    rule_tone: str = 'warning'
+    rule_detail: Field = Field()
+    rule_error: str = ''
+    last_muted: str = ''  # what the toast's Undo turns back on
+
     def boot(self) -> None:
-        """Nothing to load: diagnostics starts empty."""
+        self.load_rules()
 
     def on_event(self, event: Event) -> None:
         """Events already went to the journal through the root state."""
@@ -139,6 +161,131 @@ class DiagState(State):
     def copy_message(self, raw: str) -> None:
         copy(redact(raw))
         toast(t('Message copied, without credentials'))
+
+    # ------------------------------------------------------------ rules of the check
+
+    def load_rules(self) -> None:
+        self.rules = check_rules.load(rt().store)
+        self.muted = check_rules.load_muted(rt().store)
+
+    def open_rules(self) -> None:
+        self.rules_open, self.rule_editing = True, False
+
+    def close_rules(self) -> None:
+        self.rules_open = self.rule_editing = False
+
+    def new_rule(self) -> None:
+        if len(self.rules) >= check_rules.MAX_RULES:
+            toast(t('Too many rules (at most {n})', n=check_rules.MAX_RULES), tone='warning')
+            return
+        self._fill_rule(Rule(''))
+
+    def edit_rule(self, rule_id: str) -> None:
+        self._fill_rule(next(r for r in self.rules if r.id == rule_id))
+
+    def cancel_rule(self) -> None:
+        self.rule_editing = False
+
+    def _fill_rule(self, rule: Rule) -> None:
+        self.rules_open = self.rule_editing = True
+        self.rule_id, self.rule_error = rule.id, ''
+        self.rule_name, self.rule_detail = Field(rule.name), Field(rule.detail)
+        applies, match = rule.applies, ''
+        if applies not in ('any', 'request', 'answer'):
+            applies, match = ('code' if applies[0].isdigit() else 'method'), applies
+        self.rule_applies, self.rule_match = applies, Field(match)
+        where, header = rule.where, ''
+        if where not in check_rules.WHERE:
+            where, header = 'header', where
+        self.rule_where, self.rule_header = where or 'header', Field(header)
+        self.rule_condition, self.rule_value = rule.condition, Field(rule.value)
+        self.rule_tone = rule.tone
+
+    def _draft_rule(self) -> Rule:
+        """The rule as in the form. Raises `ValueError` with the message."""
+        old = next((r for r in self.rules if r.id == self.rule_id), None)
+        typed = self.rule_applies in ('method', 'code')
+        return check_rules.check_rule(
+            Rule(
+                self.rule_id or uuid4().hex[:8],
+                self.rule_name.value,
+                old.enabled if old else True,
+                self.rule_match.value if typed else self.rule_applies,
+                self.rule_header.value if self.rule_where == 'header' else self.rule_where,
+                self.rule_condition,
+                self.rule_value.value,
+                self.rule_tone,
+                self.rule_detail.value,
+            )
+        )
+
+    def save_rule(self) -> None:
+        try:
+            rule = self._draft_rule()
+        except ValueError as exc:
+            self.rule_error = str(exc)
+            return
+        known = any(r.id == rule.id for r in self.rules)
+        self._store_rules(
+            tuple(rule if r.id == rule.id else r for r in self.rules)
+            if known
+            else (*self.rules, rule)
+        )
+        self.rule_editing = False
+
+    def toggle_rule(self, rule_id: str) -> None:
+        self._store_rules(
+            tuple(replace(r, enabled=not r.enabled) if r.id == rule_id else r for r in self.rules)
+        )
+
+    def duplicate_rule(self, rule_id: str) -> None:
+        if len(self.rules) >= check_rules.MAX_RULES:
+            toast(t('Too many rules (at most {n})', n=check_rules.MAX_RULES), tone='warning')
+            return
+        source = next(r for r in self.rules if r.id == rule_id)
+        self._store_rules((*self.rules, replace(source, id=uuid4().hex[:8], enabled=False)))
+
+    def ask_delete_rule(self, rule_id: str) -> None:
+        name = next(r.name for r in self.rules if r.id == rule_id)
+        confirm(
+            t('Delete the rule "{name}"?', name=name),
+            DiagState.delete_rule,
+            value=rule_id,
+            title=t('Delete rule?'),
+            yes=t('Delete'),
+            no=t('Cancel'),
+            destructive=True,
+        )
+
+    def delete_rule(self, rule_id: str) -> None:
+        self._store_rules(tuple(r for r in self.rules if r.id != rule_id))
+        if self.rule_id == rule_id:
+            self.rule_editing = False
+
+    def _store_rules(self, rules: tuple[Rule, ...]) -> None:
+        check_rules.save_all(rt().store, rules)
+        self.rules = rules
+
+    def mute(self, key: str) -> None:
+        """Turns a built-in finding off."""
+        if key in check_rules.BUILTIN:
+            self._store_muted((*self.muted, key))
+            self.last_muted = key
+            toast(
+                t('Turned off in the Check'),
+                description=t('Turn it back on in "Check rules".'),
+                action=(t('Undo'), DiagState.undo_mute),
+            )
+
+    def undo_mute(self) -> None:
+        self.unmute(self.last_muted)
+
+    def unmute(self, key: str) -> None:
+        self._store_muted(tuple(x for x in self.muted if x != key))
+
+    def _store_muted(self, muted: tuple[str, ...]) -> None:
+        check_rules.save_muted(rt().store, muted)
+        self.muted = check_rules.load_muted(rt().store)
 
     # ------------------------------------------------------------ export
 

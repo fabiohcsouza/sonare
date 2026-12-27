@@ -1,5 +1,25 @@
 # Work log
 
+## 2026-12-27 · lighter interface, side panels, Check rules, tutorials
+
+- Did: buttons with a clear icon show only the icon, with the name on hover; long explanations sit behind an "i"; the live
+  call has one row of icon controls. Why: the pages had too many words and buttons.
+- Did: forms that go with a page open in a side panel. The run summary, questions and confirmations stay centred.
+- Did: Check rules (`diagnostics/rules.py`): own checks for SIP messages, and built-in findings that can be turned off.
+- Did: the sound of a live call is a moving wave, with the codec and the time.
+- Did: the site's home shows the features as a toolset, with the app window going through its screens, and a tutorials
+  section with ready scripts and a practice PBX. `tests/shots/` takes the pictures at 2x: sidebar open only on Home, narrow
+  History list.
+- Did: Ardor 0.0.63, which keeps the notification of an incoming call on the Windows screen.
+- Did: script templates name their variables in English. Saved scripts keep theirs.
+- Bug: contacts were followed before their account was open → subscribe when the account opens, in the engine →
+  `tests/test_engine.py`.
+- Bug: the webhook events of a script were on the list, but nothing sent them → an event on a list needs a sender →
+  webhook tests of the end of a script.
+- Bug: a `.bar` rule of ours hit the bars of the charts → no global class with a library's name → seen in the pictures.
+- Checked: 896 passed and 1 skipped, plus 30 SIP tests, on Python 3.15; lint, types, security and docs clean. Every picture
+  looked at. The tutorial scripts ran against the practice PBX.
+
 ## 2026-12-26 · Ardor 0.0.62
 
 - Did: Ardor 0.0.61 → 0.0.62, which fixes async handlers of list items. No change in our code.

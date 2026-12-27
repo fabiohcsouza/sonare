@@ -34,14 +34,17 @@ from sonare.diagnostics import views as diag
 from sonare.diagnostics.state import CLOSED, RECORD, DiagState
 from sonare.fmt import clock, party
 from sonare.i18n import t
+from sonare.icons import HANG_UP
 from sonare.runtime import rt
 from sonare.settings.views import gains
-from sonare.state import Sonare
+from sonare.state import LEVEL_SECONDS, Sonare
 from sonare.ui.history.compare import compare_view
 from sonare.ui.history.notes import notes_tab
 from sonare.ui.history.stats import metrics_row
 from sonare.ui.history.summary import summary_text
 from sonare.ui.history.text import text_tab
+from sonare.ui.history.wave import wave
+from sonare.ui.keys import hint
 from sonare.ui.player import player_bar
 from sonare.ui.views import KEYPAD, call_state
 
@@ -150,7 +153,7 @@ def call_card(s: Sonare, x: Shown):
         )
     yield metrics_row(x)
     if x.call is not None and x.call.answered_at is not None:
-        yield levels(s, x.call)
+        yield levels(s, x.call, x.rtp[-1].codec if x.rtp else '')
     if x.record is not None and x.record.recording:
         yield player_bar(x.record.recording)
     yield Element('div', *buttons(s, x), classes='actions', key='call-actions')
@@ -172,27 +175,20 @@ def call_card(s: Sonare, x: Shown):
         )
 
 
-def levels(s: Sonare, call: CallInfo) -> Row:
-    """How loud each side is now, and the volume, which applies to the call at once."""
-    seen = s.levels if s.levels is not None and s.levels.ref == call.ref else None
-    sent, received = (seen.sent, seen.received) if seen else (0, 0)
-    bars = [
-        t'<span class="level">{name}<i style={f"--level: {value / 100}"}></i></span>'
-        for name, value in ((t('Microphone'), sent), (t('Other side'), received))
-    ]
-    return Row(
-        Html(t'<div class="levels">{bars}</div>', key='levels', grow=True),
-        Popover(
-            Element('div', *gains(s), classes='gains'),
-            trigger_text=t('Volume'),
-            trigger_icon='volume-2',
-            variant='ghost',
-            size='sm',
-            align='end',
-            key='call-volume',
-        ),
-        gap=3,
-        align='center',
+def levels(s: Sonare, call: CallInfo, codec: str) -> Row:
+    """The sound of both sides."""
+    seen = [x for x in s.levels if x.ref == call.ref]
+    return Row(wave(seen, codec, held=call.held, tick=LEVEL_SECONDS))
+
+
+def volume(s: Sonare) -> Popover:
+    """The volume applies to the call at once."""
+    return Popover(
+        Element('div', *gains(s), classes='gains'),
+        trigger_icon='volume-2',
+        tooltip=t('Volume'),
+        align='end',
+        key='call-volume',
     )
 
 
@@ -221,6 +217,7 @@ def buttons(s: Sonare, x: Shown):
     call, r = x.call, x.record
     menu = DropdownMenu(
         trigger_icon='ellipsis',
+        tooltip=t('More'),
         key=f'more-{call.ref if call else (r.id if r else 0)}',
         items=list(more_items(s, x)),
     )
@@ -230,38 +227,55 @@ def buttons(s: Sonare, x: Shown):
         if r is not None:
             yield from ended_buttons(s, x, r)
         return
-    # buttons wrap inside the group; Hang up always stays at the end of the first row
-    yield Element('div', *live_buttons(s, call), menu, classes='actions grow')
-    yield from call_end_buttons(call)
+    # one row that never wraps: the controls, the volume, "…" and, at the end, Hang up
+    live = [*live_buttons(s, call), volume(s), menu]
+    yield Element('div', *live, Spacer(), *call_end_buttons(call), classes='actions live grow')
+
+
+def toggle(label: str, icon: str, on: bool, **props) -> Button:
+    """A call control: on is a neutral fill, another icon and the tooltip says what a click does."""
+    cls = 'is-on' if on else ''
+    variant = 'secondary' if on else 'outline'
+    return Button(icon=icon, tooltip=label, variant=variant, cls=cls, **props)
+
+
+def with_key(label: str, name: str) -> str:
+    return f'{label} ({hint(name)})'
 
 
 def live_buttons(s: Sonare, call: CallInfo):
     ref = call.ref
     live = call.answered_at is not None
-    for label, icon, on, handler, key in (
-        (t('Mute'), 'mic-off' if call.muted else 'mic', call.muted, Sonare.toggle_mute, 'mute'),
-        (t('Hold'), 'play' if call.held else 'pause', call.held, Sonare.toggle_hold, 'hold'),
-    ):
-        yield Button(
-            label,
-            icon=icon,
-            variant='secondary' if on else 'outline',
-            on_click=handler,
-            value=ref,
-            disabled=not live,
-            key=f'{key}-{ref}',
-        )
-    yield Button(
-        t('Keypad'),
-        icon='grip',
-        variant='secondary' if live and s.desk.keypad else 'outline',
+    yield toggle(
+        with_key(t('Unmute') if call.muted else t('Mute'), 'mute'),
+        'mic-off' if call.muted else 'mic',
+        call.muted,
+        on_click=Sonare.toggle_mute,
+        value=ref,
+        disabled=not live,
+        key=f'mute-{ref}',
+    )
+    yield toggle(
+        with_key(t('Resume') if call.held else t('Hold'), 'hold'),
+        'play' if call.held else 'pause',
+        call.held,
+        on_click=Sonare.toggle_hold,
+        value=ref,
+        disabled=not live,
+        key=f'hold-{ref}',
+    )
+    keypad = live and s.desk.keypad
+    yield toggle(
+        t('Hide the keypad') if keypad else t('Keypad'),
+        'keyboard-off' if keypad else 'grip',
+        keypad,
         on_click=DeskState.toggle_keypad,
         disabled=not live,
         key='keypad',
     )
     yield Button(
-        t('Transfer'),
         icon='arrow-left-right',
+        tooltip=with_key(t('Transfer'), 'transfer'),
         variant='outline',
         on_click=Sonare.ask_transfer,
         value=ref,
@@ -269,19 +283,20 @@ def live_buttons(s: Sonare, call: CallInfo):
         key=f'transfer-{ref}',
     )
     if live:
-        yield Button(
+        yield toggle(
             t('Stop recording') if call.recording else t('Record'),
-            icon='circle-dot',
-            variant='secondary' if call.recording else 'outline',
+            'circle-stop' if call.recording else 'circle-dot',
+            bool(call.recording),
             on_click=Sonare.toggle_record,
             value=ref,
             key=f'record-{ref}',
         )
-        yield Button(
-            t('Stop audio') if call.playing else t('Play audio'),
-            icon='square' if call.playing else 'music',
-            variant='secondary' if call.playing else 'outline',
-            tooltip=Path(call.playing).name if call.playing else t('Sends a WAV to the other side'),
+        label = t('Stop audio') if call.playing else t('Play audio')
+        what = Path(call.playing).name if call.playing else t('Sends a WAV to the other side')
+        yield toggle(
+            f'{label}: {what}',
+            'square' if call.playing else 'music',
+            bool(call.playing),
             on_click=Sonare.toggle_play,
             value=ref,
             key=f'play-{ref}',
@@ -290,18 +305,22 @@ def live_buttons(s: Sonare, call: CallInfo):
 
 def ended_buttons(s: Sonare, x: Shown, r: CallRecord):
     yield Button(
-        t('Compare'),
         icon='columns-2',
+        tooltip=t('Compare'),
         variant='secondary' if s.diag.comparing else 'outline',
         on_click=DiagState.toggle_compare,
         key='compare-toggle',
     )
     yield DropdownMenu(
-        t('Export'), trigger_icon='download', key='export', items=list(export_items(s, x, r))
+        trigger_icon='download',
+        tooltip=t('Export'),
+        cls='with-arrow',
+        key='export',
+        items=list(export_items(s, x, r)),
     )
     yield Button(
-        t('Call again'),
         icon='phone',
+        tooltip=t('Call again'),
         variant='primary',
         on_click=Sonare.dial_typed,
         value=r.remote,
@@ -340,16 +359,16 @@ def call_end_buttons(call: CallInfo):
     ref = call.ref
     if call.ringing:
         yield Button(
-            t('Answer'),
             icon='phone',
+            tooltip=with_key(t('Answer'), 'answer'),
             variant='primary',
             on_click=Sonare.answer,
             value=ref,
             key=f'card-answer-{ref}',
         )
     yield Button(
-        t('Hang up'),
-        icon='phone-off',
+        icon=HANG_UP,
+        tooltip=with_key(t('Hang up'), 'hangup'),
         variant='destructive',
         on_click=Sonare.reject if call.ringing else Sonare.hangup,
         value=ref,

@@ -48,7 +48,7 @@ jobs:
       - name: The app opens and stays open
         shell: pwsh
         run: |
-          uv run --locked python tests/shots.py --fill
+          uv run --locked python tests/shots --fill
           Set-DisplayResolution -Width 1680 -Height 1050 -Force
           (New-Object -ComObject Shell.Application).MinimizeAll()
           $exe = (Get-ChildItem build/sonare/windows -Recurse -Filter Sonare.exe | Select-Object -First 1).FullName
@@ -92,7 +92,7 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends xvfb xfwm4 adwaita-icon-theme imagemagick dbus-x11 x11-xserver-utils \
             libegl1 libgl1 libopengl0 libnss3 libasound2t64 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxkbfile1
-          uv run --locked python tests/shots.py --fill
+          uv run --locked python tests/shots --fill
           cat > open.sh <<'SH'
           xsetroot -solid '#4a5568'; xfwm4 & sleep 2
           dist/*.AppImage --appimage-extract-and-run > linux.log 2>&1 & pid=$!
@@ -145,7 +145,7 @@ jobs:
         run: |
           "$APP" --screenshot "$PWD/macos.png"
           rm -f "$HOME/Library/Application Support/sonare/sonare.db"
-          uv run --locked python tests/shots.py --fill
+          uv run --locked python tests/shots --fill
           "$APP" > macos.log 2>&1 & pid=$!
           sleep 20
           cat macos.log

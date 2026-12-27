@@ -146,6 +146,7 @@ def header_actions(s: Sonare):
     all_dnd = bool(s.accounts) and all(v.account.dnd for v in s.accounts)
     yield DropdownMenu(
         trigger_icon='ellipsis',
+        tooltip=t('More'),
         align='end',
         key='accounts-menu',
         items=[
@@ -262,12 +263,11 @@ def row_actions(s: Sonare, view: AccountView):
     a = view.account
     off = not a.enabled
     yield Button(
-        t('Test'),
         icon='activity',
         variant='outline',
         size='sm',
         key=f'test-{a.id}',
-        tooltip=t('REGISTER again and an OPTIONS to the server'),
+        tooltip=f'{t("Test")}: {t("REGISTER again and an OPTIONS to the server")}',
         on_click=Sonare.test_account,
         value=a.id,
         disabled=off or s.engine != 'running',
@@ -294,7 +294,12 @@ def row_actions(s: Sonare, view: AccountView):
         key=f'enabled-{a.id}',
     )
     yield DropdownMenu(
-        trigger_icon='ellipsis', align='end', key=f'menu-{a.id}', items=menu_items(s, view)
+        trigger_icon='ellipsis',
+        tooltip=t('More'),
+        size='sm',
+        align='end',
+        key=f'menu-{a.id}',
+        items=menu_items(s, view),
     )
 
 

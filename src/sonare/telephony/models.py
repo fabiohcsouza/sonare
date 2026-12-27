@@ -6,7 +6,7 @@ Nothing here knows the UI or the SIP library.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 DIRECT = 'direct'  # the registrationless account that makes direct calls by IP or URI
 TRANSPORTS = ('udp', 'tcp', 'tls')
@@ -335,6 +335,21 @@ class LevelsSeen:
     sent: int
 
 
+LEVELS_KEPT = 61  # measures of the open call that stay on screen
+
+
+def keep_levels(
+    kept: tuple[LevelsSeen, ...], new: LevelsSeen, calls: tuple[CallInfo, ...]
+) -> tuple[LevelsSeen, ...]:
+    """The last measures of one call; a muted or held side was silent at that moment."""
+    call = next((c for c in calls if c.ref == new.ref), None)
+    if call is not None and call.held:
+        new = replace(new, received=0, sent=0)
+    elif call is not None and call.muted:
+        new = replace(new, sent=0)
+    return (*(x for x in kept if x.ref == new.ref), new)[-LEVELS_KEPT:]
+
+
 @dataclass(frozen=True)
 class Digit:
     """A DTMF digit of a call, timed from its start."""
@@ -463,6 +478,18 @@ class WebhookSent:
 
 
 @dataclass(frozen=True)
+class ScriptEnded:
+    """A script run ended: what the webhooks tell about it."""
+
+    script: str
+    trigger: str
+    ok: bool
+    reason: str
+    seconds: float
+    calls: int
+
+
+@dataclass(frozen=True)
 class OpenRequested:
     """The system asked to open a destination (`sonare sip:...`, other instance). Does not dial."""
 
@@ -510,6 +537,7 @@ type Event = (
     | AccountOpened
     | NatDetected
     | WebhookSent
+    | ScriptEnded
     | OpenRequested
     | UpdateFound
     | UpdateChecked

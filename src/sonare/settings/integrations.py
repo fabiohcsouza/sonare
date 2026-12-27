@@ -1,4 +1,4 @@
-"""Settings > Webhooks: the list, the cards and the dialog."""
+"""Settings > Webhooks: the list, the cards and the side panel."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import TYPE_CHECKING
 from ardor import (
     Button,
     Card,
+    CardAction,
     Checkbox,
     Code,
-    Dialog,
     Empty,
     Grid,
     Input,
@@ -20,6 +20,7 @@ from ardor import (
     markdown_escape,
 )
 
+from sonare.desk.panes import form_end, info, side_sheet
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings import webhooks as hooks_mod
@@ -41,13 +42,15 @@ def webhooks(s: Sonare):
     status = dict(p.hook_status)
     for index, hook in enumerate(p.hooks, 1):
         yield hook_card(index, hook, status.get(hook.id, ''))
-    with Card(
-        title=t('Format'),
-        description=t(
-            'Headers: Content-Type: application/json, X-Sonare-Event and, with '
-            'a secret, X-Sonare-Signature: sha256=HMAC of the body.'
-        ),
-    ):
+    with Card(title=t('Format')):
+        yield CardAction(
+            info(
+                t(
+                    'Headers: Content-Type: application/json, X-Sonare-Event and, with '
+                    'a secret, X-Sonare-Signature: sha256=HMAC of the body.'
+                )
+            )
+        )
         yield Code(json.dumps(hooks_mod.SAMPLE, indent=2, ensure_ascii=False), lang='json')
 
 
@@ -92,10 +95,10 @@ def hook_card(index: int, hook: Webhook, status: str):
 
 
 def hook_dialog(p: SettingsState):
-    with Dialog(
+    with side_sheet(
+        t('Edit webhook') if p.hook_id else t('New webhook'),
         open=p.hook_open,
         on_change=SettingsState.close_hook,
-        title=t('Edit webhook') if p.hook_id else t('New webhook'),
         key='hook-dialog',
     ):
         if p.hook_error:
@@ -111,7 +114,7 @@ def hook_dialog(p: SettingsState):
             label=t('Secret'),
             placeholder='${webhook_secret}',
             key='hook-secret',
-            description=t(
+            info=t(
                 'Use a secret-type variable, such as ${webhook_secret}. It '
                 'signs the body with HMAC-SHA256 in the X-Sonare-Signature '
                 'header.'
@@ -127,11 +130,7 @@ def hook_dialog(p: SettingsState):
                     value=event,
                     key=f'hook-event-{event}',
                 )
-        with Row(justify='end'):
-            yield Button(t('Cancel'), variant='ghost', on_click=SettingsState.close_hook)
-            yield Button(
-                t('Save'),
-                variant='primary',
-                on_click=SettingsState.save_hook,
-                key='hook-save',
-            )
+        save = Button(
+            t('Save'), variant='primary', on_click=SettingsState.save_hook, key='hook-save'
+        )
+        yield form_end(SettingsState.close_hook, save)

@@ -130,8 +130,8 @@ def more_filters(s: Sonare, used: int):
             key='history-dates',
         )
     yield Button(
-        t('Clear filters'),
         icon='x',
+        tooltip=t('Clear filters'),
         variant='ghost',
         size='sm',
         on_click=DeskState.reset_filters,
@@ -166,9 +166,10 @@ def count(n: int) -> str:
 
 def rows(s: Sonare, current: Shown | None):
     records = matching(s)
+    live = [live_row(s, call, current is not None and current.call is call) for call in s.calls]
     yield Element(
         'div',
-        Text(count(len(records)), size='xs', muted=True),
+        Text(count(len(live) + len(records)), size='xs', muted=True),  # all that is listed
         Spacer(),
         Button(
             icon='refresh-cw',
@@ -198,7 +199,6 @@ def rows(s: Sonare, current: Shown | None):
         ),
         classes='pane-bar',
     )
-    live = [live_row(s, call, current is not None and current.call is call) for call in s.calls]
     chosen = current.record.id if current is not None and current.record is not None else None
     # counted from the open call: an old one is drawn too, and the end of the list still adds more
     last = next((n for n, r in enumerate(records, 1) if r.id == chosen), 0)

@@ -36,7 +36,9 @@ from sonare.automation.runs import compare as runs_compare
 from sonare.automation.state import AutomationState
 from sonare.automation.summary import CallRow, by_number, to_csv
 from sonare.automation.templates import TEMPLATES, build
-from sonare.telephony.models import CallChanged, CallInfo
+from sonare.settings.state import SettingsState
+from sonare.state import Sonare
+from sonare.telephony.models import CallChanged, CallInfo, ScriptEnded
 
 ANY = ('*',)
 
@@ -595,7 +597,7 @@ def handler(desk, fn, value: Any = None) -> None:
 
 def run_from_ui(desk, numbers: str) -> None:
     desk.ui.click('scr-run')
-    desk.ui.type('ask-numeros', numbers)
+    desk.ui.type('ask-numbers', numbers)
     desk.ui.click('scr-ask-run')
     deadline = time.monotonic() + 10
     while running.running() and time.monotonic() < deadline:
@@ -662,6 +664,23 @@ def test_call_a_script_dials_is_marked_with_the_script_id_for_the_history(
     assert list(desk.engine._scripted.values()) == [sc.id]
 
 
+def test_run_tells_the_webhooks_how_it_ended(desk, monkeypatch) -> None:
+    fake_engine_run(desk, monkeypatch, FakePhone())
+    sc = open_template(desk)
+    store.add_destination(desk.store.db, '10*@10.0.0.5')
+    click_card(desk, 3)
+    desk.ui.type(f'p-{sc.steps[3].id}-seconds', '0')
+    desk.ui.click('scr-save')
+    seen: list[Any] = []
+    monkeypatch.setattr(SettingsState, 'on_event', lambda _self, event: seen.append(event))
+
+    run_from_ui(desk, '1001@10.0.0.5')
+    handler(desk, Sonare.pump)
+
+    (ended,) = [e for e in seen if isinstance(e, ScriptEnded)]
+    assert (ended.script, ended.trigger, ended.ok, ended.calls) == (sc.name, 'manual', True, 1)
+
+
 def test_incoming_call_runs_only_a_script_switched_on_by_the_user(desk, monkeypatch) -> None:
     started: list[str] = []
 
@@ -725,7 +744,7 @@ def test_call_template_passes_end_to_end_between_two_local_accounts() -> None:
         live = Live(sc)
 
         ok = engine.run(
-            lambda e: execute(e.phone, sc, ('bob@127.0.0.1:*',), live, {'numeros': target}, 'alice')
+            lambda e: execute(e.phone, sc, ('bob@127.0.0.1:*',), live, {'numbers': target}, 'alice')
         ).result(timeout=40)
 
         notes = notes_of(live)

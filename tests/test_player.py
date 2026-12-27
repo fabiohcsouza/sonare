@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from ardor.tree import iter_nodes
 
 from sonare.app import media_folders
 from sonare.diagnostics import timing
@@ -89,18 +90,26 @@ def open_ended(desk, rows, **changes) -> None:
     desk.ui.click(f'record-{desk.state.history[0].id}')
 
 
+def stat_strip(desk) -> dict[str, str]:
+    """Name and value of each metric: the first and last text of its cell (the "i" between)."""
+    cells = {}
+    for cell in desk.ui.find('metrics').children:
+        texts = [n.props['text'] for n in iter_nodes(cell) if n.props.get('text')]
+        texts.reverse()
+        cells[str(texts[0])] = str(texts[-1])
+    return cells
+
+
 def test_stat_strip_shows_pdd_and_who_ended_the_call(desk) -> None:
     open_ended(desk, ANSWERED_OUT)
-    html = str(desk.ui.find('metrics').props['html'])
-    assert '<small>PDD</small><b>0,60 s</b>' in html
-    assert '<small>Encerrada por</small><b>Outro lado (BYE)</b>' in html
+    assert stat_strip(desk)['PDD'] == '0,60 s'
+    assert stat_strip(desk)['Encerrada por'] == 'Outro lado (BYE)'
 
 
 def test_stat_strip_shows_dashes_when_unknown(desk) -> None:
     open_ended(desk, trace((1.0, INVITE, False)))
-    html = str(desk.ui.find('metrics').props['html'])
-    assert '<small>PDD</small><b>—</b>' in html
-    assert '<small>Encerrada por</small><b>—</b>' in html
+    assert stat_strip(desk)['PDD'] == '—'
+    assert stat_strip(desk)['Encerrada por'] == '—'
 
 
 # ---------------------------------------------------------------- player

@@ -86,5 +86,7 @@
   "The network drops them, or the server ignores a long OPTIONS.": "A rede os descarta, ou o servidor ignora um OPTIONS longo.",
   "Use TCP or TLS on the account for a SIP message above {n} bytes.": "Use TCP ou TLS na conta para uma mensagem SIP acima de {n} bytes.",
   "Largest packet": "Maior pacote",
-  "Largest SIP message over UDP": "Maior mensagem SIP por UDP"
+  "Largest SIP message over UDP": "Maior mensagem SIP por UDP",
+  "Nothing answers on this port. Check the port and that the server is running.": "Nada responde nesta porta. Confira a porta e se o servidor está ligado.",
+  "The port is open, but it did not answer in TLS. SIP over TLS is usually on port 5061.": "A porta está aberta, mas não respondeu em TLS. O SIP com TLS costuma ficar na porta 5061."
 }

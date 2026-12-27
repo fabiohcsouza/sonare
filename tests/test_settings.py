@@ -16,6 +16,7 @@ from sonare.telephony.models import (
     CallInfo,
     CallRecord,
     EngineStarted,
+    ScriptEnded,
 )
 
 RUNNING = EngineStarted(('PCMA/8000/1', 'opus/48000/2'), '0.1.25')
@@ -220,6 +221,24 @@ def test_webhook_fires_for_marked_events_only(desk, monkeypatch) -> None:
         ('https://hooks.test/in', 'call.ended'),
         ('https://hooks.test/in', 'call.low_mos'),
     ]
+
+
+def test_script_end_fires_finished_and_only_a_failure_fires_failed(desk, monkeypatch) -> None:
+    fired = []
+    monkeypatch.setattr('sonare.settings.webhooks.post', lambda h, e, d, v, r: fired.append((e, d)))
+    section(desk, 'webhooks')
+    desk.ui.click('new-hook')
+    desk.ui.type('hook-url', 'https://hooks.test/in')
+    desk.ui.change('hook-event-test.finished', True)
+    desk.ui.change('hook-event-test.failed', True)
+    desk.ui.click('hook-save')
+    desk.emit(ScriptEnded('Route', 'interval', True, 'ok', 3.0, 1))
+    desk.emit(ScriptEnded('Route', 'interval', False, '503', 1.0, 1))
+    assert [e for e, _ in fired] == ['test.finished', 'test.finished', 'test.failed']
+    assert fired[-1][1] == {
+        'script': 'Route', 'trigger': 'interval', 'ok': False, 'reason': '503',
+        'seconds': 1.0, 'calls': 1,
+    }  # fmt: skip
 
 
 def test_webhook_signature_is_hmac_of_the_body() -> None:

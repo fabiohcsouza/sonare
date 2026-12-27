@@ -124,7 +124,9 @@ Stat(t('Missed', ctx='plural'), n)  # same English, another translation
 A headless test does not prove the look. Before calling a screen done, open the window:
 `uv run python -m sonare --screenshot /path/screen.png --size 1440x900` (Linux with Qt).
 
-`uv run python tests/shots.py` takes the pictures of the README again, with made-up data.
+`uv run python tests/shots` takes the pictures of the README again, with made-up data, and
+`uv run python tests/shots live` takes those of the site's home page, registered to an Asterisk in
+Docker (Linux, Docker and openssl).
 
 ## Documentation site
 

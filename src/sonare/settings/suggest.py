@@ -10,6 +10,7 @@ from ardor import CodeCompletion, Look
 from ardor.theme import ACCENTS, BASES, RADII, SCALES
 
 from sonare import i18n
+from sonare.diagnostics import rules as check_rules
 from sonare.settings import webhooks
 from sonare.settings.prefs import MEDIA, SCOPES, Prefs
 from sonare.settings.sections import MODES, PREFS_FIELDS
@@ -20,7 +21,7 @@ from sonare.voice import STT_LANGUAGES
 
 HEADER = re.compile(r'\s*\[\[?\s*([\w.]+)\s*\]')
 KEY = re.compile(r'\s*([\w-]+)\s*=')
-LISTS = ('accounts', 'accounts.dial_rules', 'variables', 'webhooks')  # written as [[name]]
+LISTS = ('accounts', 'accounts.dial_rules', 'variables', 'webhooks', 'check_rules')  # as [[name]]
 
 
 def _defaults(cls: Any) -> dict[str, Any]:
@@ -28,7 +29,13 @@ def _defaults(cls: Any) -> dict[str, Any]:
 
 
 TABLES: dict[str, dict[str, Any]] = {  # each key with its default
-    'app': {'language': '', 'dialer_docked': False, 'home_layout': (), 'environments': ()},
+    'app': {
+        'language': '',
+        'dialer_docked': False,
+        'home_layout': (),
+        'environments': (),
+        'muted_checks': (),
+    },
     'settings': {k: v for k, v in _defaults(Prefs).items() if k in PREFS_FIELDS},
     'appearance': _defaults(Look),
     'accounts': {k: v for k, v in _defaults(Account).items() if k != 'dial_rules'},
@@ -36,6 +43,7 @@ TABLES: dict[str, dict[str, Any]] = {  # each key with its default
     'variables': {'name': '', 'kind': 'text'},
     'variables.values': {},
     'webhooks': _defaults(webhooks.Webhook),
+    'check_rules': _defaults(check_rules.Rule),
 }
 OPTIONS: dict[tuple[str, str], tuple[Any, ...]] = {
     ('app', 'language'): tuple(i18n.available()),
@@ -57,6 +65,9 @@ OPTIONS: dict[tuple[str, str], tuple[Any, ...]] = {
     ('accounts.dial_rules', 'action'): RULE_ACTIONS,
     ('variables', 'kind'): tuple(variables.KINDS),
     ('webhooks', 'events'): tuple(webhooks.EVENTS),
+    ('app', 'muted_checks'): tuple(check_rules.BUILTIN),
+    ('check_rules', 'condition'): tuple(check_rules.CONDITIONS),
+    ('check_rules', 'tone'): tuple(check_rules.TONES),
 }
 
 

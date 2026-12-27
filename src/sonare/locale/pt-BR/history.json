@@ -13,5 +13,11 @@
   "RTP end": "RTP fim",
   "Refresh": "Atualizar",
   "History refreshed": "Histórico atualizado",
-  "1 call": "1 chamada"
+  "1 call": "1 chamada",
+  "Sound of the call: microphone above, other side below": "Som da ligação: microfone em cima, outro lado embaixo",
+  "Voice quality score from 1 to 5. From 4 up sounds good.": "Nota da qualidade da voz, de 1 a 5. A partir de 4 soa bem.",
+  "How much the arrival time of the audio packets varies.": "Quanto varia o tempo de chegada dos pacotes de áudio.",
+  "Time for a packet to reach the other side and come back.": "Tempo para um pacote chegar ao outro lado e voltar.",
+  "Received audio packets that never arrived.": "Pacotes de áudio esperados que não chegaram.",
+  "Post-dial delay: from the INVITE until the other side rings.": "Atraso de discagem: do INVITE até o outro lado tocar."
 }

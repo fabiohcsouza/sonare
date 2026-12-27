@@ -4,6 +4,7 @@
 sonare-config.zip
 ├── manifest.toml     format, format version, Sonare version, date
 ├── config.toml       [app] [settings] [appearance] [[accounts]] [[variables]] [[webhooks]]
+│                     [[check_rules]]
 ├── contacts.toml     [[contacts]]
 ├── scripts/<id>.json one script per file (the same JSON as Scripts > Export)
 └── secrets.enc       passwords and secret values, only when exported with a passphrase
@@ -30,6 +31,7 @@ from sonare.automation import store as scripts_store
 from sonare.automation.check import dump
 from sonare.contacts import store as contacts_store
 from sonare.desk import layout
+from sonare.diagnostics import rules as check_rules
 from sonare.i18n import t
 from sonare.paths import data_dir
 from sonare.settings import prefs as prefs_mod
@@ -131,6 +133,7 @@ def _config(store: Store, accounts, variables, hooks, envs) -> dict[str, Any]:
             'dialer_docked': store.get('dialer_docked') == '1',
             'home_layout': layout.load(store.get('home_layout')),
             'environments': list(envs[1:]),
+            'muted_checks': list(check_rules.load_muted(store)),
         },
         'settings': prefs,
         'appearance': asdict(look_of(store)),
@@ -140,6 +143,7 @@ def _config(store: Store, accounts, variables, hooks, envs) -> dict[str, Any]:
             for v in variables
         ],
         'webhooks': [asdict(h) for h in hooks],
+        'check_rules': [asdict(r) for r in check_rules.load(store)],
     }
 
 

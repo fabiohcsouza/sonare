@@ -31,7 +31,7 @@ from sonare.state import DIRECT_LABEL
 from sonare.telephony import dialplan
 from sonare.telephony.models import DIRECT
 from sonare.tools import codes
-from sonare.tools.inspectors import uri_tab
+from sonare.tools.inspectors import ok_line, uri_tab
 from sonare.tools.mtu import ETHERNET
 from sonare.tools.sipcalc import CALCULATORS
 from sonare.tools.state import ToolsState
@@ -315,10 +315,9 @@ def alg_view(r: AlgReport):
                 key='alg-near',
             )
         else:
-            yield Alert(
+            yield ok_line(
                 t('Nothing changed on the way'),
                 t('An ALG that undoes its change in the answer does not show up here.'),
-                tone='success',
                 key='alg-clean',
             )
         rows = {t('Sent from'): r.local, t('Answer', ctx='sip'): r.answer}
@@ -334,9 +333,7 @@ def mtu_view(r: MtuReport):
             return
         advice = t('Use TCP or TLS on the account for a SIP message above {n} bytes.', n=r.message)
         if r.mtu >= ETHERNET:
-            yield Alert(
-                t('Packets of {n} bytes arrive whole', n=r.mtu), tone='success', key='mtu-full'
-            )
+            yield ok_line(t('Packets of {n} bytes arrive whole', n=r.mtu), key='mtu-full')
         elif r.told:
             yield Alert(
                 t('The network takes packets of up to {n} bytes', n=r.mtu),
@@ -415,7 +412,7 @@ def engine_tab(s: Sonare):
     with Card(pad=3, title=t('Audio devices'), icon='headphones'):
         with Row():
             yield Button(
-                t('List devices'), icon='refresh-cw', size='sm', variant='outline',
+                icon='refresh-cw', tooltip=t('List devices'), size='sm', variant='outline',
                 key='devices-list',
                 on_click=ToolsState.list_devices, disabled=s.engine != 'running',
             )  # fmt: skip

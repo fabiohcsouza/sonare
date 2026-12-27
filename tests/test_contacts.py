@@ -284,7 +284,8 @@ def test_new_contact_opens_with_its_details(desk) -> None:
         '11988887777',
     ]
     assert 'Padrão (Direto (IP ou URI))' in texts
-    assert texts[texts.index('BLF') + 1] == 'desligada'
+    values = [x for x in texts if x and not x.startswith('O BLF mostra')]  # past its "i"
+    assert values[values.index('BLF') + 1] == 'desligada'
     assert 'Suporte nível 2' in texts
 
 

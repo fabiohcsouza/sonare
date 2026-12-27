@@ -1,4 +1,4 @@
-"""Bulk edit on the Accounts page: pick accounts in the list, change them all from one dialog.
+"""Bulk edit on the Accounts page: pick accounts in the list, change them all from one side panel.
 
 Only the filled fields change; each account then goes through the same save as a single edit.
 """
@@ -8,10 +8,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
-from ardor import Button, Checkbox, Dialog, Field, Input, Row, Select, State, toast
+from ardor import Button, Checkbox, Field, Input, Row, Select, State, toast
 
 from sonare.accounts.form import _number
 from sonare.accounts.importing import ensure_secret, publish_variables, reference_of
+from sonare.desk.panes import form_end, side_sheet
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.runtime import rt
@@ -40,6 +41,8 @@ class BulkForm(State):
 
     def close(self) -> None:
         self.open = False
+        self.server, self.domain, self.port, self.password = Field(), Field(), Field(), Field()
+        self.enabled, self.error = 'keep', ''
 
 
 def targets(s: Sonare) -> list[Account]:
@@ -58,7 +61,7 @@ def select_shown(s: Sonare, ids: tuple[str, ...], on: bool) -> None:
 
 
 def changes(b: BulkForm) -> dict[str, Any]:
-    """The account fields the dialog fills; empty keeps."""
+    """The account fields the panel fills; empty keeps."""
     found: dict[str, Any] = {
         name: text for name in ('server', 'domain') if (text := getattr(b, name).value.strip())
     }
@@ -115,8 +118,8 @@ def toolbar(s: Sonare, shown: list[AccountView]):
         )
         if count:
             yield Button(
-                t('Edit selected'),
                 icon='pencil',
+                tooltip=t('Edit selected'),
                 variant='outline',
                 size='sm',
                 on_click=BulkForm.start,
@@ -136,9 +139,10 @@ def checkbox(s: Sonare, account: Account) -> Checkbox:
 
 def dialog(s: Sonare):
     b, n = s.bulk, len(targets(s))
-    with Dialog(
-        open=BulkForm.open,
-        title=t('Edit {n} accounts', n=n),
+    with side_sheet(
+        t('Edit {n} accounts', n=n),
+        open=b.open,
+        on_change=BulkForm.close,
         description=t('Only the filled fields change. Empty keeps the value of each account.'),
         key='bulk-dialog',
     ):
@@ -153,14 +157,13 @@ def dialog(s: Sonare):
             type='password',
             autocomplete='off',
             key='bulk-password',
-            description=t('A password, or ${NAME} for a secret variable in Settings > Variables.'),
+            info=t('A password, or ${NAME} for a secret variable in Settings > Variables.'),
         )
         yield Select(BulkForm.enabled, ENABLED, label=t('Account on'), key='bulk-enabled')
-        with Row(gap=2, justify='end'):
-            yield Button(t('Cancel'), variant='ghost', on_click=BulkForm.close)
-            yield Button(
-                t('Apply to {n} accounts', n=n),
-                variant='primary',
-                on_click=apply_bulk,
-                key='bulk-apply',
-            )
+        apply = Button(
+            t('Apply to {n} accounts', n=n),
+            variant='primary',
+            on_click=apply_bulk,
+            key='bulk-apply',
+        )
+        yield form_end(BulkForm.close, apply)

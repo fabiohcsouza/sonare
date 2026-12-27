@@ -12,7 +12,8 @@ import pytest
 from ardor import MenuCheck
 
 from conftest import Desk
-from sonare.desktop import ICON, ArdorNotifier, DesktopAction, Notifier
+from sonare.app import start_desktop
+from sonare.desktop import ICON, ArdorNotifier, ArdorTray, DesktopAction, Notifier
 from sonare.telephony.models import CallChanged, CallInfo
 
 
@@ -106,7 +107,7 @@ def test_notifications_carry_the_sonare_icon(monkeypatch) -> None:
 RINGING = CallInfo('c1', '', True, 'sip:9@h', 'INCOMING', started_at=1.0)
 
 
-def test_linux_notification_answers_the_call_and_leaves_when_it_ends(desk) -> None:
+def test_ardor_notification_answers_the_call_and_leaves_when_it_ends(desk) -> None:
     desk.services.notifier = ArdorNotifier(desk.engine.events.put)
     desk.emit(CallChanged(RINGING))
 
@@ -121,7 +122,17 @@ def test_linux_notification_answers_the_call_and_leaves_when_it_ends(desk) -> No
     assert desk.ui.dismissed_notifications == ['c1']
 
 
-def test_linux_script_notification_goes_through_the_queue(desk) -> None:
+@pytest.mark.parametrize('platform', ['linux', 'win32'])
+def test_tray_and_notifications_are_ardors_on_linux_and_windows(
+    desk, monkeypatch, platform
+) -> None:
+    monkeypatch.setattr('sonare.app.sys.platform', platform)
+    start_desktop(desk.services)
+    assert isinstance(desk.services.tray, ArdorTray)
+    assert isinstance(desk.services.notifier, ArdorNotifier)
+
+
+def test_ardor_script_notification_goes_through_the_queue(desk) -> None:
     notifier = ArdorNotifier(desk.engine.events.put)
 
     assert notifier.message(' ', 'x' * 2000)
@@ -148,7 +159,7 @@ def test_ringing_call_notifies_and_answering_clears_it(desk) -> None:
     desk.emit(CallChanged(RINGING))
     desk.emit(CallChanged(replace(RINGING, state='CONFIRMED', answered_at=2.0)))
 
-    assert recorder.calls == [('incoming', 'c1', 'sip:9@h'), ('clear', 'c1')]
+    assert recorder.calls == [('incoming', 'c1', '9@h'), ('clear', 'c1')]
 
 
 def test_answer_from_the_notification_reaches_the_engine(desk) -> None:

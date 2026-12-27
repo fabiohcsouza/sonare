@@ -9,7 +9,7 @@ import socket
 from dataclasses import dataclass
 
 from sonare.i18n import t
-from sonare.tools.net import TIMEOUT_S
+from sonare.tools.net import TIMEOUT_S, why
 from sonare.tools.sip import parse_message
 
 TRIES = 2  # UDP may lose one
@@ -79,7 +79,7 @@ def sip_alg(host: str, port: int, timeout: float = TIMEOUT_S) -> AlgReport:
     except TimeoutError:
         return AlgReport(server, local, error=t('The server did not answer OPTIONS over UDP'))
     except (OSError, ValueError) as exc:
-        return AlgReport(server, local, error=str(exc) or type(exc).__name__)
+        return AlgReport(server, local, error=why(exc))
     changed = rewritten(echoed, local, answer.headers)
     return AlgReport(server, local, answer.first_line, changed, near)
 

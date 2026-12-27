@@ -32,6 +32,7 @@ from sonare.telephony.models import (
     Event,
     LevelsSeen,
     LogSeen,
+    PresenceChanged,
     RequestResult,
     SipSeen,
     TextSeen,
@@ -137,6 +138,16 @@ def test_srtp_without_tls_refuses_the_call_instead_of_sending_keys_in_clear(
             assert (event.action, 'secure' in event.error) == ('dial', True)
             return
     raise AssertionError('the dial was not refused')
+
+
+def test_a_contact_followed_before_its_account_is_open_waits_for_it(engine: SipEngine) -> None:
+    # the contacts subscribe on EngineStarted, which comes before the accounts are open
+    wait_for(engine, AccountOpened, lambda e: e.account_id == 'bob')
+    carol = Account(id='carol', label='Carol', server='127.0.0.1', user='carol', register=False)
+    engine.subscribe('carol', engine._phones['bob'].uri)
+    engine.unsubscribe('carol', 'nobody@127.0.0.1')  # nothing to undo yet, and no error
+    engine.open_account(carol, None)
+    wait_for(engine, PresenceChanged, lambda e: e.account_id == 'carol')  # no CommandFailed
 
 
 def test_command_on_a_finished_call_fails_without_raising(engine: SipEngine) -> None:

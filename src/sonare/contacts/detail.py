@@ -28,6 +28,7 @@ from sonare.contacts import bridge, store
 from sonare.contacts.chat import chat, unread_of
 from sonare.contacts.state import ContactsState
 from sonare.contacts.store import number_key
+from sonare.desk.panes import explained
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import party, short_when
 from sonare.i18n import t
@@ -98,7 +99,7 @@ def detail(s: Sonare):
             elif c.tab == 'calls':
                 yield from calls(s, contact)
             else:
-                yield from info(s, contact)
+                yield from numbers(s, contact)
 
 
 def tabs(s: Sonare, c: Contact) -> list[tuple[str, str]]:
@@ -164,16 +165,16 @@ def head(c: Contact):
             grow=True,
         ),
         Button(
-            t('Call', ctx='verb'),
             icon='phone',
+            tooltip=t('Call', ctx='verb'),
             size='sm',
             on_click=ContactsState.call,
             value=c.numbers[0],
             key='detail-call',
         ),
         Button(
-            t('Message'),
             icon='message-square',
+            tooltip=t('Message'),
             variant='outline',
             size='sm',
             on_click=bridge.message_number,
@@ -181,8 +182,8 @@ def head(c: Contact):
             key='detail-message',
         ),
         Button(
-            t('Edit'),
             icon='pencil',
+            tooltip=t('Edit'),
             variant='outline',
             size='sm',
             on_click=ContactsState.edit,
@@ -190,7 +191,12 @@ def head(c: Contact):
             key='detail-edit',
         ),
         DropdownMenu(
-            trigger_icon='ellipsis', items=menu, align='end', tooltip=t('More'), key='detail-more'
+            trigger_icon='ellipsis',
+            items=menu,
+            size='sm',
+            align='end',
+            tooltip=t('More'),
+            key='detail-more',
         ),
         gap=3,
         align='center',
@@ -201,7 +207,7 @@ def head(c: Contact):
 # ---------------------------------------------------------------- Details
 
 
-def info(s: Sonare, c: Contact):
+def numbers(s: Sonare, c: Contact):
     with Column(gap=2):
         for i, number in enumerate(c.numbers):
             yield Item(
@@ -229,8 +235,8 @@ def info(s: Sonare, c: Contact):
                         key=f'message-{i}',
                     ),
                     Button(
-                        t('Call', ctx='verb'),
                         icon='phone',
+                        tooltip=t('Call', ctx='verb'),
                         size='sm',
                         on_click=ContactsState.call,
                         value=number,
@@ -254,7 +260,8 @@ def props(s: Sonare, c: Contact):
         default = t('Default ({account})', account=account_label(s, s.outgoing))
         yield Text(default)
     watch = next((p for p in s.contacts.presence if p.contact_id == c.id), None)
-    yield Text('BLF', muted=True)
+    blf = t('BLF shows whether the extension is free, ringing or on a call.')
+    yield explained(Text('BLF', muted=True), blf)
     yield subscription(s, c, watch) if c.blf else Text(t('off', ctx='fem'))
     if c.watch:
         yield Text(t('Presence'), muted=True)
@@ -328,16 +335,16 @@ def stranger(s: Sonare):
             grow=True,
         ),
         Button(
-            t('Call', ctx='verb'),
             icon='phone',
+            tooltip=t('Call', ctx='verb'),
             size='sm',
             on_click=ContactsState.call,
             value=peer,
             key='detail-call',
         ),
         Button(
-            t('Save contact'),
             icon='user-plus',
+            tooltip=t('Save contact'),
             variant='outline',
             size='sm',
             on_click=bridge.save_stranger,
@@ -345,7 +352,12 @@ def stranger(s: Sonare):
             key='save-stranger',
         ),
         DropdownMenu(
-            trigger_icon='ellipsis', items=menu, align='end', tooltip=t('More'), key='detail-more'
+            trigger_icon='ellipsis',
+            items=menu,
+            size='sm',
+            align='end',
+            tooltip=t('More'),
+            key='detail-more',
         ),
         gap=3,
         align='center',
@@ -382,8 +394,8 @@ def calls(s: Sonare, c: Contact):
     with Row(align='center', justify='between'):
         yield Text(t('Recent calls'), size='sm', muted=True)
         yield Button(
-            t('View in History'),
             icon='history',
+            tooltip=t('View in History'),
             variant='ghost',
             size='sm',
             on_click=bridge.show_calls,

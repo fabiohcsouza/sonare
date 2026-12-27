@@ -125,7 +125,9 @@ com banco em memória e uma engine falsa. `desk.engine.commands` guarda os coman
 Um teste headless não garante o visual. Antes de dar uma tela por pronta, abra a janela:
 `uv run python -m sonare --screenshot /caminho/tela.png --size 1440x900` (Linux com Qt).
 
-`uv run python tests/shots.py` refaz as imagens do README, com dados inventados.
+`uv run python tests/shots` refaz as imagens do README, com dados inventados, e
+`uv run python tests/shots live` refaz as da página inicial do site, registrado num Asterisk no
+Docker (Linux, Docker e openssl).
 
 ## Site da documentação
 

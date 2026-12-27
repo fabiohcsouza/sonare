@@ -1204,7 +1204,7 @@ wheels = [
 
 [[package]]
 name = "pyardor"
-version = "0.0.62"
+version = "0.0.63"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyside6", marker = "sys_platform == 'linux'" },
@@ -1212,9 +1212,9 @@ dependencies = [
     { name = "qtpy", marker = "sys_platform == 'linux'" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c5/b4/9f2aa8dc2071a96a7753bdc8c8b47661a72ad094e1d67c0bd93304f22f1e/pyardor-0.0.62.tar.gz", hash = "sha256:a47548148e236519fd553f077bdcd778354aaba67e03b96f3617062fd201acd5", size = 3171564, upload-time = "2026-12-27T02:17:17.487Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/8f/48bc09f7b946e94eecc39ed37f04e981df5bba63943cee8dd895544f1fe0/pyardor-0.0.63.tar.gz", hash = "sha256:90e11f46c8991d6a11f4d10d7c6a098ae9221f9dc28af27ac768f0653fcc4160", size = 3175225, upload-time = "2026-12-27T04:20:53.837Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e5/97/6da0b34e517c87cc28bd8292006fdf28077f86a820ca2959f3be5f4a11dd/pyardor-0.0.62-py3-none-any.whl", hash = "sha256:f39d3bb4006af79797ffd172bec32b0d128a8de92cc149d0945b7ef480853011", size = 3348534, upload-time = "2026-12-27T02:17:15.639Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/95/ea446c6b45c298d7d93af69f6c904bc4b27479c5e7b71debad21665f9721/pyardor-0.0.63-py3-none-any.whl", hash = "sha256:1fad3861df1af02c1fe9bcd62382821164c6c782a053512192c2222283e59495", size = 3353077, upload-time = "2026-12-27T04:20:52.298Z" },
 ]
 
 [[package]]
@@ -1738,11 +1738,11 @@ wheels = [
 
 [[package]]
 name = "sonare"
-version = "0.0.41"
+version = "0.0.42"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
-    { name = "desktop-notifier", marker = "sys_platform != 'linux'" },
+    { name = "desktop-notifier", marker = "sys_platform == 'darwin'" },
     { name = "keyring" },
     { name = "pyardor" },
     { name = "pynput" },
@@ -1774,9 +1774,9 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "cryptography", specifier = ">=46" },
-    { name = "desktop-notifier", marker = "sys_platform != 'linux'", specifier = ">=6.3.0" },
+    { name = "desktop-notifier", marker = "sys_platform == 'darwin'", specifier = ">=6.3.0" },
     { name = "keyring", specifier = ">=25" },
-    { name = "pyardor", specifier = ">=0.0.62,<0.0.63" },
+    { name = "pyardor", specifier = ">=0.0.63,<0.0.64" },
     { name = "pynput", specifier = ">=1.8.2" },
     { name = "pystray", marker = "sys_platform == 'darwin'", specifier = ">=0.19.5" },
     { name = "simple-phone", specifier = ">=0.1.39" },

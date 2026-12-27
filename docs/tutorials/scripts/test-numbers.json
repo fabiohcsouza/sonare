@@ -1,0 +1,101 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "Test numbers",
+  "description": "Calls each number of a list and shows which ones fail.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 50,
+  "inputs": [
+    {
+      "name": "numbers",
+      "label": "Numbers",
+      "kind": "numbers",
+      "default": "600\n700\n486",
+      "required": true,
+      "many": true
+    },
+    {
+      "name": "seconds",
+      "label": "Seconds on the line",
+      "kind": "count",
+      "default": "5",
+      "required": true,
+      "many": false
+    }
+  ],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "manual",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "for_each",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "value": "${numbers}",
+        "dial": "1",
+        "var": "number",
+        "parallel": "1",
+        "cps": "0",
+        "keep_going": "1"
+      }
+    },
+    {
+      "kind": "dial",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "account": "",
+        "expect": "200",
+        "timeout": "30",
+        "headers": ""
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "seconds": "${seconds}"
+      }
+    },
+    {
+      "kind": "quality",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "min_mos": "3.8",
+        "max_loss": "2"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    },
+    {
+      "kind": "end",
+      "label": "",
+      "enabled": true,
+      "params": {}
+    }
+  ]
+}

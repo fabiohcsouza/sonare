@@ -1,0 +1,110 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "URA de treino",
+  "description": "Atende, toca dois bipes e lê 1 ou 2.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 10,
+  "inputs": [],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "incoming",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "answer",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "code": "200",
+        "delay": "0"
+      }
+    },
+    {
+      "kind": "menu",
+      "label": "menu",
+      "enabled": true,
+      "params": {
+        "wav": "",
+        "options": "1:vendas, 2:suporte",
+        "digits": "1",
+        "timeout": "5",
+        "retries": "3",
+        "fallback": "fim",
+        "save_as": "opcao"
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "vendas",
+      "enabled": true,
+      "params": {
+        "seconds": "1"
+      }
+    },
+    {
+      "kind": "send_dtmf",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "digits": "11",
+        "method": "rfc4733"
+      }
+    },
+    {
+      "kind": "goto",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "target": "fim"
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "suporte",
+      "enabled": true,
+      "params": {
+        "seconds": "1"
+      }
+    },
+    {
+      "kind": "send_dtmf",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "digits": "22",
+        "method": "rfc4733"
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "fim",
+      "enabled": true,
+      "params": {
+        "seconds": "3"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    }
+  ]
+}

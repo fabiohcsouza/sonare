@@ -43,22 +43,26 @@ def check(m: SipMsg) -> Iterator[Finding]:
             'destructive',
             t('Part of this message is missing: an IP fragment is not in the capture'),
             t('A firewall or router often drops fragments.') + f' {advice}',
+            rule='fragment-missing',
         )
     elif m.fragments:
         yield Finding(
             'warning',
             t('{size} bytes over UDP, in {n} IP fragments', size=size, n=m.fragments),
             t('If one is lost, the whole message is lost.') + f' {advice}',
+            rule='ip-fragments',
         )
     elif size > limit:
         yield Finding(
             'warning',
             t('{size} bytes over UDP: more than one packet of {mtu} holds', size=size, mtu=MTU),
             t('It goes in IP fragments, which some firewalls drop.') + f' {advice}',
+            rule='udp-over-mtu',
         )
     elif size > SAFE:
         yield Finding(
             'warning',
             t('{size} bytes over UDP: it may be fragmented on the way', size=size),
             t('Above {safe} bytes, RFC 3261 asks for TCP.', safe=SAFE) + f' {advice}',
+            rule='udp-large',
         )

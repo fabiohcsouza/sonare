@@ -22,6 +22,7 @@ from ardor import (
 from sonare.automation.catalog import KINDS
 from sonare.automation.model import MAX_CALLS, MAX_SECONDS
 from sonare.automation.state import AutomationState
+from sonare.desk.panes import explained, info
 from sonare.i18n import t
 from sonare.voice import missing
 
@@ -45,8 +46,9 @@ def properties(a: AutomationState, sc: Script, index: int):
             yield Text(
                 f'{spec.label} · #{step.label}' if step.label else spec.label,
                 weight='semibold',
-                grow=True,
             )
+            yield info(spec.help)
+            yield Spacer()
             yield Button(
                 icon='x',
                 variant='ghost',
@@ -56,7 +58,6 @@ def properties(a: AutomationState, sc: Script, index: int):
                 value=step.id,
                 key='props-close',
             )
-        yield Text(spec.help, size='sm', muted=True)
         if message := missing(step.kind):
             yield Text(message, size='sm', css={'color': 'var(--destructive)'}, key='voice-missing')
         other = [str(p) for p in a.problems if p.index == index and not p.param]
@@ -67,18 +68,15 @@ def properties(a: AutomationState, sc: Script, index: int):
                 step.label,
                 label=t('Label'),
                 placeholder=t('optional, e.g.: inicio'),
-                description=t('Step name that Menu and Go to jump to.'),
+                info=t('Step name that Menu and Go to jump to.'),
                 on_change=S.set_label,
                 debounce=400,
                 key=f'p-{step.id}-label',
             )
-            yield Switch(
-                step.enabled,
-                t('On'),
-                on_change=S.toggle_enabled,
-                description=t('Off: the step is skipped when running.'),
-                key=f'p-{step.id}-enabled',
+            on = Switch(
+                step.enabled, t('On'), on_change=S.toggle_enabled, key=f'p-{step.id}-enabled'
             )
+            yield explained(on, t('Off: the step is skipped when running.'))
         for param in spec.params:
             if not param.when or step.get('mode') in param.when:
                 yield param_field(a, sc, step, param, errors.get(param.name))
@@ -151,8 +149,8 @@ def step_actions(index: int, total: int):
         )
         yield Spacer()
         yield Button(
-            t('Remove'),
             icon='trash-2',
+            tooltip=t('Remove'),
             variant='ghost',
             size='sm',
             on_click=S.remove,
@@ -187,23 +185,26 @@ def param_field(a: AutomationState, sc: Script, step: Step, p: Param, error: str
         'key': key,
     }
     help_ = _help(sc, step, p) or None
+    # the labels of the flow are data: they stay in sight
+    tip = help_ if help_ == (p.help or None) else None
+    under = None if tip is not None else help_
+    text: dict[str, Any] = {'info': tip, 'description': under, 'error': error}
     if p.kind == 'choice':
-        return Select(value, list(p.choices), size='sm', error=error, description=help_, **common)
+        return Select(value, list(p.choices), size='sm', **text, **common)
     if p.kind in {'account', 'account_any'}:
         empty = t('Any account') if p.kind == 'account_any' else t('Script account')
         options = [('', empty), *a.accounts]
         if value and value not in {o[0] for o in options}:
             options.append((value, t('{value} (not in the configuration)', value=value)))
-        return Select(value, options, size='sm', error=error, description=help_, **common)
+        return Select(value, options, size='sm', **text, **common)
     if p.kind == 'bool':
-        return Switch(
-            value == '1', p.label, description=help_, on_change=S.set_param, value=p.name, key=key
-        )
+        switch = Switch(value == '1', p.label, on_change=S.set_param, value=p.name, key=key)
+        return switch if help_ is None else explained(switch, help_)
     if p.kind == 'wav':
         return wav_field(step, p, error, help_)
     if p.kind == 'multiline':
-        return TextArea(value, rows=3, debounce=400, error=error, description=help_, **common)
-    return Input(value, debounce=400, error=error, description=help_, **common)
+        return TextArea(value, rows=3, debounce=400, **text, **common)
+    return Input(value, debounce=400, **text, **common)
 
 
 def wav_field(step: Step, p: Param, error: str | None, help_: str | None):
@@ -219,8 +220,8 @@ def wav_field(step: Step, p: Param, error: str | None, help_: str | None):
             key=f'p-{step.id}-{p.name}',
         ),
         Button(
-            t('Choose'),
             icon='folder-open',
+            tooltip=t('Choose'),
             variant='outline',
             size='sm',
             on_click=S.ask_wav,
@@ -230,5 +231,6 @@ def wav_field(step: Step, p: Param, error: str | None, help_: str | None):
         gap=2,
         align='center',
     )
-    hint = Text(help_ or t('The file is always chosen here.'), size='xs', muted=True)
-    return Column(Text(p.label, size='sm', weight='medium'), row, hint, gap=1)
+    label = Text(p.label, size='sm', weight='medium')
+    hint = help_ or t('The file is always chosen here.')
+    return Column(explained(label, hint), row, gap=1)

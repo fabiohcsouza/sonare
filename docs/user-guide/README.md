@@ -1,5 +1,8 @@
 # User guide
 
+Many buttons show only an icon: rest the pointer on one (or reach it with Tab) to see its name, the one in bold
+in this guide. The "i" beside a title or a field explains it. SIP messages never wrap: scroll sideways.
+
 ## Home
 
 The day's summary: calls, answered, missed, failed, time on the line, average MOS. Also the pinned scripts,
@@ -57,9 +60,11 @@ a script dialed, with a "script" badge on the row). **Filters** holds account, p
 are on. Period: All (the default), Today, Yesterday, 7 days, 30 days (these count today), or "Dates…" for a start and
 end. Calls in progress stay at the top. The download icon saves the calls in the list as a CSV.
 
-On the right, the chosen call: timer, codec, MOS, jitter, RTT, loss, PDD and "Ended by". During the call, two bars show
-how loud the microphone and the other side are, and **Volume** changes both. Controls: Mute, Hold, Keypad, Transfer,
-Play audio, Hang up and "…". Tabs: Ladder SIP, SDP, Dialog, Timing, RTP report, Notes, Text and Log. An ended call has "Compare", "Export", "Call again" and its
+On the right, the chosen call: timer, codec, MOS, jitter, RTT, loss, PDD and "Ended by". During the call, a wave draws the sound of the last seconds, the
+microphone above the line and the other side below. The controls are one row of icons, with the name and the shortcut on
+hover: Mute, Hold, Keypad, Transfer, Record, Play audio, **Volume** (how loud each side is), "…" and, at the end, Hang up.
+One that is on is filled and its name says what a click does: Unmute, Resume, Stop recording. In the ladder, requests are
+neutral and each answer has the color of its class; only errors are red. Tabs: Ladder SIP, SDP, Dialog, Timing, RTP report, Notes, Text and Log. An ended call has "Compare", "Export", "Call again" and its
 recording, if there is one. "Export" saves a `.zip` with everything, the ladder, the SIP messages, a `.pcap` and the report, all without
 credentials. The `.pcap` opens in Wireshark and holds only the SIP messages Sonare saw, not the audio.
 For a file with the audio too, turn on "Keep the audio packets of each call" in Settings > Recording before the call.
@@ -144,6 +149,8 @@ accounts reconnect as after a single edit.
 
 ## Scripts
 
+Step by step, with ready files to import: [Tutorials](../tutorials/index.md) and [script reference](../tutorials/script-reference.md).
+
 Test flows made of steps: call, wait, DTMF, check quality, repeat, and so on. They run by hand, by interval, by cron,
 when a call arrives, when an account registers, or after another script. They dial only authorized destinations.
 In the editor, drag a step card onto another to change the order; the trigger stays first.
@@ -181,6 +188,8 @@ says so ("use Python 3.14").
 
 ## Logs and Tools
 
+Walkthroughs: [why a call failed](../tutorials/why-it-failed.md) and [check the network](../tutorials/check-network.md).
+
 - **Logs**: All, Errors, SIP, RTP and DTMF. Search, account filter, pause, copy and clear. The chosen line shows the
   whole SIP message and the likely cause of the error.
 - **Tools**: pick one in the menu at the left: OPTIONS, URI, trace, SIP codes, network, dial plan.
@@ -203,6 +212,10 @@ says so ("use Python 3.14").
 - **Check** (under a message in Trace and in the ladder of a call): what is wrong with it and what to do. It looks at the
   headers, `Content-Length`, private addresses, the reason of a refusal, and the SDP answer against its offer. Click a
   problem to see its line. The ladder marks with **!** the messages that have one.
+- **Check rules** (the sliders icon beside "Check"): your own checks. A rule says which messages it applies to, where it
+  looks (a header, the first line, the SDP or the whole message), the condition, a value (`*` stands for any text), the
+  level and an advice. The switch turns a rule off; "…" edits, duplicates and deletes it. To stop seeing a built-in
+  finding, use **Do not show this again** on its row. It moves to "Turned off" in Check rules, where you turn it back on.
 - **Size** (in the line above a message): its bytes on the network, and how many IP fragments it came in. A `~` means it was
   counted from the text. Over UDP, Check warns above 1300 bytes, where RFC 3261 asks for TCP, and when the message does not fit
   in one packet of 1500. If a fragment after the first is missing from the `.pcap`, the message shows up to the gap and Check says so.

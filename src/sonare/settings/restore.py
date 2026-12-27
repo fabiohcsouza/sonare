@@ -20,6 +20,7 @@ from sonare.automation import store as scripts_store
 from sonare.automation.check import dump
 from sonare.contacts import store as contacts_store
 from sonare.desk import layout
+from sonare.diagnostics import rules as check_rules
 from sonare.i18n import t
 from sonare.settings import bundle as bundle_mod
 from sonare.settings import prefs as prefs_mod
@@ -57,6 +58,8 @@ class Merge:
     hooks: tuple[hooks_mod.Webhook, ...] = ()  # the whole list
     contacts: tuple[Contact, ...] = ()
     scripts: tuple[Script, ...] = ()
+    rules: tuple[check_rules.Rule, ...] = ()  # the whole list
+    muted: tuple[str, ...] | None = None
     prefs: prefs_mod.Prefs | None = None
     environments: tuple[str, ...] = ()
     look: Look | None = None
@@ -111,6 +114,10 @@ def _hook(old: hooks_mod.Webhook | None, new: hooks_mod.Webhook) -> hooks_mod.We
     return replace(new, enabled=old.enabled and new.url == old.url)
 
 
+def _rule(_old: check_rules.Rule | None, new: check_rules.Rule) -> check_rules.Rule:
+    return new  # as the file has it, on or off: a rule only shows text
+
+
 def _script(old: Script | None, new: Script) -> Script:
     if old is None:
         return new
@@ -158,7 +165,10 @@ def merge(bundle: Bundle, store: Store) -> Merge:
     )
     contacts, c_count = _contacts(bundle.contacts, contacts_store.contacts(db))
     all_hooks = {h.id: h for h in hooks_now} | hooks
+    all_rules, r_count = _rules(bundle, store)
     return Merge(
+        rules=all_rules,
+        muted=None if bundle.muted == check_rules.load_muted(store) else bundle.muted,
         accounts=tuple(accounts.values()),
         variables=tuple(variables.values()),
         hooks=tuple(all_hooks.values()),
@@ -175,8 +185,19 @@ def merge(bundle: Bundle, store: Store) -> Merge:
             'webhooks': h_count,
             'contacts': c_count,
             'scripts': s_count,
+            'rules': r_count,
         },
     )
+
+
+def _rules(bundle: Bundle, store: Store) -> tuple[tuple[check_rules.Rule, ...], Count]:
+    """The whole list after the import. Raises `BundleError` above the limit."""
+    now = check_rules.load(store)
+    changed, count = _upsert(bundle.rules, now, lambda r: r.id, _rule)
+    found = tuple(({r.id: r for r in now} | changed).values())
+    if len(found) > check_rules.MAX_RULES:
+        raise bundle_mod.BundleError(t('Too many rules (at most {n})', n=check_rules.MAX_RULES))
+    return found, count
 
 
 def _prefs(bundle: Bundle, store: Store) -> prefs_mod.Prefs | None:
@@ -207,6 +228,7 @@ def apply(merged: Merge, store: Store) -> None:
         vars_mod.save(store, variable)
     if merged.counts['webhooks'] != Count():
         hooks_mod.save_all(store, merged.hooks)
+    _apply_check(merged, store)
     for contact in merged.contacts:
         contacts_store.save_contact(db, contact)
     for script in merged.scripts:
@@ -221,6 +243,13 @@ def apply(merged: Merge, store: Store) -> None:
         store.set('dialer_docked', '1' if merged.docked else '0')
     if merged.home is not None:
         store.set('home_layout', layout.dump(merged.home))
+
+
+def _apply_check(merged: Merge, store: Store) -> None:
+    if merged.counts['rules'] != Count():
+        check_rules.save_all(store, merged.rules)
+    if merged.muted is not None:
+        check_rules.save_muted(store, merged.muted)
 
 
 def backup(store: Store, vault: Vault, folder: Path) -> Path:
@@ -264,6 +293,7 @@ def summary(merged: Merge, bundle: Bundle) -> str:
         'scripts': t('Scripts'),
         'variables': t('Variables'),
         'webhooks': t('Webhooks'),
+        'rules': t('Check rules'),
     }
     lines = [
         t(
@@ -275,7 +305,8 @@ def summary(merged: Merge, bundle: Bundle) -> str:
         for k, c in merged.counts.items()
         if c.new or c.updated
     ]
-    if any((merged.prefs, merged.look, merged.docked is not None, merged.home)):
+    loose = (merged.prefs, merged.look, merged.docked is not None, merged.home)
+    if any((*loose, merged.muted is not None)):
         lines.append(t('Preferences, appearance and Home layout from the file'))
     if not lines:
         lines.append(t('Nothing changes: the file repeats what is already here'))
@@ -287,10 +318,17 @@ def summary(merged: Merge, bundle: Bundle) -> str:
     if bundle.skipped:
         shown = ', '.join(bundle.skipped[:3])
         lines.append(t('{n} invalid left out: {shown}', n=len(bundle.skipped), shown=shown))
-    lines.append(
-        t(
-            'What is new comes in turned off. Nothing is deleted; a copy of the current '
-            'one is saved first.'
-        )
-    )
+    lines.append(_promise(rules_come=bool(merged.counts['rules'].new)))
     return '\n'.join(lines)
+
+
+def _promise(*, rules_come: bool) -> str:
+    if rules_come:
+        return t(
+            'What is new comes in turned off, except the check rules, which stay as in the '
+            'file. Nothing is deleted; a copy of the current one is saved first.'
+        )
+    return t(
+        'What is new comes in turned off. Nothing is deleted; a copy of the current '
+        'one is saved first.'
+    )

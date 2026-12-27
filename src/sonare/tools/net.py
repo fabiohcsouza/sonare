@@ -202,6 +202,13 @@ def resolve(host: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(str(info[4][0]) for info in found))
 
 
+def why(exc: Exception) -> str:
+    """The error in words the user can act on."""
+    if isinstance(exc, ConnectionRefusedError):
+        return t('Nothing answers on this port. Check the port and that the server is running.')
+    return str(exc) or type(exc).__name__
+
+
 def tcp_connect(host: str, port: int, timeout: float = TIMEOUT_S) -> float:
     """Milliseconds until TCP connects; an error propagates as `OSError`."""
     started = time.monotonic()
@@ -230,7 +237,7 @@ def check(host: str, port: int) -> Report:
     try:
         tcp_ms = tcp_connect(host, port)
     except OSError as exc:
-        tcp_error = str(exc) or type(exc).__name__
+        tcp_error = why(exc)
     return Report(host, port, addresses, resolve_error, srv, note, tcp_ms, tcp_error)
 
 
@@ -257,20 +264,36 @@ def _name(parts: Any) -> str:
     return next((v for k, v in pairs if k == 'commonName'), pairs[0][1] if pairs else '')
 
 
+# OpenSSL's reasons for a plain answer to a TLS client: plaintext, bad record, or closed
+NOT_TLS = frozenset(
+    {'WRONG_VERSION_NUMBER', 'RECORD_LAYER_FAILURE', 'UNEXPECTED_EOF_WHILE_READING'}
+)
+
+
 def tls_check(host: str, port: int, timeout: float = TIMEOUT_S) -> TlsReport:
     """Handshake checking the certificate against the system's authorities. Never raises."""
     context = ssl.create_default_context()
+    connected = False
     try:
-        with (
-            socket.create_connection((host, port), timeout=timeout) as raw,
-            context.wrap_socket(raw, server_hostname=host) as tls,
-        ):
-            cert, cipher = tls.getpeercert() or {}, tls.cipher()
-            version = tls.version() or ''
+        with socket.create_connection((host, port), timeout=timeout) as raw:
+            connected = True
+            with context.wrap_socket(raw, server_hostname=host) as tls:
+                cert, cipher = tls.getpeercert() or {}, tls.cipher()
+                version = tls.version() or ''
     except ssl.SSLCertVerificationError as exc:
         return TlsReport(host, port, t('Certificate refused: {why}', why=exc.verify_message))
     except (OSError, ssl.SSLError) as exc:
-        return TlsReport(host, port, str(exc) or type(exc).__name__)
+        silent = connected and isinstance(exc, TimeoutError)
+        if silent or getattr(exc, 'reason', '') in NOT_TLS:
+            return TlsReport(
+                host,
+                port,
+                t(
+                    'The port is open, but it did not answer in TLS. '
+                    'SIP over TLS is usually on port 5061.'
+                ),
+            )
+        return TlsReport(host, port, why(exc))
     expires = str(cert.get('notAfter', ''))
     left = int((ssl.cert_time_to_seconds(expires) - time.time()) // 86400) if expires else None
     names = tuple(str(v) for k, v in cert.get('subjectAltName', ()) if k == 'DNS')
@@ -335,7 +358,7 @@ def stun(server: str, timeout: float = TIMEOUT_S) -> NatReport:
     except TimeoutError:
         return NatReport(server, local, '', t('The STUN server did not respond'))
     except (OSError, ValueError) as exc:
-        return NatReport(server, local, '', str(exc) or type(exc).__name__)
+        return NatReport(server, local, '', why(exc))
 
 
 def _is_ip(host: str) -> bool:

@@ -9,14 +9,16 @@ site_dir = "site/pt-BR"
 extra_css = [  # the files of the English site
   "/sonare/assets/css/base.css", "/sonare/assets/css/header.css", "/sonare/assets/css/home.css",
   "/sonare/assets/css/showcase.css", "/sonare/assets/css/ladder/diagram.css", "/sonare/assets/css/ladder/call.css", "/sonare/assets/css/docs.css",
+  "/sonare/assets/css/toolset.css",
 ]
-extra_javascript = ["/sonare/assets/js/site.js"]
+extra_javascript = ["/sonare/assets/js/site.js", "/sonare/assets/js/call.js", "/sonare/assets/js/zoom.js"]
 
 # Only the pages listed here are published: a new internal document stays out.
 exclude_docs = """
 *.md
 !/index.md
 !/installation.md
+!/tutorials/*.md
 !/user-guide/README.md
 !/user-flows.md
 !/troubleshooting.md
@@ -26,6 +28,18 @@ exclude_docs = """
 nav = [
   { "Início" = "index.md" },
   { "Instalação" = "installation.md" },
+  { "Tutoriais" = [
+    { "Visão geral" = "tutorials/index.md" },
+    { "Laboratório de treino" = "tutorials/lab.md" },
+    { "Primeira chamada" = "tutorials/first-call.md" },
+    { "Por que a chamada falhou" = "tutorials/why-it-failed.md" },
+    { "Conferir a rede" = "tutorials/check-network.md" },
+    { "Seu primeiro script" = "tutorials/first-script.md" },
+    { "Simular uma URA" = "tutorials/ivr.md" },
+    { "Testar uma lista de números" = "tutorials/test-numbers.md" },
+    { "Monitorar uma rota" = "tutorials/monitor-route.md" },
+    { "Referência de scripts" = "tutorials/script-reference.md" },
+  ] },
   { "Guia de uso" = "user-guide/README.md" },
   { "Fluxos de uso" = "user-flows.md" },
   { "Problemas comuns" = "troubleshooting.md" },

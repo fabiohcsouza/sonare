@@ -54,6 +54,7 @@ class Run:
     ends: dict[int, int]
     opened: list[Any] = field(default_factory=list)
     rows: list[CallRow] = field(default_factory=list)
+    calls: dict[int, Any] = field(default_factory=dict)  # row index -> its call
     amd: dict[str, tuple[Any, bool]] = field(default_factory=dict)  # account -> (phone, before)
     count: int = 0
     jumps: int = 0
@@ -110,8 +111,10 @@ class Run:
                 await phone.configure(amd=before)
         self.amd.clear()
         for index, row in enumerate(self.rows):
-            if row.status == 'running':
-                self.update_row(index, status='failed')
+            if row.status == 'running':  # a later step failed, or the run was stopped
+                call = self.calls.get(index)
+                known = metrics(call, call.report, row.started) if call is not None else {}
+                self.update_row(index, status='failed', **known)
 
 
 @dataclass
@@ -167,7 +170,9 @@ def metrics(call: Any, report: Any, dialed_at: float) -> dict[str, Any]:
     out: dict[str, Any] = {'dtmf': _dtmf(call)}
     if early:
         out['pdd'] = round(early[0] - dialed_at, 3)
-    if report is None:
+    if report is None:  # a rejected call: its final report may still be on the way
+        if call.code is not None:
+            out.update(code=call.code, reason=call.reason or '')
         return out
     stats = report.stats
     out.update(

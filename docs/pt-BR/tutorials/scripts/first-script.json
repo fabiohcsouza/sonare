@@ -1,0 +1,83 @@
+{
+  "format": "sonare-script",
+  "version": 1,
+  "name": "Testar o eco",
+  "description": "Liga para um número, fica 5 segundos e confere a qualidade do áudio.",
+  "account": "",
+  "max_seconds": 600,
+  "max_calls": 10,
+  "inputs": [
+    {
+      "name": "destino",
+      "label": "Destino",
+      "kind": "numbers",
+      "default": "600",
+      "required": true,
+      "many": false
+    }
+  ],
+  "steps": [
+    {
+      "kind": "trigger",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "mode": "manual",
+        "cron": "*/15 8-18 * * 1-5",
+        "every": "15",
+        "from": "",
+        "match": "contém",
+        "on_account": "",
+        "after": "",
+        "delay": "0",
+        "only_passed": "1",
+        "retries": "0"
+      }
+    },
+    {
+      "kind": "number",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "value": "${destino}",
+        "each": "1"
+      }
+    },
+    {
+      "kind": "dial",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "account": "",
+        "expect": "200",
+        "timeout": "30",
+        "headers": ""
+      }
+    },
+    {
+      "kind": "wait",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "seconds": "5"
+      }
+    },
+    {
+      "kind": "quality",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "min_mos": "3.8",
+        "max_loss": "2"
+      }
+    },
+    {
+      "kind": "hangup",
+      "label": "",
+      "enabled": true,
+      "params": {
+        "expect_code": ""
+      }
+    }
+  ]
+}

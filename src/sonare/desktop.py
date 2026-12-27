@@ -1,11 +1,10 @@
 """System tray and notifications.
 
-Ardor's where it has them: the tray (`ArdorTray`) on Linux and Windows, the notifications
-(`ArdorNotifier`) on Linux. It has no tray on macOS and no notification buttons on Windows: there
-`Tray` and `Notifier`. Each talks to the app only through the
+Ardor's on Linux and Windows (`ArdorTray`, `ArdorNotifier`). On macOS it has no tray and no
+notification buttons: there `Tray` and `Notifier`. Each talks to the app only through the
 engine event queue (`DesktopAction`), like everything else that comes from outside.
 Without a tray it turns off quietly; without a notification server Ardor shows a toast instead, and
-elsewhere the notifications turn off and note it in the log once.
+on macOS the notifications turn off and note it in the log once.
 """
 
 from __future__ import annotations
@@ -87,7 +86,7 @@ def show_notice(title: str, text: str) -> None:
 
 
 class ArdorNotifier:
-    """Notifications through Ardor (Linux). `incoming` and `clear` run inside a handler."""
+    """Notifications through Ardor (Linux and Windows). `incoming` and `clear` need a handler."""
 
     def __init__(self, put: Callable[[Any], object]) -> None:
         self._put = put
@@ -123,7 +122,7 @@ class ArdorNotifier:
 
 
 class Notifier:
-    """Incoming call notification, with Answer and Reject (Windows and macOS)."""
+    """Incoming call notification, with Answer and Reject (macOS)."""
 
     def __init__(self, put: Callable[[Any], object]) -> None:
         self._put = put

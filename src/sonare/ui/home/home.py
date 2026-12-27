@@ -97,9 +97,8 @@ def home(s: Sonare):
     yield from page_top(
         t('Home'),
         *(edit_bar(s) if editing else home_actions()),
-        description=t('Drag the cards to change their order or column.')
-        if editing
-        else today(s.now or time.time()),
+        description=t('Drag the cards to change their order or column.') if editing else '',
+        subtitle='' if editing else today(s.now or time.time()),
     )
     cards = {
         'today': day_card,
@@ -129,11 +128,12 @@ def home_actions():
         on_change=ToolsState.set_period, tooltip=t('Period of the statistics cards'), key='period',
     )  # fmt: skip
     yield Button(
-        t('Customize'),
         icon='layout-grid',
+        tooltip=t('Customize'),
         variant='outline',
         size='sm',
         on_click=DeskState.edit_home,
+        key='home-customize',
     )
 
 
@@ -147,11 +147,12 @@ def edit_bar(s: Sonare):
             trigger_icon='plus',
             items=[MenuItem(names[c], DeskState.add_card, value=c) for c in left],
             align='end',
+            size='sm',
             key='home-add',
         )
     yield Button(
-        t('Restore default'),
         icon='rotate-ccw',
+        tooltip=t('Restore default'),
         variant='ghost',
         size='sm',
         on_click=DeskState.reset_home,

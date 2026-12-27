@@ -12,6 +12,7 @@ from ardor import (
     Badge,
     Button,
     Card,
+    CardAction,
     Column,
     Empty,
     Grid,
@@ -21,7 +22,6 @@ from ardor import (
     Row,
     Scroll,
     Select,
-    Sheet,
     Switch,
     Text,
     TextArea,
@@ -34,7 +34,7 @@ from sonare.contacts import bridge, store
 from sonare.contacts.detail import account_label, detail, line_state
 from sonare.contacts.form import ContactForm
 from sonare.contacts.state import ContactsState
-from sonare.desk.panes import list_head, page_top, panes
+from sonare.desk.panes import form_end, info, list_head, page_top, panes, side_sheet
 from sonare.i18n import t
 from sonare.literal import Alert, Item
 
@@ -87,16 +87,14 @@ def contacts(s: Sonare):
     yield from page_top(
         t('Contacts'),
         Button(
-            t('Import'),
             icon='upload',
             variant='outline',
             size='sm',
-            tooltip=t('CSV (Google, Outlook) or vCard (.vcf)'),
+            tooltip=f'{t("Import")}: {t("CSV (Google, Outlook) or vCard (.vcf)")}',
             on_click=ContactsState.ask_import,
             key='import',
         ),
         Button(
-            t('Export'),
             icon='download',
             variant='outline',
             size='sm',
@@ -152,28 +150,23 @@ def watched(s: Sonare):
     shown = [(p, contact) for p in c.presence if (contact := c.contact(p.contact_id))]
     if not shown:
         return
-    with (
-        Card(
-            title=t('Monitored'),
-            description=t('Extension state with BLF. Click to call.'),
-            key='watched',
-        ),
-        Grid(min_cell='14rem', gap=2, cls='watched'),
-    ):
-        for p, contact in shown:
-            label, tone = line_state(p)
-            number = contact.numbers[0]
-            yield Item(
-                title=contact.name,
-                description=label if number == contact.name else f'{number} · {label}',
-                media=Html(t'<span class="blf-dot tone-{tone}"></span>'),
-                variant='outline',
-                size='sm',
-                on_click=ContactsState.call,
-                value=contact.numbers[0],
-                key=f'watched-{contact.id}',
-                tooltip=t('Call {number}', number=contact.numbers[0]),
-            )
+    with Card(title=t('Monitored'), key='watched'):
+        yield CardAction(info(t('Extension state with BLF. Click to call.')))
+        with Grid(min_cell='14rem', gap=2, cls='watched'):
+            for p, contact in shown:
+                label, tone = line_state(p)
+                number = contact.numbers[0]
+                yield Item(
+                    title=contact.name,
+                    description=label if number == contact.name else f'{number} · {label}',
+                    media=Html(t'<span class="blf-dot tone-{tone}"></span>'),
+                    variant='outline',
+                    size='sm',
+                    on_click=ContactsState.call,
+                    value=contact.numbers[0],
+                    key=f'watched-{contact.id}',
+                    tooltip=t('Call {number}', number=contact.numbers[0]),
+                )
 
 
 # ---------------------------------------------------------------- list
@@ -307,10 +300,10 @@ def contact_sheet(s: Sonare):
         title, description = t('Edit contact'), markdown_escape(f.name.value)
     else:
         title, description = t('New contact'), t('Name, numbers and what to monitor.')
-    with Sheet(
+    with side_sheet(
+        title,
         open=f.open,
         on_change=ContactsState.cancel,
-        title=title,
         description=description,
         key='contact-form',
     ):
@@ -323,16 +316,14 @@ def contact_sheet(s: Sonare):
             accounts,
             label=t('Account'),
             key='c-account',
-            description=t('Where to call, send messages and subscribe to BLF.'),
+            info=t('Where to call, send messages and subscribe to BLF.'),
         )
         yield Select(
             ContactForm.monitor,
             _MONITOR,
             label=t('Monitor'),
             key='c-monitor',
-            description=t(
-                'BLF subscribes to the line state (SUBSCRIBE dialog) of the main number.'
-            ),
+            info=t('BLF subscribes to the line state (SUBSCRIBE dialog) of the main number.'),
         )
         yield TextArea(f.notes, label=t('Notes'), rows=3, key='c-notes')
         with Grid(cols=2, gap=3):
@@ -340,9 +331,8 @@ def contact_sheet(s: Sonare):
             yield Input(f.email, label='E-mail', type='email', key='c-email')
         yield Input(f.tags, label='Tags', placeholder=t('client, support'), key='c-tags')
         yield Switch(ContactForm.favorite, t('Favorite', ctx='adj'), key='c-favorite')
-        with Row(justify='end'):
-            yield Button(t('Cancel'), variant='outline', on_click=ContactsState.cancel)
-            yield Button(t('Save'), icon='save', on_click=ContactsState.save, key='c-save')
+        save = Button(t('Save'), variant='primary', on_click=ContactsState.save, key='c-save')
+        yield form_end(ContactsState.cancel, save)
 
 
 def numbers_field(f: ContactForm):
