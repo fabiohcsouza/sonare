@@ -12,6 +12,7 @@ from simple_phone import Call, PhoneError
 
 from sonare.automation.model import MAX_JUMPS, allowed
 from sonare.i18n import t
+from sonare.telephony import isup_bodies
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -96,7 +97,9 @@ class Run:
         for call in self.opened:
             if call.report is None:
                 try:
-                    await asyncio.wait_for(call.hangup(), HANGUP_TIMEOUT_S)
+                    await asyncio.wait_for(
+                        call.hangup(bodies=isup_bodies.rel(call.phone)), HANGUP_TIMEOUT_S
+                    )
                 except (PhoneError, TimeoutError) as exc:
                     self.note(
                         -1,
@@ -148,7 +151,9 @@ class Ctx:
         report = None if call is None else call.report
         if call is not None and report is None:
             with contextlib.suppress(PhoneError, TimeoutError):
-                report = await asyncio.wait_for(call.hangup(), HANGUP_TIMEOUT_S)
+                report = await asyncio.wait_for(
+                    call.hangup(bodies=isup_bodies.rel(call.phone)), HANGUP_TIMEOUT_S
+                )
         self.finish_row(call, report)
 
     def finish_row(self, call: Any, report: Any) -> None:

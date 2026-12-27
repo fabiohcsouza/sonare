@@ -83,7 +83,7 @@ def start(desk, *calls: CallInfo) -> None:
 @pytest.mark.parametrize(
     ('combo', 'command'),
     [
-        ('ctrl+e', ('hang up', 'c1', 'hangup')),
+        ('ctrl+e', ('hang up', 'c1')),
         ('ctrl+m', ('mute', 'c1', True)),
         ('ctrl+h', ('hold', 'c1', 'hold')),
     ],
@@ -268,7 +268,7 @@ def test_palette_shows_call_commands_only_while_a_call_is_live(desk) -> None:
     assert 'Atender' not in palette_texts(desk)
 
     palette_pick(desk, 'Desligar')
-    assert desk.engine.commands[-1] == ('hang up', 'c1', 'hangup')
+    assert desk.engine.commands[-1] == ('hang up', 'c1')
 
 
 def test_palette_keyboard_item_opens_the_dialer_on_the_keys_tab(desk) -> None:

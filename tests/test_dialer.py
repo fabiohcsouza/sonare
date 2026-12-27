@@ -137,7 +137,7 @@ def test_dial_button_becomes_hangup_during_a_call_and_hangs_it_up(desk) -> None:
     assert 'Desligar' in desk.ui.texts()
     assert 'Ligar' not in desk.ui.texts()
     desk.ui.click('dial')
-    assert desk.engine.commands[-1] == ('hang up', 'c1', 'hangup')
+    assert desk.engine.commands[-1] == ('hang up', 'c1')
 
 
 def test_the_phone_button_stays_where_it_was_dropped(desk) -> None:

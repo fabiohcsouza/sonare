@@ -316,10 +316,10 @@ def test_reject_menu_sends_486_or_480(desk) -> None:
     desk.emit(CallChanged(INCOMING))
 
     desk.ui.send('reject-more-c1', 'item:0')
-    assert desk.engine.commands[-1] == ('reject', 'c1', 'reject', 486)
+    assert desk.engine.commands[-1] == ('reject', 'c1', 486)
     desk.ui.send('reject-more-c1', 'item:1')
 
-    assert desk.engine.commands[-1] == ('reject', 'c1', 'reject', 480)
+    assert desk.engine.commands[-1] == ('reject', 'c1', 480)
 
 
 def test_reject_button_still_sends_486(desk) -> None:
@@ -328,4 +328,4 @@ def test_reject_button_still_sends_486(desk) -> None:
 
     desk.ui.click('reject-c1')
 
-    assert desk.engine.commands[-1] == ('reject', 'c1', 'reject', 486)
+    assert desk.engine.commands[-1] == ('reject', 'c1', 486)

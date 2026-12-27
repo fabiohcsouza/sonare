@@ -16,5 +16,9 @@
   "Rings this long before answering on its own. 0 answers at once.": "Toca esse tempo antes de atender sozinho. 0 atende na hora.",
   "Plays each dialer key's DTMF tone on the speaker.": "Toca o tom DTMF de cada tecla do discador no alto-falante.",
   "Key tones": "Tom nas teclas",
-  "Ringtone": "Toque"
+  "Ringtone": "Toque",
+  "INFO received": "INFO recebido",
+  "INFO received without a body": "INFO recebido sem corpo",
+  "SIP-I (ISUP)": "SIP-I (ISUP)",
+  "Sends ISUP inside SIP messages (IAM in INVITE, ANM in 200, REL on end). Only when the target is a phone number.": "Manda ISUP dentro das mensagens SIP (IAM no INVITE, ANM no 200, REL ao terminar). Só quando o destino é um número de telefone."
 }

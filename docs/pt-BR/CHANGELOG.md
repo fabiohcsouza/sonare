@@ -2,8 +2,10 @@
 
 ## Ainda não lançado
 
-- Ardor 0.0.64.
+- Ardor 0.0.65.
 - simple-phone 0.1.43: mensagens SIP maiores, áudio de volta após a espera em SRTP e sem fechar ao abrir com PipeWire.
+- Um SIP INFO recebido numa chamada aparece nos Logs, com o tipo e o texto do corpo.
+- Opção de conta "SIP-I (ISUP)": chamadas para um número de telefone levam ISUP (IAM, ANM, REL) dentro do SIP.
 
 ## 0.0.42
 

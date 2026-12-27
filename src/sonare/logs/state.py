@@ -18,6 +18,7 @@ from sonare.telephony.models import (
     CallChanged,
     CallEnded,
     DtmfSeen,
+    LogSeen,
     RegistrationChanged,
     RtpSeen,
     SipSeen,
@@ -94,6 +95,8 @@ class LogsState(State):
                 f.media.pop(r.ref, None)
             case DtmfSeen():
                 f.tag_last(journal, 'dtmf', f.of_call(event.ref))
+            case LogSeen(ref=ref) if ref:
+                f.tag_last(journal, 'call', f.of_call(ref))
             case TransferProgress():
                 f.tag_last(journal, 'call', f.of_call(event.ref))
             case RegistrationChanged() | AccountFailed():

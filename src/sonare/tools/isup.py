@@ -120,6 +120,15 @@ CAUSES = {  # Q.850
     111: t('protocol error'),
     127: t('interworking, unspecified'),
 }
+# ISUP cause (Q.850) to the SIP statuses it becomes (RFC 3398, table 2): checked against a REL
+# here, and read the other way round to build one (isup_encode)
+RFC3398 = {
+    1: (404,), 2: (404,), 3: (404,), 17: (486,), 18: (408,), 19: (480,), 20: (480,),
+    21: (403, 603), 22: (410, 301), 23: (410,), 26: (404,), 27: (502,), 28: (484,), 29: (501,),
+    31: (480,), 34: (503,), 38: (503,), 41: (503,), 42: (503,), 47: (503,), 55: (403,),
+    57: (403,), 58: (503,), 65: (488,), 70: (488,), 79: (501,), 87: (403,), 88: (503,),
+    102: (504,),
+}  # fmt: skip
 
 
 @dataclass(frozen=True)

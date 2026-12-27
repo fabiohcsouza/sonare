@@ -22,19 +22,12 @@ Q1912 = {
     1: (404,), 5: (404,), 17: (486,), 18: (480,), 19: (480,), 20: (480,), 21: (480,), 22: (410,),
     25: (480,), 27: (502,), 28: (484,), 31: (480,), 34: (480, 486), 91: (404,), 102: (480,),
 }  # fmt: skip
-RFC3398 = {
-    1: (404,), 2: (404,), 3: (404,), 17: (486,), 18: (408,), 19: (480,), 20: (480,),
-    21: (403, 603), 22: (410, 301), 23: (410,), 26: (404,), 27: (502,), 28: (484,), 29: (501,),
-    31: (480,), 34: (503,), 38: (503,), 41: (503,), 42: (503,), 47: (503,), 55: (403,),
-    57: (403,), 58: (503,), 65: (488,), 70: (488,), 79: (501,), 87: (403,), 88: (503,),
-    102: (504,),
-}  # fmt: skip
 _REASON = re.compile(r'Q\.850\s*;[^,]*?cause\s*=\s*(\d+)', re.I)
 
 
 def expected(cause: int) -> list[int]:
     """The SIP codes a cause may become, by ITU-T Q.1912.5 and RFC 3398."""
-    return sorted({*Q1912.get(cause, (UNLISTED,)), *RFC3398.get(cause, (UNLISTED,))})
+    return sorted({*Q1912.get(cause, (UNLISTED,)), *isup.RFC3398.get(cause, (UNLISTED,))})
 
 
 def check(msg: SipMessage, raw: str, line_of: Callable[[str], int]) -> Iterator[Finding]:

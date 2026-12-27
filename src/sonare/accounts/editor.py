@@ -101,6 +101,14 @@ FEATURES = (
         t('Answer automatically'),
         t('Every incoming call on this account is answered without asking.'),
     ),
+    (
+        'sipi',
+        t('SIP-I (ISUP)'),
+        t(
+            'Sends ISUP inside SIP messages (IAM in INVITE, ANM in 200, REL on end). '
+            'Only when the target is a phone number.'
+        ),
+    ),
 )
 
 
