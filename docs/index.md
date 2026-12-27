@@ -2,20 +2,18 @@
 hide:
   - navigation
   - toc
+  - footer
 ---
 
 # Sonare
 
-An open-source SIP softphone with call diagnostics, for Windows, macOS and Linux.
+Open-source SIP softphone with call diagnostics, for Windows, macOS and Linux.
 
-[Download](https://github.com/fabiohcsouza/sonare/releases/latest){ .md-button .md-button--primary }
-[Install guide](installation.md){ .md-button }
-[Source code](https://github.com/fabiohcsouza/sonare){ .md-button }
+[Download](https://github.com/fabiohcsouza/sonare/releases/latest){ .md-button }
+[Install guide](installation.md){ .home-link }
 
-Or run it from PyPI: `uvx sonare`
-
-![Home screen of Sonare](images/home.png#only-dark)
-![Home screen of Sonare](images/home-light.png#only-light)
+![Home screen of Sonare](images/home.png#only-dark){ .shot width=2880 height=1800 }
+![Home screen of Sonare](images/home-light.png#only-light){ .shot width=2880 height=1800 }
 
 <div class="grid" markdown>
 
@@ -23,17 +21,15 @@ Or run it from PyPI: `uvx sonare`
 
 ## Calls
 
-Several accounts, hold, mute, DTMF, recording, blind and attended transfer, conference.
+Several accounts, hold, transfer, conference and recording.
 
 </div>
 
 <div markdown>
 
-## Diagnostics and tools
+## Diagnostics
 
-Every call keeps its SIP ladder, log and RTP report. Known errors show their probable cause.
-
-OPTIONS, trace and `.pcap` reader, DNS, TLS, STUN, SIP ALG and MTU tests, calculators.
+Every call keeps its SIP ladder, log and RTP report.
 
 </div>
 
@@ -41,10 +37,13 @@ OPTIONS, trace and `.pcap` reader, DNS, TLS, STUN, SIP ALG and MTU tests, calcul
 
 ## Scripts
 
-Test calls written as flows, with templates, triggers, inputs and a summary with charts.
+Write test calls as flows and get a summary with charts.
 
 </div>
 
 </div>
 
-![A call in History, with its SIP ladder](images/history.png)
+<figure markdown="span">
+  ![A call in History, with its SIP ladder](images/history.png){ .shot width=2880 height=1800 loading=lazy }
+  <figcaption>History: one call's SIP ladder and quality figures.</figcaption>
+</figure>

@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-26 · website: smaller and cleaner
+
+- Did: smaller text, buttons, gaps and header; the search ends at the right edge of the content; one line per feature on the
+  home page. Why: everything was too big and there was too much text.
+- Checked: strict build of both sites without issues; at 1630 px the search, the pictures and the title share the right edge.
+
 ## 2026-12-26 · 0.0.41: the new address
 
 - Did: a release so that the installed app asks `fabiohcsouza/sonare` for new versions.
