@@ -50,6 +50,8 @@ Com o [uv](https://docs.astral.sh/uv/) e Python 3.14 ou mais novo:
 ```bash
 uvx sonare                # abre
 uv tool install sonare    # ou deixa instalado
+uvx sonare@latest         # a versão mais nova
+uvx --from git+https://github.com/fabiohcsouza/sonare@dev sonare    # ainda não lançado, para testar
 ```
 
 No Linux, o `uv` compila o evdev (os atalhos globais) e precisa de um compilador C. No Debian e no Ubuntu:
@@ -108,5 +110,4 @@ Lá ficam `sonare.db` (contas sem senha, histórico, contatos, mensagens, automa
 
 ## Licença
 
-O Sonare é GPL-2.0-or-later, porque embute o PJSIP pelo simple-phone. As outras dependências mantêm as
-suas licenças; `uv tree` lista todas.
+O Sonare é GPL-2.0-or-later, porque embute o PJSIP pelo simple-phone.

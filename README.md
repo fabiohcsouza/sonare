@@ -10,8 +10,8 @@
 [![license](https://img.shields.io/github/license/fabiohcsouza/sonare)](https://github.com/fabiohcsouza/sonare/blob/master/LICENSE)
 
 Desktop SIP softphone with call diagnostics, written in Python. Website:
-<https://fabiohcsouza.github.io/sonare/>. Em português:
-[docs/pt-BR](https://github.com/fabiohcsouza/sonare/blob/master/docs/pt-BR/README.md).
+Desktop SIP softphone with call diagnostics, written in Python. Website:
+<https://fabiohcsouza.github.io/sonare/>. Em português: <https://fabiohcsouza.github.io/sonare/pt-BR/>.
 
 ![Home](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/images/home.png)
 

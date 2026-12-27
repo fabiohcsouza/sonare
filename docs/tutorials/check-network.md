@@ -29,7 +29,7 @@ Click a result to see what was sent and received.
 | Host and port            | The addresses the name resolves to (A/AAAA) and whether TCP connects, with the time                                                    | `connected in` a few ms                   |
 | SRV records              | Where the domain says its SIP servers are. `no record` is fine if you use the address directly                                         | Does not apply to an IP address           |
 | TLS                      | Whether TLS answers, who the certificate is for, who issued it and how many days are left                                              | Connection refused: the lab has no TLS    |
-| NAT (with a STUN server) | Your address as seen from outside. **Behind NAT: the address was rewritten on the way out** is common and fine when the PBX handles it | Not tested without STUN                   |
+| NAT (with a STUN server) | Your address as seen from outside. **Behind NAT: the address was rewritten on the way out** is common and fine when the PBX handles it | No card without a STUN server             |
 | SIP ALG                  | Whether a router changes SIP on the way                                                                                                | Asks for a server outside your network    |
 | MTU                      | The largest packet that arrives whole                                                                                                  | A normal local network carries 1500 bytes |
 
