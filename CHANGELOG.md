@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.0.44
 
 - Ardor 0.0.67: cards, tables, lists, menus, dialogs, buttons and fields have no outline.
 - The logo in the app is the same bars as the site and the app icon.
 - Long account lists come in pages: 5 in the Home card, 10 on the Accounts page.
+- New documentation site, with About, Examples, Features and Changelog pages.
 
 ## 0.0.43
 
