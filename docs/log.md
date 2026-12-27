@@ -1,5 +1,18 @@
 # Work log
 
+## 2026-12-26 · Ardor 0.0.62
+
+- Did: Ardor 0.0.61 → 0.0.62, which fixes async handlers of list items. No change in our code.
+- Checked: 822 passed and 1 skipped, plus 29 SIP tests, on Python 3.15; lint, types, security and docs clean.
+
+## 2026-12-26 · website: the app window follows the scroll
+
+- Did: on the home page the app window stays in place while the page scrolls, and goes through Home, History, Tools and
+  Scripts. A tab scrolls to its screen. Phones and reduced motion keep plain tabs.
+- Did: light pictures of History, Tools and Scripts, so the window follows the site's theme.
+- Checked: strict build of both sites without issues; the whole window fits at 1920×970, 1630×880, 1366×650 and 768×1024,
+  scrolling both ways.
+
 ## 2026-12-26 · website: new home and install pages
 
 - Did: a home page of its own (`overrides/`): a SIP ladder that plays a call, the app's screens in tabs, one line per

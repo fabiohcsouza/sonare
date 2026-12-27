@@ -82,10 +82,14 @@
     input.setAttribute('aria-label', word);
   });
 
-  // The app window's tabs.
-  const tabs = document.querySelector('[data-screens] [role=tablist]');
+  // The app window's tabs. With room to spare the section is a track: scrolling it walks the screens.
+  const road = document.querySelector('.track');
+  const tabs = road?.querySelector('[role=tablist]');
   if (tabs) {
     const all = [...tabs.querySelectorAll('[role=tab]')];
+    const stick = road.querySelector('.track__stick');
+    const roomy = matchMedia('(min-width: 45em) and (min-height: 30em) and (prefers-reduced-motion: no-preference)');
+    let track = false;
     const select = (tab) => {
       for (const other of all) {
         const on = other === tab;
@@ -93,11 +97,33 @@
         other.tabIndex = on ? 0 : -1;
         document.getElementById(other.getAttribute('aria-controls')).classList.toggle('is-on', on);
       }
+      tabs.style.setProperty('--i', all.indexOf(tab));
     };
+    // The page position where the track starts, and how far it runs.
+    const span = () => ({
+      from: scrollY + road.getBoundingClientRect().top - parseFloat(getComputedStyle(stick).top),
+      run: road.offsetHeight - stick.offsetHeight,
+    });
+    const follow = () => {
+      if (!track) return;
+      const { from, run } = span();
+      const at = Math.min(Math.max((scrollY - from) / run, 0), 1) * all.length;
+      const i = Math.min(Math.floor(at), all.length - 1);
+      if (all[i].getAttribute('aria-selected') !== 'true') select(all[i]);
+      tabs.style.setProperty('--p', at - i);
+    };
+    // On the track the scroll position picks the screen, so a tab only scrolls there.
+    const open = (tab) => {
+      if (!track) return select(tab);
+      const { from, run } = span();
+      // 2px inside the share, so rounding cannot land on the screen before.
+      scrollTo({ top: from + (run * all.indexOf(tab)) / all.length + 2, behavior: 'smooth' });
+    };
+
     tabs.hidden = false;
     tabs.addEventListener('click', (event) => {
       const tab = event.target.closest('[role=tab]');
-      if (tab) select(tab);
+      if (tab) open(tab);
     });
     tabs.addEventListener('keydown', (event) => {
       const at = all.indexOf(event.target);
@@ -106,8 +132,29 @@
       event.preventDefault();
       const tab = all[(to + all.length) % all.length];
       tab.focus();
-      select(tab);
+      open(tab);
     });
+
+    let frame = 0;
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        follow();
+      });
+    };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) addEventListener('scroll', onScroll, { passive: true });
+      else removeEventListener('scroll', onScroll);
+      onScroll();
+    }).observe(road);
+    const layout = () => {
+      track = roomy.matches;
+      road.classList.toggle('is-live', track);
+      follow();
+    };
+    roomy.addEventListener('change', layout);
+    addEventListener('resize', onScroll);
+    layout();
   }
 
   // Sections below the fold fade in once.

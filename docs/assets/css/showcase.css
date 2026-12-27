@@ -85,6 +85,86 @@
   color: var(--muted);
 }
 
+/* The track (site.js adds the class): the window stays put while the page scrolls through its screens. */
+@media screen {
+  /* 65svh of scrolling for each of the four screens. */
+  .track.is-live::after {
+    content: "";
+    display: block;
+    height: calc(4 * 65svh);
+  }
+
+  .is-live .track__stick {
+    position: sticky;
+    top: 3.3rem;
+    /* The 8:5 picture plus tabs, caption and gaps must fit the height. */
+    max-width: calc((100svh - 3.3rem - 4.9rem) * 1.6);
+    margin-inline: auto;
+  }
+
+  /* Equal tabs, so one pill can slide between them by transform alone. */
+  .is-live .window__tabs {
+    --step: 5.15rem;
+    position: relative;
+  }
+
+  .is-live .window__tabs button {
+    position: relative;
+    flex: 0 0 5rem;
+    background: none;
+  }
+
+  .is-live .window__tabs::before,
+  .is-live .window__tabs::after {
+    content: "";
+    position: absolute;
+    translate: calc(var(--i, 0) * var(--step)) 0;
+    transition: translate 350ms var(--ease);
+    pointer-events: none;
+  }
+
+  .is-live .window__tabs::before {
+    top: 0.3rem;
+    left: 0.3rem;
+    width: 5rem;
+    height: 1.5rem;
+    border-radius: 6px;
+    background: var(--raised);
+  }
+
+  /* How far through the screen the reader is. */
+  .is-live .window__tabs::after {
+    top: calc(1.8rem - 4px);
+    left: 1rem;
+    width: 3.6rem;
+    height: 2px;
+    background: var(--muted);
+    opacity: 0.5;
+    scale: var(--p, 0) 1;
+    transform-origin: left;
+  }
+
+  /* A moving picture must not paint over the tabs. */
+  .is-live .window__stage {
+    overflow: clip;
+  }
+
+  /* Screens before the current one wait above it, those after wait below. */
+  .is-live .screen {
+    transform: translateY(-24px);
+    transition: opacity 350ms var(--ease), transform 350ms var(--ease), visibility 0s 350ms;
+  }
+
+  .is-live .screen.is-on {
+    transform: none;
+    transition: opacity 350ms var(--ease), transform 350ms var(--ease);
+  }
+
+  .is-live .screen.is-on ~ .screen {
+    transform: translateY(24px);
+  }
+}
+
 .facts {
   padding-bottom: 3.2rem;
 }

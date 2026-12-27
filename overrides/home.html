@@ -27,27 +27,25 @@
 
   <section class="app wrap" data-reveal>
     <h2>{{ t.app }}</h2>
-    <div class="window" data-screens>
-      <div class="window__tabs" role="tablist" aria-label="{{ t.app | e }}" hidden>
-        {% for s in t.screens %}
-        <button type="button" role="tab" id="tab-{{ s.image }}" aria-controls="panel-{{ s.image }}"
-          aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ s.name }}</button>
-        {% endfor %}
+    <div class="track"><div class="track__stick">
+      <div class="window" data-screens>
+        <div class="window__tabs" role="tablist" aria-label="{{ t.app | e }}" hidden>
+          {% for s in t.screens %}
+          <button type="button" role="tab" id="tab-{{ s.image }}" aria-controls="panel-{{ s.image }}"
+            aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ s.name }}</button>
+          {% endfor %}
+        </div>
+        <div class="window__stage">
+          {% for s in t.screens %}
+          <figure class="screen{% if loop.first %} is-on{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
+            <img class="screen__dark" src="/sonare/images/{{ s.image }}.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
+            <img class="screen__light" src="/sonare/images/{{ s.image }}-light.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
+            <figcaption>{{ s.line }}</figcaption>
+          </figure>
+          {% endfor %}
+        </div>
       </div>
-      <div class="window__stage">
-        {% for s in t.screens %}
-        <figure class="screen{% if loop.first %} is-on{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
-          {% if s.image == "home" %}
-          <img class="screen__dark" src="/sonare/images/home.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
-          <img class="screen__light" src="/sonare/images/home-light.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
-          {% else %}
-          <img src="/sonare/images/{{ s.image }}.png" alt="{{ s.alt | e }}" width="2880" height="1800" loading="lazy">
-          {% endif %}
-          <figcaption>{{ s.line }}</figcaption>
-        </figure>
-        {% endfor %}
-      </div>
-    </div>
+    </div></div>
   </section>
 
   <section class="facts wrap" data-reveal>
