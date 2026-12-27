@@ -109,7 +109,7 @@ leva se você pedir, cifradas com uma frase secreta. Sem telemetria. A procura p
 ## Documentação
 
 [Guia de uso](user-guide/README.md) · [Arquitetura](architecture.md) ·
-[Desenvolvimento](development.md) · [Mudanças](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md)
+[Desenvolvimento](development.md) · [Mudanças](changelog.md) · [Contribuir](CONTRIBUTING.md)
 
 ## Licença
 
