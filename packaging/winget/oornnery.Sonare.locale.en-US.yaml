@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: oornnery.Sonare
-PackageVersion: 0.0.44
+PackageVersion: 0.0.45
 PackageLocale: en-US
 Publisher: oornnery
 PublisherUrl: https://github.com/fabiohcsouza
@@ -17,6 +17,6 @@ Tags:
   - softphone
   - telephony
   - voip
-ReleaseNotesUrl: https://github.com/fabiohcsouza/sonare/releases/tag/v0.0.44
+ReleaseNotesUrl: https://github.com/fabiohcsouza/sonare/releases/tag/v0.0.45
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
