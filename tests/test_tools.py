@@ -332,10 +332,12 @@ def test_typed_target_is_validated(host: str, port: str, error: str) -> None:
         net.parse_target(host, port)
 
 
-def test_a_closed_port_is_explained_without_the_error_number() -> None:
-    with socket.socket() as busy:  # bound but not listening: refuses
-        busy.bind(('127.0.0.1', 0))
-        report = net.check('127.0.0.1', busy.getsockname()[1])
+def test_a_closed_port_is_explained_without_the_error_number(monkeypatch) -> None:
+    def refused(*_: object, **__: object) -> float:
+        raise ConnectionRefusedError(111, 'Connection refused')
+
+    monkeypatch.setattr(net, 'tcp_connect', refused)  # macOS times out instead of refusing
+    report = net.check('127.0.0.1', 5060)
     assert report.tcp_ms is None
     assert 'Errno' not in report.tcp_error
     assert 'porta' in report.tcp_error
