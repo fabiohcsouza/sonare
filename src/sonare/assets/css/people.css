@@ -28,6 +28,8 @@
 .blf-dot.tone-success { background: var(--success, #16a34a); }
 .blf-dot.tone-warning { background: var(--warning, #d97706); }
 .blf-dot.tone-destructive { background: var(--destructive); }
+/* One row of monitored extensions; the others scroll. */
+.ui-grid.watched { grid-auto-rows: 4.6rem; max-height: 4.6rem; overflow-y: auto; scrollbar-width: thin; }
 .watched .ui-item-title, .watched .ui-item-description {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }

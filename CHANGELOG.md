@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Contacts: the monitored extensions take one row, and the others scroll.
 - Accounts has the same search, Filters button and tabs as History, and the side lists open wide enough for the filters to show whole. The account rows no longer push the list sideways.
 - The sidebar has links to GitHub and to support the project.
 - Settings > Voice shows the command that installs the voice extra.
