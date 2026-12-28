@@ -67,10 +67,40 @@
 /* Stacked: the list or the open call, each on the whole page; the x goes back to the list. */
 .split.stacked, .split.stacked > :is(:first-child, :last-child) { flex: 1 1 0 !important; }
 .split.stacked.open > :first-child, .split.stacked:not(.open) > :last-child { display: none; }
-/* The open item alone: the list and the divider leave (and always while comparing calls). */
-.panes.open.wide:not(.stacked) > :not(:last-child) { display: none; }
-.panes.open.wide > :last-child { flex: 1 1 0 !important; }
-.panes.stacked .list-toggle { display: none; }
+/* A closed list is a column of icons in the same card; only the pictures of the rows stay. */
+/* Ardor turns the mouse off on an item's media; the checkbox needs it. */
+.ui-item-media:has(input) { pointer-events: auto; }
+.list .ui-item-media .ui-avatar { display: none; }
+.panes.wide:not(.stacked) .list .ui-item-media .ui-avatar { display: inline-flex; }
+.panes.wide:not(.stacked) .list .ui-item-media:has(input) > :not(.ui-avatar) { display: none; }
+/* Two calls compared: the list gives its room away. */
+.panes.compare:not(.stacked) > :not(:last-child) { display: none; }
+.panes.compare > :last-child { flex: 1 1 0 !important; }
+.pane-top { display: flex; flex-direction: column; padding: 0.5rem 0.5rem 0; }
+.pane-top .ui-button { align-self: flex-start; margin-bottom: 0.5rem; }
+.pane-foot { display: flex; flex-direction: column; padding: 0.5rem; }
+.panes.wide:not(.stacked) > :first-child { flex: 0 0 4.5rem !important; min-width: 0 !important; }
+.panes.wide:not(.stacked) > .ui-resizable-handle { visibility: hidden; }
+.panes.wide > :last-child { flex: 1 1 0 !important; }
+.panes.wide:not(.stacked) > :first-child :is(.pane-head, .ui-item-content, .ui-item-actions,
+  .pane-bar, .row-tags, .ui-pagination, .ui-empty, .ui-button-label),
+.panes.wide:not(.stacked) > :first-child :is(.list, .ui-scroll .ui-column) > .ui-text {
+  display: none !important;
+}
+.panes.wide:not(.stacked) > :first-child > .ui-separator,
+.panes.wide:not(.stacked) > :first-child > .ui-column > .ui-separator { display: none; }
+.panes.wide:not(.stacked) > :first-child .pane-top .ui-button { align-self: center; }
+.panes.wide:not(.stacked) > :first-child .ui-item { justify-content: center; padding-inline: 0; }
+.panes.wide:not(.stacked) > :first-child .pane-foot .ui-button { justify-content: center; }
+.panes.stacked :is(.list-toggle, .pane-top) { display: none; }
+/* Tools and Settings: with no room for two panes, the menu is a row above the content. */
+.split.menu.open.stacked > :first-child { display: flex; flex: none !important; }
+.split.menu.stacked .list { flex-direction: row; flex-wrap: wrap; }
+.split.menu.stacked .list > * { width: auto; }
+/* The scroll area has no height of its own to take here: the menu is as tall as its entries. */
+.split.menu.stacked > :first-child .ui-scroll { flex: none !important; height: auto !important; }
+/* Tools: every tool sits on the panel itself; a box inside it would set some apart from others. */
+.split.tools > .ui-card:last-child .ui-card { background: transparent; border: 0; box-shadow: none; padding: 0 !important; }
 /* Narrow window: the page columns become one and the day's numbers wrap into three. */
 @media (max-width: 1000px) {
   .ui-page > .ui-grid { grid-template-columns: minmax(0, 1fr) !important; }
@@ -100,7 +130,7 @@
   transform: scale(0.98);
 }
 
-.scr-row:hover, .acc-card:hover, :is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
+:is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
 .ui-collapsible-summary { cursor: pointer; }
 /* Advanced is one card: the groups inside are told apart by title and space. */
 .acc-advanced .ui-card { border: 0; background: none; box-shadow: none; padding: 0.5rem 0 0.75rem; }
@@ -139,3 +169,7 @@
 /* the logo in its own colors, as on the site, not in the primary color of the theme */
 .ui-sidebar-logo,
 .ui-header [data-key='brand-mark'] > .ui-button { background: #18181b; color: #fafafa; }
+
+/* shortcut: pyardor 0.0.70 paints only the keyboard's choice in Ctrl+K; drop this once the palette follows the mouse. */
+.ui-palette-item:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.ui-palette-list:hover .ui-palette-item[aria-selected="true"]:not(:hover) { background: transparent; color: inherit; }

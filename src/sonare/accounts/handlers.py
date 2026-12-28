@@ -18,10 +18,11 @@ from ardor import Field, confirm, navigate, open_file, save_file, toast
 from sonare.accounts.form import (
     AccountForm,
     build,
-    changed_options,
+    dirty,
     form_of,
     rule_form,
     rule_of,
+    touched,
 )
 from sonare.i18n import t
 from sonare.runtime import rt
@@ -178,15 +179,7 @@ class AccountsMixin:
         if not f.open:
             return False
         saved = next((v.account for v in self.accounts if v.account.id == f.id), None)
-        if saved is None:
-            typed = (f.label, f.user, f.server, f.password)
-            return any(x.value for x in typed) or bool(changed_options(f))
-        if f.password.value or f.clear_password:
-            return True
-        try:  # against the form as it opens: a stored value the form tidies is not a change
-            return build(f, saved) != build(form_of(saved), saved)
-        except ValueError:
-            return True
+        return touched(f) if saved is None else dirty(f, saved)
 
     def open_form(self, account_id: str) -> None:
         if account_id:

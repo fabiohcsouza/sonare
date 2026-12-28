@@ -271,6 +271,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
             case AccountOpened() if any(v.account.id == event.account_id for v in self.accounts):
                 self._put(replace(self._view(event.account_id), local=event.address))
             case OpenRequested():
+                self._raise()  # opening Sonare again: the window may be hidden in the tray
                 self._open(event.target)
             case DesktopAction():
                 self._desktop(event)

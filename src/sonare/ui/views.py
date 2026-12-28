@@ -254,6 +254,8 @@ def sidebar(s: Sonare):
         with SidebarFooter():
             yield NavItem(t('Settings'), icon='sliders-horizontal', to='settings')
             yield NavItem(t('Shortcuts'), icon='keyboard', on_click=DeskState.show_shortcuts)
+            yield NavItem('GitHub', icon='github', on_click=DeskState.open_repo)
+            yield NavItem(t('Support the project'), icon='coffee', on_click=DeskState.open_support)
             if not s.collapsed:
                 ready = sum(v.status in ('registered', 'ready') for v in s.accounts)
                 failed = any(v.status == 'failed' for v in s.accounts)

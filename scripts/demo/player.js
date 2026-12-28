@@ -22,14 +22,9 @@ UI.transport = (() => {
   const follow = new MutationObserver(() => show(now));
   follow.observe(host, { attributeFilter: ["data-md-color-scheme"] });
   // closing a side list is only style (shell.css): no screen of its own
-  const style = document.createElement("style"); // a side menu closed to its icons
-  style.textContent = ".st-layout.closed .ui-button-label, .st-layout.closed .st-nav-title { display: none; }";
-  document.head.append(style);
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".list-toggle")) return;
-    const panes = document.querySelector(".panes.open");
-    if (panes) panes.classList.toggle("wide");
-    else document.querySelector(".st-layout")?.classList.toggle("closed");
+    document.querySelector(".panes")?.classList.toggle("wide");
   });
   return {
     event: (id, name, data) => {

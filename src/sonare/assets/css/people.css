@@ -17,7 +17,7 @@
 .ui-toggle-group .ui-toggle { white-space: nowrap; }
 /* Account editor: the save bar sits at the window bottom, opaque and away from the floating phone. */
 .save-bar {
-  position: sticky; bottom: 0; z-index: 4; background: var(--background);
+  position: sticky; bottom: 0; z-index: 4; background: var(--card);
   padding: 0.5rem 4.5rem 0.5rem 0;
 }
 /* Readable list avatar: 2rem, initials in xs. */

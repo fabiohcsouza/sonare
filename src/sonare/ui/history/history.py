@@ -25,7 +25,12 @@ from ardor import (
     toast,
 )
 
-from sonare.desk.panes import page_top, panes
+from sonare.desk.panes import (
+    list_top,
+    page_top,
+    panes,
+    rail_tip,
+)
 from sonare.desk.state import DeskState
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import clock, num, party
@@ -62,9 +67,10 @@ def history(s: Sonare):
     )
     # two calls side by side need the room of the list, which is of no use there
     comparing = s.diag.comparing and current is not None and current.record is not None
-    wide = ' wide' if comparing else ''
+    wide = ' compare' if comparing else ''
     with panes(s, 'history', f'split open{wide}' if current else 'split'):
         yield Card(
+            list_top(s, 'history'),
             Element('div', *filters(s), classes='pane-head'),
             *rows(s, current),
             pad=0,
@@ -203,7 +209,7 @@ def rows(s: Sonare, current: Shown | None):
     # counted from the open call: an old one is drawn too, and the end of the list still adds more
     last = next((n for n, r in enumerate(records, 1) if r.id == chosen), 0)
     drawn = records[: last + s.desk.history_rows]
-    ended = [record_row(r, r.id == chosen) for r in drawn]
+    ended = [record_row(s, r, r.id == chosen) for r in drawn]
     if not live and not ended:
         text = t('No calls yet.') if not s.history else t('Nothing matches this filter.')
         yield Element('div', Text(text, size='sm', muted=True), classes='pane-head')
@@ -232,10 +238,11 @@ def live_row(s: Sonare, call: CallInfo, active: bool):
         on_click=DiagState.choose,
         value=call.call_id,
         key=f'live-{call.ref}',
+        **rail_tip(s, 'history', party(call.remote)),
     )
 
 
-def record_row(r: CallRecord, active: bool):
+def record_row(s: Sonare, r: CallRecord, active: bool):
     icon, result, bad = outcome(r)
     when = time.strftime('%d/%m %H:%M', time.localtime(r.started_at))
     extra = f' · MOS {num(r.mos)}' if r.mos is not None else ''
@@ -249,6 +256,7 @@ def record_row(r: CallRecord, active: bool):
         on_click=DiagState.open_record,
         value=r.id,
         key=f'record-{r.id}',
+        **rail_tip(s, 'history', f'{party(r.remote)} · {when}'),
     )
     marks = badges(r)
     if not marks and not bad:

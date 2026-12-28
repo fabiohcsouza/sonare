@@ -19,7 +19,4 @@
 .people > :first-child, .split.panes > :first-child { min-width: 16rem; }
 /* The list filter (Favorites, Unread) does not wrap; the counter yields space. */
 .panes .ui-toggle { white-space: nowrap; flex: none; }
-/* An account row in the list pane: the actions go under the text. */
-.panes .acc-card { flex: none; }
-.panes .acc-card .ui-row { flex-wrap: wrap; }
-.panes .acc-card .ui-column { flex: 1 1 calc(100% - 3rem) !important; }
+.panes .pane-head .ui-toggle { padding-inline: 0.5rem; min-width: 0; }

@@ -77,7 +77,7 @@ def test_filters_count_and_narrow_the_list(desk) -> None:
 
 def test_bell_turns_dnd_on_for_one_account_and_the_menu_for_all(desk) -> None:
     account = add(desk)
-    desk.ui.click(f'dnd-{account.id}')
+    desk.ui.send(f'menu-{account.id}', 'item:2')
     assert desk.store.accounts()[0].dnd
     desk.emit(CallChanged(replace(INCOMING, account_id=account.id)))
     assert desk.engine.commands[-1][:2] == ('reject', 'c1')
@@ -89,7 +89,7 @@ def test_amd_and_rtt_are_off_until_turned_on_in_the_account(desk) -> None:
     account = add(desk)
     assert (account.amd, account.rtt) == (False, False)
 
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     desk.ui.change('f-amd', True)
     desk.ui.change('f-rtt', True)
     desk.ui.click('f-save')
@@ -102,7 +102,7 @@ def test_amd_and_rtt_are_off_until_turned_on_in_the_account(desk) -> None:
 
 def test_busy_if_in_call_rejects_the_second_incoming_call(desk) -> None:
     account = add(desk)
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     desk.ui.change('f-busy_if_in_call', True)
     desk.ui.click('f-save')
     desk.emit(CallChanged(replace(INCOMING, account_id=account.id, state='CONFIRMED')))
@@ -158,7 +158,7 @@ def test_disabling_a_rule_in_the_sortable_list_keeps_it_saved_but_off(desk) -> N
 def test_monitor_sends_options_and_keeps_the_latency(desk) -> None:
     desk.emit(RUNNING)
     account = add(desk)
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     desk.ui.change('f-monitor', True)
     desk.ui.click('f-save')
     run(desk, Sonare.monitor_tick)
@@ -204,7 +204,7 @@ def test_editing_with_remember_off_moves_the_saved_password_to_the_session(desk)
 
     desk.services.vault = Spy(persistent=False)
     account = add(desk)
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     desk.ui.change('f-remember', False)
     desk.ui.click('f-save')
     assert calls[-1] == (account.id, 'segredo', False)
@@ -379,11 +379,11 @@ def test_bulk_edit_on_select_all_sets_a_password_reference(desk) -> None:
 def test_another_account_opens_beside_the_list_and_asks_before_dropping_changes(desk) -> None:
     first = add(desk, **{'f-label': 'One'})
     second = add(desk, **{'f-label': 'Two'})
-    desk.ui.click(f'edit-{first.id}')
-    desk.ui.click(f'edit-{second.id}')  # untouched: no question
+    desk.ui.click(f'account-{first.id}')
+    desk.ui.click(f'account-{second.id}')  # untouched: no question
     assert desk.ui.find('f-label').props['value'] == 'Two'
     desk.ui.type('f-label', 'Changed')
-    desk.ui.click(f'edit-{first.id}')
+    desk.ui.click(f'account-{first.id}')
     assert desk.ui.find('f-label').props['value'] == 'Changed'
     desk.ui.answer('yes')
     assert desk.ui.find('f-label').props['value'] == 'One'
@@ -393,9 +393,9 @@ def test_another_account_opens_beside_the_list_and_asks_before_dropping_changes(
 
 def test_what_the_list_does_to_the_open_account_survives_saving_it(desk) -> None:
     account = add(desk, **{'f-label': 'One'})
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     desk.ui.type('f-label', 'Renamed')
-    desk.ui.click(f'dnd-{account.id}')
+    desk.ui.send(f'menu-{account.id}', 'item:2')
     desk.ui.change(f'enabled-{account.id}', False)
     desk.ui.click('f-save')
     saved = desk.state.accounts[-1].account
@@ -404,7 +404,7 @@ def test_what_the_list_does_to_the_open_account_survives_saving_it(desk) -> None
 
 def test_deleting_the_open_account_closes_its_editor(desk) -> None:
     account = add(desk, **{'f-label': 'One'})
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     run(desk, type(desk.state).delete_account, account.id)
     assert not desk.state.form.open
     assert not desk.state.accounts
@@ -414,7 +414,12 @@ def test_a_half_filled_new_account_is_not_dropped_without_asking(desk) -> None:
     account = add(desk, **{'f-label': 'One'})
     desk.ui.click('Nova conta')
     desk.ui.type('f-password', 'segredo')
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
     assert desk.ui.find('f-password').props['value'] == 'segredo'
     desk.ui.answer('yes')
     assert desk.ui.find('f-label').props['value'] == 'One'
+
+    desk.ui.click('Nova conta')
+    desk.ui.change('f-port', '5080')  # not typed text, still a change
+    desk.ui.click(f'account-{account.id}')
+    assert desk.ui.find('f-port').props['value'] == '5080'

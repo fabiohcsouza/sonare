@@ -28,7 +28,9 @@ from sonare.contacts import bridge, store
 from sonare.contacts.chat import chat, unread_of
 from sonare.contacts.state import ContactsState
 from sonare.contacts.store import number_key
-from sonare.desk.panes import explained, list_toggle
+from sonare.desk.panes import (
+    explained,
+)
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import party, short_when
 from sonare.i18n import t
@@ -157,7 +159,6 @@ def head(s: Sonare, c: Contact):
             ),
             classes='back-only',
         ),
-        list_toggle(s, 'contacts'),
         Avatar(name=c.name, size=10),
         Column(
             Text(c.name, weight='semibold', size='lg', truncate=True),
@@ -328,7 +329,6 @@ def stranger(s: Sonare):
         )
     ]
     yield Row(
-        list_toggle(s, 'contacts'),
         Avatar(name=peer, size='lg'),
         Column(
             Text(peer, weight='semibold', size='lg', mono=True, truncate=True),

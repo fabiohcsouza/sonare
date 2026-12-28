@@ -47,8 +47,7 @@
   .ui-page-header { flex-wrap: wrap; }
   .ui-page-header-actions { flex-wrap: wrap; }
   .ui-tablist { max-width: 100%; }
-  .st-nav { flex-wrap: nowrap; overflow-x: auto; }
-  :is(.st-nav, .ui-tablist) { scrollbar-width: none; }
+  .ui-tablist { scrollbar-width: none; }
   /* the room kept for the round phone button, which is not here */
   .st-bar, .save-bar { padding-right: 0; }
   .save-bar .ui-row { flex-wrap: wrap; }
@@ -75,9 +74,6 @@
     flex: 0 1 40% !important; width: 100% !important; border: 0; border-bottom: 1px solid var(--border);
   }
   .scr-head { display: none; }
-  .scr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; }
-  .scr-row > * { width: auto !important; }
-  .scr-row > :nth-child(5) { grid-area: 1 / 2; }
 }
 /* a low window: smaller keys, so Hang up stays on the screen */
 @media (max-width: 47.99rem) and (max-height: 700px) {

@@ -2,8 +2,19 @@
 
 ## Unreleased
 
-- Accounts and Scripts keep the list at the left and open the account or script at the right.
-- Every page with a side list or menu can close it, as History does.
+- The sidebar has links to GitHub and to support the project.
+- Settings > Voice shows the command that installs the voice extra.
+- Tools: every tool sits on the same background.
+- Fixed: the mouse now highlights the entry under it in Ctrl+K.
+- Fixed (Windows, `uv tool install`): pinning Sonare to the taskbar keeps its icon. An icon pinned before has to be
+  unpinned and pinned again.
+- Pages with a side list (History, Contacts, Messages, Accounts, Scripts, Tools and Settings) share one layout: the
+  list in a card at the left, narrow at first. The button at its top collapses it to icons and avatars, with the names
+  in tooltips.
+- Accounts: clicking an account opens it beside the list. Test and Do not disturb are in the row's "…" menu.
+- Scripts: pinning to Home moved to the row's "…" menu.
+- Fixed: leaving a new account where only the type or the port changed now asks before discarding.
+- Fixed: opening Sonare again while it is running (hidden in the tray or minimized) now brings the window back.
 - Fixed: opening another script no longer drops unsaved changes without asking.
 - The home of the site has a clickable demo of the app, in place of the pictures.
 - "Close to tray" and "Check for a new version" are now on by default. Closing the window keeps

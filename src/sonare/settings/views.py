@@ -28,11 +28,13 @@ from sonare import autostart, i18n
 from sonare.desk.panes import (
     explained,
     info,
-    list_toggle,
-    nav_button,
+    list_top,
+    menu,
+    menu_row,
     page_header,
     page_top,
-    side_layout,
+    panes,
+    rail_tip,
 )
 from sonare.desk.state import DeskState, tray_running
 from sonare.i18n import t
@@ -126,55 +128,53 @@ FORM_SECTIONS = ('audio', 'network', 'recording', 'voice', 'general')
 
 def page(s: Sonare):
     p = s.prefs
-    with Column(gap=4):
-        yield from page_top(
-            t('Settings'),
-            list_toggle(s, 'settings'),
-            description=t(
-                'Audio, network, variables and the rest of the app. Saved on this computer.'
-            ),
-        )
-        with Element('div', classes=side_layout(s, 'settings')):
-            with Element('nav', classes='st-nav'):
-                yield from nav(p, closed='settings' in s.desk.closed_lists)
-            with Column(gap=4, key='settings-section', css={'min-width': '0'}):
-                title, _, description = SECTIONS[p.section]
-                yield page_header(title, *section_actions(p), description=description)
-                yield Separator()
-                yield from SECTION_VIEWS[p.section](s)
-                if p.section in FORM_SECTIONS:
-                    with Element('div', classes='st-bar'):
-                        yield from save_bar(p)
+    yield from page_top(
+        t('Settings'),
+        description=t('Audio, network, variables and the rest of the app. Saved on this computer.'),
+    )
+    title, _, description = SECTIONS[p.section]
+    with panes(s, 'settings', 'split open menu'):
+        rows = list(nav(s))
+        top = list_top(s, 'settings')
+        yield menu(top, rows, *transfer_buttons(), key='settings-menu')
+        with Card(key='settings-card'), Column(gap=4, key='settings-section'):
+            yield page_header(title, *section_actions(p), description=description)
+            yield Separator()
+            yield from SECTION_VIEWS[p.section](s)
+            if p.section in FORM_SECTIONS:
+                with Element('div', classes='st-bar'):
+                    yield from save_bar(p)
     yield variable_dialog(p)
     yield env_dialog(p)
     yield hook_dialog(p)
 
 
-def nav(p: SettingsState, *, closed: bool):
+def nav(s: Sonare):
     for key, (title, icon, _) in SECTIONS.items():
-        yield nav_button(
+        yield menu_row(
             title,
             icon,
-            chosen=p.section == key,
-            closed=closed,
+            chosen=s.prefs.section == key,
             on_click=SettingsState.go,
             value=key,
             key=f'section-{key}',
+            **rail_tip(s, 'settings', title),
         )
-    with Element('div', classes='st-nav-foot'):
-        yield Separator()
-        for label, icon, handler, tip, key in transfer_actions():
-            yield Button(
-                '' if closed else label,
-                icon=icon,
-                variant='ghost',
-                size='sm',
-                justify='start',
-                width='100%',
-                on_click=handler,
-                tooltip=tip,
-                key=key,
-            )
+
+
+def transfer_buttons():
+    for label, icon, handler, tip, key in transfer_actions():
+        yield Button(
+            label,
+            icon=icon,
+            variant='ghost',
+            size='sm',
+            justify='start',
+            width='100%',
+            on_click=handler,
+            tooltip=tip,
+            key=key,
+        )
 
 
 def transfer_actions():

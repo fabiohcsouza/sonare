@@ -28,7 +28,6 @@ from sonare.automation.props_view import properties
 from sonare.automation.running import running
 from sonare.automation.runs.view import run_bar, summary_dialog
 from sonare.automation.state import ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, AutomationState
-from sonare.desk.panes import list_toggle
 from sonare.i18n import t
 from sonare.literal import Item
 
@@ -79,7 +78,6 @@ def toolbar(s: Sonare, a: AutomationState, sc: Script):
     mine = a.last is not None and a.last.scenario_id == sc.id and running()
     count = len(sc.inputs)
     with Row(gap=2, align='center', wrap=True, cls='scr-toolbar'):
-        yield list_toggle(s, 'scripts')
         yield DropdownMenu(sc.name, trigger_icon='scroll-text', items=picker(a), key='scr-pick')
         yield Select(
             sc.account,

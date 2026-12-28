@@ -34,7 +34,17 @@ from sonare.contacts import bridge, store
 from sonare.contacts.detail import account_label, detail, line_state
 from sonare.contacts.form import ContactForm
 from sonare.contacts.state import ContactsState
-from sonare.desk.panes import form_end, info, list_head, page_top, panes, side_sheet
+from sonare.desk.panes import (
+    form_end,
+    info,
+    list_head,
+    list_top,
+    page_top,
+    panes,
+    rail_tip,
+    side_sheet,
+)
+from sonare.fmt import party
 from sonare.i18n import t
 from sonare.literal import Alert, Item
 
@@ -178,6 +188,7 @@ def contact_list(s: Sonare):
     rows = [x for x in c.items if (x.favorite or not c.only_favorites) and matches(x, needle)]
     total = len(c.items)
     word = t('contact') if total == 1 else t('contacts')
+    yield list_top(s, 'contacts')
     yield from list_head(
         c.search,
         t('Name, number or note'),
@@ -258,6 +269,7 @@ def contact_row(s: Sonare, c: Contact, presence: Presence | None, unread: int):
         on_click=bridge.open_contact,
         value=c.id,
         key=f'contact-{c.id}',
+        **rail_tip(s, 'contacts', c.name),
     )
 
 
@@ -270,7 +282,7 @@ def strangers(s: Sonare):
     yield Text(t('Not in contacts'), size='xs', muted=True, pad='0.75rem 0.75rem 0.25rem')
     for conv in convs:
         yield Item(
-            ItemMedia(Avatar(name=conv.peer)),
+            ItemMedia(Avatar(name=party(conv.peer))),
             ItemContent(
                 Text(conv.peer, weight='medium', truncate=True, mono=True),
                 Text(' '.join(conv.last.split())[:PREVIEW], size='xs', muted=True, truncate=True),
@@ -285,6 +297,7 @@ def strangers(s: Sonare):
             on_click=bridge.open_stranger,
             value=conv.peer,
             key=f'stranger-{conv.peer}',
+            **rail_tip(s, 'contacts', party(conv.peer)),
         )
 
 

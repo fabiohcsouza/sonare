@@ -7,11 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 from ardor import (
     Button,
+    Card,
     Column,
+    Element,
     Input,
     PageHeader,
     Resizable,
     Row,
+    Scroll,
     Separator,
     Sheet,
     Text,
@@ -22,6 +25,7 @@ from ardor import (
 from sonare.desk import layout
 from sonare.desk.state import DeskState
 from sonare.i18n import t
+from sonare.literal import Item
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -41,7 +45,7 @@ def panes(
     stacks the panes and drops the divider (the `stacked` class leaves the rest to the page CSS).
     """
     if page in s.desk.closed_lists:
-        cls += ' wide'  # the open item alone (shell.css)
+        cls += ' wide'  # the list closed to its icons (shell.css)
     return Resizable(
         sizes=list(s.desk.panes[page]),
         minimum=list(layout.PANES[page][1]),
@@ -94,25 +98,33 @@ def list_toggle(s: Sonare, page: str) -> Button:
     )
 
 
-def side_layout(s: Sonare, page: str) -> str:
-    """Classes of the menu-and-content layout; closed, the menu keeps only its icons."""
-    return 'st-layout closed' if page in s.desk.closed_lists else 'st-layout'
+def list_top(s: Sonare, page: str) -> Element:
+    """The first line of a left pane: closes it to a column of icons, and opens it again."""
+    return Element('div', list_toggle(s, page), Separator(), classes='pane-top')
 
 
-def nav_button(
-    label: str, icon: str, *, chosen: bool, closed: bool = False, **props: Any
-) -> Button:
-    """One entry of the side menu (`st-nav`) of Settings and Tools."""
-    if closed:
-        props |= {'tooltip': label, 'aria_label': label}
-    return Button(
-        '' if closed else label,
-        icon=icon,
-        variant='secondary' if chosen else 'ghost',
-        justify='start',
-        width='100%',
-        aria_current='page' if chosen else None,
-        **props,
+def rail_tip(s: Sonare, page: str, text: str) -> dict[str, str]:
+    """A row of a closed list is only its picture: its name goes to the tooltip."""
+    return {'tooltip': text} if page in s.desk.closed_lists else {}
+
+
+def menu(top: Element, entries: list[Any], *foot: Any, key: str) -> Card:
+    """The left pane of Tools and Settings: `menu_row`s, and what sits below them."""
+    below = [Element('div', *foot, classes='pane-foot')] if foot else []
+    return Card(
+        top,
+        Scroll(Element('div', *entries, classes='list pane-body')),
+        *below,
+        pad=0,
+        gap=0,
+        key=key,
+    )
+
+
+def menu_row(label: str, icon: str, *, chosen: bool, **props: Any) -> Item:
+    """One entry of `menu`, the same row as the lists of the other pages."""
+    return Item(
+        title=label, icon=icon, size='sm', variant='muted' if chosen else 'default', **props
     )
 
 
@@ -134,7 +146,7 @@ def form_end(cancel: Handler, ok: Button, *, cancel_key: str | None = None) -> R
 
 def list_head(search: Any, placeholder: str, count: str, extra: Any = None, *, key: str):
     """The top of a pane's list: search, then the total and a filter. Same on every page."""
-    with Column(gap=2, pad='1rem 1rem 0.5rem'):
+    with Column(gap=2, pad='1rem 1rem 0.5rem', cls='pane-head'):
         yield Input(
             search,
             placeholder=placeholder,

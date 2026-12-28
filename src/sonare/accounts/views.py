@@ -5,11 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ardor import (
+    Avatar,
     Badge,
     Button,
     Card,
-    Column,
     DropdownMenu,
+    Element,
     Empty,
     Input,
     MenuItem,
@@ -22,13 +23,22 @@ from ardor import (
     Text,
     ToggleGroup,
 )
+from ardor.components.groups import ItemActions, ItemContent, ItemMedia
 
 from sonare.accounts import bulk, editor
-from sonare.desk.panes import page_top, panes
+from sonare.desk.panes import (
+    list_top,
+    page_top,
+    panes,
+    rail_tip,
+)
 from sonare.i18n import t
+from sonare.literal import Item
 from sonare.state import Sonare
 
 if TYPE_CHECKING:
+    from ardor import Node
+
     from sonare.accounts.handlers import AccountView
 
 KIND_LABELS = {'register': t('Register'), 'ip': t('By IP'), 'local': t('Local')}
@@ -46,7 +56,6 @@ DOT = {
     'failed': 'destructive',
 }
 HOLLOW = {'background': 'transparent', 'box-shadow': 'inset 0 0 0 1px currentColor'}
-SELECTED = {'background': 'var(--muted)'}  # a picked row: neutral fill only
 TABS = (
     ('all', t('All')),
     ('ready', t('Ready')),
@@ -54,8 +63,7 @@ TABS = (
     ('off', t('Disabled')),
 )
 DESCRIPTION = t(
-    'PBX extension (Register), IP trunk or Local account for tests. Click an '
-    "account's name to edit."
+    'PBX extension (Register), IP trunk or Local account for tests. Click an account to edit.'
 )
 
 
@@ -123,11 +131,8 @@ def page(s: Sonare):
         )
         return
     with panes(s, 'accounts', 'split open' if s.form.open else 'split'):
-        with (
-            Card(pad=3, key='account-list'),
-            Column(gap=2, css={'height': '100%', 'min-height': '0'}),
-        ):
-            yield filters(s)
+        with Card(pad=0, gap=0, key='account-list'):
+            yield list_top(s, 'accounts')
             yield from account_list(s)
         if s.form.open:
             with Card(key='account-card'):
@@ -143,6 +148,10 @@ def page(s: Sonare):
 
 def account_list(s: Sonare):
     shown = visible(s)
+    with Element('div', classes='pane-head'):
+        yield from filters(s)
+        if shown:
+            yield from bulk.toolbar(s, shown)
     if not shown:
         yield Empty(
             Button(
@@ -155,14 +164,12 @@ def account_list(s: Sonare):
             description=t('Change the search, tab or type.'),
         )
         return
-    yield from bulk.toolbar(s, shown)
-    with Scroll(grow=True, css={'min-height': '0'}), Column(gap=2):
-        pages = -(-len(shown) // PER_PAGE)
-        first = (max(1, min(s.account_page, pages)) - 1) * PER_PAGE
-        for view in shown[first : first + PER_PAGE]:
-            yield row(s, view)
-        if pages > 1:
-            yield Pagination(Sonare.account_page, pages=pages, key='account-pages')
+    pages = -(-len(shown) // PER_PAGE)
+    first = (max(1, min(s.account_page, pages)) - 1) * PER_PAGE
+    rows: list[Node] = [row(s, view) for view in shown[first : first + PER_PAGE]]
+    if pages > 1:
+        rows.append(Pagination(Sonare.account_page, pages=pages, key='account-pages'))
+    yield Scroll(Element('div', *rows, classes='list pane-body'))
 
 
 def header_actions(s: Sonare):
@@ -247,69 +254,40 @@ def status_dot(view: AccountView) -> Text:
     return Text('', cls='ui-dot', muted=True, css=HOLLOW)
 
 
-def row(s: Sonare, view: AccountView):
+def row(s: Sonare, view: AccountView) -> Item:
     a = view.account
-    picked = SELECTED if a.id in s.bulk.selected else None
-    with Card(pad=3, key=f'account-{a.id}', cls='acc-card', css=picked), Row(gap=3, align='center'):
-        yield bulk.checkbox(s, a)
-        with Column(gap=1, grow=True):
-            with Row(gap=2, align='center'):
-                yield status_dot(view)
-                yield Button(
-                    a.label,
-                    variant='link',
-                    size='sm',
-                    on_click=Sonare.edit_account,
-                    value=a.id,
-                    key=f'edit-{a.id}',
-                )
-                yield Badge(KIND_LABELS[a.kind], tone='outline')
-                yield Badge(s.prefs.saved.transport.upper(), tone='outline')
-                if s.outgoing == a.id:
-                    yield Badge(t('Default'), tone='secondary')
-                if a.dnd and a.enabled:
-                    yield Badge(t('Do not disturb'), tone='warning')
-                if needs_password(s, view):
-                    yield Badge(t('No password'), tone='destructive')
-                if a.monitor:
-                    yield Badge('OPTIONS', tone='outline')
-            where = f'{a.user}@{a.server}:{a.port}' + (
-                t(' · local {local}', local=view.local) if view.local else ''
-            )
-            yield Text(where, size='xs', muted=True, mono=True, truncate=True)
-            yield Text(_detail(view), size='xs', muted=True, key=f'state-{a.id}')
-            if a.description:
-                yield Text(a.description, size='xs', muted=True)
-        yield from row_actions(s, view)
+    title = [status_dot(view), Text(a.label, weight='medium', truncate=True)]
+    if s.outgoing == a.id:
+        title.append(Badge(t('Default'), tone='secondary'))
+    if a.dnd and a.enabled:
+        title.append(Badge(t('Do not disturb'), tone='warning'))
+    if needs_password(s, view):
+        title.append(Badge(t('No password'), tone='destructive'))
+    where = f'{a.user}@{a.server}:{a.port}' + (
+        t(' · local {local}', local=view.local) if view.local else ''
+    )
+    lines = [
+        Row(*title, gap=2, align='center', wrap=True),
+        Text(f'{KIND_LABELS[a.kind]} · {where}', size='xs', muted=True, mono=True),
+        Text(_detail(view), size='xs', muted=True, key=f'state-{a.id}'),
+    ]
+    if a.description:
+        lines.append(Text(a.description, size='xs', muted=True, truncate=True))
+    return Item(
+        ItemMedia(bulk.checkbox(s, a), Avatar(name=a.label)),
+        ItemContent(*lines),
+        ItemActions(*row_actions(s, view)),
+        size='sm',
+        variant='muted' if s.form.open and s.form.id == a.id else 'default',
+        on_click=Sonare.edit_account,
+        value=a.id,
+        key=f'account-{a.id}',
+        **rail_tip(s, 'accounts', a.label),
+    )
 
 
 def row_actions(s: Sonare, view: AccountView):
     a = view.account
-    off = not a.enabled
-    yield Button(
-        icon='activity',
-        variant='outline',
-        size='sm',
-        key=f'test-{a.id}',
-        tooltip=f'{t("Test")}: {t("REGISTER again and an OPTIONS to the server")}',
-        on_click=Sonare.test_account,
-        value=a.id,
-        disabled=off or s.engine != 'running',
-    )
-    yield Button(
-        icon='bell-off' if a.dnd else 'bell',
-        variant='ghost',
-        size='sm',
-        key=f'dnd-{a.id}',
-        tooltip=(
-            t('Do not disturb is on: rejects incoming calls (486)')
-            if a.dnd
-            else t('Do not disturb on this account')
-        ),
-        on_click=Sonare.toggle_dnd,
-        value=a.id,
-        disabled=off,
-    )
     yield Switch(
         a.enabled,
         aria_label=t('Account on'),

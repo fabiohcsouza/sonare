@@ -578,7 +578,7 @@ def test_transport_picker_offers_only_what_the_engine_build_has(desk) -> None:
 
     desk.emit(EngineStarted((), '0.1.29', ('udp', 'tcp')))
     desk.ui.navigate('settings')
-    desk.ui.click('Rede e NAT')
+    desk.ui.click('section-network')
 
     values = [o['value'] for o in desk.ui.find('transport').props['options']]
     assert values == ['udp', 'tcp']

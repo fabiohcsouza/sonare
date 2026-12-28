@@ -78,12 +78,16 @@ def add(cols: Columns, card: str) -> Columns:
 
 
 # Side-by-side panes with a draggable divider: page -> (default sizes, minimum), in %.
+# A list at the left starts at its minimum: the room goes to what is open.
+_LIST = ((20.0, 80.0), (20.0, 40.0))
 PANES = {
-    'accounts': ((32.0, 68.0), (20.0, 40.0)),
-    'contacts': ((30.0, 70.0), (20.0, 40.0)),
-    'scripts': ((28.0, 72.0), (20.0, 40.0)),
-    'history': ((30.0, 70.0), (20.0, 40.0)),
-    'messages': ((30.0, 70.0), (20.0, 40.0)),
+    'accounts': _LIST,
+    'contacts': _LIST,
+    'scripts': _LIST,
+    'history': _LIST,
+    'messages': _LIST,
+    'tools': _LIST,
+    'settings': _LIST,
     'logs': ((56.0, 44.0), (30.0, 30.0)),
     'trace': ((60.0, 40.0), (30.0, 30.0)),
 }

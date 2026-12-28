@@ -29,7 +29,7 @@ def test_every_part_of_the_demo_is_reachable(screens) -> None:
     assert reached <= set(screens)
     for part in (
         r'history', r'record-\d+', r'record-\d+-sip-view-\w+', r'home', r'home-accounts',
-        r'contact-\d+', r'talk-.+', r'edit-a\d', r'scr-open-\w+', r'tool-net-done', r'log-\d+',
+        r'contact-\d+', r'talk-.+', r'account-a\d', r'scr-[0-9a-f]+', r'tool-net-done', r'log-\d+',
         r'section-\w+',
     ):  # fmt: skip
         assert any(re.fullmatch(part, name) for name in reached), part

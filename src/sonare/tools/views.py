@@ -11,19 +11,19 @@ from ardor import (
     Card,
     Column,
     DescriptionList,
-    Element,
     Empty,
     Grid,
     Icon,
     Input,
     Row,
     Select,
+    Separator,
     Spacer,
     Spinner,
     Text,
 )
 
-from sonare.desk.panes import list_toggle, nav_button, page_top, side_layout
+from sonare.desk.panes import list_top, menu, menu_row, page_header, page_top, panes, rail_tip
 from sonare.fmt import measured
 from sonare.i18n import t
 from sonare.literal import Alert, Item
@@ -63,33 +63,35 @@ OPTIONS_NOTE = t(
 
 
 def tools(s: Sonare):
-    closed = 'tools' in s.desk.closed_lists
     yield from page_top(
         t('Tools'),
-        list_toggle(s, 'tools'),
         description=t('SIP tests without placing a call: OPTIONS, URI, trace and network.'),
     )
     chosen = s.tools.calc if s.tools.tab == 'calc' else s.tools.tab
-    with Element('div', classes=side_layout(s, 'tools')):
-        with Element('nav', classes='st-nav', style={'min-height': '0'}):
-            yield from entries(SECTIONS, chosen, closed=closed)
-            if not closed:
-                yield Text(t('Calculators'), size='xs', muted=True, cls='st-nav-title')
-            yield from entries(CALCULATORS, chosen, closed=closed)
-        with Column(gap=3, key=f'tool-{chosen}-pane', css={'min-width': '0'}):
-            yield from {**SECTIONS, **CALCULATORS}[chosen][2](s)
+    label, _, view = {**SECTIONS, **CALCULATORS}[chosen]
+    with panes(s, 'tools', 'split open menu tools'):
+        rows = [
+            *entries(s, SECTIONS, chosen),
+            Text(t('Calculators'), size='xs', muted=True, pad='0.75rem 0.75rem 0.25rem'),
+            *entries(s, CALCULATORS, chosen),
+        ]
+        yield menu(list_top(s, 'tools'), rows, key='tools-menu')
+        with Card(key=f'tool-{chosen}-card'), Column(gap=3, key=f'tool-{chosen}-pane'):
+            yield page_header(label)
+            yield Separator()
+            yield from view(s)
 
 
-def entries(group: Mapping[str, Entry], chosen: str, *, closed: bool):
+def entries(s: Sonare, group: Mapping[str, Entry], chosen: str):
     for name, (label, icon, _) in group.items():
-        yield nav_button(
+        yield menu_row(
             label,
             icon,
             chosen=name == chosen,
-            closed=closed,
             on_click=ToolsState.pick,
             value=name,
             key=f'tool-{name}',
+            **rail_tip(s, 'tools', label),
         )
 
 

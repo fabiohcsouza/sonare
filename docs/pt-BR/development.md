@@ -94,7 +94,9 @@ Stat(t('Missed', ctx='plural'), n)  # mesmo inglês, outra tradução
   aparece quando nenhum comando casa com o texto.
 - Painéis lado a lado são `Resizable(stack_below=...)` (`desk/panes.py`): mais estreito que isso o Ardor empilha
   os painéis, tira o divisor e põe a classe `stacked`, que o CSS de cada página usa. A largura é a da área da
-  página, não a da janela. `list_toggle(s, page)` recolhe a lista, ou o menu de Ferramentas e Ajustes. O telefone fixo é um `SidePanel`; a largura fica em `dock_width` e no banco.
+  página, não a da janela. `list_top(s, page)` põe no topo do cartão da esquerda o botão que o recolhe em ícones; `rail_tip` dá então a dica de
+  cada linha. Ferramentas e Ajustes montam o cartão da esquerda com `menu` e `menu_row`. O telefone fixo é um
+  `SidePanel`; a largura fica em `dock_width` e no banco.
 - Abrir uma pasta no sistema: `sonare.folder.open_folder` (cria a pasta antes; `open_path` exige que exista).
   `focus_window()` traz a janela para a frente; escondida na bandeja ela precisa de `window('show')` antes
   (`Sonare._raise`).

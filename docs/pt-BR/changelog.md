@@ -2,8 +2,19 @@
 
 ## Unreleased
 
-- Contas e Scripts mantêm a lista à esquerda e abrem a conta ou o script à direita.
-- Toda tela com lista ou menu lateral pode recolhê-lo, como o Histórico.
+- A barra lateral tem links para o GitHub e para apoiar o projeto.
+- Ajustes > Voz mostra o comando que instala o extra de voz.
+- Ferramentas: todas ficam sobre o mesmo fundo.
+- Corrigido: no Ctrl+K, o mouse agora destaca o item embaixo dele.
+- Corrigido (Windows, `uv tool install`): fixar o Sonare na barra de tarefas mantém o ícone dele. Um ícone fixado
+  antes precisa ser desafixado e fixado de novo.
+- As telas com lista lateral (Histórico, Contatos, Mensagens, Contas, Scripts, Ferramentas e Ajustes) têm o mesmo
+  desenho: a lista num cartão à esquerda, estreito no início. O botão no topo a recolhe em ícones e avatares, com os
+  nomes em dicas.
+- Contas: clicar numa conta a abre ao lado da lista. Testar e Não perturbe ficam no menu "…" da linha.
+- Scripts: fixar no Início passou para o menu "…" da linha.
+- Correção: sair de uma conta nova em que só o tipo ou a porta mudaram agora pergunta antes de descartar.
+- Correção: abrir o Sonare de novo com ele já rodando (escondido na bandeja ou minimizado) agora traz a janela de volta.
 - Correção: abrir outro script não descarta mais as alterações sem perguntar.
 - O início do site tem uma demonstração clicável do app, no lugar das imagens.
 - "Fechar para a bandeja" e "Procurar versão nova" agora vêm ligadas. Fechar a janela deixa o Sonare na

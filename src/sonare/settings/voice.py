@@ -12,6 +12,7 @@ from ardor import (
     Card,
     Field,
     Input,
+    Markdown,
     Row,
     Select,
     State,
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
     from sonare.settings.state import SettingsState
     from sonare.state import Sonare
 
+INSTALL = 'uv tool install --reinstall --python 3.14 "sonare[voz]"'
 VOICE_TYPES = ('Piper (*.onnx)',)
 LANGUAGES = {'pt': t('Portuguese'), 'en': t('English'), 'es': t('Spanish')}
 
@@ -87,10 +89,15 @@ def voice(s: Sonare):
             message,
             t('Speak and Listen run on Python 3.14: the extra installs no engine on this one.')
             if no_engines()
-            else t('Speak and Listen need the voice extra: see the install section of the README.'),
+            else t(
+                'Speak and Listen need the voice extra, which the installers do not include. '
+                'With uv, run the command below and open Sonare again.'
+            ),
             tone='warning',
             key='voice-extra',
         )
+        if not no_engines():
+            yield Markdown(f'```bash\n{INSTALL}\n```', key='voice-install')
     with Card(title=t('Speak (Piper voice)')):
         yield explained(
             Text(t('Voice file (.onnx)'), weight='medium', size='sm'),

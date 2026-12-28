@@ -26,7 +26,13 @@ from sonare.contacts import bridge, store
 from sonare.contacts.chat import chat
 from sonare.contacts.messages import MessagesState
 from sonare.contacts.state import ContactsState
-from sonare.desk.panes import list_head, list_toggle, page_top, panes
+from sonare.desk.panes import (
+    list_head,
+    list_top,
+    page_top,
+    panes,
+    rail_tip,
+)
 from sonare.fmt import party, short_when
 from sonare.i18n import t
 from sonare.literal import Item
@@ -108,6 +114,7 @@ def talk_list(s: Sonare, talks: list[Conversation]):
     m = s.messages
     total = len(m.conversations)
     word = t('conversation') if total == 1 else t('conversations')
+    yield list_top(s, 'messages')
     yield from list_head(
         m.search,
         t('Name, number or message'),
@@ -143,7 +150,7 @@ def talk_row(s: Sonare, talk: Conversation):
     if talk.unread:
         marks.insert(0, Badge(str(talk.unread), key=f'unread-{talk.peer}'))
     return Item(
-        ItemMedia(Avatar(name=name or talk.peer)),
+        ItemMedia(Avatar(name=name or party(talk.peer))),
         ItemContent(
             Text(
                 name or party(talk.peer),
@@ -159,6 +166,7 @@ def talk_row(s: Sonare, talk: Conversation):
         on_click=open_chat,
         value=talk.peer,
         key=f'talk-{talk.peer}',
+        **rail_tip(s, 'messages', name or party(talk.peer)),
     )
 
 
@@ -216,7 +224,6 @@ def head(s: Sonare, peer: str, owner: Contact | None):
             ),
             classes='back-only',
         ),
-        list_toggle(s, 'messages'),
         Avatar(name=name, size=10),
         Column(
             Text(name, weight='semibold', size='lg', truncate=True, mono=not owner),

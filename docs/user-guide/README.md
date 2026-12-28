@@ -72,7 +72,7 @@ Then "Export" in the last 5 ended calls has **Export as PCAP (with audio)**. Who
 even one that used SRTP. The packets stay in memory until Sonare quits.
 Under each message with an SDP, and under the RTP, the ladder shows the IP and port each side wants the audio at, and the
 codecs. They come from the SDP: behind NAT the packets may use another address.
-The button beside the timer hides the list, to give the call the whole page; Compare hides it by itself.
+The button at the top of the list collapses it to icons, to give the call more room; Compare collapses it by itself.
 The ladder also marks each DTMF digit of a call of this session, with its method and duration. The report and the
 `.zip` list the digits too, so a PIN typed during the call goes with them. To replace each digit with "x" in both, turn
 on "Hide the digits typed in the call" in Settings > Recording.
@@ -119,6 +119,8 @@ creates one. In a narrow window, the list or the conversation shows, with an arr
 in Settings › General.
 
 ## Accounts
+
+Click an account to open it beside the list. Its "…" menu has Test and Do not disturb.
 
 See [user flows](../user-flows.md). Exporting accounts writes JSON with no passwords. The general export in Settings is
 a different file.
@@ -181,7 +183,7 @@ Steps from the Audio group, for the open call:
   come, or goes to the label set in **If it does not contain, go to**. The heard text appears only in the run log, on
   this computer.
 
-Both need the `voz` extra (`uv sync --extra voz`) and a model that **you** downloaded. Sonare never downloads
+Both need the `voz` extra (from source: `uv sync --extra voz`; installed with uv: `uv tool install --reinstall --python 3.14 "sonare[voz]"`) and a model that **you** downloaded. Sonare never downloads
 anything. Without the extra, the steps show the warning "Install Sonare with the voz extra", and the run fails at that
 step with the same message. On Python 3.15 the engines have no build yet, so the extra installs none: the warning then
 says so ("use Python 3.14").
@@ -284,7 +286,7 @@ These take effect at once, without Save, and are kept on this computer.
   whether you are up to date, a newer version exists or it could not check. Help > Check for updates does the same.
 - **Start minimized**: on opening, the window is minimized once.
 - **Close to tray**: on by default; closing the window only hides it, and Sonare stays active (calls, registration). It turns on only
-  if the tray icon is active. Otherwise the switch stays off and says why. "Open Sonare" in the tray, a click on the
+  if the tray icon is active. Otherwise the switch stays off and says why. "Open Sonare" in the tray, opening Sonare again, a click on the
   notification, and Answer bring the window back. "Quit" in the tray really closes it.
 - **Always on top**: the same item as in the View menu. It is now kept and reapplied on opening.
 

@@ -1,7 +1,6 @@
 """What the demo shows besides the screenshots' data: keep alive, contacts, messages, logs and the
 answers of the network tests. Every host and address is an example one."""
 
-import json
 import random
 import time
 from dataclasses import replace
@@ -19,7 +18,6 @@ if TYPE_CHECKING:
 
 SERVER, MINE, PUBLIC = '198.51.100.20', '192.168.1.10', '203.0.113.40'
 PINGS = 30
-HISTORY_PANE = 28  # % of the split: the open call gets the room
 DOWN = 'a4'  # the account whose server stopped answering
 PEOPLE = (  # name, extension, line state
     ('NOC desk', '3001', 'busy'),
@@ -51,7 +49,6 @@ def seed(store: Store, accounts) -> None:
     """Before the app opens: monitored accounts and contacts."""
     for account in accounts:
         store.save_account(replace(account, monitor=True))
-    store.set('pane_sizes', json.dumps({'history': [HISTORY_PANE, 100 - HISTORY_PANE]}))
     contacts.create(store.db)
     for name, number, _state in PEOPLE:
         person = contacts.Contact(0, name, (number,), favorite=True, account='a1', blf=True)

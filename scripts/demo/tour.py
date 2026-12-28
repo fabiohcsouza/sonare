@@ -48,7 +48,7 @@ def messages(r: Recorder) -> None:
 
 
 def accounts(r: Recorder) -> None:
-    each(r, 'accounts', r'edit-.*')
+    each(r, 'accounts', r'account-a\d')
     r.leads['f-close', 'click', 'null'] = 'accounts'  # as it was, with no account open
 
 
@@ -61,10 +61,9 @@ def each(r: Recorder, page: str, pattern: str) -> None:
 
 
 def automation(r: Recorder) -> None:
-    keys = r.keys(r'scr-open-.*')
+    keys = r.keys(r'scr-[0-9a-f]{8,}')
     for key in keys:
-        r.ui.send(key, 'h1')
-        r.shot(key, (key, 'h1', None))
+        r.click(key)
     r.opens('automation', keys[0])
     r.leads['scr-back', 'click', 'null'] = 'automation'
 

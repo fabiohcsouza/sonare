@@ -30,7 +30,11 @@ from ardor import (
 )
 
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
-from sonare.desk.panes import explained, info, list_toggle, page_header
+from sonare.desk.panes import (
+    explained,
+    info,
+    page_header,
+)
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings.variables.variables import expand
@@ -146,7 +150,6 @@ def page(s: Sonare):
         yield page_header(
             title,
             *actions,
-            list_toggle(s, 'accounts'),
             Button(
                 icon='x',
                 variant='ghost',

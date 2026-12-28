@@ -76,8 +76,8 @@ chamada" em Ajustes > Gravação antes da chamada. "Exportar" nas 5 últimas cha
 PCAP (com áudio)**. Quem abre esse arquivo ouve a chamada, mesmo uma com SRTP. Os pacotes ficam na memória até o
 Sonare fechar. Sob cada mensagem com SDP, e sob o RTP, a ladder
 mostra o IP e a porta em que cada lado quer o áudio, e os codecs. Eles vêm do SDP: atrás de NAT os pacotes podem usar
-outro endereço. O botão ao lado do tempo esconde a lista,
-para a chamada usar a página toda; Comparar esconde sozinho. A ladder também marca cada dígito DTMF de uma chamada desta
+outro endereço. O botão no topo da lista a recolhe em ícones,
+para a chamada ter mais espaço; Comparar recolhe sozinho. A ladder também marca cada dígito DTMF de uma chamada desta
 sessão, com o método e a duração. O relatório e o `.zip` listam os dígitos, então uma senha digitada na chamada
 vai junto. Para trocar cada dígito por "x" nos dois, ligue "Esconder os dígitos digitados na chamada" em Ajustes >
 Gravação.
@@ -126,6 +126,8 @@ ou a conversa, com a seta para voltar.
 desligue isso em Ajustes › Geral.
 
 ## Contas
+
+Clique numa conta para abri-la ao lado da lista. O menu "…" dela tem Testar e Não perturbe.
 
 Veja [fluxos de uso](../user-flows.md). Exportar contas gera um JSON sem senhas; a exportação geral de Ajustes é outra.
 
@@ -190,7 +192,7 @@ Passos do grupo Áudio, para a chamada aberta:
   não vier, ou vai para o rótulo de **Se não conter, ir para**. O texto ouvido aparece só no log da
   execução, neste computador.
 
-Os dois pedem o extra `voz` (`uv sync --extra voz`) e um modelo que **você** baixou: o Sonare nunca baixa
+Os dois pedem o extra `voz` (pelo código-fonte: `uv sync --extra voz`; instalado com uv: `uv tool install --reinstall --python 3.14 "sonare[voz]"`) e um modelo que **você** baixou: o Sonare nunca baixa
 nada. Sem o extra os passos aparecem no editor com o aviso "Instale o Sonare com o extra voz" e a
 execução falha nesse passo, com a mesma mensagem. No Python 3.15 os motores ainda não têm versão, então o extra
 não instala nenhum: o aviso diz isso ("use o Python 3.14").
@@ -296,7 +298,7 @@ Valem na hora, sem Salvar, e ficam guardadas neste computador.
 - **Iniciar minimizado**: ao abrir, a janela é minimizada uma vez.
 - **Fechar para a bandeja**: ligada por padrão; fechar a janela só a esconde e o Sonare segue ativo (chamadas, registro). Só
   liga se o ícone da bandeja está ativo; senão a chave fica desligada e diz por quê. "Abrir o Sonare" na
-  bandeja, o clique na notificação e Atender trazem a janela de volta; "Sair" da bandeja encerra de verdade.
+  bandeja, abrir o Sonare de novo, o clique na notificação e Atender trazem a janela de volta; "Sair" da bandeja encerra de verdade.
 - **Sempre no topo**: o mesmo item do menu Exibir; agora fica guardado e é reaplicado ao abrir.
 
 Com "Fechar para a bandeja" desligada, fechar a janela encerra o Sonare. A janela fecha na hora; a engine SIP para depois.

@@ -13,7 +13,7 @@
   "Speak": "Falar",
   "Speak (Piper voice)": "Falar (voz do Piper)",
   "Speak and Listen in scripts: the voice and the model you choose. Nothing is downloaded on its own.": "Falar e Ouvir dos scripts: a voz e o modelo que você escolhe. Nada é baixado sozinho.",
-  "Speak and Listen need the voice extra: see the install section of the README.": "Falar e Ouvir precisam do extra voz: veja a instalação no README.",
+  "Speak and Listen need the voice extra, which the installers do not include. With uv, run the command below and open Sonare again.": "Falar e Ouvir precisam do extra voz, que os instaladores não trazem. Com o uv, rode o comando abaixo e abra o Sonare de novo.",
   "Speech language": "Idioma da fala",
   "Transcription language: Portuguese, English or Spanish": "Idioma da transcrição: português, inglês ou espanhol",
   "English": "Inglês",

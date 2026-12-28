@@ -28,7 +28,6 @@ from ardor import (
 
 from sonare.contacts import bridge
 from sonare.contacts import store as contact_store
-from sonare.desk.panes import list_toggle
 from sonare.desk.state import DeskState
 from sonare.diagnostics import details, export
 from sonare.diagnostics import views as diag
@@ -134,8 +133,6 @@ def call_card(s: Sonare, x: Shown):
                     yield Badge(t('Recording', ctx='verb'), tone='outline', dot='destructive')
             yield Text(subtitle(s, x), size='xs', muted=True, truncate=True)
         yield Html(t'<span class="big-timer">{timer(s, x)}</span>', key='timer')
-        if not s.diag.comparing:  # the comparison always hides the list
-            yield list_toggle(s, 'history')
         yield Button(
             icon='x',
             variant='ghost',

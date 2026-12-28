@@ -1,6 +1,5 @@
 """The pictures of the README and the docs: the fake engine of the tests, nothing on the network."""
 
-import json
 import tempfile
 from importlib.metadata import version
 from pathlib import Path
@@ -11,6 +10,7 @@ from data import ACCOUNTS, TRACE, filled
 
 from sonare import runtime
 from sonare.app import build
+from sonare.automation.store import scripts
 from sonare.diagnostics.state import DiagState
 from sonare.paths import root_dir
 from sonare.state import Sonare
@@ -20,7 +20,6 @@ from sonare.vault import Vault
 SIMPLE_PHONE = version('simple-phone')
 OUT = Path(__file__).parents[2] / 'docs' / 'assets' / 'images'
 SIZE = (1440, 900)
-HISTORY_PANE = 23  # % of the split, about 300 px at SIZE: the call gets the room
 # file, page, look: the default accent keeps the Sonare icon white on dark
 SHOTS = (
     ('home', 'home', 'dark', 'neutral', 'default'),
@@ -41,7 +40,6 @@ def shot(name: str, page: str, mode: str, base: str, accent: str) -> None:
     folder, vault = Path(tempfile.mkdtemp()), Vault(persistent=False)
     for account in ACCOUNTS:  # no "No password" badge; it stays in memory
         vault.set(account.id, 'demo', remember=False)
-    store.set('pane_sizes', json.dumps({'history': [HISTORY_PANE, 100 - HISTORY_PANE]}))
     app = build(runtime.Runtime(store, vault, engine, recordings=folder))
 
     def ready(ui: Tester[Sonare]) -> None:
@@ -55,6 +53,10 @@ def shot(name: str, page: str, mode: str, base: str, accent: str) -> None:
                 ui.session.apply_handler, Sonare.toggle_sidebar, UNSET, UNSET
             ).result()
         ui.navigate(page)
+        if page == 'accounts':
+            ui.click(f'account-{ACCOUNTS[0].id}')
+        if page == 'automation':
+            ui.click(f'scr-{scripts(store.db)[0].id}')
         if page == 'history':
             newest = store.calls(limit=1)[0]
             ui.session.submit(

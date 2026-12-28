@@ -15,6 +15,7 @@ from sonare.telephony.models import (
     CallEnded,
     CallRecord,
     EngineFailed,
+    OpenRequested,
     RegistrationChanged,
     RtpSample,
     RtpSeen,
@@ -275,6 +276,11 @@ def test_always_on_top_persists_and_is_applied_at_startup(desk) -> None:
     assert desk.state.desk.on_top
     desk.ui.change('opt-on-top', False)
     assert desk.store.get('on_top') == '0'
+
+
+def test_opening_sonare_again_brings_the_window_back(desk) -> None:
+    desk.emit(OpenRequested(''))  # what a second launch hands to the one already open
+    assert window_actions(desk) == ['show', 'focus']
 
 
 def test_start_minimized_minimizes_the_window_once_on_startup(desk) -> None:
