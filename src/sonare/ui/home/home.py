@@ -259,6 +259,7 @@ def corner(s: Sonare):
         if not s.desk.home_editing:
             return CardAction(*normal)
         return CardAction(
+            size_menu(s, card),
             Icon('grip-vertical', cls='home-grip'),
             Button(
                 icon='x',
@@ -272,6 +273,29 @@ def corner(s: Sonare):
         )
 
     return action
+
+
+def size_menu(s: Sonare, card: str) -> DropdownMenu:
+    """Customize: the card's size, on the card. The label says what is chosen, as a wide
+    card only takes the whole row after Done."""
+    chosen = s.desk.home_view.size(card)
+    return DropdownMenu(
+        dict(SIZE_OPTIONS)[chosen],
+        trigger_icon='scaling',
+        tooltip=t('Size'),
+        items=[
+            MenuItem(
+                name,
+                DeskState.size_card,
+                value=f'{card}:{size}',
+                icon='check' if size == chosen else None,
+            )
+            for size, name in SIZE_OPTIONS
+        ],
+        align='end',
+        size='sm',
+        key=f'home-resize-{card}',
+    )
 
 
 def day_card(s: Sonare, action):

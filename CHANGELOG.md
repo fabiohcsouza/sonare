@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Home: in Customize, each card has a button to make it normal, compact or wide.
 - The side lists open wider, a long name no longer runs under the row's buttons, and Scripts shows the letters of each name.
 - Accounts: each row of the list is shorter, with the switch and the menu on the name's line; the hover of Advanced has rounded corners.
 - Messages: an info side panel about the peer of the conversation, with numbers, notes and recent calls.

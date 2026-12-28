@@ -194,3 +194,11 @@ def test_corrupt_saved_layout_falls_back_to_the_default() -> None:
 def test_ctrl_slash_opens_the_shortcuts_dialog(desk) -> None:
     desk.ui.press('ctrl+/')
     assert desk.state.desk.shortcuts
+
+
+def test_customize_sizes_a_card_on_the_card_and_discard_takes_it_back(desk) -> None:
+    desk.ui.click('home-customize')
+    desk.ui.send('home-resize-contacts', 'item:2')
+    assert desk.state.desk.home_view.size('contacts') == 'wide'
+    desk.ui.click('home-discard')
+    assert desk.state.desk.home_view.size('contacts') == 'normal'

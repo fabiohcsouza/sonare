@@ -22,7 +22,7 @@ existem; **Novo perfil** cria um. Trocar de perfil fecha o Sonare e abre de novo
 desligue antes. O idioma é o mesmo para todos. O perfil padrão é a própria pasta de dados; os
 outros ficam em `profiles/<nome>` dentro dela. Não há excluir no app: apague a pasta.
 
-**Personalizar** arrasta cada cartão para outra posição ou coluna, e o esconde ou traz de volta. Três cartões cuidam do
+**Personalizar** arrasta cada cartão para outra posição ou coluna, o esconde ou traz de volta, e tem em cada cartão um botão para deixá-lo normal, compacto ou largo. Três cartões cuidam do
 que pede atenção:
 
 - **Avisos**: só problemas de verdade, cada um com o botão que leva ao conserto: a engine parou

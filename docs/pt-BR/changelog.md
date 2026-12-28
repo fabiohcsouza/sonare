@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Início: no modo de personalizar, cada cartão tem um botão para ficar normal, compacto ou largo.
 - As listas laterais abrem mais largas, um nome longo não passa mais por baixo dos botões da linha, e os Scripts aparecem com as letras do nome.
 - Contas: cada linha da lista ficou mais curta, com a chave e o menu na linha do nome; o destaque de Avançado tem os cantos arredondados.
 - Mensagens: painel lateral com informações de quem está na conversa: números, notas e ligações recentes.

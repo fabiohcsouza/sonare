@@ -309,10 +309,16 @@ class DeskState(State):
     def set_home_size(self, card: str, size: str) -> None:
         self._set_home_view(layout.view_size(self.home_view, card, size))
 
+    def size_card(self, value: str) -> None:
+        """Customize's menu on a card: `value` is 'card:size'."""
+        card, _, size = value.partition(':')
+        self.set_home_size(card, size)
+
     def _set_home_view(self, view: layout.View) -> None:
         if view != self.home_view:
             self.home_view = view
-            rt().store.set('home_view', layout.dump_view(view))
+            if not self.home_editing:  # in Customize it is a draft until Done
+                rt().store.set('home_view', layout.dump_view(view))
 
     def reset_home(self) -> None:
         self.home_cols = layout.DEFAULT
