@@ -365,7 +365,7 @@ def codec_picker(s: Sonare):
     )
     if not p.codecs:
         yield Text(
-            t('None chosen: PCMA and PCMU apply, the simple-phone default.'),
+            t('None chosen: PCMA and PCMU apply.'),
             size='xs',
             muted=True,
         )

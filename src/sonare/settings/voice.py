@@ -87,7 +87,7 @@ def voice(s: Sonare):
     if message := missing('say') or missing('listen'):
         yield Alert(
             message,
-            t('Speak and Listen run on Python 3.14: the extra installs no engine on this one.')
+            t('The voice extra has no build for this Python yet.')
             if no_engines()
             else t(
                 'Speak and Listen need the voice extra, which the installers do not include. '
@@ -141,7 +141,7 @@ def voice(s: Sonare):
             key='stt-model',
             info=t(
                 'A name already on this computer (base, small) or the folder of '
-                'a faster-whisper model. Sonare does not download models.'
+                'a Whisper model. Sonare does not download models.'
             ),
         )
         with Row():

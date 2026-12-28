@@ -149,6 +149,7 @@ def header_tools(s: Sonare):
             key='look-panel',
         ),
         trigger_icon='palette',
+        tooltip=t('Appearance'),
         variant='ghost',
         size='sm',
         open=Sonare.look_open,

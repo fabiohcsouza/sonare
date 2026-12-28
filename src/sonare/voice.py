@@ -42,7 +42,7 @@ def missing(kind: str) -> str:
     if module is None or find_spec(module):
         return ''
     if no_engines():
-        return t('The voice engines have no build for this Python yet: use Python 3.14')
+        return t('Speak and Listen need Python 3.14 for now')
     return t('Install Sonare with the voice extra')
 
 
@@ -70,7 +70,7 @@ def model_problem(model: str) -> str:
     if folder.is_dir() or not _NAME.fullmatch(model):
         if (folder / 'model.bin').is_file():
             return ''
-        return t('the folder needs the model.bin of a faster-whisper model')
+        return t('the folder needs a model.bin file')
     return ''
 
 

@@ -5,7 +5,7 @@
   "In-band (in the audio)": "In-band (no áudio)",
   "Unavailable (480)": "Indisponível (480)",
   "Early media (183)": "Mídia antecipada (183)",
-  "None chosen: PCMA and PCMU apply, the simple-phone default.": "Nenhum escolhido: valem PCMA e PCMU, o padrão do simple-phone.",
+  "None chosen: PCMA and PCMU apply.": "Nenhum escolhido: valem PCMA e PCMU.",
   "Not a WAV that Sonare can play": "Não é um WAV que o Sonare saiba tocar",
   "Busy (486)": "Ocupado (486)",
   "The caller hears your audio before you answer.": "Quem liga ouve o seu áudio antes de você atender.",

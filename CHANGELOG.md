@@ -7,6 +7,8 @@
 - Settings: a narrower section list.
 - Settings and `config.toml`: the save bar is the same as in Accounts, and the editor reaches it.
 - The help bubble of an **i** is no longer cut at the edge of a panel.
+- The header's palette button has a tooltip, and a code block without a language no longer has an empty band above the text.
+- Hints and settings no longer name the engine, and the **i** buttons show the normal pointer.
 - The side lists open wider, a long name no longer runs under the row's buttons, and Scripts shows the letters of each name.
 - Accounts: each row of the list is shorter, with the switch and the menu on the name's line; the hover of Advanced has rounded corners.
 - Messages: an info side panel about the peer of the conversation, with numbers, notes and recent calls.

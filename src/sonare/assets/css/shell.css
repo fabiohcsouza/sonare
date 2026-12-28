@@ -19,7 +19,10 @@
 
 [data-key='engine-repo'] { font-size: var(--text-xs); color: var(--muted-foreground); }
 .ui-label-info > .ui-tooltip-bubble { display: none; }  /* infotip.js shows it */
+.ui-label-info-btn { cursor: pointer; }  /* Ardor's help cursor is a big question mark */
 .ui-tip-page { max-width: min(20rem, calc(100vw - 1rem)); white-space: pre-wrap; }  /* long help wraps */
+/* A code block without a language has no header row: the text stays on the first line, clear of the copy button. */
+.ui-code-block:not(:has(.ui-code-lang)) > .ui-code { padding-top: 0.75rem; padding-right: 2.5rem; }
 
 /* One scale for the whole app: card 1rem inside, 0.75rem between blocks. */
 .ui-card { gap: 0.75rem; padding: 1rem; }

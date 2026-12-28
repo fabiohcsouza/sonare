@@ -57,7 +57,7 @@ __all__ = ['tools']
 FIRST_FAILURE = 300
 AUTH_CODES = (401, 407)
 OPTIONS_NOTE = t(
-    'PJSUA sends OPTIONS without credentials: a 401 or 407 from a PBX means '
+    'OPTIONS go out without credentials: a 401 or 407 from a PBX means '
     '"alive, but asks for authentication".'
 )
 
