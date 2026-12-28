@@ -1,6 +1,9 @@
 // In place of Ardor's transport: an event on a known element mounts the screen recorded for it.
 UI.transport = (() => {
-  let now = "home";
+  let now = "home"; // the screen on the page
+  let phone = null; // the state of the phone drawn over it (DEMO.phone), or null
+  let digits = ""; // typed on the keypad: the recorded phone brings its number field empty
+  let tree = null; // the tree on the page, to know the node an event came from
   // inside the site the demo follows its light or dark theme; opened alone it is dark
   const host = parent.document.body;
   const theme = () => (host.dataset.mdColorScheme === "default" ? "light" : "dark");
@@ -11,15 +14,51 @@ UI.transport = (() => {
     if ("$" in value) return expand(DEMO.pool[value.$]);
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, expand(item)]));
   };
-  const show = (name) => {
+  // nodes are {id, t, p, c?, k?, on?}
+  const find = (node, test) => {
+    if (Array.isArray(node)) return node.reduce((hit, child) => hit || find(child, test), null);
+    if (!node || typeof node !== "object") return null;
+    if (test(node)) return node;
+    return find(node.c, test);
+  };
+  const paint = () => {
     // a mount rebuilds the page: the lists keep where they were
     const kept = [...UI.els].filter(([, el]) => el.scrollTop).map(([id, el]) => [id, el.scrollTop]);
-    now = name;
-    UI.receive({ ...expand(DEMO.screens[name].mount), theme: theme() });
+    const mount = expand(DEMO.screens[now].mount);
+    if (phone) {
+      const part = expand(DEMO.phone[phone]);
+      const kids = mount.tree.c;
+      const fab = kids.findIndex((child) => child.k === "fab");
+      if (fab >= 0) kids[fab] = part.fab;
+      if (part.into === "shell") {
+        const shell = kids.find((child) => child.t === "app-shell");
+        const end = shell.c.findIndex((child) => child.t === "statusbar");
+        shell.c.splice(end < 0 ? shell.c.length : end, 0, part.dialer);
+      } else if (fab >= 0) {
+        kids.splice(fab + 1, 0, part.dialer);
+      }
+      const number = find(part.dialer, (node) => node.k === "number");
+      if (number) number.p.value = digits;
+      const message = find(part.dialer, (node) => node.k === "message");
+      if (message) message.p.disabled = !digits;
+    }
+    tree = mount.tree;
+    UI.receive({ ...mount, theme: theme() });
     UI.setTheme(theme()); // the app's appearance panel applies the recorded mode while mounting
     for (const [id, top] of kept) if (UI.els.get(id)) UI.els.get(id).scrollTop = top;
   };
-  const follow = new MutationObserver(() => show(now));
+  const show = (name) => {
+    now = name;
+    phone = null;
+    digits = "";
+    paint();
+  };
+  const openPhone = (state) => {
+    phone = state;
+    if (!state) digits = "";
+    paint();
+  };
+  const follow = new MutationObserver(paint);
   follow.observe(host, { attributeFilter: ["data-md-color-scheme"] });
   // closing a side list is only style (shell.css): no screen of its own
   document.addEventListener("click", (event) => {
@@ -28,8 +67,23 @@ UI.transport = (() => {
   });
   return {
     event: (id, name, data) => {
-      const to = DEMO.screens[now].on[`${id} ${name} ${JSON.stringify(data ?? null)}`];
-      if (to) show(to);
+      const address = `${id} ${name} ${JSON.stringify(data ?? null)}`;
+      const held = phone && DEMO.phone[phone].on[address] !== undefined ? DEMO.phone[phone] : DEMO.screens[now];
+      const to = held.on[address];
+      if (to !== undefined) {
+        if (to === null) openPhone(null);
+        else if (to.startsWith("@")) openPhone(to.slice(1));
+        else show(to);
+        return;
+      }
+      // the keypad of the open phone: its digits and delete key edit the number field
+      if (!phone || name !== "click" || !tree) return;
+      const node = find(tree, (item) => item.id === id);
+      const key = (node && node.k) || "";
+      if (/^key-[0-9*#]$/.test(key)) digits += key.slice(4);
+      else if (key === "number-delete") digits = digits.slice(0, -1);
+      else return;
+      paint();
     },
     rows() {},
     upload: async () => ({ ok: false }),

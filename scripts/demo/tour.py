@@ -1,4 +1,5 @@
-"""What the demo records on each page, besides the page itself: one function per page."""
+"""What the demo records on each page, besides the page itself: one function per page, and the
+phone, which floats over all of them."""
 
 from typing import TYPE_CHECKING
 
@@ -90,3 +91,24 @@ def logs(r: Recorder) -> None:
 def settings(r: Recorder) -> None:
     for key in r.keys(r'section-.*'):
         r.click(key)
+
+
+def phone(r: Recorder) -> None:
+    """The phone, recorded once and drawn over whatever screen is open. Its keypad digits are
+    typed by the player: the recorded number field comes empty."""
+    r.ui.click('fab')
+    r.phone_shot('open')
+    r.phone_change('dialer-tab', 'contacts', 'contacts')
+    r.phone_change('dialer-tab', 'keys', 'open')
+    r.phone_click('dialer-dock', 'dock')
+    r.phone_change('dialer-tab', 'contacts', 'dock-contacts')
+    r.phone_change('dialer-tab', 'keys', 'dock')
+    r.phone_click('dialer-dock', 'open')  # undocked again
+    r.phone_click('dialer-close', None)  # the app is left with the phone closed
+    # the ways out of the other states, known from the handlers
+    for state in ('open', 'contacts', 'dock', 'dock-contacts'):
+        r.phone_lead(state, 'dialer-close', 'click', None, None)
+    r.phone_lead('open', 'fab', 'click', None, None)  # the round button closes it too
+    r.phone_lead('contacts', 'fab', 'click', None, None)
+    r.phone_lead('contacts', 'dialer-dock', 'click', None, 'dock-contacts')
+    r.phone_lead('dock-contacts', 'dialer-dock', 'click', None, 'contacts')

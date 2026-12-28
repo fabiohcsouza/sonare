@@ -4,6 +4,8 @@ and writes a page that shows them with Ardor's own renderer. Nothing is saved or
 `uv run python scripts/demo/record.py OUT_DIR [en|pt-BR]`
 """
 
+from __future__ import annotations
+
 import json
 import os
 import re
@@ -12,7 +14,10 @@ import tempfile
 from collections import defaultdict
 from importlib.util import find_spec
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).parents[2]
 sys.path[:0] = [str(ROOT / 'tests'), str(ROOT / 'tests' / 'shots')]  # the fake engine and the data
@@ -34,6 +39,13 @@ PAGE = """<!doctype html>
 """
 
 
+def walk(node: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """The node dictionaries of a recorded tree, the root first."""
+    yield node
+    for child in node.get('c') or ():
+        yield from walk(child)
+
+
 class Recorder:
     """Drives the app and keeps each screen, with what leads to it."""
 
@@ -42,6 +54,9 @@ class Recorder:
         self.screens: dict[str, tuple[dict[str, Any], list[tuple[str, str, str]]]] = {}
         # (key of the element, event, data as JSON) -> screen
         self.leads: dict[tuple[str, str, str], str] = {}
+        # the floating phone, drawn over any screen: state -> its nodes and leads
+        self.phone: dict[str, dict[str, Any]] = {}
+        self.phone_now: str | None = None
 
     def nodes(self) -> list[Any]:
         from ardor.tree import iter_nodes
@@ -61,12 +76,16 @@ class Recorder:
         self.ui.session.submit(self.ui.session.apply_handler, handler).result()
         self.ui.settle()
 
-    def shot(self, screen: str, *leads: tuple[str, str, Any]) -> None:
-        """Keeps what is on the app as `screen`, reached by any of `leads`."""
+    def mount(self) -> dict[str, Any]:
+        """The last mount message, once the app settled."""
         self.ui.settle()
         self.ui.session.ready()
         self.ui.settle()
-        mount = next(m for m in reversed(self.ui.transport.messages) if m['op'] == 'mount')
+        return next(m for m in reversed(self.ui.transport.messages) if m['op'] == 'mount')
+
+    def shot(self, screen: str, *leads: tuple[str, str, Any]) -> None:
+        """Keeps what is on the app as `screen`, reached by any of `leads`."""
+        mount = self.mount()
         on = [
             (f'{node.id} {event}', self.name_of(node), event)
             for node in self.nodes()
@@ -97,6 +116,58 @@ class Recorder:
         values = [o[0] if isinstance(o, (list, tuple)) else o['value'] for o in options]
         for value in [*values[1:], values[0]]:
             self.change(key, value, f'{screen}-{key}-{value}')
+
+    def phone_shot(self, state: str) -> None:
+        """Keeps the open phone as `state`: the nodes floating over any screen, with their leads."""
+        children = self.mount()['tree']['c']
+        fab = next(child for child in children if child.get('k') == 'fab')
+        dialer = next((child for child in children if child.get('k') == 'dialer'), None)
+        into = None
+        if dialer is None:  # docked: a side panel inside the app shell
+            shell = next(child for child in children if child.get('t') == 'app-shell')
+            dialer = next(node for node in walk(shell) if node.get('k') == 'dialer')
+            into = 'shell'
+        self.phone[state] = {'fab': fab, 'dialer': dialer, 'into': into, 'on': {}}
+        self.phone_now = state
+
+    def phone_lead(self, state: str, key: str, event: str, data: Any, then: str | None) -> None:
+        """In phone `state`, `key` leads to phone state `then`, or closes it (None)."""
+        held = self.phone[state]
+        node = next(
+            node
+            for root in (held['fab'], held['dialer'])
+            for node in walk(root)
+            if node.get('k') == key
+        )
+        address = f'{node["id"]} {event} {json.dumps(data, separators=(",", ":"))}'
+        held['on'][address] = None if then is None else f'@{then}'
+
+    def open_phone_state(self) -> str:
+        if self.phone_now is None:
+            raise RuntimeError('no phone is open')
+        return self.phone_now
+
+    def phone_click(self, key: str, then: str | None) -> None:
+        """Clicks `key` in the open phone; afterwards the phone shows `then`, or closes (None)."""
+        before = self.open_phone_state()
+        self.ui.click(key)
+        self.phone_lead(before, key, 'click', None, then)
+        self.phone_after(then)
+
+    def phone_change(self, key: str, value: Any, then: str | None) -> None:
+        """Chooses `value` in the open phone's `key`; afterwards the phone shows `then`."""
+        before = self.open_phone_state()
+        self.ui.change(key, value)
+        self.phone_lead(before, key, 'change', value, then)
+        self.phone_after(then)
+
+    def phone_after(self, then: str | None) -> None:
+        if then is None:
+            self.phone_now = None
+        elif then in self.phone:  # already kept: same nodes and leads
+            self.phone_now = then
+        else:
+            self.phone_shot(then)
 
     def dump(self) -> str:
         """The screens as JavaScript data, with the parts they share stored once."""
@@ -136,7 +207,16 @@ class Recorder:
                 if fits(target, name)
             }
             screens[name] = {'mount': share(mount), 'on': found}
-        return json.dumps({'screens': screens, 'pool': pool}, separators=(',', ':'))
+        phone = {
+            state: {
+                'fab': share(held['fab']),
+                'dialer': share(held['dialer']),
+                'into': held['into'],
+                'on': held['on'],
+            }
+            for state, held in self.phone.items()
+        }
+        return json.dumps({'screens': screens, 'pool': pool, 'phone': phone}, separators=(',', ':'))
 
 
 def open_app() -> Any:
@@ -189,6 +269,10 @@ def record() -> str:
         if visit:
             visit(recorder)
             ui.navigate(page)
+    ui.navigate('home')
+    tour.phone(recorder)
+    # the round button opens the phone on every screen
+    recorder.leads['fab', 'click', 'null'] = '@open'
     ui.close()
     return recorder.dump()
 

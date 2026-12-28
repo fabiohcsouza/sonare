@@ -141,7 +141,8 @@ O workflow `docs` gera o site em todo pull request para `master` e publica a par
 A demonstração da página inicial é feita pelo `scripts/demo/record.py`, o último passo de `task docs`: ele opera
 o app de verdade com dados inventados e sem engine, guarda cada tela e o que leva a ela, e as mostra com o
 desenhador do Ardor. O que é gravado em cada página está em `scripts/demo/tour.py`; um clique não gravado não faz
-nada. O `zensical serve` não a gera.
+nada. O telefone flutuante é gravado uma vez (`tour.phone`) e desenhado sobre a tela que estiver aberta; os
+dígitos do teclado são digitados pelo `scripts/demo/player.js`. O `zensical serve` não a gera.
 
 ## CI e releases
 
