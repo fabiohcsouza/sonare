@@ -775,3 +775,29 @@ def test_sip_i_answers_the_bye_with_rlc() -> None:
         assert not rlc.cut
     finally:
         engine.stop()
+
+
+def test_sip_i_answers_the_cancel_with_rlc() -> None:
+    engine, seen = sip_i_engine(pip_sipi=False)
+    try:
+        time.sleep(0.2)
+        engine.dial('pip', '552198877')
+        wait_for(engine, SipSeen, lambda e: e.account_id == 'pip' and e.message.code == 180)
+        engine.hangup(leg(engine, 'pip'))
+        wait_for(
+            engine,
+            SipSeen,
+            lambda e: (
+                e.account_id == 'eve'
+                and e.message.code == 200
+                and e.message.cseq.endswith(' CANCEL')
+            ),
+        )
+        wait_for(engine, SipSeen, lambda e: e.account_id == 'eve' and e.message.code == 487)
+
+        (cancel,) = isup_at(seen, 'eve', 'SIP/2.0 200 OK')
+        (invite,) = isup_at(seen, 'eve', 'SIP/2.0 487')
+        assert (cancel.name, cancel.cut) == ('RLC', False)
+        assert (invite.name, invite.cut) == ('RLC', False)
+    finally:
+        engine.stop()
