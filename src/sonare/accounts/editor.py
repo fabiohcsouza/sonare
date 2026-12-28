@@ -118,7 +118,7 @@ FEATURES = (
 )
 
 
-def _account_actions(s: Sonare, a: Account):
+def account_actions(s: Sonare, a: Account):
     yield Button(
         icon='activity',
         variant='outline',
@@ -129,15 +129,6 @@ def _account_actions(s: Sonare, a: Account):
         + t('REGISTER again and an OPTIONS to the server (with what is saved)'),
         disabled=not a.enabled or s.engine != 'running',
         key='f-test',
-    )
-    yield Button(
-        icon='info',
-        variant='ghost',
-        size='sm',
-        tooltip=t('Account info'),
-        on_click=Sonare.show_account_info,
-        value=a.id,
-        key='account-info',
     )
 
 
@@ -158,7 +149,7 @@ def page(s: Sonare):
     with Column(gap=4, key='account-form'):
         yield page_header(
             title,
-            *(_account_actions(s, saved) if saved is not None else ()),
+            *(account_actions(s, saved) if saved is not None else ()),
             Button(
                 icon='x',
                 variant='ghost',

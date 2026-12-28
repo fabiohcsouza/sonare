@@ -39,6 +39,8 @@ from sonare.telephony.models import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sonare.settings.state import SettingsState
 
 IMPORT_LIMIT = 1_000_000  # bytes of an imported accounts file
@@ -93,7 +95,7 @@ class AccountsMixin:
         account_search: Field
         account_tab: str
         account_kind: str
-        account_info: str
+        account_view: str
         prefs: SettingsState
 
         def choose_outgoing(self, account_id: str) -> None: ...
@@ -160,22 +162,27 @@ class AccountsMixin:
         else:
             self._leave_form(account_id)
 
-    def show_account_info(self, account_id: str) -> None:
-        self.account_info = account_id
+    def show_account(self, account_id: str) -> None:
+        """A click on the list: the account's page. The one being edited stays as it is."""
+        if self.form.open and self.form.id == account_id:
+            navigate('accounts')
+        else:
+            self._leave_form(account_id, type(self).open_view)
 
-    def close_account_info(self) -> None:
-        self.account_info = ''
+    def open_view(self, account_id: str) -> None:
+        self.form, self.account_view = AccountForm(), account_id
+        navigate('accounts')
 
-    def edit_account_from_info(self, account_id: str) -> None:
-        self.close_account_info()
-        self.edit_account(account_id)
+    def close_account(self) -> None:
+        self.account_view = ''
 
-    def _leave_form(self, account_id: str) -> None:
+    def _leave_form(self, account_id: str, then: Callable[..., None] | None = None) -> None:
         """Opens an account ('' is a new one), asking first if another has unsaved changes."""
+        then = then or type(self).open_form
         if self._unsaved():
             confirm(
                 t("This account's changes are not saved yet."),
-                type(self).open_form,
+                then,
                 value=account_id,
                 title=t('Discard changes?'),
                 yes=t('Discard'),
@@ -183,7 +190,7 @@ class AccountsMixin:
                 destructive=True,
             )
         else:
-            self.open_form(account_id)
+            then(self, account_id)
 
     def _unsaved(self) -> bool:
         f = self.form
@@ -197,6 +204,7 @@ class AccountsMixin:
             self.form = form_of(self._view(account_id).account)
         else:
             self.form = AccountForm(open=True)
+        self.account_view = account_id  # closing the form comes back to the account's page
         navigate('accounts')
 
     def cancel_form(self) -> None:
@@ -218,7 +226,7 @@ class AccountsMixin:
             return
         self._keep_password(account)
         self._reopen(account)
-        self.form = AccountForm()
+        self.form, self.account_view = AccountForm(), account.id
         toast(t('Saved · reconnecting') if saved else t('Account created'), tone='success')
 
     def _has_password(self, account_id: str, on: bool) -> None:
@@ -352,8 +360,8 @@ class AccountsMixin:
         self.accounts = tuple(v for v in self.accounts if v.account.id != account_id)
         if self.form.id == account_id:
             self.form = AccountForm()  # Save would bring it back
-        if self.account_info == account_id:
-            self.close_account_info()
+        if self.account_view == account_id:
+            self.close_account()
         if self.outgoing == account_id:
             self.choose_outgoing(DIRECT)
         toast(t('{label} deleted', label=label))

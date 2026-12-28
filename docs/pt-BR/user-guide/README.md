@@ -161,7 +161,7 @@ Para editar várias contas, marque-as na lista (ou **Selecionar todas** para o q
 selecionadas**. Servidor, domínio, porta, senha e ligada/desligada valem para todas; um campo vazio mantém o valor de
 cada conta. As contas reconectam como depois de uma edição.
 
-**Informações da conta** mostra o estado do registro, o último resultado, servidor, codecs e keep alive sem abrir o formulário.
+Clique numa conta para vê-la ao lado da lista: estado do registro, último resultado, servidor, codecs e keep alive. O lápis abre o formulário. O menu "…" tem Editar, Testar e Não perturbe.
 
 ## Scripts
 

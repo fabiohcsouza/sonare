@@ -54,6 +54,7 @@ def commands(desk, name: str) -> list[tuple[str, ...]]:
 def edit(desk, account: Account) -> None:
     desk.ui.navigate('accounts')
     desk.ui.click(f'account-{account.id}')
+    desk.ui.click('account-edit')
 
 
 # ---------------------------------------------------------------- codecs in the editor

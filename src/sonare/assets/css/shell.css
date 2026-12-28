@@ -36,10 +36,10 @@
 .list [data-key^='alert-'] { flex-wrap: wrap; }
 .list [data-key^='alert-'] .ui-item-content { flex-basis: 9rem; }
 .list [data-key^='alert-'] .ui-item-title { display: block; max-width: 100%; }
-/* Accounts: the switch and the menu go under the text, which keeps the whole width of a narrow list. */
-.list [data-key^='account-'] { flex-wrap: wrap; row-gap: 0.25rem; }
-.list [data-key^='account-'] .ui-item-content { flex: 1 1 calc(100% - 3rem); }
-.list [data-key^='account-'] .ui-item-actions { margin-left: auto; }
+/* Accounts: the switch and the menu sit on the name's line, and the lines below keep the whole width. */
+.list [data-key^='account-'] { position: relative; }
+.list [data-key^='account-'] .ui-item-content > .ui-row { min-height: 2rem; padding-right: 5.25rem; }
+.list [data-key^='account-'] .ui-item-actions { position: absolute; top: 0.4rem; right: 0.5rem; gap: 0.25rem; }
 .pane { display: flex; flex-direction: column; min-width: 0; padding: 0; gap: 0; }
 .pane-head { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
 .pane-bar {
@@ -136,7 +136,7 @@
 }
 
 :is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
-.ui-collapsible-summary { cursor: pointer; }
+.ui-collapsible-summary { cursor: pointer; border-radius: inherit; }  /* the hover follows the card's corners */
 /* Advanced is one card: the groups inside are told apart by title and space. */
 .acc-advanced .ui-card { border: 0; background: none; box-shadow: none; padding: 0.5rem 0 0.75rem; }
 

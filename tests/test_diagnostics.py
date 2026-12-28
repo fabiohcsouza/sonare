@@ -530,11 +530,13 @@ def test_dnd_account_rejects_and_auto_answer_account_answers(desk) -> None:
     account = add_account(desk)
     incoming = replace(CALL, account_id=account.id, incoming=True, state='INCOMING')
     desk.ui.click(f'account-{account.id}')
+    desk.ui.click('account-edit')
     desk.ui.session.submit(desk.ui.session.apply_handler, set_flag('dnd')).result()
     desk.ui.click('f-save')
     desk.emit(CallChanged(incoming))
     assert desk.engine.commands[-1][:2] == ('reject', 'c1')
     desk.ui.click(f'account-{account.id}')
+    desk.ui.click('account-edit')
     desk.ui.session.submit(
         desk.ui.session.apply_handler, set_flag('auto_answer', dnd=False)
     ).result()

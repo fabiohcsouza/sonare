@@ -9,6 +9,7 @@ from ardor import (
     Badge,
     Button,
     Card,
+    Column,
     DescriptionList,
     DropdownMenu,
     Element,
@@ -25,7 +26,6 @@ from ardor import (
     Switch,
     Tabs,
     Text,
-    markdown_escape,
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
 from simple_phone import redact
@@ -33,10 +33,10 @@ from simple_phone import redact
 from sonare.accounts import bulk, editor
 from sonare.desk.panes import (
     list_top,
+    page_header,
     page_top,
     panes,
     rail_tip,
-    side_sheet,
 )
 from sonare.i18n import t
 from sonare.literal import Item
@@ -140,13 +140,17 @@ def page(s: Sonare):
             ),
         )
         return
-    with panes(s, 'accounts', 'split open' if s.form.open else 'split'):
+    viewed = next((v for v in s.accounts if v.account.id == s.account_view), None)
+    with panes(s, 'accounts', 'split open' if s.form.open or viewed else 'split'):
         with Card(pad=0, gap=0, key='account-list'):
             yield list_top(s, 'accounts')
             yield from account_list(s)
         if s.form.open:
             with Card(key='account-card'):
                 yield from editor.page(s)
+        elif viewed:
+            with Card(key='account-card'):
+                yield from account_page(s, viewed)
         else:
             yield Empty(
                 icon='user',
@@ -154,29 +158,41 @@ def page(s: Sonare):
                 description=t('Choose an account from the list.'),
             )
     yield from bulk.dialog(s)
-    yield from account_info(s)
 
 
-def account_info(s: Sonare):
-    if not s.account_info:
-        return
-    view = next((v for v in s.accounts if v.account.id == s.account_info), None)
-    if view is None:
-        return
+def account_page(s: Sonare, view: AccountView):
+    """What the account is doing now, read only. The pencil opens the form."""
     a = view.account
-    with side_sheet(
-        t('Account info'),
-        description=markdown_escape(redact(a.label)),
-        on_change=Sonare.close_account_info,
-        size='sm',
-        key='account-info-sheet',
-    ):
+    with Column(gap=4, key='account-view'):
+        yield page_header(
+            redact(a.label),
+            *editor.account_actions(s, a),
+            Button(
+                icon='pencil',
+                variant='outline',
+                size='sm',
+                tooltip=t('Edit'),
+                on_click=Sonare.edit_account,
+                value=a.id,
+                key='account-edit',
+            ),
+            Button(
+                icon='x',
+                variant='ghost',
+                size='sm',
+                tooltip=t('Close'),
+                on_click=Sonare.close_account,
+                key='account-close',
+            ),
+            subtitle=f'{KIND_LABELS[a.kind]} · {a.user}@{a.server}:{a.port}',
+        )
+        yield Separator()
         yield account_facts(s, view)
         yield Separator()
         yield Text(t('Keep alive'), weight='medium')
         yield keepalive_facts(s, view)
-        with Row(gap=2, justify='end', wrap=True):
-            if a.register:
+        if a.register:
+            with Row(justify='end'):
                 yield Button(
                     t('Register now'),
                     on_click=Sonare.register,
@@ -184,15 +200,8 @@ def account_info(s: Sonare):
                     icon='refresh-cw',
                     variant='outline',
                     disabled=not a.enabled or s.engine != 'running',
-                    key='account-info-register',
+                    key='account-register',
                 )
-            yield Button(
-                t('Edit'),
-                on_click=Sonare.edit_account_from_info,
-                value=a.id,
-                icon='pencil',
-                key='account-info-edit',
-            )
 
 
 def account_facts(s: Sonare, view: AccountView) -> DescriptionList:
@@ -207,7 +216,7 @@ def account_facts(s: Sonare, view: AccountView) -> DescriptionList:
             t('Transport'): saved.transport.upper(),
             t('Codecs'): ', '.join(saved.codecs or DEFAULT_CODECS),
         },
-        key='account-info-facts',
+        key='account-facts',
     )
 
 
@@ -243,7 +252,7 @@ def keepalive_facts(s: Sonare, view: AccountView) -> DescriptionList:
             t('Last OPTIONS'): reply,
             t('Last latency'): latency_text(view) if view.latency_ms is not None else '—',
         },
-        key='account-info-keepalive',
+        key='account-keepalive',
     )
 
 
@@ -363,7 +372,10 @@ def _detail(view: AccountView) -> str:
         return text
     if view.status == 'failed' and view.detail:
         text = t('failed: {detail}', detail=_result_text(view))
-    if a.monitor:
+    if view.reachable is True and view.latency_ms is not None:
+        # the row has one line for this; the whole answer is on the account's page
+        text += f' · {view.latency_ms:.0f} ms'
+    elif a.monitor:
         text += f' · {view.options}' if view.options else t(' · OPTIONS: waiting')
     elif view.options:
         text += f' · {view.options}'
@@ -386,12 +398,15 @@ def row(s: Sonare, view: AccountView) -> Item:
         title.append(Badge(t('Do not disturb'), tone='warning'))
     if needs_password(s, view):
         title.append(Badge(t('No password'), tone='destructive'))
-    where = f'{a.user}@{a.server}:{a.port}' + (
-        t(' · local {local}', local=view.local) if view.local else ''
-    )
+    # the usual port and the usual kind of account say nothing: they only cut the address
+    where = f'{a.user}@{a.server}' + (f':{a.port}' if a.port != 5060 else '')
+    if a.kind != 'register':
+        where += f' · {KIND_LABELS[a.kind]}'
+    if view.local:
+        where += t(' · local {local}', local=view.local)
     lines = [
         Row(*title, gap=2, align='center', wrap=True),
-        Text(f'{where} · {KIND_LABELS[a.kind]}', size='xs', muted=True, mono=True, truncate=True),
+        Text(where, size='xs', muted=True, mono=True, truncate=True),
         Text(_detail(view), size='xs', muted=True, key=f'state-{a.id}'),
     ]
     if a.description:
@@ -401,8 +416,8 @@ def row(s: Sonare, view: AccountView) -> Item:
         ItemContent(*lines),
         ItemActions(*row_actions(s, view)),
         size='sm',
-        variant='muted' if s.form.open and s.form.id == a.id else 'default',
-        on_click=Sonare.edit_account,
+        variant='muted' if a.id == (s.form.id if s.form.open else s.account_view) else 'default',
+        on_click=Sonare.show_account,
         value=a.id,
         key=f'account-{a.id}',
         **rail_tip(s, 'accounts', a.label),
@@ -465,9 +480,6 @@ def menu_items(s: Sonare, view: AccountView) -> list[MenuItem | MenuSeparator]:
             Sonare.unregister,
             value=a.id,
             disabled=off or view.status != 'registered',
-        ),
-        MenuItem(
-            t('Account info'), Sonare.show_account_info, value=a.id, icon='info', key='account-info'
         ),
         MenuSeparator(),
         MenuItem(

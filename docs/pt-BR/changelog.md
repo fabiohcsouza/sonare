@@ -2,8 +2,9 @@
 
 ## Unreleased
 
+- Contas: cada linha da lista ficou mais curta, com a chave e o menu na linha do nome; o destaque de Avançado tem os cantos arredondados.
 - Mensagens: painel lateral com informações de quem está na conversa: números, notas e ligações recentes.
-- Contas: painel lateral com estado do registro, último resultado, servidor, codecs e keep alive.
+- Contas: clicar numa conta mostra ao lado da lista o estado do registro, o último resultado, servidor, codecs e keep alive; o lápis edita.
 - Logs: ajustes de exibição num painel lateral: colunas, quebra de linha e quantas linhas aparecem.
 - Início: ajustes de exibição num painel lateral: largura das colunas, e cada cartão normal, compacto ou largo.
 - Com a barra lateral recolhida, o destaque do botão do logo fica centrado no logo.
@@ -22,7 +23,7 @@
 - As telas com lista lateral (Histórico, Contatos, Mensagens, Contas, Scripts, Ferramentas e Ajustes) têm o mesmo
   desenho: a lista num cartão à esquerda, estreito no início. O botão no topo a recolhe em ícones e avatares, com os
   nomes em dicas.
-- Contas: clicar numa conta a abre ao lado da lista. Testar e Não perturbe ficam no menu "…" da linha.
+- Contas: Testar e Não perturbe ficam no menu "…" da linha.
 - Scripts: fixar no Início passou para o menu "…" da linha.
 - Correção: sair de uma conta nova em que só o tipo ou a porta mudaram agora pergunta antes de descartar.
 - Correção: abrir o Sonare de novo com ele já rodando (escondido na bandeja ou minimizado) agora traz a janela de volta.

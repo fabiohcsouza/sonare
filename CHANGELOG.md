@@ -2,8 +2,9 @@
 
 ## Unreleased
 
+- Accounts: each row of the list is shorter, with the switch and the menu on the name's line; the hover of Advanced has rounded corners.
 - Messages: an info side panel about the peer of the conversation, with numbers, notes and recent calls.
-- Accounts: an info side panel with the registration state, the last result, server, codecs and keep alive.
+- Accounts: clicking an account shows its registration state, last result, server, codecs and keep alive beside the list; the pencil edits it.
 - Logs: view options in a side panel: columns, wrapping and how many lines are drawn.
 - Home: view options in a side panel: column widths, and each card normal, compact or wide.
 - With the sidebar closed, the hover on the logo button is centered on the logo.
@@ -22,7 +23,7 @@
 - Pages with a side list (History, Contacts, Messages, Accounts, Scripts, Tools and Settings) share one layout: the
   list in a card at the left, narrow at first. The button at its top collapses it to icons and avatars, with the names
   in tooltips.
-- Accounts: clicking an account opens it beside the list. Test and Do not disturb are in the row's "…" menu.
+- Accounts: Test and Do not disturb are in the row's "…" menu.
 - Scripts: pinning to Home moved to the row's "…" menu.
 - Fixed: leaving a new account where only the type or the port changed now asks before discarding.
 - Fixed: opening Sonare again while it is running (hidden in the tray or minimized) now brings the window back.

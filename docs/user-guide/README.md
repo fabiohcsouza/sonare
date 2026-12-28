@@ -122,7 +122,7 @@ in Settings › General.
 
 ## Accounts
 
-Click an account to open it beside the list. Its "…" menu has Test and Do not disturb. **Account info** shows the registration state, the last result, server, codecs and keep alive without opening the form.
+Click an account to see it beside the list: registration state, last result, server, codecs and keep alive. The pencil opens the form. Its "…" menu has Edit, Test and Do not disturb.
 
 See [user flows](../user-flows.md). Exporting accounts writes JSON with no passwords. The general export in Settings is
 a different file.
