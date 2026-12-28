@@ -50,6 +50,9 @@ LOOK_LABELS = {
     'accent': t('Accent'),
     'radius': t('Radius'),
     'scale': t('Scale'),
+    'width': t('Page width'),
+    'compact': t('Compact'),
+    'large': t('Large'),
     'motion': t('Animations'),
     'motion_description': t('Off, takes effect instantly.'),
     'default': t('Default'),
@@ -102,7 +105,7 @@ SECTIONS = {
     'appearance': (
         t('Appearance'),
         'palette',
-        t('Theme, colors, radius and scale of this window. They apply right away and are saved.'),
+        t('Theme, colors, radius, scale and page width. They apply right away and are saved.'),
     ),
     'config': (
         'config.toml',
@@ -741,8 +744,8 @@ def appearance(s: Sonare):
         yield CardAction(
             info(
                 t(
-                    'Light, dark or system mode, base color, accent color, radius, scale '
-                    'and animations.'
+                    'Light, dark or system mode, base color, accent color, radius, scale, '
+                    'page width and animations.'
                 )
             )
         )

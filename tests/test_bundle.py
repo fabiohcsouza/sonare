@@ -51,7 +51,9 @@ class Machine:
         s.save_account(Account('a1', 'Lab', 'pbx.test', '1001'))
         self.vault.set('a1', PASSWORD, remember=False)
         prefs_mod.save(s, replace(prefs_mod.Prefs(), sip_port=5099, record_folder='/minha/pasta'))
-        s.set('look', json.dumps({'mode': 'dark', 'accent': 'blue', 'scale': 110}))
+        s.set(
+            'look', json.dumps({'mode': 'dark', 'accent': 'blue', 'scale': 110, 'width': 'compact'})
+        )
         s.set('dialer_docked', '1')
         s.set('home_layout', json.dumps([['today'], ['recent', 'accounts']]))
         vars_mod.save(s, vars_mod.Variable('host', 'text', (('default', 'pbx.test'), ('lab', 'x'))))
@@ -242,7 +244,7 @@ def test_export_then_read_gives_back_the_same_things(tmp_path) -> None:
     assert [a.id for a in found.accounts] == ['a1']
     assert (found.prefs or {})['sip_port'] == 5099
     assert (found.look, found.docked, found.home) == (
-        Look(mode='dark', accent='blue', scale=110),
+        Look(mode='dark', accent='blue', scale=110, width='compact'),
         True,
         (('today',), ('recent', 'accounts')),
     )
@@ -570,3 +572,11 @@ def test_an_old_json_zip_of_another_version_is_refused(tmp_path) -> None:
     )
     with pytest.raises(bundle.BundleError, match='outra versão'):
         bundle.read(source)
+
+
+def test_an_unknown_page_width_refuses_the_file(tmp_path) -> None:
+    with zipfile.ZipFile(Machine().fill().export(tmp_path)) as archive:
+        files = {n: archive.read(n) for n in archive.namelist()}
+    files['config.toml'] = files['config.toml'].replace(b'"compact"', b'"huge"')
+    with pytest.raises(ValueError, match='Aparência'):
+        bundle.read(zipped(tmp_path / 'w.zip', files))

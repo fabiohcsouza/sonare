@@ -254,7 +254,7 @@ Walkthroughs: [why a call failed](../tutorials/why-it-failed.md) and [check the 
 | Voice           | Piper `.onnx` voice file (Speak), Whisper model and speech language (Listen)                                                                           |
 | Webhooks        | JSON POST signed with HMAC-SHA256 to the registered URLs                                                                                               |
 | General         | Language, window (start with the system, minimized, close to tray, always on top), new version, global shortcuts, keep alive, MOS alert, typing notice |
-| Appearance      | Theme, base color, accent, radius, scale                                                                                                               |
+| Appearance      | Theme, base color, accent, radius, scale, page width                                                                                                   |
 
 ### Simulate packet loss (Settings › Audio)
 

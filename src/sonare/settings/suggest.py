@@ -7,7 +7,7 @@ from dataclasses import MISSING, fields
 from typing import Any
 
 from ardor import CodeCompletion, Look
-from ardor.theme import ACCENTS, BASES, RADII, SCALES
+from ardor.theme import ACCENTS, BASES, RADII, SCALES, WIDTHS
 
 from sonare import i18n
 from sonare.diagnostics import rules as check_rules
@@ -56,6 +56,7 @@ OPTIONS: dict[tuple[str, str], tuple[Any, ...]] = {
     ('appearance', 'accent'): ('default', *ACCENTS),
     ('appearance', 'radius'): tuple(RADII),
     ('appearance', 'scale'): tuple(SCALES),
+    ('appearance', 'width'): tuple(WIDTHS),
     ('accounts', 'kind'): KINDS,
     ('accounts', 'transport'): TRANSPORTS,
     ('accounts', 'srtp'): ('disabled', 'optional', 'mandatory'),

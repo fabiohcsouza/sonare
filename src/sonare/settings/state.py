@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from ardor import Field, Look, confirm, copy, pick_folder, quit_app, set_theme, toast
+from ardor.theme import WIDTHS
 
 from sonare import i18n
 from sonare.fmt import plain
@@ -633,10 +634,12 @@ def look_of(store) -> Look:
     """The stored appearance (or just the theme, from before the full appearance)."""
     try:
         data = json.loads(store.get('look', '{}'))
-        return (
+        look = (
             replace(Look(), **{k: v for k, v in data.items() if k in Look.__dataclass_fields__})
             if data
             else Look(mode=store.get('theme', 'system'))
         )
+        # an unknown width would break the panel in the header, on every screen
+        return look if look.width in WIDTHS else replace(look, width=Look().width)
     except ValueError, TypeError:
         return Look()

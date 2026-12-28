@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.70: Appearance has a page width option (compact, default or large).
+
 ## 0.0.47
 
 - SIP-I: an incoming call rings with ACM in the 180, and the 200 to a BYE or CANCEL and the 487 carry RLC.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Ardor 0.0.70: a Aparência ganhou a largura da página (compacta, padrão ou larga).
+
 ## 0.0.47
 
 - SIP-I: a chamada recebida toca com ACM no 180, e o 200 da BYE ou CANCEL e o 487 levam RLC.
