@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Contas: a barra de salvar fica no fim do formulário, seja qual for a altura dele.
 - Mensagens: fixe uma conversa no topo, marque o contato dela como favorito e filtre pelos favoritos.
 - Contatos: uma estrela no alto do contato aberto marca e desmarca o favorito.
 - Contatos: os ramais monitorados ocupam uma fileira só, e os demais aparecem rolando.

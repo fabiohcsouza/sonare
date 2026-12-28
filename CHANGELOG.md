@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Accounts: the save bar stays at the bottom of the form, whatever its height.
 - Messages: pin a conversation to the top, mark its contact as favorite from it and filter by favorites.
 - Contacts: a star at the top of the open contact marks and unmarks it as favorite.
 - Contacts: the monitored extensions take one row, and the others scroll.

@@ -16,10 +16,12 @@
 /* Accounts: tab text does not wrap, the type button fits on the line. */
 .ui-toggle-group .ui-toggle { white-space: nowrap; }
 /* Account editor: the save bar sits at the window bottom, opaque and away from the floating phone. */
+[data-key='account-form'] { flex: 1 0 auto; }  /* a short form still pushes the bar to the bottom */
 .save-bar {
   position: sticky; bottom: 0; z-index: 4; background: var(--card);
-  padding: 0.5rem 4.5rem 0.5rem 0;
+  margin-top: auto; padding: 0.5rem 4.5rem 0 0;
 }
+.save-bar .ui-row { flex-wrap: wrap; }
 /* Readable list avatar: 2rem, initials in xs. */
 .people .ui-item-media .ui-avatar { width: 2rem; height: 2rem; flex: none; font-size: var(--text-xs); }
 

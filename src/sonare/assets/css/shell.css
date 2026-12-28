@@ -117,6 +117,7 @@
 .ui-inset > .ui-page > :last-child:not(.split, .panes, .ui-empty, .ui-modal, .scr-editor) { margin-bottom: 5rem; }
 /* scroll-padding: what gets the focus is not brought to rest under the phone button */
 .split > .ui-card:last-child { padding-bottom: 5rem; scroll-padding-bottom: 5rem; }
+.split > .ui-card:last-child:has(.save-bar) { padding-bottom: 0.5rem; }  /* the bar steps aside from the phone button itself */
 .trace-pane[data-key='trace-ladder'] { padding-bottom: 4rem; }
 
 /* Keep alive: one bar per OPTIONS, the height is the latency. */
