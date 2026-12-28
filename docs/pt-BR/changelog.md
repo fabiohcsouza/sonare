@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Ardor 0.0.70: a Aparência ganhou a largura da página (compacta, padrão ou larga).
+- Windows: o Sonare instalado com `uv tool install` entra no menu Iniciar, e o novo comando `sonarew`
+  abre sem janela de console.
 
 ## 0.0.47
 

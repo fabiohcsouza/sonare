@@ -54,6 +54,10 @@ uvx sonare@latest         # the newest release
 uvx --from git+https://github.com/fabiohcsouza/sonare@dev sonare    # not released yet, to test
 ```
 
+On Windows, a Sonare installed with `uv tool install` adds itself to the Start menu the first time it
+opens, and `sonarew` opens it without a console window. `uv tool uninstall sonare` leaves that entry
+behind: delete it from the menu.
+
 On Linux, `uv` builds evdev (the global shortcuts) and needs a C compiler. On Debian and Ubuntu:
 
 ```bash

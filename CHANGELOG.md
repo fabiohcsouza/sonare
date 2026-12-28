@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Ardor 0.0.70: Appearance has a page width option (compact, default or large).
+- Windows: a Sonare installed with `uv tool install` adds a Start menu entry, and the new `sonarew`
+  command opens it without a console window.
 
 ## 0.0.47
 

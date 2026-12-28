@@ -32,6 +32,9 @@ Changelog = "https://github.com/fabiohcsouza/sonare/blob/master/CHANGELOG.md"
 [project.scripts]
 sonare = "sonare.app:main"
 
+[project.gui-scripts]
+sonarew = "sonare.app:main"  # no console window on Windows
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
