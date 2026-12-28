@@ -9,3 +9,4 @@ build/
 /*.zip
 site/
 .cache/
+overrides/partials/folio/

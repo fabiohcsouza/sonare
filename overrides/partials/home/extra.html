@@ -24,9 +24,11 @@
           {#- The pictures are in the English site, one level above pt-BR. #}
           {% set up = '../' if '/pt-BR/' in config.site_url else '' %}
           {% set shots %}{% for scheme, suffix in [('light', '-light'), ('dark', '')] %}<img class="screen--{{ scheme }}" src="{{ up ~ (('assets/images/app/' ~ s.image ~ suffix ~ '.png') | url) }}" alt="" loading="lazy">{% endfor %}{% endset %}
-          <div class="screen__view{% if s.image == 'home' %} screen__view--sidebar{% endif %}" role="group" aria-label="{{ s.alt | e }}">
-            {{ shots }}
-            <div class="screen__scroll" tabindex="0"><div class="screen__page">{{ shots }}</div></div>
+          {#- The base layer is the one a screen reader reads; the others repeat it. #}
+          {% set described = shots | replace('alt=""', 'alt="' ~ (s.alt | e) ~ '"') %}
+          <div class="screen__view{% if s.image == 'home' %} screen__view--sidebar{% endif %}">
+            {{ described | safe }}
+            <div class="screen__scroll" tabindex="0" role="group" aria-label="{{ s.alt | e }}"><div class="screen__page">{{ shots }}</div></div>
             <div class="screen__foot" aria-hidden="true">{{ shots }}</div>
             <div class="screen__status" aria-hidden="true">{{ shots }}</div>
           </div>
