@@ -20,6 +20,7 @@ from ardor import (
     Header,
     Html,
     Icon,
+    Link,
     MenuItem,
     NavItem,
     Outlet,
@@ -265,8 +266,10 @@ def sidebar(s: Sonare):
                         tone='outline',
                         dot='destructive' if failed else 'success',
                     )
-                    yield Text(
-                        s.engine_detail or ENGINE[s.engine][0], size='xs', muted=True, truncate=True
+                    yield Link(
+                        s.engine_detail or ENGINE[s.engine][0],
+                        on_click=DeskState.open_engine_repo,
+                        key='engine-repo',
                     )
 
 

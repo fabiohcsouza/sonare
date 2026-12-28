@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 CARDS = (
@@ -56,17 +56,23 @@ def dump(cols: Columns) -> str:
 COLUMN_RATIOS = {'2:1': '2fr 1fr', '3:2': '3fr 2fr', '1:1': '1fr 1fr', 'single': '1fr'}
 DEFAULT_COLUMNS = '2:1'
 SIZES = ('normal', 'compact', 'wide')
+HEIGHTS = (144, 1200)  # px a card dragged by its corner stays within
 
 
 @dataclass(frozen=True)
 class View:
-    """How Home shows: the column ratio and each card's size (sizes keeps only non-normal ones)."""
+    """How Home shows: the column ratio and each card's size (sizes keeps only non-normal ones)
+    and the height in px of the cards dragged by the corner."""
 
     columns: str = DEFAULT_COLUMNS
     sizes: tuple[tuple[str, str], ...] = ()
+    heights: tuple[tuple[str, int], ...] = ()
 
     def size(self, card: str) -> str:
         return dict(self.sizes).get(card, 'normal')
+
+    def height(self, card: str) -> int | None:
+        return dict(self.heights).get(card)
 
 
 def load_view(raw: str | None) -> View:
@@ -80,17 +86,22 @@ def load_view(raw: str | None) -> View:
     columns = saved.get('columns')
     sizes = saved.get('sizes') if isinstance(saved.get('sizes'), dict) else {}
     kept = tuple((c, sizes[c]) for c in CARDS if sizes.get(c) in SIZES and sizes[c] != 'normal')
-    return View(
-        columns if isinstance(columns, str) and columns in COLUMN_RATIOS else DEFAULT_COLUMNS, kept
-    )
+    heights = saved.get('heights') if isinstance(saved.get('heights'), dict) else {}
+    tall = tuple((c, _clamp(heights[c])) for c in CARDS if type(heights.get(c)) is int)
+    if not (isinstance(columns, str) and columns in COLUMN_RATIOS):
+        columns = DEFAULT_COLUMNS
+    return View(columns, kept, tall)
 
 
 def dump_view(view: View) -> str:
-    return json.dumps({'columns': view.columns, 'sizes': dict(view.sizes)})
+    saved: dict[str, object] = {'columns': view.columns, 'sizes': dict(view.sizes)}
+    if view.heights:
+        saved['heights'] = dict(view.heights)
+    return json.dumps(saved)
 
 
 def view_columns(view: View, columns: str) -> View:
-    return View(columns, view.sizes) if columns in COLUMN_RATIOS else view
+    return replace(view, columns=columns) if columns in COLUMN_RATIOS else view
 
 
 def view_size(view: View, card: str, size: str) -> View:
@@ -101,7 +112,24 @@ def view_size(view: View, card: str, size: str) -> View:
         sizes.pop(card, None)
     else:
         sizes[card] = size
-    return View(view.columns, tuple((c, sizes[c]) for c in CARDS if c in sizes))
+    kept = tuple((c, sizes[c]) for c in CARDS if c in sizes)
+    return replace(view_height(view, card, None), sizes=kept)  # a chosen size drops the height
+
+
+def view_height(view: View, card: str, height: int | None) -> View:
+    """`None` gives the card back its own height."""
+    if card not in CARDS:
+        return view
+    heights = dict(view.heights)
+    if height is None:
+        heights.pop(card, None)
+    else:
+        heights[card] = _clamp(height)
+    return replace(view, heights=tuple((c, heights[c]) for c in CARDS if c in heights))
+
+
+def _clamp(height: int) -> int:
+    return min(max(height, HEIGHTS[0]), HEIGHTS[1])
 
 
 Band = str | tuple[tuple[str, ...], tuple[str, ...]]
@@ -171,7 +199,7 @@ PANES = {
     'history': _LIST,
     'messages': _LIST,
     'tools': _LIST,
-    'settings': _LIST,
+    'settings': ((22.0, 78.0), (20.0, 45.0)),  # short section names, no filters
     'logs': ((56.0, 44.0), (30.0, 30.0)),
     'trace': ((60.0, 40.0), (30.0, 30.0)),
 }

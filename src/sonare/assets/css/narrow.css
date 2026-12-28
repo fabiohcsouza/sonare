@@ -49,7 +49,7 @@
   .ui-tablist { max-width: 100%; }
   .ui-tablist { scrollbar-width: none; }
   /* the room kept for the round phone button, which is not here */
-  .st-bar, .save-bar { padding-right: 0; }
+  .save-bar { padding-right: 0; }
   .chat-pane > .ui-chat-input { margin-right: 0; }
   .scr-canvas-bar, .scr-runbar { padding-right: 0.75rem; }
   .scr-props { padding-bottom: 1rem !important; }

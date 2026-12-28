@@ -14,15 +14,6 @@
 /* config.toml: the editor takes what the window leaves. */
 .st-config { height: max(20rem, calc(100vh - 29rem)) !important; }
 
-/* The save bar sits at the content foot; the right side is free for the phone button. */
-.st-bar {
-  position: sticky; z-index: 5;
-  display: flex; flex-direction: column; gap: 0.5rem;
-  bottom: -1rem; padding: 0.5rem 4.5rem 1rem 0;
-  background: var(--card);
-}
-.st-bar > .ui-card { background: var(--card); }
-
 .ui-empty { border-style: solid; }
 
 @media (max-width: 1000px) {

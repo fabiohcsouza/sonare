@@ -9,9 +9,7 @@ from ardor import (
     CardAction,
     Column,
     DescriptionList,
-    Element,
     Grid,
-    Icon,
     Input,
     Row,
     Select,
@@ -35,6 +33,7 @@ from sonare.desk.panes import (
     page_top,
     panes,
     rail_tip,
+    save_bar,
 )
 from sonare.desk.state import DeskState, tray_running
 from sonare.i18n import t
@@ -142,8 +141,7 @@ def page(s: Sonare):
             yield Separator()
             yield from SECTION_VIEWS[p.section](s)
             if p.section in FORM_SECTIONS:
-                with Element('div', classes='st-bar'):
-                    yield from save_bar(p)
+                yield from prefs_bar(p)
     yield variable_dialog(p)
     yield env_dialog(p)
     yield hook_dialog(p)
@@ -211,39 +209,28 @@ def section_actions(p: SettingsState):
         yield from config_actions(p)
 
 
-def save_bar(p: SettingsState):
+def prefs_bar(p: SettingsState):
     changed = p.dirty()
-    if p.error:
-        yield Alert(t('Not saved'), p.error, tone='destructive')
-    with Card(pad=3, key='prefs-bar'), Row(gap=2, align='center'):
-        yield Button(
-            t('Save'),
-            icon='save',
-            variant='primary',
-            size='sm',
-            on_click=SettingsState.save,
-            disabled=not changed,
-            key='prefs-save',
-        )
-        yield Button(
-            icon='undo-2',
-            tooltip=t('Discard'),
-            variant='ghost',
-            size='sm',
-            on_click=SettingsState.discard,
-            disabled=not changed,
-            key='prefs-discard',
-        )
-        yield Icon('info' if changed else 'check', size=16)
-        yield Text(
-            t('You have unsaved changes') if changed else t('All saved'),
-            size='sm',
-            muted=True,
-            truncate=True,
-        )
-
-
-# ---------------------------------------------------------------- audio
+    discard = Button(
+        icon='undo-2',
+        tooltip=t('Discard'),
+        variant='ghost',
+        size='sm',
+        on_click=SettingsState.discard,
+        disabled=not changed,
+        key='prefs-discard',
+    )
+    save = Button(
+        t('Save'),
+        icon='save',
+        variant='primary',
+        size='sm',
+        on_click=SettingsState.save,
+        disabled=not changed,
+        key='prefs-save',
+    )
+    error = [Alert(t('Not saved'), p.error, tone='destructive')] if p.error else []
+    yield from save_bar(*error, changed=changed, discard=discard, save=save, key='prefs-bar')
 
 
 def audio(s: Sonare):

@@ -8,6 +8,7 @@ from typing import Any
 
 from ardor import (
     Avatar,
+    Badge,
     Button,
     Card,
     CardAction,
@@ -100,7 +101,7 @@ def home(s: Sonare):
     yield from page_top(
         t('Home'),
         *(edit_bar(s) if editing else home_actions()),
-        description=t('Drag the cards to change their order or column.') if editing else '',
+        description=t('Drag a card to move it, or its corner to resize it.') if editing else '',
         subtitle='' if editing else today(s.now or time.time()),
     )
     cards = {
@@ -126,7 +127,7 @@ def home(s: Sonare):
 def editable_cards(s: Sonare, cards: dict[str, Any], editing: str):
     d = s.desk
     grid = Grid(cols='2fr 1fr', gap=4, align='start', cls=editing, key='home-grid', narrow=1)
-    with grid.on('arrange', DeskState.arrange):
+    with grid.on('arrange', DeskState.arrange).on('sizing', DeskState.size_card):
         for index, column in enumerate(d.home_cols):
             with Column(gap=4, key=f'home-col-{index}', cls='home-col'):
                 for card in column:
@@ -155,7 +156,10 @@ def placed_cards(s: Sonare, cards: dict[str, Any]):
 
 
 def show_card(s: Sonare, card: str, cards: dict[str, Any], size: str):
-    with Column(key=f'home-card-{card}', cls=f'home-card {size}'):
+    height = s.desk.home_view.height(card)
+    sized = {'height': f'{height}px'} if height is not None else {}
+    cls = f'home-card {size}{" sized" if height is not None else ""}'
+    with Column(key=f'home-card-{card}', cls=cls, **sized):
         yield from cards[card](s, corner(s))
 
 
@@ -259,7 +263,7 @@ def corner(s: Sonare):
         if not s.desk.home_editing:
             return CardAction(*normal)
         return CardAction(
-            size_menu(s, card),
+            *([Badge(t('Wide'))] if s.desk.home_view.size(card) == 'wide' else []),
             Icon('grip-vertical', cls='home-grip'),
             Button(
                 icon='x',
@@ -273,29 +277,6 @@ def corner(s: Sonare):
         )
 
     return action
-
-
-def size_menu(s: Sonare, card: str) -> DropdownMenu:
-    """Customize: the card's size, on the card. The label says what is chosen, as a wide
-    card only takes the whole row after Done."""
-    chosen = s.desk.home_view.size(card)
-    return DropdownMenu(
-        dict(SIZE_OPTIONS)[chosen],
-        trigger_icon='scaling',
-        tooltip=t('Size'),
-        items=[
-            MenuItem(
-                name,
-                DeskState.size_card,
-                value=f'{card}:{size}',
-                icon='check' if size == chosen else None,
-            )
-            for size, name in SIZE_OPTIONS
-        ],
-        align='end',
-        size='sm',
-        key=f'home-resize-{card}',
-    )
 
 
 def day_card(s: Sonare, action):

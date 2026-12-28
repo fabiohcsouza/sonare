@@ -15,9 +15,10 @@
 .people .ui-item-content { gap: 0; }
 /* Accounts: tab text does not wrap, the type button fits on the line. */
 .ui-toggle-group .ui-toggle { white-space: nowrap; }
-/* Account editor: the save bar sits at the window bottom, opaque and away from the floating phone. */
-[data-key='account-form'] { flex: 1 0 auto; }  /* a short form still pushes the bar to the bottom */
+/* Account editor and Settings: the save bar sits at the window bottom, opaque and away from the floating phone. */
+[data-key='account-form'], [data-key='settings-section'] { flex: 1 0 auto; }  /* a short form still pushes the bar to the bottom */
 .save-bar {
+  display: flex; flex-direction: column; gap: 0.5rem;
   position: sticky; bottom: 0; z-index: 4; background: var(--card);
   margin-top: auto; padding: 0.5rem 4.5rem 0 0;
 }

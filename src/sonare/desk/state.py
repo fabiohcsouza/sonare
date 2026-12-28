@@ -236,6 +236,9 @@ class DeskState(State):
     def open_repo(self) -> None:
         webbrowser.open(updates.REPO)
 
+    def open_engine_repo(self) -> None:
+        webbrowser.open(updates.ENGINE_REPO)
+
     def open_support(self) -> None:
         # the repository's sponsor dialog: whatever .github/FUNDING.yml lists, no release needed
         webbrowser.open(f'{updates.REPO}?sponsor=1')
@@ -310,9 +313,20 @@ class DeskState(State):
         self._set_home_view(layout.view_size(self.home_view, card, size))
 
     def size_card(self, value: str) -> None:
-        """Customize's menu on a card: `value` is 'card:size'."""
-        card, _, size = value.partition(':')
-        self.set_home_size(card, size)
+        """Customize's corner grip: JSON [card, height, side]. Height 0 drops the height;
+        side is 'wide' or 'normal' when the drag went sideways."""
+        try:
+            card, height, side = json.loads(value)
+        except ValueError, TypeError:
+            return
+        view = self.home_view
+        if side in ('wide', 'normal'):
+            view = layout.view_size(view, card, side)
+        elif type(height) is int:
+            view = layout.view_height(view, card, height or None)
+            if not height:
+                view = layout.view_size(view, card, 'normal')
+        self._set_home_view(view)
 
     def _set_home_view(self, view: layout.View) -> None:
         if view != self.home_view:

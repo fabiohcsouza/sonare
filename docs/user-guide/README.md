@@ -21,7 +21,7 @@ the same for all of them. The default profile is the data folder itself; the oth
 - **Keep alive** tab: each account's state, latency and last 30 OPTIONS. It sends an OPTIONS right away and
   turns on the monitor.
 
-**Customize** drags each card to another position or column, hides or shows it, and has a button on each card to make it normal, compact or wide. Three cards show what
+**Customize** drags each card to another position or column, and hides or shows it. Drag a card's bottom-right corner up or down to set its height, or sideways (either way) to switch between wide and normal; double-click the corner to undo. Three cards show what
 needs attention:
 
 - **Alerts**: real problems only, each with the button that fixes it: engine stopped (Reconnect); accounts with

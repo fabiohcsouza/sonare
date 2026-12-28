@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Home: in Customize, each card has a button to make it normal, compact or wide.
+- Home: in Customize, drag a card's corner to set its height, or sideways to make it wide; double-click the corner to undo.
+- Sidebar: the simple-phone version links to its repository.
+- Settings: a narrower section list.
+- Settings and `config.toml`: the save bar is the same as in Accounts.
 - The side lists open wider, a long name no longer runs under the row's buttons, and Scripts shows the letters of each name.
 - Accounts: each row of the list is shorter, with the switch and the menu on the name's line; the hover of Advanced has rounded corners.
 - Messages: an info side panel about the peer of the conversation, with numbers, notes and recent calls.

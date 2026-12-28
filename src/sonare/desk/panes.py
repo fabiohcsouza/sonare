@@ -10,6 +10,7 @@ from ardor import (
     Card,
     Column,
     Element,
+    Icon,
     Input,
     PageHeader,
     Resizable,
@@ -17,6 +18,7 @@ from ardor import (
     Scroll,
     Separator,
     Sheet,
+    Spacer,
     Text,
     Tooltip,
     markdown_escape,
@@ -142,6 +144,28 @@ def form_end(cancel: Handler, ok: Button, *, cancel_key: str | None = None) -> R
     """The end of a form: Cancel and the button that does it, at the right."""
     back = Button(t('Cancel'), variant='ghost', on_click=cancel, key=cancel_key)
     return Row(back, ok, gap=2, justify='end')
+
+
+def save_bar(
+    *above: Any,
+    changed: bool,
+    discard: Button,
+    save: Button,
+    key: str,
+    status: str | None = None,
+    icon: str | None = None,
+):
+    """The foot of an edited page: the state at the left, Discard and Save at the right."""
+    with Element('div', classes='save-bar'):
+        yield from above
+        with Card(pad=3, key=key), Row(gap=2, align='center'):
+            yield Icon(icon or ('info' if changed else 'check'), size=16)
+            if status is None:
+                status = t('You have unsaved changes') if changed else t('All saved')
+            yield Text(status, size='sm', muted=True, truncate=True)
+            yield Spacer()
+            yield discard
+            yield save
 
 
 def list_head(search: Any, placeholder: str, count: str, extra: Any = None, *, key: str):

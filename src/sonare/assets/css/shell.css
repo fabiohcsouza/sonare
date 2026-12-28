@@ -17,6 +17,8 @@
 .metric b { font-family: var(--font-mono); font-weight: 500; font-size: var(--text-sm); }
 .big-timer { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; }
 
+[data-key='engine-repo'] { font-size: var(--text-xs); color: var(--muted-foreground); }
+
 /* One scale for the whole app: card 1rem inside, 0.75rem between blocks. */
 .ui-card { gap: 0.75rem; padding: 1rem; }
 .list { display: flex; flex-direction: column; min-width: 0; }

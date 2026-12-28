@@ -13,6 +13,17 @@
 .home-editing .home-col { min-height: 6rem; }
 .home-grip { color: var(--muted-foreground); }
 
+/* The corner grip: up or down sets the height, sideways makes the card wide (homedrag.js). */
+.home-editing .home-card { position: relative; }
+.home-editing .home-card::after {
+  content: ''; position: absolute; right: 0.25rem; bottom: 0.25rem; width: 0.75rem; height: 0.75rem;
+  cursor: nwse-resize; pointer-events: none; color: var(--muted-foreground);
+  background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.home-card.sized { flex: none; }
+.home-card.sized > .ui-card { height: 100%; max-height: none; overflow-y: auto; }
+
 /* Statistics charts shrink with their column instead of widening the page. */
 .stats-charts > * { min-width: 0; overflow: hidden; }
 
