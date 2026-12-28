@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Com a barra lateral recolhida, o destaque do botão do logo fica centrado no logo.
 - Histórico e Scripts: na lista recolhida, o contato aparece com o avatar, e o script com as letras do nome.
 - Contatos: o cartão Monitorados tem ajustes num painel lateral: fileiras à vista, tamanho compacto e ocupados primeiro.
 - Contas: a barra de salvar fica no fim do formulário, seja qual for a altura dele.

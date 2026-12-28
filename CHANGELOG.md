@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With the sidebar closed, the hover on the logo button is centered on the logo.
 - History and Scripts: in the closed list, a contact shows their avatar, and a script the letters of its name.
 - Contacts: the Monitored card has its own options in a side panel: rows in view, a compact size and busy first.
 - Accounts: the save bar stays at the bottom of the form, whatever its height.

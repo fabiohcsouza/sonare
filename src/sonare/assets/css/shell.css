@@ -178,3 +178,7 @@
 /* shortcut: pyardor 0.0.70 paints only the keyboard's choice in Ctrl+K; drop this once the palette follows the mouse. */
 .ui-palette-item:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
 .ui-palette-list:hover .ui-palette-item[aria-selected="true"]:not(:hover) { background: transparent; color: inherit; }
+
+/* Closed sidebar: the brand button is wider than the logo and centered on it, so its hover
+   does not hang to the left. */
+.ui-sidebar.collapsed button.ui-sidebar-brand { width: calc(100% + 7px); justify-content: center; }
