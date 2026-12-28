@@ -140,8 +140,9 @@ The `docs` workflow builds it on every pull request to `master` and publishes it
 The demo on the home page is made by `scripts/demo/record.py`, the last step of `task docs`: it drives the real
 app with made-up data and no engine, keeps each screen and what leads to it, and shows them with Ardor's renderer.
 What is recorded on each page is in `scripts/demo/tour.py`; a click that was not recorded does nothing.
-The floating phone is recorded once (`tour.phone`) and drawn over whatever screen is open; the keypad digits
-are typed by `scripts/demo/player.js`. `zensical serve` does not make it.
+The floating phone is recorded once (`tour.phone`) and drawn over whatever screen is open, staying open as the
+screens change; the keypad digits and the text typed in fields are kept by `scripts/demo/player.js`.
+`zensical serve` does not make it.
 
 ## CI and releases
 

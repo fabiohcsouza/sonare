@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A demonstração no site: o botão do telefone abre o teclado sobre qualquer tela, com abas, acoplar e dígitos.
+- A demonstração no site: o botão do telefone abre o teclado sobre qualquer tela, com abas, acoplar e dígitos; o telefone continua aberto ao trocar de tela, e o texto digitado é mantido.
 - Início: no modo de personalizar, arraste o canto de um cartão para mudar a altura ou deixá-lo largo; clique duplo no canto desfaz.
 - Barra lateral: a versão do simple-phone leva ao repositório dele.
 - Configurações: lista de seções mais estreita.
