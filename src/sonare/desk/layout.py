@@ -163,7 +163,7 @@ def add(cols: Columns, card: str) -> Columns:
 
 # Side-by-side panes with a draggable divider: page -> (default sizes, minimum), in %.
 # A list at the left starts at its minimum: the room goes to what is open.
-_LIST = ((20.0, 80.0), (20.0, 40.0))
+_LIST = ((30.0, 70.0), (30.0, 45.0))
 PANES = {
     'accounts': _LIST,
     'contacts': _LIST,
