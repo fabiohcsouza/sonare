@@ -11,7 +11,7 @@
 
 Desktop SIP softphone with call diagnostics, written in Python. Website:
 Desktop SIP softphone with call diagnostics, written in Python. Website:
-<https://fabiohcsouza.github.io/sonare/>. Em português: <https://fabiohcsouza.github.io/sonare/pt-BR/>.
+<https://sonare.fabiohcsouza.dev/>. Em português: <https://sonare.fabiohcsouza.dev/pt-BR/>.
 
 ![Home](https://raw.githubusercontent.com/fabiohcsouza/sonare/master/docs/assets/images/home.png)
 
@@ -104,7 +104,7 @@ What is done and what is missing: [docs/feature-matrix.md](https://github.com/fa
 ## Privacy
 
 Passwords stay in the system vault and never reach the database or the logs. An export has them only
-if you ask, encrypted with a passphrase. No telemetry. The new-version check is off by default. Details: [docs/security.md](https://github.com/fabiohcsouza/sonare/blob/master/docs/security.md).
+if you ask, encrypted with a passphrase. No telemetry. The new-version check asks GitHub at startup and can be turned off. Details: [docs/security.md](https://github.com/fabiohcsouza/sonare/blob/master/docs/security.md).
 
 ## Docs
 

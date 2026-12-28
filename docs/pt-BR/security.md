@@ -30,7 +30,7 @@ dígitos digitados na chamada" estiver desligado (Ajustes > Gravação). Olhe an
 ## Rede
 
 - Nenhuma telemetria. Nenhum serviço externo obrigatório.
-- A busca de versão nova ("Procurar versão nova", desligada por padrão, e "Verificar agora", ambas em Ajustes ›
+- A busca de versão nova ("Procurar versão nova", ligada por padrão, e "Verificar agora", ambas em Ajustes ›
   Geral) é o único uso de rede além do SIP: um GET à API pública do GitHub, sem dado do usuário. Da resposta só
   se usa o número da versão; o link do aviso é montado pelo Sonare.
 - Fora isso, o Sonare só fala com os servidores SIP das contas, com os destinos discados, com o que o usuário

@@ -1,5 +1,5 @@
-"""The new-version notice: asks GitHub for the latest release, only when the user turned it on or
-asked for a check."""
+"""The new-version notice: asks GitHub for the latest release, at startup unless the user turned
+it off, and when asked."""
 
 from __future__ import annotations
 

@@ -10,7 +10,7 @@
 [![license](https://img.shields.io/github/license/fabiohcsouza/sonare)](../../LICENSE)
 
 Softphone SIP para desktop com diagnóstico de chamadas, em Python. Site:
-<https://fabiohcsouza.github.io/sonare/pt-BR/>. In English:
+<https://sonare.fabiohcsouza.dev/pt-BR/>. In English:
 [README](../../README.md).
 
 ![Início](../assets/images/home.png)
@@ -104,7 +104,7 @@ O que está pronto e o que falta: [feature-matrix.md](feature-matrix.md).
 ## Privacidade
 
 As senhas ficam no cofre do sistema e nunca vão para o banco nem para os logs. Uma exportação só as
-leva se você pedir, cifradas com uma frase secreta. Sem telemetria. A procura por versão nova vem desligada. Detalhes: [security.md](security.md).
+leva se você pedir, cifradas com uma frase secreta. Sem telemetria. A procura por versão nova pergunta ao GitHub ao abrir e pode ser desligada. Detalhes: [security.md](security.md).
 
 ## Documentação
 
