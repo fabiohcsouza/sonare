@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- SIP-I: a chamada recebida toca com ACM no 180, e o 200 da BYE ou CANCEL e o 487 levam RLC.
+- simple-phone 0.1.45.
+
 ## 0.0.46
 
 - Ardor 0.0.69: as dicas seguem o tema.

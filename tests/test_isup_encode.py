@@ -172,7 +172,7 @@ def test_the_bodies_of_each_message_of_a_call() -> None:
         isup.decode(b.data).cause for code in (486, None) for b in isup_bodies.rel(SIP_I, code)
     ]
 
-    assert answers == ['ANM', 'ACM']
+    assert answers == ['ANM']
     assert causes == [17, 16]  # 486: user busy; hang up: normal clearing
     assert isup_bodies.answer(SIP_I, 183) == isup_bodies.answer(NO_SIP_I, 486) == ()
 

@@ -32,7 +32,7 @@ def enable(phone: Any, account: Account) -> None:
     _sip_i[phone] = account.sipi
 
 
-def _on(phone: Any) -> bool:
+def on(phone: Any) -> bool:
     return _sip_i.get(phone, False)  # the direct phone (no account) is not listed
 
 
@@ -52,7 +52,7 @@ def _nature(number: str) -> int:
 
 def iam(phone: Any, target: str) -> tuple[Body, ...]:
     """IAM for the INVITE: the called number and the account's own number as the caller."""
-    if not _on(phone):
+    if not on(phone):
         return ()
     called = '' if has_host(target) else _DIALLED.sub('', target)
     if not called.isdecimal():
@@ -74,22 +74,34 @@ def iam(phone: Any, target: str) -> tuple[Body, ...]:
 
 def anm(phone: Any) -> tuple[Body, ...]:
     """ANM for the 200 OK that answers."""
-    return _body(isup_encode.anm()) if _on(phone) else ()
+    return _body(isup_encode.anm()) if on(phone) else ()
 
 
 def answer(phone: Any, code: int) -> tuple[Body, ...]:
-    """The body of the answer a script sends: ANM on 200, ACM on 180, REL with the cause on 300+."""
+    """The body of the answer a script sends: ANM on 200, REL with the cause on 300+."""
     if code >= 300:
         return rel(phone, code)
-    return anm(phone) if code == 200 else acm(phone) if code == 180 else ()
+    return anm(phone) if code == 200 else ()  # the ACM went in the engine's own 180
 
 
 def acm(phone: Any) -> tuple[Body, ...]:
-    """ACM for a 180 Ringing Sonare sends itself (the core's own 180 carries nothing)."""
-    return _body(isup_encode.acm()) if _on(phone) else ()
+    """ACM for a 180 Ringing Sonare sends itself."""
+    return _body(isup_encode.acm()) if on(phone) else ()
+
+
+async def reply(call: Any) -> None:
+    """RLC in what the library answers on its own: the 200 to a BYE or CANCEL, and the 487."""
+    if on(call.phone):
+        await call.reply_bodies(_body(isup_encode.rlc()))
+
+
+async def ring(call: Any) -> None:
+    """The 180 with ACM, for an account with SIP-I: it opens without the library's own 180."""
+    if on(call.phone):
+        await call.answer(180, bodies=acm(call.phone))
 
 
 def rel(phone: Any, sip_code: int | None = None) -> tuple[Body, ...]:
     """REL for the BYE or the CANCEL (normal clearing); a refusal passes its `sip_code`."""
     cause = 16 if sip_code is None else isup_encode.sip_to_isup_cause(sip_code)
-    return _body(isup_encode.rel(cause)) if _on(phone) else ()
+    return _body(isup_encode.rel(cause)) if on(phone) else ()
