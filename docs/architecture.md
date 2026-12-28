@@ -16,7 +16,7 @@ flowchart LR
 | Module                | Responsibility                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------- |
 | `telephony/models.py` | Account, call, history record and the events. Knows neither UI nor SIP              |
-| `telephony/engine.py` | The only module that imports simple-phone. Commands go in, events come out          |
+| `telephony/engine.py` | Owns the simple-phone accounts. Commands go in, events come out                     |
 | `telephony/dialplan`  | From the typed text to the dialable destination                                     |
 | `state.py`            | The Ardor state and the handlers: applies events, validates and dispatches commands |
 | `ui/`                 | Frame, floating phone, Home, History and Messages. They only read the state         |
@@ -28,7 +28,7 @@ flowchart LR
 | `contacts/`           | Contacts, BLF, voicemail and messages, with their own tables                        |
 | `tools/`              | Tools and calculators                                                               |
 | `automation/`         | Test scripts: step catalog, runner, flow editor and runs                            |
-| `i18n.py`, `locale/`  | Interface language: Portuguese in the code, one JSON catalog per language           |
+| `i18n.py`, `locale/`  | Interface language: English in the code, one JSON catalog per language              |
 | `journal.py`          | Signaling, RTP and session logs, in memory and capped                               |
 | `instance.py`         | One window per user; delivers `sip:` and `tel:` to the one already open             |
 | `storage.py`          | SQLite: accounts, history, preferences. Never passwords                             |

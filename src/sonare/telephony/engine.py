@@ -411,6 +411,7 @@ class SipEngine:
                 amd=account.amd,
                 text=account.rtt,
                 **({'local_port': account.local_port} if account.local_port else {}),
+                auto_ringing=not account.sipi,  # SIP-I sends its own 180, with the ACM
                 # the REGISTER is requested below: the account stays open even if it fails
                 auto_register=False,
             )
@@ -708,7 +709,10 @@ class SipEngine:
             case AsyncPhone.Transferred():
                 self._transferred.add(call.ref)
                 self._changed(call)
-            case AsyncPhone.Incoming() | Call.StateChanged():
+            case AsyncPhone.Incoming():
+                self._changed(call)
+                self._sip_i_task(call, 'ring', isup_bodies.ring)
+            case Call.StateChanged():
                 self._changed(call)
             case Call.Sip() | AsyncPhone.Sip():
                 put(SipSeen(account_id, convert.sip(event.message)))
@@ -752,9 +756,20 @@ class SipEngine:
         # after the final report the call is over: a late event does not bring it back
         if call is None or call.report is not None or call.state == 'DISCONNECTED':
             return
+        if call.ref not in self._calls:  # dialled, scripted or received: seen here first
+            self._sip_i_task(call, 'reply', isup_bodies.reply)
         self._calls.setdefault(call.ref, call)
         self._started.setdefault(call.ref, time.time())
         self.events.put(CallChanged(self._info(call)))
+
+    def _sip_i_task(
+        self, call: Call, name: str, send: Callable[[Call], Coroutine[Any, Any, None]]
+    ) -> None:
+        if not isup_bodies.on(call.phone):
+            return
+        key = call.ref, f'sipi-{name}'
+        task = self._tasks[key] = asyncio.create_task(self._guard('SIP-I', send(call)))
+        task.add_done_callback(lambda _: self._tasks.pop(key, None))
 
     def _info(self, call: Call) -> CallInfo:
         transferred = call.ref in self._transferred
@@ -785,7 +800,7 @@ class SipEngine:
         self._held.discard(call.ref)
         self._muted.discard(call.ref)
         self._transferred.discard(call.ref)
-        self._drop(call.ref, 'ring', 'auto', 'file')
+        self._drop(call.ref, 'ring', 'auto', 'file', 'sipi-ring', 'sipi-reply')
         self._sending.pop(call.ref, None)
         self._recording.pop(call.ref, None)
         recording = self._recorded.pop(call.ref, '')

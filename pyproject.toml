@@ -1,6 +1,6 @@
 [project]
 name = "sonare"
-version = "0.0.46"
+version = "0.0.47"
 description = "Desktop SIP softphone with call diagnostics"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -18,11 +18,11 @@ dependencies = [
     "pyardor>=0.0.69,<0.0.70",
     "pynput>=1.8.2",
     "pystray>=0.19.5 ; sys_platform == 'darwin'",
-    "simple-phone>=0.1.43",
+    "simple-phone>=0.1.45",
 ]
 
 [project.optional-dependencies]
-voz = ["simple-phone[stt,tts]>=0.1.43"]  # Speak and Listen steps; on Python 3.15 it installs no engine yet
+voz = ["simple-phone[stt,tts]>=0.1.45"]  # Speak and Listen steps; on Python 3.15 it installs no engine yet
 
 [project.urls]
 Repository = "https://github.com/fabiohcsouza/sonare"
@@ -56,7 +56,7 @@ dev = [
 ]
 docs = [
     "zensical==0.1.8",
-    "zensical-folio==0.0.10",
+    "zensical-folio==0.0.11",
 ]
 
 [tool.ruff]

@@ -16,7 +16,7 @@ flowchart LR
 | Módulo                | Responsabilidade                                                             |
 | --------------------- | ---------------------------------------------------------------------------- |
 | `telephony/models.py` | Conta, chamada, registro de histórico e os eventos. Não conhece UI nem SIP   |
-| `telephony/engine.py` | O único módulo que importa o simple-phone. Comandos entram, eventos saem     |
+| `telephony/engine.py` | Dono das contas do simple-phone. Comandos entram, eventos saem               |
 | `telephony/dialplan`  | Do texto digitado até o destino discável                                     |
 | `state.py`            | O estado do Ardor e os handlers: aplica eventos, valida e despacha comandos  |
 | `ui/`                 | Moldura, telefone flutuante, Início, Histórico e Mensagens. Só leem o estado |
@@ -28,7 +28,7 @@ flowchart LR
 | `contacts/`           | Contatos, BLF, correio de voz e mensagens, com as suas tabelas               |
 | `tools/`              | Ferramentas e calculadoras                                                   |
 | `automation/`         | Scripts de teste: catálogo de passos, executor, editor de fluxo e execuções  |
-| `i18n.py`, `locale/`  | Idioma da interface: português no código, um catálogo JSON por idioma        |
+| `i18n.py`, `locale/`  | Idioma da interface: inglês no código, um catálogo    JSON por idioma        |
 | `journal.py`          | Sinalização, RTP e logs da sessão, em memória e com teto                     |
 | `instance.py`         | Uma janela por usuário; entrega de `sip:` e `tel:` à que já existe           |
 | `storage.py`          | SQLite: contas, histórico, preferências. Nunca senhas                        |

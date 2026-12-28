@@ -219,6 +219,7 @@ Walkthroughs: [why a call failed](../tutorials/why-it-failed.md) and [check the 
 - **Size** (in the line above a message): its bytes on the network, and how many IP fragments it came in. A `~` means it was
   counted from the text. Over UDP, Check warns above 1300 bytes, where RFC 3261 asks for TCP, and when the message does not fit
   in one packet of 1500. If a fragment after the first is missing from the `.pcap`, the message shows up to the gap and Check says so.
+- **SIP-I** (account option): the calls carry ISUP, from the IAM in the INVITE to the RLC.
 - **SIP-I** (in Trace): in a `.pcap` with ISUP inside the SIP, the ladder names both, as in "INVITE (SDP, IAM)". The
   message shows the numbers, category, charge and cause of the IAM, ACM, ANM, REL and others, by ITU-T Q.763; of an ANSI
   ISUP, only the name. Check compares the numbers of the IAM with the URI and the `P-Asserted-Identity`, and the cause of the

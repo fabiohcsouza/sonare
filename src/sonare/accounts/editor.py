@@ -105,7 +105,7 @@ FEATURES = (
         'sipi',
         t('SIP-I (ISUP)'),
         t(
-            'Sends ISUP inside SIP messages (IAM in INVITE, ANM in 200, REL on end). '
+            'Sends ISUP inside SIP messages (IAM, ACM, ANM, REL and RLC). '
             'Only when the target is a phone number.'
         ),
     ),

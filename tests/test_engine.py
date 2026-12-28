@@ -654,7 +654,7 @@ class Seen(queue.SimpleQueue[Event]):
         super().put(item, block, timeout)
 
 
-def sip_i_engine() -> tuple[SipEngine, Seen]:
+def sip_i_engine(pip_sipi: bool = True) -> tuple[SipEngine, Seen]:
     """Pip, with SIP-I, dials Eve's number through Eve herself as the proxy; Eve has SIP-I too."""
     engine = SipEngine(audio=False, sip_port=15150)
     engine.events = seen = Seen()
@@ -666,6 +666,7 @@ def sip_i_engine() -> tuple[SipEngine, Seen]:
         id='pip', label='Pip', server='127.0.0.1', user='55119999', register=False, sipi=True,
         domain='127.0.0.1', proxy='sip:127.0.0.1:15199',
     )  # fmt: skip
+    pip = replace(pip, sipi=pip_sipi)
     engine.start([(pip, None), (eve, None)])
     wait_for(engine, EngineStarted)
     wait_for(engine, AccountOpened, lambda e: e.account_id == 'pip')
@@ -685,8 +686,8 @@ def isup_at(seen: Seen, account_id: str, first_line: str) -> list[isup.Isup]:
 
 
 def test_sip_i_call_carries_isup_from_invite_to_bye() -> None:
-    """IAM in the INVITE, ANM in the 200, REL in the BYE; the log keeps the bytes, and the ladder
-    and the Check read them."""
+    """IAM in the INVITE, ACM in the 180, ANM in the 200, REL in the BYE; the
+    log keeps the bytes, and the ladder and the Check read them."""
     from sonare.diagnostics import check, views
 
     engine, seen = sip_i_engine()
@@ -711,6 +712,9 @@ def test_sip_i_call_carries_isup_from_invite_to_bye() -> None:
         assert anm.name == 'ANM'
         (rel,) = isup_at(seen, 'eve', 'BYE')
         assert (rel.name, rel.cause) == ('REL', 16)
+        (acm,) = isup_at(seen, 'pip', 'SIP/2.0 180')
+        assert acm.name == 'ACM'
+        assert [m.name for m in isup_at(seen, 'pip', 'SIP/2.0 200 OK')] == ['ANM']
 
         invite = next(m for owner, m in seen.sip if owner == 'eve' and m.method == 'INVITE')
         html = str(views.table_rows(invite.raw.replace('\r\n', '\n'), 'request').props['html'])
@@ -745,5 +749,29 @@ def test_sip_i_refusal_and_cancel_carry_a_rel() -> None:
         assert (busy.name, busy.cause) == ('REL', 17)
         (cancelled,) = isup_at(seen, 'eve', 'CANCEL')
         assert (cancelled.name, cancelled.cause) == ('REL', 16)
+    finally:
+        engine.stop()
+
+
+def test_sip_i_answers_the_bye_with_rlc() -> None:
+    """The caller has no SIP-I here: two legs of one process share the Call-ID, and the one that
+    ends first would take the other's reply bodies with it."""
+    engine, seen = sip_i_engine(pip_sipi=False)
+    try:
+        time.sleep(0.2)
+        engine.dial('pip', '552198877')
+        incoming = wait_for(engine, CallChanged, lambda e: e.call.incoming).call
+        engine.answer(incoming.ref)
+        mine = wait_for(
+            engine,
+            CallChanged,
+            lambda e: e.call.ref != incoming.ref and e.call.state == 'CONFIRMED',
+        )
+        engine.hangup(mine.call.ref)
+        wait_for(engine, CallEnded, lambda e: e.record.account_id == 'pip')
+        time.sleep(0.3)
+
+        (rlc,) = [m for m in isup_at(seen, 'eve', 'SIP/2.0 200 OK') if m.name == 'RLC']
+        assert not rlc.cut
     finally:
         engine.stop()
