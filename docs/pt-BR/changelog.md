@@ -5,7 +5,8 @@
 - Início: no modo de personalizar, arraste o canto de um cartão para mudar a altura ou deixá-lo largo; clique duplo no canto desfaz.
 - Barra lateral: a versão do simple-phone leva ao repositório dele.
 - Configurações: lista de seções mais estreita.
-- Configurações e `config.toml`: a barra de salvar é a mesma de Contas.
+- Configurações e `config.toml`: a barra de salvar é a mesma de Contas, e o editor vai até ela.
+- O balão de ajuda de um **i** não é mais cortado na borda de um painel.
 - As listas laterais abrem mais largas, um nome longo não passa mais por baixo dos botões da linha, e os Scripts aparecem com as letras do nome.
 - Contas: cada linha da lista ficou mais curta, com a chave e o menu na linha do nome; o destaque de Avançado tem os cantos arredondados.
 - Mensagens: painel lateral com informações de quem está na conversa: números, notas e ligações recentes.

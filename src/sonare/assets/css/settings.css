@@ -12,7 +12,7 @@
 .st-var-name { display: flex; flex-direction: column; min-width: 0; }
 
 /* config.toml: the editor takes what the window leaves. */
-.st-config { height: max(20rem, calc(100vh - 29rem)) !important; }
+.st-config { flex: 1 0 20rem; height: 0 !important; }
 
 .ui-empty { border-style: solid; }
 
