@@ -44,8 +44,8 @@ class DeskState(State):
     about: bool = False  # the About Sonare dialog
     on_top: bool = False  # the window stays on top (stored across sessions)
     start_minimized: bool = False  # the window opens minimized
-    close_to_tray: bool = False  # closing hides the window in the tray (stored across sessions)
-    check_updates: bool = False  # asks GitHub for a newer version at startup (off by default)
+    close_to_tray: bool = False  # closing hides the window in the tray (on unless turned off)
+    check_updates: bool = False  # asks GitHub for a newer version at startup (on by default)
     global_keys: bool = False  # answer, hang up and show from any app (stored across sessions)
     update: UpdateFound | None = None  # the newer release found, shown on Home
     update_state: str = ''  # of a check the user asked for: '', checking, current, failed
@@ -90,9 +90,9 @@ class DeskState(State):
         self.panes = layout.load_panes(rt().store.get('pane_sizes'))
         self.on_top = rt().store.get('on_top') == '1'
         self.start_minimized = rt().store.get('start_minimized') == '1'
-        self.close_to_tray = rt().store.get('close_to_tray') == '1'
+        self.close_to_tray = rt().store.get('close_to_tray') != '0'
         self.autostart = autostart.enabled()
-        self.check_updates = rt().store.get('check_updates') == '1'
+        self.check_updates = rt().store.get('check_updates') != '0'
         if self.check_updates:
             updates.check(rt().engine.events.put)
         if rt().store.get('global_keys') == '1':
@@ -222,7 +222,7 @@ class DeskState(State):
             self.update, self.update_state = None, ''
 
     def check_now(self) -> None:
-        """One check, on demand: the only network use besides the opt-in switch."""
+        """One check, on demand: the same one the switch runs at startup."""
         self.update_state = 'checking'
         updates.check(rt().engine.events.put, asked=True)
 

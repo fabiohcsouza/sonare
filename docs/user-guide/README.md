@@ -278,17 +278,17 @@ These take effect at once, without Save, and are kept on this computer.
 - **Start with the system**: on Linux it writes `~/.config/autostart/sonare.desktop` (or under `XDG_CONFIG_HOME`);
   turning it off deletes the file. On Windows it uses the user's Run key. On macOS it does not work yet, and the switch
   stays off.
-- **Check for a new version**: off by default. When on, Sonare asks GitHub for the latest version each time it opens.
+- **Check for a new version**: on by default. When on, Sonare asks GitHub for the latest version each time it opens.
   A newer one shows a notice on Home with a Download button, which opens the version's page in the browser. Nothing
   installs on its own. **Check now**, beside the switch, asks once even with the switch off, and says in place
   whether you are up to date, a newer version exists or it could not check. Help > Check for updates does the same.
 - **Start minimized**: on opening, the window is minimized once.
-- **Close to tray**: closing the window only hides it, and Sonare stays active (calls, registration). It turns on only
+- **Close to tray**: on by default; closing the window only hides it, and Sonare stays active (calls, registration). It turns on only
   if the tray icon is active. Otherwise the switch stays off and says why. "Open Sonare" in the tray, a click on the
   notification, and Answer bring the window back. "Quit" in the tray really closes it.
 - **Always on top**: the same item as in the View menu. It is now kept and reapplied on opening.
 
-Without "Close to tray", closing the window quits Sonare. The window closes at once; the SIP engine stops after it.
+With "Close to tray" turned off, closing the window quits Sonare. The window closes at once; the SIP engine stops after it.
 
 - **Global shortcuts**: off by default. Ctrl+Alt+A answers, Ctrl+Alt+H hangs up and Ctrl+Alt+S shows the window, from
   any app. Not available on Wayland. On Windows, AltGr counts as Ctrl+Alt: while they are on, AltGr+A, H and S do not

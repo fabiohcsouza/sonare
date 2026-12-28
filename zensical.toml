@@ -1,7 +1,7 @@
 # English site. Portuguese: zensical.pt-BR.toml, built after this one.
 [project]
 site_name = "Sonare"
-site_url = "https://fabiohcsouza.github.io/sonare/"
+site_url = "https://sonare.fabiohcsouza.dev/"
 site_description = "Open-source desktop SIP softphone with call diagnostics."
 copyright = "Sonare is GPL-2.0-or-later."
 watch = ["packaging", "overrides"]  # docs/assets/icons/sonare.svg is a link to packaging/
@@ -14,6 +14,7 @@ exclude_docs = """
 /pt-BR/
 *.md
 !/index.md
+!/download.md
 !/installation.md
 !/about.md
 !/examples.md
@@ -29,6 +30,7 @@ exclude_docs = """
 nav = [
   { "Home" = "index.md" },
   { "Get started" = [
+    { "Download" = "download.md" },
     { "Install" = "installation.md" },
     { "First call" = "tutorials/first-call.md" },
     { "Troubleshooting" = "troubleshooting.md" },
@@ -67,14 +69,15 @@ favicon = "assets/icons/sonare.svg"
 [project.extra]
 generator = false
 alternate = [
-  { name = "English", link = "/sonare/", lang = "en" },
-  { name = "Português", link = "/sonare/pt-BR/", lang = "pt-BR" },
+  { name = "English", link = "/", lang = "en" },
+  { name = "Português", link = "/pt-BR/", lang = "pt-BR" },
 ]
 
 [project.extra.folio]
 github = "fabiohcsouza/sonare"
 pypi = "sonare"
 links = [
+  { name = "Download", href = "download/" },
   { name = "Docs", href = "installation/" },
   { name = "About", href = "about/" },
 ]

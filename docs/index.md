@@ -10,7 +10,7 @@ home:
     - { icon: lucide/activity, title: "Why a call failed", text: "Each call keeps its SIP ladder, logs and RTP report, with the likely cause of an error." }
     - { icon: lucide/workflow, title: "Scripts and IVR", text: "Scripts that call and answer on their own, built as a flow you drag and drop." }
     - { icon: lucide/network, title: "Network tools", text: "OPTIONS, DNS, TCP, TLS, STUN, SIP ALG and MTU checks, a trace and a .pcap reader." }
-    - { icon: lucide/shield-check, title: "Private by default", text: "Passwords in the system vault, no telemetry, version check off." }
+    - { icon: lucide/shield-check, title: "Private by default", text: "Passwords in the system vault, no telemetry." }
     - { icon: lucide/monitor, title: "Windows, macOS and Linux", text: "The same app on the three systems, in English and Portuguese." }
   install: uvx sonare
   ladder:

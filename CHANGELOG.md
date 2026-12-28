@@ -2,7 +2,12 @@
 
 ## Unreleased
 
+- "Close to tray" and "Check for a new version" are now on by default. Closing the window keeps
+  Sonare in the tray; turn either off in Settings > General.
+- The logo inside the app is the one of the site, and the site is at <https://sonare.fabiohcsouza.dev/>.
 - Ardor 0.0.70: Appearance has a page width option (compact, default or large).
+- Windows: a Sonare installed with `uv tool install` adds a Start menu entry, and the new `sonarew`
+  command opens it without a console window.
 
 ## 0.0.47
 
@@ -57,7 +62,7 @@
 ## 0.0.41
 
 - The project moved to <https://github.com/fabiohcsouza/sonare>. The new-version notice asks there.
-- Documentation website, in English and Portuguese: <https://fabiohcsouza.github.io/sonare/>.
+- Documentation website, in English and Portuguese: <https://sonare.fabiohcsouza.dev/>.
 
 ## 0.0.40
 
@@ -105,7 +110,7 @@
 - Linux: the AppImage also opens on small systems, without the `libxcb-shape` and `libxcb-xkb` libraries.
 - Home in a small window: the numbers of Today and the buttons of the alerts fit their cards.
 - macOS: an app to download, the `.dmg`, for Apple silicon (M1 or newer). It asks for the microphone, and the log
-  says so when macOS denies it. Not signed by Apple: [how to open it](https://fabiohcsouza.github.io/sonare/installation/#first-run).
+  says so when macOS denies it. Not signed by Apple: [how to open it](https://sonare.fabiohcsouza.dev/installation/#first-run).
 - Linux: with the `gdbus` program missing, the log names the package that brings the buttons of the notifications.
   Ardor 0.0.60.
 - Names, numbers and folders show as they are, also with `*`, `[` or `\` in them: `*97*` turned italic.

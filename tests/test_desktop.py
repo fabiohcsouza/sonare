@@ -224,8 +224,18 @@ def test_close_to_tray_closes_normally_when_the_tray_is_gone(desk) -> None:
     assert 'hide' not in window_actions(desk)
 
 
-def test_close_without_the_option_closes_the_app(desk) -> None:
+def test_close_to_tray_is_on_by_default(desk) -> None:
     desk.services.tray = FakeTray()
+    assert desk.ui.try_close() is False
+    assert window_actions(desk)[-1] == 'hide'
+
+
+def test_close_with_the_option_turned_off_closes_the_app(desk) -> None:
+    desk.services.tray = FakeTray()
+    desk.ui.navigate('settings')
+    desk.ui.click('section-general')
+    desk.ui.change('opt-tray', False)
+    assert desk.store.get('close_to_tray') == '0'
     assert desk.ui.try_close() is True
     assert 'hide' not in window_actions(desk)
 

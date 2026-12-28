@@ -2,16 +2,7 @@
 
 ## Baixar { #pacotes }
 
-Pegue o arquivo do seu sistema na
-[release mais recente](https://github.com/fabiohcsouza/sonare/releases/latest), que também traz o `SHA256SUMS`.
-
-| Sistema               | Arquivo                                                        |
-| --------------------- | -------------------------------------------------------------- |
-| Windows x86_64        | instalador `.msi` (oferece abrir o Sonare) ou `.zip` portátil  |
-| macOS com chip Apple  | `.dmg` (ainda sem versão para Intel)                           |
-| Linux x86_64          | `.AppImage`                                                    |
-| Arch Linux            | o `PKGBUILD` do projeto, [abaixo](#arch)                       |
-| PyPI                  | `uvx sonare`, [abaixo](#pypi)                                  |
+Pegue o arquivo do seu sistema na [página de downloads](download.md).
 
 <div class="systems" markdown>
 
@@ -52,7 +43,12 @@ uvx sonare                # abre
 uv tool install sonare    # ou deixa instalado
 uvx sonare@latest         # a versão mais nova
 uvx --from git+https://github.com/fabiohcsouza/sonare@dev sonare    # ainda não lançado, para testar
+uv tool install --reinstall https://github.com/fabiohcsouza/sonare/archive/refs/heads/dev.zip    # o mesmo, instalado e sem git
 ```
+
+No Windows, o Sonare instalado com `uv tool install` entra no menu Iniciar na primeira vez que abre, e
+o `sonarew` abre sem janela de console. O `uv tool uninstall sonare` deixa essa entrada para trás:
+apague-a pelo menu.
 
 No Linux, o `uv` compila o evdev (os atalhos globais) e precisa de um compilador C. No Debian e no Ubuntu:
 

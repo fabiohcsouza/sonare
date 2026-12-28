@@ -10,7 +10,7 @@ home:
     - { icon: lucide/activity, title: "Por que a chamada falhou", text: "Cada chamada guarda a escada SIP, os logs e o relatório RTP, com a causa provável do erro." }
     - { icon: lucide/workflow, title: "Scripts e URA", text: "Scripts que ligam e atendem sozinhos, montados num fluxo que você arrasta e solta." }
     - { icon: lucide/network, title: "Ferramentas de rede", text: "Testes de OPTIONS, DNS, TCP, TLS, STUN, SIP ALG e MTU, trace e leitor de .pcap." }
-    - { icon: lucide/shield-check, title: "Privado por padrão", text: "Senhas no cofre do sistema, sem telemetria, verificação de versão desligada." }
+    - { icon: lucide/shield-check, title: "Privado por padrão", text: "Senhas no cofre do sistema, sem telemetria." }
     - { icon: lucide/monitor, title: "Windows, macOS e Linux", text: "O mesmo app nos três sistemas, em português e inglês." }
   install: uvx sonare
   app: O app

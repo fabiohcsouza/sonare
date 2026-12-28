@@ -1,4 +1,4 @@
-"""Settings > General: the on-demand check for a new version, next to its opt-in switch."""
+"""Settings > General: the on-demand check for a new version, next to its startup switch."""
 
 from __future__ import annotations
 

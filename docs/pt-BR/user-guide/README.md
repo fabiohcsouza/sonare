@@ -288,18 +288,18 @@ Valem na hora, sem Salvar, e ficam guardadas neste computador.
 - **Iniciar com o sistema**: no Linux grava `~/.config/autostart/sonare.desktop` (ou o `XDG_CONFIG_HOME`)
   e desligar apaga o arquivo; no Windows usa a chave Run do usuário. No macOS ainda não funciona e a
   chave fica desligada.
-- **Procurar versão nova**: desligada por padrão. Ligada, o Sonare pergunta ao GitHub qual é a última
+- **Procurar versão nova**: ligada por padrão. Ligada, o Sonare pergunta ao GitHub qual é a última
   versão cada vez que abre; se houver uma mais nova, aparece um aviso no Início com o botão Baixar, que
   abre a página da versão no navegador. Nada é instalado sozinho. **Verificar agora**, ao lado da chave, pergunta uma
   vez, mesmo com a chave desligada, e diz no lugar se você está em dia, se há versão nova ou se não foi possível
   verificar. Ajuda > Verificar atualizações faz o mesmo.
 - **Iniciar minimizado**: ao abrir, a janela é minimizada uma vez.
-- **Fechar para a bandeja**: fechar a janela só a esconde e o Sonare segue ativo (chamadas, registro). Só
+- **Fechar para a bandeja**: ligada por padrão; fechar a janela só a esconde e o Sonare segue ativo (chamadas, registro). Só
   liga se o ícone da bandeja está ativo; senão a chave fica desligada e diz por quê. "Abrir o Sonare" na
   bandeja, o clique na notificação e Atender trazem a janela de volta; "Sair" da bandeja encerra de verdade.
 - **Sempre no topo**: o mesmo item do menu Exibir; agora fica guardado e é reaplicado ao abrir.
 
-Sem "Fechar para a bandeja" ligado, fechar a janela encerra o Sonare. A janela fecha na hora; a engine SIP para depois.
+Com "Fechar para a bandeja" desligada, fechar a janela encerra o Sonare. A janela fecha na hora; a engine SIP para depois.
 
 - **Atalhos globais**: desligados por padrão. Ctrl+Alt+A atende, Ctrl+Alt+H desliga e Ctrl+Alt+S mostra a janela, de
   qualquer app. Não funcionam no Wayland. No Windows, AltGr conta como Ctrl+Alt: com eles ligados, AltGr+A, H e S não

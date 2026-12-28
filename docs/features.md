@@ -126,5 +126,5 @@ Everything Sonare does, by area. The [user guide](user-guide/README.md) explains
 - Configuration as .zip
 - Encrypted passwords on export
 - Edit config.toml
-- Version check off by default
+- Version check at startup, which you can turn off
 - Open source, GPL-2.0-or-later

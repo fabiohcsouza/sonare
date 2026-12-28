@@ -29,7 +29,7 @@ typed in the call" is on (Settings > Recording). Check it before sharing.
 ## Network
 
 - No telemetry. No required external service.
-- The new-version check ("Check for a new version", off by default, and "Check now", both in Settings ›
+- The new-version check ("Check for a new version", on by default, and "Check now", both in Settings ›
   General) is the only network use besides SIP. It sends a GET to the public GitHub API with no user data, and
   only the version number is read. The link in the notice is built by Sonare.
 - Besides that, Sonare talks only to the accounts' SIP servers, the dialed destinations, the tools the user

@@ -1,20 +1,21 @@
 # Portuguese site, built into site/pt-BR after zensical.toml.
 [project]
 site_name = "Sonare"
-site_url = "https://fabiohcsouza.github.io/sonare/pt-BR/"
+site_url = "https://sonare.fabiohcsouza.dev/pt-BR/"
 site_description = "Softphone SIP para desktop, de código aberto, com diagnóstico de chamadas."
 copyright = "Sonare é GPL-2.0-or-later."
 docs_dir = "docs/pt-BR"
 site_dir = "site/pt-BR"
 extra_css = [  # the files of the English site
-  "/sonare/assets/css/ladder/diagram.css", "/sonare/assets/css/ladder/call.css", "/sonare/assets/css/app.css",
+  "/assets/css/ladder/diagram.css", "/assets/css/ladder/call.css", "/assets/css/app.css",
 ]
-extra_javascript = ["/sonare/assets/js/call.js", "/sonare/assets/js/app.js"]
+extra_javascript = ["/assets/js/call.js", "/assets/js/app.js"]
 
 # Only the pages listed here are published: a new internal document stays out.
 exclude_docs = """
 *.md
 !/index.md
+!/download.md
 !/installation.md
 !/about.md
 !/examples.md
@@ -30,6 +31,7 @@ exclude_docs = """
 nav = [
   { "Início" = "index.md" },
   { "Começar" = [
+    { "Baixar" = "download.md" },
     { "Instalação" = "installation.md" },
     { "Primeira chamada" = "tutorials/first-call.md" },
     { "Problemas comuns" = "troubleshooting.md" },
@@ -62,20 +64,21 @@ nav = [
 name = "folio"
 custom_dir = "overrides"
 language = "pt-BR"
-logo = "/sonare/assets/icons/sonare.svg"
-favicon = "/sonare/assets/icons/sonare.svg"
+logo = "/assets/icons/sonare.svg"
+favicon = "/assets/icons/sonare.svg"
 
 [project.extra]
 generator = false
 alternate = [
-  { name = "English", link = "/sonare/", lang = "en" },
-  { name = "Português", link = "/sonare/pt-BR/", lang = "pt-BR" },
+  { name = "English", link = "/", lang = "en" },
+  { name = "Português", link = "/pt-BR/", lang = "pt-BR" },
 ]
 
 [project.extra.folio]
 github = "fabiohcsouza/sonare"
 pypi = "sonare"
 links = [
+  { name = "Baixar", href = "download/" },
   { name = "Docs", href = "installation/" },
   { name = "Sobre", href = "about/" },
 ]

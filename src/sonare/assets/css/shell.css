@@ -135,3 +135,7 @@
 /* a sheet's body takes the whole height, or a Select near its end is cut by the body */
 .ui-sheet .ui-modal-body { flex: 1; }
 .ok-check { flex: none; margin-top: 0.125rem; color: var(--success, #16a34a); }
+
+/* the logo in its own colors, as on the site, not in the primary color of the theme */
+.ui-sidebar-logo,
+.ui-header [data-key='brand-mark'] > .ui-button { background: #18181b; color: #fafafa; }

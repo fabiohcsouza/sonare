@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, override
 import pytest
 from ardor.testing import Tester
 
-from sonare import runtime
+from sonare import runtime, updates
 from sonare.app import build
 from sonare.desktop import ArdorTray
 from sonare.state import Sonare
@@ -25,6 +25,18 @@ from sonare.vault import Vault
 
 if TYPE_CHECKING:
     from sonare.telephony.models import Event
+
+_fetch = updates.fetch
+
+
+def _offline_fetch(url: str = updates.LATEST):
+    """No test asks GitHub: the check is on by default. Set once, a late thread sees it too."""
+    if url == updates.LATEST:
+        raise OSError('offline in tests')
+    return _fetch(url)
+
+
+setattr(updates, 'fetch', _offline_fetch)  # noqa: B010 - ty refuses the plain assignment
 
 
 class FakeEngine(SipEngine):

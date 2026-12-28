@@ -1,4 +1,4 @@
-"""The new-version notice: off by default, and only a well-formed newer tag counts."""
+"""The new-version notice: on by default, and only a well-formed newer tag counts."""
 
 from __future__ import annotations
 
@@ -54,10 +54,10 @@ def test_latest_is_none_for_garbage_or_an_older_release(body: bytes) -> None:
         server.shutdown()
 
 
-def test_check_is_off_by_default_and_a_found_release_shows_on_home(desk, monkeypatch) -> None:
+def test_check_is_on_by_default_and_a_found_release_shows_on_home(desk, monkeypatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr('webbrowser.open', opened.append)
-    assert desk.state.desk.check_updates is False
+    assert desk.state.desk.check_updates is True
 
     desk.emit(UpdateFound('99.0.0', 'https://example.test/release'))
     desk.ui.navigate('settings')
@@ -86,9 +86,9 @@ def test_check_now_shows_the_result_in_place_even_with_the_switch_off(desk, monk
 
     desk.ui.navigate('settings')
     desk.ui.click('section-general')
-    assert desk.state.desk.check_updates is False
+    assert desk.state.desk.check_updates is True
     assert 'Você já tem a versão mais recente (' in ''.join(ask(None))
     assert 'Não foi possível verificar. Tente de novo mais tarde.' in ask(OSError('offline'))
     assert 'O Sonare 99.0.0 está disponível' in ask(UpdateFound('99.0.0', 'https://x.test/r'))
     assert desk.ui.find('update-download')
-    assert desk.state.desk.check_updates is False
+    assert desk.state.desk.check_updates is True

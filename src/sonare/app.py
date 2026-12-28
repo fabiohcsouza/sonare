@@ -20,6 +20,7 @@ from sonare.hotkeys import Hotkeys
 from sonare.logs import views as logs
 from sonare.paths import ASSETS, DEFAULT_PROFILE, active_profile, own_command, root_dir
 from sonare.settings import prefs
+from sonare.shortcut import add_start_menu, own_taskbar_icon
 from sonare.state import Sonare
 from sonare.storage import Store, data_dir
 from sonare.telephony.engine import SipEngine
@@ -152,7 +153,9 @@ def main() -> None:
     prefix = '' if profile == DEFAULT_PROFILE else f'profile:{profile}:'
     services = runtime.Runtime(store, Vault(prefix=prefix), engine)
     if not {'--web', '--screenshot'} & set(sys.argv):
+        own_taskbar_icon()
         start_desktop(services)
+        threading.Thread(target=add_start_menu, daemon=True).start()
     try:
         build(services).run()
     finally:
