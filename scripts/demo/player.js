@@ -58,6 +58,14 @@ UI.transport = (() => {
     if (!state) digits = "";
     paint();
   };
+  // digits edit the phone on the page: a remount would flash it at every key
+  const typed = () => {
+    const panel = document.querySelector(".dialer");
+    const number = panel && panel.querySelector('[data-key="number"] input');
+    if (number) number.value = digits;
+    const message = panel && panel.querySelector('[data-key="message"]');
+    if (message) message.disabled = !digits;
+  };
   const follow = new MutationObserver(paint);
   follow.observe(host, { attributeFilter: ["data-md-color-scheme"] });
   // closing a side list is only style (shell.css): no screen of its own
@@ -83,7 +91,7 @@ UI.transport = (() => {
       if (/^key-[0-9*#]$/.test(key)) digits += key.slice(4);
       else if (key === "number-delete") digits = digits.slice(0, -1);
       else return;
-      paint();
+      typed();
     },
     rows() {},
     upload: async () => ({ ok: false }),
