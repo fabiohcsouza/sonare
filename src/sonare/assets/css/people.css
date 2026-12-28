@@ -33,3 +33,4 @@
 .watched .ui-item-title, .watched .ui-item-description {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.ui-button.starred svg { fill: currentColor; color: var(--warning, #eab308); }

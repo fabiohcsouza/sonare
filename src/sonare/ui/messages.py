@@ -13,6 +13,7 @@ from ardor import (
     DropdownMenu,
     Element,
     Empty,
+    Icon,
     MenuItem,
     Row,
     Scroll,
@@ -68,7 +69,10 @@ def shown(s: Sonare, talks: tuple[Conversation, ...]) -> list[Conversation]:
     for talk in talks:
         if s.messages.only_unread and not talk.unread:
             continue
-        name = store.name_of(talk.peer, s.contacts.items)
+        owner = store.contact_of_peer(talk.peer, s.contacts.items)
+        if s.messages.only_favorites and not (owner and owner.favorite):
+            continue
+        name = owner.name if owner else ''
         if needle in f'{name} {talk.peer} {talk.last}'.lower():
             found.append(talk)
     return found
@@ -119,7 +123,23 @@ def talk_list(s: Sonare, talks: list[Conversation]):
         m.search,
         t('Name, number or message'),
         t('{shown} of {total} {word}', shown=len(talks), total=total, word=word),
-        Toggle(MessagesState.only_unread, t('Unread'), icon='mail', size='sm', key='only-unread'),
+        Row(
+            Toggle(
+                MessagesState.only_unread,
+                icon='mail',
+                size='sm',
+                tooltip=t('Unread'),
+                key='only-unread',
+            ),
+            Toggle(
+                MessagesState.only_favorites,
+                icon='star',
+                size='sm',
+                tooltip=t('Favorites'),
+                key='only-favorite-talks',
+            ),
+            gap=1,
+        ),
         key='talk-search',
     )
     with Scroll(grow=True, css={'min-height': '0'}), Column(gap=0, pad='0.5rem 0.5rem 3.5rem'):
@@ -144,11 +164,16 @@ def talk_list(s: Sonare, talks: list[Conversation]):
 
 
 def talk_row(s: Sonare, talk: Conversation):
-    name = store.name_of(talk.peer, s.contacts.items)
+    owner = store.contact_of_peer(talk.peer, s.contacts.items)
+    name = owner.name if owner else ''
     preview = (t('You: ') if talk.outgoing else '') + ' '.join(talk.last.split())[:PREVIEW]
     marks = [Text(short_when(talk.at), size='xs', muted=True)]
     if talk.unread:
         marks.insert(0, Badge(str(talk.unread), key=f'unread-{talk.peer}'))
+    if owner and owner.favorite:
+        marks.append(Icon('star', size=14, tooltip=t('Favorite', ctx='adj')))
+    if talk.pinned:
+        marks.append(Icon('pin', size=14, tooltip=t('Pinned')))
     return Item(
         ItemMedia(Avatar(name=name or party(talk.peer))),
         ItemContent(
@@ -211,6 +236,33 @@ def head(s: Sonare, peer: str, owner: Contact | None):
             destructive=True,
         )
     ]
+    pinned = any(c.pinned for c in s.messages.conversations if c.peer == peer)
+    marks = [
+        Button(
+            icon='pin',
+            tooltip=t('Unpin') if pinned else t('Pin'),
+            variant='ghost',
+            size='sm',
+            on_click=MessagesState.toggle_pin,
+            value=peer,
+            key='talk-pin',
+            cls='starred' if pinned else '',
+        )
+    ]
+    if owner is not None:  # the star is the contact's own
+        marks.insert(
+            0,
+            Button(
+                icon='star',
+                tooltip=t('Remove from favorites') if owner.favorite else t('Favorite'),
+                variant='ghost',
+                size='sm',
+                on_click=ContactsState.toggle_favorite,
+                value=owner.id,
+                key='talk-favorite',
+                cls='starred' if owner.favorite else '',
+            ),
+        )
     return Row(
         Element(
             'span',
@@ -231,6 +283,7 @@ def head(s: Sonare, peer: str, owner: Contact | None):
             gap=0,
             grow=True,
         ),
+        *marks,
         Button(
             icon='phone',
             tooltip=t('Call', ctx='verb'),

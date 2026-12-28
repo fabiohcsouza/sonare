@@ -114,12 +114,6 @@ def head_menu(c: Contact) -> list[MenuItem | MenuSeparator]:
     return [
         MenuItem(t('Duplicate'), ContactsState.duplicate, value=c.id, icon='files'),
         MenuItem(t('Copy as text'), ContactsState.copy_contact, value=c.id, icon='copy'),
-        MenuItem(
-            t('Remove from favorites') if c.favorite else t('Favorite'),
-            ContactsState.toggle_favorite,
-            value=c.id,
-            icon='star',
-        ),
         *(
             [
                 MenuItem(
@@ -165,6 +159,16 @@ def head(s: Sonare, c: Contact):
             Text(c.numbers[0] + count, size='sm', muted=True, truncate=True),
             gap=0,
             grow=True,
+        ),
+        Button(
+            icon='star',
+            tooltip=t('Remove from favorites') if c.favorite else t('Favorite'),
+            variant='ghost',
+            size='sm',
+            on_click=ContactsState.toggle_favorite,
+            value=c.id,
+            key='detail-favorite',
+            cls='starred' if c.favorite else '',
         ),
         Button(
             icon='phone',

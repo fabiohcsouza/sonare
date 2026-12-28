@@ -107,6 +107,8 @@ Gravação.
 
 ## Contatos e mensagens
 
+Em Mensagens dá para fixar uma conversa no topo; a estrela ali é o favorito do contato.
+
 Contatos com vários números rotulados, favoritos, conta preferida e notas; importação de vCard e de CSV
 (Google, Outlook e o do Sonare). "Monitorar" mostra o estado do ramal (BLF) quando o servidor informa.
 Dentro do contato: Detalhes (números, última chamada, última mensagem, notas), Mensagens e Chamadas. O

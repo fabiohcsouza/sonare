@@ -99,6 +99,8 @@ on "Hide the digits typed in the call" in Settings > Recording.
 
 ## Contacts and messages
 
+In Messages you can pin a conversation to the top; the star there is the contact's favorite.
+
 Contacts have several labeled numbers, favorites, a preferred account and notes. Import vCard and CSV (Google,
 Outlook and Sonare's own). "Monitor" shows the extension's state (BLF) when the server reports it. A contact has
 Details (numbers, last call, last message, notes), Messages and Calls. The Message button opens the conversation.

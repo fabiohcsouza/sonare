@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mensagens: fixe uma conversa no topo, marque o contato dela como favorito e filtre pelos favoritos.
+- Contatos: uma estrela no alto do contato aberto marca e desmarca o favorito.
 - Contatos: os ramais monitorados ocupam uma fileira só, e os demais aparecem rolando.
 - Contas tem a mesma busca, botão Filtros e abas do Histórico, e as listas laterais abrem com largura para os filtros aparecerem inteiros. As linhas das contas não empurram mais a lista para o lado.
 - A barra lateral tem links para o GitHub e para apoiar o projeto.

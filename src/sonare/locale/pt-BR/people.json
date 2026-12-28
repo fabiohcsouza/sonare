@@ -1,4 +1,6 @@
 {
+  "Pin": "Fixar",
+  "Unpin": "Desafixar",
   "accounts|Off": "Inativas",
   " (through account {account})": " (pela conta {account})",
   " in {ms:.0f} ms": " em {ms:.0f} ms",

@@ -52,6 +52,7 @@ class MessagesState(State):
     composer: Field = Field()
     search: Field = Field()  # the search in the conversation list
     only_unread: bool = False
+    only_favorites: bool = False
     account: str = DIRECT  # the sending account
     viewing: bool = False  # the `current` conversation is on screen
     burst_at: float = 0.0  # when the notice window started
@@ -219,6 +220,11 @@ class MessagesState(State):
         rt().engine.send_message(account, self.current, text, key)
         self._refresh(self.current)
         return True
+
+    def toggle_pin(self, peer: str) -> None:
+        db = rt().store.db
+        store.toggle_pin(db, peer)
+        self.conversations = store.conversations(db)
 
     def delete(self, peer: str) -> None:
         db = rt().store.db

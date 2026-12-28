@@ -293,7 +293,7 @@ def test_favorite_filter_shows_only_starred_contacts(desk) -> None:
     add_contact(desk, 'Ana', '1002')
     add_contact(desk, 'Bia', '1003')
     open_contact(desk, 'Bia')
-    menu(desk, 'detail-more', 'Favoritar')
+    desk.ui.click('detail-favorite')
     desk.ui.change('only-favorites', True)
 
     texts = desk.ui.texts()
@@ -629,3 +629,26 @@ def test_back_button_closes_the_open_contact(desk) -> None:
     desk.ui.click('detail-back')
 
     assert not desk.state.contacts.selected
+
+
+def test_star_in_the_open_contact_marks_and_unmarks_it(desk) -> None:
+    add_contact(desk, 'Ana', '3001')
+    contact = open_contact(desk, 'Ana')
+    for starred in (True, False):
+        desk.ui.click('detail-favorite')
+        assert desk.state.contacts.contact(contact.id).favorite is starred
+
+
+def test_pinned_conversation_stays_on_top_until_unpinned(desk) -> None:
+    desk.emit(
+        MessageReceived(DIRECT, 'sip:3001@pbx.test', 'oi', 1.0),
+        MessageReceived(DIRECT, 'sip:3002@pbx.test', 'oi', 2.0),
+    )
+    desk.ui.navigate('messages')
+    older, newer = '3001@pbx.test', '3002@pbx.test'
+    assert [c.peer for c in desk.state.messages.conversations] == [newer, older]
+    desk.ui.click(f'talk-{older}')
+    desk.ui.click('talk-pin')
+    assert [c.peer for c in desk.state.messages.conversations] == [older, newer]
+    desk.ui.click('talk-pin')
+    assert [c.peer for c in desk.state.messages.conversations] == [newer, older]
