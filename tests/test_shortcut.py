@@ -1,17 +1,24 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 from sonare import shortcut
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def test_a_uv_tool_install_gets_one_start_menu_entry(tmp_path: Path, monkeypatch) -> None:
     ran = []
-    monkeypatch.setattr(shortcut.subprocess, 'run', lambda *a, **kw: ran.append(kw['env']))
+    saves = [False, True]  # the first PowerShell saves nothing
+
+    def powershell(*_args, **kw) -> None:
+        ran.append(kw['env'])
+        if saves.pop(0):
+            link = Path(kw['env']['SONARE_LINK'])
+            link.parent.mkdir(parents=True)
+            link.touch()
+
+    monkeypatch.setattr(shortcut.subprocess, 'run', powershell)
+    monkeypatch.setenv('APPDATA', str(tmp_path / 'roaming'))
     monkeypatch.setattr(sys, 'platform', 'win32')
     monkeypatch.setattr(sys, 'prefix', str(tmp_path))
 
@@ -26,7 +33,7 @@ def test_a_uv_tool_install_gets_one_start_menu_entry(tmp_path: Path, monkeypatch
         shortcut.add_start_menu()
     assert ran == []
 
-    shortcut.add_start_menu()
-    shortcut.add_start_menu()
+    for _ in range(3):  # tried again while the file is missing, then left alone
+        shortcut.add_start_menu()
 
-    assert [env['SONARE_TARGET'] for env in ran] == [str(tmp_path / 'Scripts' / 'sonarew.exe')]
+    assert [env['SONARE_TARGET'] for env in ran] == [str(tmp_path / 'Scripts' / 'sonarew.exe')] * 2

@@ -44,7 +44,7 @@ from sonare import __version__
 from sonare.desk.state import DeskState
 from sonare.fmt import clock, party
 from sonare.i18n import t
-from sonare.icons import HANG_UP
+from sonare.icons import HANG_UP, LOGO
 from sonare.literal import Alert
 from sonare.paths import ASSETS, DEFAULT_PROFILE, active_profile
 from sonare.settings.state import SettingsState
@@ -197,7 +197,7 @@ def header(s: Sonare):
         # only in a narrow window, where the sidebar and its menu are not on the screen
         yield DropdownMenu(
             items=brand_menu(s),
-            trigger_icon='audio-lines',
+            trigger_icon=LOGO,
             variant='primary',
             size='sm',
             tooltip='Sonare',
@@ -242,7 +242,7 @@ def sidebar(s: Sonare):
     with Sidebar(
         title='Sonare',
         subtitle=f'v{__version__}{named}',
-        icon='audio-lines',
+        icon=LOGO,
         menu=brand_menu(s),
         collapsed=s.collapsed,
     ):
