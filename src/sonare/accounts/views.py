@@ -16,12 +16,13 @@ from ardor import (
     MenuItem,
     MenuSeparator,
     Pagination,
+    Popover,
     Row,
     Scroll,
     Select,
     Switch,
+    Tabs,
     Text,
-    ToggleGroup,
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
 
@@ -59,8 +60,8 @@ HOLLOW = {'background': 'transparent', 'box-shadow': 'inset 0 0 0 1px currentCol
 TABS = (
     ('all', t('All')),
     ('ready', t('Ready')),
-    ('failed', t('Failed')),
-    ('off', t('Disabled')),
+    ('failed', t('Failures')),
+    ('off', t('Off', ctx='accounts')),
 )
 DESCRIPTION = t(
     'PBX extension (Register), IP trunk or Local account for tests. Click an account to edit.'
@@ -207,7 +208,6 @@ def header_actions(s: Sonare):
 
 
 def filters(s: Sonare):
-    counts = {tab: sum(1 for v in s.accounts if _in_tab(v, tab)) for tab, _ in TABS}
     nopass = sum(1 for v in s.accounts if needs_password(s, v))
     dnd = sum(1 for v in s.accounts if v.account.dnd)
     kinds = [('all', t('All types')), *KIND_LABELS.items()]
@@ -215,22 +215,33 @@ def filters(s: Sonare):
         ('nopass', t('No password · {n}', n=nopass)),
         ('dnd', t('Do not disturb · {n}', n=dnd)),
     ]
-    with Row(gap=2, align='center', wrap=True):  # search first, its filters after, like Logs
-        yield Input(
+    used = s.account_kind != 'all'
+    yield Row(  # the same head as History: search and Filters, then the tabs
+        Input(
             s.account_search,
-            placeholder=t('Search account'),
+            placeholder=t('Search'),
             type='search',
             icon='search',
+            clearable=True,
             key='account-search',
-            css={'flex': '1 0 100%'},  # its own line in the list pane
-        )
-        yield ToggleGroup(
-            Sonare.account_tab,
-            [(tab, f'{label} {counts[tab]}' if counts[tab] else label) for tab, label in TABS],
-            required=True,
-            key='account-tab',
-        )
-        yield Select(Sonare.account_kind, kinds, key='account-kind', width='100%')
+            grow=True,
+        ),
+        Popover(
+            Element(
+                'div',
+                Select(Sonare.account_kind, kinds, label=t('Type'), key='account-kind'),
+                classes='history-filters',
+            ),
+            trigger_text=t('Filters · {n}', n=1) if used else t('Filters'),
+            trigger_icon='list-filter',
+            variant='secondary' if used else 'outline',
+            align='end',
+            key='account-more',
+        ),
+        gap=2,
+        align='center',
+    )
+    yield Tabs(value=Sonare.account_tab, tabs=list(TABS), key='account-tab')
 
 
 def _detail(view: AccountView) -> str:
@@ -268,7 +279,7 @@ def row(s: Sonare, view: AccountView) -> Item:
     )
     lines = [
         Row(*title, gap=2, align='center', wrap=True),
-        Text(f'{KIND_LABELS[a.kind]} · {where}', size='xs', muted=True, mono=True),
+        Text(f'{where} · {KIND_LABELS[a.kind]}', size='xs', muted=True, mono=True, truncate=True),
         Text(_detail(view), size='xs', muted=True, key=f'state-{a.id}'),
     ]
     if a.description:

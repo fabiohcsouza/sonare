@@ -16,7 +16,8 @@
 .panes > .ui-resizable-handle:active .ui-resizable-grip,
 .panes > .ui-resizable-handle:focus-visible .ui-resizable-grip { opacity: 1; }
 /* the list never shrinks to the point of cutting names */
-.people > :first-child, .split.panes > :first-child { min-width: 16rem; }
+.people > :first-child, .split.panes > :first-child { min-width: 17.25rem; }
+:lang(pt) :is(.people, .split.panes) > :first-child { min-width: 20.25rem; }  /* longer filter names */
 /* The list filter (Favorites, Unread) does not wrap; the counter yields space. */
 .panes .ui-toggle { white-space: nowrap; flex: none; }
-.panes .pane-head .ui-toggle { padding-inline: 0.5rem; min-width: 0; }
+.save-bar > .ui-card { width: 100%; }  /* flush with the form above it */

@@ -36,6 +36,10 @@
 .list [data-key^='alert-'] { flex-wrap: wrap; }
 .list [data-key^='alert-'] .ui-item-content { flex-basis: 9rem; }
 .list [data-key^='alert-'] .ui-item-title { display: block; max-width: 100%; }
+/* Accounts: the switch and the menu go under the text, which keeps the whole width of a narrow list. */
+.list [data-key^='account-'] { flex-wrap: wrap; row-gap: 0.25rem; }
+.list [data-key^='account-'] .ui-item-content { flex: 1 1 calc(100% - 3rem); }
+.list [data-key^='account-'] .ui-item-actions { margin-left: auto; }
 .pane { display: flex; flex-direction: column; min-width: 0; padding: 0; gap: 0; }
 .pane-head { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
 .pane-bar {
@@ -44,8 +48,8 @@
 }
 .pane-head .ui-tabpanel { display: none; }  /* tabs that only filter have nothing below */
 /* four filters in a 16rem list, in the longer languages too */
-[data-key='history-filter'] .ui-tab { padding-inline: 0.375rem; }
-[data-key='history-filter'] .ui-tablist { scrollbar-width: none; }
+[data-key='history-filter'] .ui-tab, [data-key='account-tab'] .ui-tab { padding-inline: 0.375rem; }
+[data-key='history-filter'] .ui-tablist, [data-key='account-tab'] .ui-tablist { scrollbar-width: none; }
 /* Check rules: the rows start where the button and the titles do */
 :is([data-key='rule-list'], [data-key='rules-muted']) .ui-item { padding-inline: 0; }
 [data-key='rules-muted-title'] { margin-top: 0.75rem; }

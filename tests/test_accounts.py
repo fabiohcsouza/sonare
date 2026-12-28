@@ -63,7 +63,7 @@ def test_filters_count_and_narrow_the_list(desk) -> None:
     desk.emit(RegistrationChanged(first.id, 200, 'OK', True))
     desk.ui.change(f'enabled-{second.id}', False)
 
-    assert 'Prontas 1' in json.dumps(desk.ui.find('account-tab').props, ensure_ascii=False)
+    assert 'Prontas' in json.dumps(desk.ui.find('account-tab').props, ensure_ascii=False)
     desk.ui.change('account-tab', 'off')
     assert desk.ui.find(f'account-{second.id}')
     texts = desk.ui.texts()

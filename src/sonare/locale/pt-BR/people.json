@@ -1,4 +1,5 @@
 {
+  "accounts|Off": "Inativas",
   " (through account {account})": " (pela conta {account})",
   " in {ms:.0f} ms": " em {ms:.0f} ms",
   " · OPTIONS: waiting": " · OPTIONS: aguardando",
@@ -107,7 +108,6 @@
   "Create one or import from a CSV or vCard file.": "Crie um ou importe de um arquivo CSV ou vCard.",
   "From 5 to 3600 s. Applies to accounts with Monitor on.": "De 5 a 3600 s. Vale para as contas com Monitorar ligado.",
   "Leave empty if you are not sure.": "Deixe vazio se não souber.",
-  "Disabled": "Desativadas",
   "Discard": "Descartar",
   "Unknown": "Desconhecido",
   "Description": "Descrição",
