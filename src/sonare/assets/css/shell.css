@@ -136,7 +136,9 @@
 }
 
 :is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
-.ui-collapsible-summary { cursor: pointer; border-radius: inherit; }  /* the hover follows the card's corners */
+.ui-collapsible-summary { cursor: pointer; border-radius: calc(var(--radius) - 2px); }  /* as the card: `inherit` reads the slot, not details */
+.ui-collapsible[open] > .ui-collapsible-summary { border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0; }
+.ui-accordion .ui-collapsible-summary { border-radius: 0; }
 /* Advanced is one card: the groups inside are told apart by title and space. */
 .acc-advanced .ui-card { border: 0; background: none; box-shadow: none; padding: 0.5rem 0 0.75rem; }
 
