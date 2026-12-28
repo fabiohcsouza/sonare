@@ -1,17 +1,17 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: oornnery.Sonare
-PackageVersion: 0.0.45
+PackageVersion: 0.0.46
 InstallerType: wix
 UpgradeBehavior: install
 ReleaseDate: 2026-12-27
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/fabiohcsouza/sonare/releases/download/v0.0.45/Sonare-0.0.45.msi
-    InstallerSha256: F7EEC77FD321FC641F60D9341FE96F672B68340D6BCE54FDA3B6B167367476CC
-    ProductCode: '{2F45BEBE-BEB8-4F9C-A4E1-18A3B47E7B2B}'
+    InstallerUrl: https://github.com/fabiohcsouza/sonare/releases/download/v0.0.46/Sonare-0.0.46.msi
+    InstallerSha256: DCC87B653228F6C08726E12C87341F5DE8AF99402775A492B05F49BB0A0A6A0E
+    ProductCode: '{526F1A23-B7EA-4C70-B0C3-B60A502DA73A}'
     AppsAndFeaturesEntries:
       - DisplayName: Sonare
         Publisher: Sonare
-        ProductCode: '{2F45BEBE-BEB8-4F9C-A4E1-18A3B47E7B2B}'
+        ProductCode: '{526F1A23-B7EA-4C70-B0C3-B60A502DA73A}'
 ManifestType: installer
 ManifestVersion: 1.28.0

@@ -7,6 +7,9 @@ on:
     paths: ['docs/**', 'overrides/**', 'zensical*.toml', 'packaging/sonare.svg', 'CHANGELOG.md', 'pyproject.toml', 'uv.lock', '.github/workflows/docs.yml']
   pull_request:
     branches: [master]
+  workflow_run:  # after a release, for the version in the header
+    workflows: [publish]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +27,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked --group docs
+      - name: Release version and stars for the header
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --no-sync python -m zensical_folio.facts zensical.toml zensical.pt-BR.toml
       - name: English, then Portuguese in site/pt-BR
         run: uv run task docs
       - uses: actions/upload-pages-artifact@v5
