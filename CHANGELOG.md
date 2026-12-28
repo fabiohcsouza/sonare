@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- History and Scripts: in the closed list, a contact shows their avatar, and a script the letters of its name.
 - Contacts: the Monitored card has its own options in a side panel: rows in view, a compact size and busy first.
 - Accounts: the save bar stays at the bottom of the form, whatever its height.
 - Messages: pin a conversation to the top, mark its contact as favorite from it and filter by favorites.

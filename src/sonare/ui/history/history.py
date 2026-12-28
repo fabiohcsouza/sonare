@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ardor import (
+    Avatar,
     Badge,
     Button,
     Card,
@@ -25,6 +26,7 @@ from ardor import (
     toast,
 )
 
+from sonare.contacts.store import name_of, number_key
 from sonare.desk.panes import (
     list_top,
     page_top,
@@ -225,20 +227,28 @@ def dotted(*parts: str) -> str:
     return ' · '.join(p for p in parts if p.strip())
 
 
+def _face(s: Sonare, peer: str, icon: str, extra: str = '') -> dict[str, Any]:
+    """A row's picture. In the closed list, someone in the contacts shows as in Contacts."""
+    name = name_of(number_key(peer), s.contacts.items)
+    tip = rail_tip(s, 'history', dotted(name or party(peer), extra))
+    if tip and name:
+        return {'media': Avatar(name=name, size=7), **tip}
+    return {'icon': icon, **tip}
+
+
 def live_row(s: Sonare, call: CallInfo, active: bool):
     state = call_state(s, call)
     time_ = clock(s.now - call.answered_at) if call.answered_at is not None else ''
     return Item(
         title=party(call.remote),
         description=dotted(s.label_of(call.account_id), time_),
-        icon='phone-incoming' if call.incoming else 'phone-outgoing',
         size='sm',
         variant='muted' if active else 'default',
         actions=[Badge(state)],
         on_click=DiagState.choose,
         value=call.call_id,
         key=f'live-{call.ref}',
-        **rail_tip(s, 'history', party(call.remote)),
+        **_face(s, call.remote, 'phone-incoming' if call.incoming else 'phone-outgoing'),
     )
 
 
@@ -249,14 +259,13 @@ def record_row(s: Sonare, r: CallRecord, active: bool):
     item = Item(
         title=party(r.remote),
         description=dotted(r.account_label, f'{result}{extra}'),
-        icon=icon,
         size='sm',
         variant='muted' if active else 'default',
         actions=[Text(when, size='xs', muted=True, mono=True)],
         on_click=DiagState.open_record,
         value=r.id,
         key=f'record-{r.id}',
-        **rail_tip(s, 'history', f'{party(r.remote)} · {when}'),
+        **_face(s, r.remote, icon, when),
     )
     marks = badges(r)
     if not marks and not bad:

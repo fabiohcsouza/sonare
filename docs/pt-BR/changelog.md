@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Histórico e Scripts: na lista recolhida, o contato aparece com o avatar, e o script com as letras do nome.
 - Contatos: o cartão Monitorados tem ajustes num painel lateral: fileiras à vista, tamanho compacto e ocupados primeiro.
 - Contas: a barra de salvar fica no fim do formulário, seja qual for a altura dele.
 - Mensagens: fixe uma conversa no topo, marque o contato dela como favorito e filtre pelos favoritos.

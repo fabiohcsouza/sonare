@@ -664,3 +664,19 @@ def test_monitored_card_options_are_kept(desk) -> None:
     desk.ui.change('watched-busy-first', True)
     saved = json.loads(desk.store.get('watched_view', '{}'))
     assert saved == {'rows': '2', 'compact': True, 'busy_first': True}
+
+
+def test_closed_history_shows_the_contact(desk) -> None:
+    from sonare.telephony.models import CallEnded, CallRecord
+
+    desk.emit(
+        CallEnded(
+            CallRecord('r1', DIRECT, False, 'sip:1002@pbx.test', 1.0, 2.0, 70.0, 68.0, 200, 'OK')
+        )
+    )
+    add_contact(desk, 'Ana Ribeiro', '1002')
+    desk.ui.navigate('history')
+    desk.ui.click('history-list-toggle')
+
+    row = desk.ui.find('record-1')
+    assert row.props['tooltip'].startswith('Ana Ribeiro')  # and the avatar, not the direction icon

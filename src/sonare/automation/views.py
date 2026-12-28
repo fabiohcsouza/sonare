@@ -9,6 +9,7 @@ import time
 from typing import TYPE_CHECKING
 
 from ardor import (
+    Avatar,
     Badge,
     Button,
     Card,
@@ -189,10 +190,17 @@ def list_row(s: Sonare, a: AutomationState, sc: Script):
         parts.append(t('unsaved'))
     if sc.description:
         parts.append(sc.description)
+    tip = rail_tip(s, 'scripts', sc.name)
+    # the closed list shows the letters of the name, as Contacts does
+    face = (
+        {'media': Avatar(name=sc.name, size=7)}
+        if tip
+        else {'icon': 'pin' if sc.pinned else 'scroll-text'}
+    )
     item = Item(
         title=sc.name,
         description=' · '.join(parts),
-        icon='pin' if sc.pinned else 'scroll-text',
+        **face,
         size='sm',
         variant='muted' if current else 'default',
         actions=[
@@ -202,7 +210,7 @@ def list_row(s: Sonare, a: AutomationState, sc: Script):
         on_click=AutomationState.open,
         value=sc.id,
         key=f'scr-{sc.id}',
-        **rail_tip(s, 'scripts', sc.name),
+        **tip,
     )
     return Element('div', item, classes='row-bad') if status == 'failed' else item
 
