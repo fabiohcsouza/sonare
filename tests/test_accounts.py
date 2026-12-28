@@ -374,3 +374,47 @@ def test_bulk_edit_on_select_all_sets_a_password_reference(desk) -> None:
     assert [desk.services.vault.get(a.id) for a in accounts] == ['${PBX_PASSWORD}'] * 2
     assert 'PBX_PASSWORD' in {v.name for v in desk.state.prefs.variables}
     assert desk.state.bulk.selected == ()
+
+
+def test_another_account_opens_beside_the_list_and_asks_before_dropping_changes(desk) -> None:
+    first = add(desk, **{'f-label': 'One'})
+    second = add(desk, **{'f-label': 'Two'})
+    desk.ui.click(f'edit-{first.id}')
+    desk.ui.click(f'edit-{second.id}')  # untouched: no question
+    assert desk.ui.find('f-label').props['value'] == 'Two'
+    desk.ui.type('f-label', 'Changed')
+    desk.ui.click(f'edit-{first.id}')
+    assert desk.ui.find('f-label').props['value'] == 'Changed'
+    desk.ui.answer('yes')
+    assert desk.ui.find('f-label').props['value'] == 'One'
+    desk.ui.click('accounts-list-toggle')
+    assert 'wide' in desk.ui.find('panes-accounts').props['cls']
+
+
+def test_what_the_list_does_to_the_open_account_survives_saving_it(desk) -> None:
+    account = add(desk, **{'f-label': 'One'})
+    desk.ui.click(f'edit-{account.id}')
+    desk.ui.type('f-label', 'Renamed')
+    desk.ui.click(f'dnd-{account.id}')
+    desk.ui.change(f'enabled-{account.id}', False)
+    desk.ui.click('f-save')
+    saved = desk.state.accounts[-1].account
+    assert (saved.label, saved.dnd, saved.enabled) == ('Renamed', True, False)
+
+
+def test_deleting_the_open_account_closes_its_editor(desk) -> None:
+    account = add(desk, **{'f-label': 'One'})
+    desk.ui.click(f'edit-{account.id}')
+    run(desk, type(desk.state).delete_account, account.id)
+    assert not desk.state.form.open
+    assert not desk.state.accounts
+
+
+def test_a_half_filled_new_account_is_not_dropped_without_asking(desk) -> None:
+    account = add(desk, **{'f-label': 'One'})
+    desk.ui.click('Nova conta')
+    desk.ui.type('f-password', 'segredo')
+    desk.ui.click(f'edit-{account.id}')
+    assert desk.ui.find('f-password').props['value'] == 'segredo'
+    desk.ui.answer('yes')
+    assert desk.ui.find('f-label').props['value'] == 'One'

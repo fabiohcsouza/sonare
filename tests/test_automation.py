@@ -798,3 +798,15 @@ def test_registration_trigger_summary_shows_the_account_name(desk) -> None:
     assert summary(new_step('trigger', mode='registered', on_account='gone')).startswith(
         'registro: gone'
     )
+
+
+def test_opening_another_script_asks_before_dropping_changes(desk) -> None:
+    first = open_template(desk)
+    second = open_template(desk, 'blank')
+    desk.ui.click('pal-wait')
+    open_first = type(desk.state.automation).open
+    desk.ui.session.submit(desk.ui.session.apply_handler, open_first, first.id).result()
+    desk.ui.settle()
+    assert desk.state.automation.current == second.id
+    desk.ui.answer('yes')
+    assert desk.state.automation.current == first.id

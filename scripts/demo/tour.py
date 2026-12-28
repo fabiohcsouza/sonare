@@ -3,7 +3,6 @@
 from typing import TYPE_CHECKING
 
 from sonare.runtime import rt
-from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from record import Recorder
@@ -30,6 +29,7 @@ def history(r: Recorder) -> None:
         r.click(key)
         if key != newest:
             continue
+        r.opens('history', key)
         for row in r.keys(r'sip-\d+')[:2]:
             r.ui.send(row, 'h1')
             r.shot(f'{key}-{row}', (row, 'h1', None))
@@ -40,26 +40,32 @@ def history(r: Recorder) -> None:
 
 
 def contacts(r: Recorder) -> None:
-    for key in r.keys(r'contact-\d+'):
-        r.click(key)
+    each(r, 'contacts', r'contact-\d+')
 
 
 def messages(r: Recorder) -> None:
-    for key in r.keys(r'talk-.*@.*'):
-        r.click(key)
+    each(r, 'messages', r'talk-.*@.*')
 
 
 def accounts(r: Recorder) -> None:
-    for key in r.keys(r'edit-.*'):
+    each(r, 'accounts', r'edit-.*')
+    r.leads['f-close', 'click', 'null'] = 'accounts'  # as it was, with no account open
+
+
+def each(r: Recorder, page: str, pattern: str) -> None:
+    """One screen per item of the list of `page`; the menu opens the page on the first."""
+    keys = r.keys(pattern)
+    for key in keys:
         r.click(key)
-        r.run(Sonare.cancel_form)  # the form takes the list's place
+    r.opens(page, keys[0])
 
 
 def automation(r: Recorder) -> None:
-    for key in r.keys(r'scr-open-.*'):
+    keys = r.keys(r'scr-open-.*')
+    for key in keys:
         r.ui.send(key, 'h1')
         r.shot(key, (key, 'h1', None))
-        r.ui.click('scr-back')
+    r.opens('automation', keys[0])
     r.leads['scr-back', 'click', 'null'] = 'automation'
 
 
@@ -73,6 +79,7 @@ def tools(r: Recorder) -> None:
             r.ui.type('stun-server', 'stun.example.com:3478')
             r.click('net-check', 'tool-net-done')
             r.leads['tool-net', 'click', 'null'] = 'tool-net-done'
+    r.opens('tools', 'tool-net-done')
 
 
 def logs(r: Recorder) -> None:

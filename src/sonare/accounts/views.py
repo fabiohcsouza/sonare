@@ -16,6 +16,7 @@ from ardor import (
     MenuSeparator,
     Pagination,
     Row,
+    Scroll,
     Select,
     Switch,
     Text,
@@ -23,7 +24,7 @@ from ardor import (
 )
 
 from sonare.accounts import bulk, editor
-from sonare.desk.panes import page_top
+from sonare.desk.panes import page_top, panes
 from sonare.i18n import t
 from sonare.state import Sonare
 
@@ -108,11 +109,8 @@ def visible(s: Sonare) -> list[AccountView]:
 
 
 def page(s: Sonare):
-    if s.form.open:
-        yield from editor.page(s)
-        return
     yield from page_top(t('Accounts'), *header_actions(s), description=DESCRIPTION)
-    if not s.accounts:
+    if not s.accounts and not s.form.open:
         yield Empty(
             Button(t('Add account'), icon='plus', on_click=Sonare.new_account),
             icon='users',
@@ -124,7 +122,26 @@ def page(s: Sonare):
             ),
         )
         return
-    yield filters(s)
+    with panes(s, 'accounts', 'split open' if s.form.open else 'split'):
+        with (
+            Card(pad=3, key='account-list'),
+            Column(gap=2, css={'height': '100%', 'min-height': '0'}),
+        ):
+            yield filters(s)
+            yield from account_list(s)
+        if s.form.open:
+            with Card(key='account-card'):
+                yield from editor.page(s)
+        else:
+            yield Empty(
+                icon='user',
+                title=t('No account selected'),
+                description=t('Choose an account from the list.'),
+            )
+    yield from bulk.dialog(s)
+
+
+def account_list(s: Sonare):
     shown = visible(s)
     if not shown:
         yield Empty(
@@ -139,8 +156,7 @@ def page(s: Sonare):
         )
         return
     yield from bulk.toolbar(s, shown)
-    yield from bulk.dialog(s)
-    with Column(gap=2):
+    with Scroll(grow=True, css={'min-height': '0'}), Column(gap=2):
         pages = -(-len(shown) // PER_PAGE)
         first = (max(1, min(s.account_page, pages)) - 1) * PER_PAGE
         for view in shown[first : first + PER_PAGE]:
@@ -199,7 +215,7 @@ def filters(s: Sonare):
             type='search',
             icon='search',
             key='account-search',
-            width='320px',
+            css={'flex': '1 0 100%'},  # its own line in the list pane
         )
         yield ToggleGroup(
             Sonare.account_tab,
@@ -207,7 +223,7 @@ def filters(s: Sonare):
             required=True,
             key='account-tab',
         )
-        yield Select(Sonare.account_kind, kinds, key='account-kind', width='180px')
+        yield Select(Sonare.account_kind, kinds, key='account-kind', width='100%')
 
 
 def _detail(view: AccountView) -> str:

@@ -75,9 +75,9 @@
 .scr-name { cursor: pointer; min-width: 0; }
 .scr-name b { font-weight: 600; font-size: var(--text-sm); }
 .scr-name small { display: block; color: var(--muted-foreground); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scr-row { border-top: 1px solid var(--border); padding: 0.75rem 1rem; }
+.scr-row { border-top: 1px solid var(--border); padding: 0.75rem; flex: none; min-width: 0; }
+.scr-row.is-current { background: var(--muted); }
 .scr-row:hover { background: color-mix(in oklab, var(--accent) 60%, transparent); }
-.scr-head { padding: 0.75rem 1rem; font-weight: 500; font-size: var(--text-sm); }
 .scr-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--muted-foreground); margin-right: 0.4rem; }
 .scr-dot.is-passed { background: var(--success); border-color: var(--success); }
 .scr-dot.is-failed { background: var(--destructive); border-color: var(--destructive); }
@@ -90,21 +90,17 @@
 .scr-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); max-width: 28rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scr-table .num { text-align: right; font-family: var(--font-mono); }
 .scr-run-list, .scr-run-detail, .scr-pal-list { overflow: auto; min-height: 0; }
-.scr-editor { height: calc(100vh - 150px); min-height: 520px; }
+.scr-editor { height: 100%; min-height: 0; }
 .scr-body { flex: 1; min-height: 0; }
 .scr-center { position: relative; min-width: 0; }
 .scr-canvas-bar { flex: none; border-top: 1px solid var(--border); background: var(--background); padding: 0.5rem 4.5rem 0.5rem 0.75rem; }
 .scr-pal-list .ui-item-description { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .scr-runbar { padding-right: 4.5rem; }
-/* columns: fixed widths, the 4th (Last run) takes what is left and truncates with an ellipsis */
-.scr-row > *, .scr-head > * { min-width: 0; flex: none; }
-.scr-row > :nth-child(4), .scr-head > :nth-child(4) { flex: 1 1 0 !important; overflow: hidden; }
 .scr-last { display: block; overflow: hidden; text-overflow: ellipsis; }
-.scr-tools { margin-bottom: 0.25rem; }
+.scr-tools { flex: none; }
 .scr-props { overflow: auto; padding-bottom: 4.5rem !important; }
 /* narrow screens: the step panel swaps places with the palette (the flow keeps the width) */
 @media (max-width: 1180px) {
-  .scr-wide { display: none !important; }
   .scr-body:has(.scr-props) .scr-palette { display: none; }
   .scr-props { order: -1; border-left: 0; border-right: 1px solid var(--border); }
 }

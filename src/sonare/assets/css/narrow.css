@@ -61,8 +61,6 @@
   .ringing .ui-row { flex-wrap: wrap; }
   .ringing .ui-column { flex: 1 1 calc(100% - 3rem) !important; }
   .ringing .ui-button:not(.icon-only) { flex: 1 1 0; height: 2.75rem; }
-  .acc-card .ui-row { flex-wrap: wrap; }
-  .acc-card .ui-column { flex: 1 1 calc(100% - 3rem) !important; }
   /* a log line in two rows: the text takes the second */
   .log-list .ui-grid { grid-template-columns: auto auto minmax(0, 1fr) !important; row-gap: 0; padding: 0.25rem 0; }
   .log-list .ui-grid > :nth-child(4) { grid-column: 1 / -1; }

@@ -76,6 +76,12 @@ class Recorder:
         for key, event, data in leads:
             self.leads[key, event, json.dumps(data, separators=(',', ':'))] = screen
 
+    def opens(self, page: str, screen: str) -> None:
+        """The menu item of `page` leads to `screen`: the page with something open."""
+        for lead, target in self.leads.items():
+            if lead[0].startswith('nav:') and target == page:
+                self.leads[lead] = screen
+
     def click(self, key: str, screen: str = '', *also: tuple[str, str, Any]) -> None:
         self.ui.click(key)
         self.shot(screen or key, (key, 'click', None), *also)

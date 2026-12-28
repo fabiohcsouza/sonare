@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Contas e Scripts mantêm a lista à esquerda e abrem a conta ou o script à direita.
+- Toda tela com lista ou menu lateral pode recolhê-lo, como o Histórico.
+- Correção: abrir outro script não descarta mais as alterações sem perguntar.
 - O início do site tem uma demonstração clicável do app, no lugar das imagens.
 - "Fechar para a bandeja" e "Procurar versão nova" agora vêm ligadas. Fechar a janela deixa o Sonare na
   bandeja; desligue em Ajustes > Geral.

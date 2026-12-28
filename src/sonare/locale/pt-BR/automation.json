@@ -1,4 +1,5 @@
 {
+  "Prompt": "Pergunta",
   "  (iteration {n})": "  (volta {n})",
   " (and {n} more)": " (e mais {n})",
   " (attempt {attempt})": " (tentativa {attempt})",
@@ -216,13 +217,11 @@
   "Pause with the call open.": "Pausa com a chamada aberta.",
   "Max loss (%)": "Perda máx. (%)",
   "Average loss": "Perda média",
-  "Prompt": "Pergunta",
   "Fill in to run.": "Preencha para rodar.",
   "Jumps to the step with the label (loops and menus).": "Pula para o passo com o rótulo (laços e menus).",
   "Puts the call on hold and takes it off later.": "Põe a chamada em espera e tira depois.",
   "Any account": "Qualquer conta",
   "When the script runs. Always the first step.": "Quando o script roda. Sempre o primeiro passo.",
-  "When it runs": "Quando roda",
   "How many items at once. Accepts ${var}": "Quantos itens ao mesmo tempo. Aceita ${var}",
   "How many iterations at once. Accepts ${var}": "Quantas voltas ao mesmo tempo. Aceita ${var}",
   "Count": "Quantidade",
@@ -251,7 +250,6 @@
   "Invalid or repeated label: {label}": "Rótulo inválido ou repetido: {label}",
   "Labels in the flow: {labels}.": "Rótulos no fluxo: {labels}.",
   "Removed from Home": "Saiu do Início",
-  "Script": "Script",
   "Script created": "Script criado",
   "Script duplicated": "Script duplicado",
   "Script deleted": "Script excluído",
@@ -399,7 +397,7 @@
   "{n} steps ok": "{n} passos ok",
   "{time} on hold": "{time} em espera",
   "{text} · max {top}": "{text} · máx {top}",
-  "{title}: fill in":"{title}: preencha",
+  "{title}: fill in": "{title}: preencha",
   "{title}: use a whole number": "{title}: use um número inteiro",
   "{value} (not in the configuration)": "{value} (fora da configuração)",
   "{where}: \"params\" must be an object": "{where}: \"params\" precisa ser um objeto",
@@ -407,6 +405,5 @@
   "{where}: unknown step type": "{where}: tipo de passo desconhecido",
   "WAV audio (*.wav)": "Áudio WAV (*.wav)",
   "Minimum audio": "Áudio mínimo",
-  "Minimum audio (ms)": "Áudio mínimo (ms)",
-  "Last run": "Última vez"
+  "Minimum audio (ms)": "Áudio mínimo (ms)"
 }

@@ -67,10 +67,10 @@
 /* Stacked: the list or the open call, each on the whole page; the x goes back to the list. */
 .split.stacked, .split.stacked > :is(:first-child, :last-child) { flex: 1 1 0 !important; }
 .split.stacked.open > :first-child, .split.stacked:not(.open) > :last-child { display: none; }
-/* The open call alone: the list and the divider leave (History, and always while comparing). */
-.split.open.wide:not(.stacked) > :not(:last-child) { display: none; }
-.split.open.wide > :last-child { flex: 1 1 0 !important; }
-.split.stacked .list-toggle { display: none; }
+/* The open item alone: the list and the divider leave (and always while comparing calls). */
+.panes.open.wide:not(.stacked) > :not(:last-child) { display: none; }
+.panes.open.wide > :last-child { flex: 1 1 0 !important; }
+.panes.stacked .list-toggle { display: none; }
 /* Narrow window: the page columns become one and the day's numbers wrap into three. */
 @media (max-width: 1000px) {
   .ui-page > .ui-grid { grid-template-columns: minmax(0, 1fr) !important; }

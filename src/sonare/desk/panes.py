@@ -40,6 +40,8 @@ def panes(
     """Use with `with`; `page` is a key of `layout.PANES`. Narrower than `stack_below`, Ardor
     stacks the panes and drops the divider (the `stacked` class leaves the rest to the page CSS).
     """
+    if page in s.desk.closed_lists:
+        cls += ' wide'  # the open item alone (shell.css)
     return Resizable(
         sizes=list(s.desk.panes[page]),
         minimum=list(layout.PANES[page][1]),
@@ -77,10 +79,34 @@ def page_top(title: str, *actions: Any, **props: Any):
     yield Separator()
 
 
-def nav_button(label: str, icon: str, *, chosen: bool, **props: Any) -> Button:
-    """One entry of the side menu (`st-nav`) of Settings and Tools."""
+def list_toggle(s: Sonare, page: str) -> Button:
+    """Closes and opens the side list (or menu) of a page."""
+    closed = page in s.desk.closed_lists
     return Button(
-        label,
+        icon='panel-left-open' if closed else 'panel-left-close',
+        variant='ghost',
+        size='sm',
+        tooltip=t('Show the list') if closed else t('Hide the list'),
+        on_click=DeskState.toggle_list,
+        value=page,
+        cls='list-toggle',
+        key=f'{page}-list-toggle',
+    )
+
+
+def side_layout(s: Sonare, page: str) -> str:
+    """Classes of the menu-and-content layout; closed, the menu keeps only its icons."""
+    return 'st-layout closed' if page in s.desk.closed_lists else 'st-layout'
+
+
+def nav_button(
+    label: str, icon: str, *, chosen: bool, closed: bool = False, **props: Any
+) -> Button:
+    """One entry of the side menu (`st-nav`) of Settings and Tools."""
+    if closed:
+        props |= {'tooltip': label, 'aria_label': label}
+    return Button(
+        '' if closed else label,
         icon=icon,
         variant='secondary' if chosen else 'ghost',
         justify='start',

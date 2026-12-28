@@ -62,7 +62,7 @@ def history(s: Sonare):
     )
     # two calls side by side need the room of the list, which is of no use there
     comparing = s.diag.comparing and current is not None and current.record is not None
-    wide = ' wide' if s.desk.history_wide or comparing else ''
+    wide = ' wide' if comparing else ''
     with panes(s, 'history', f'split open{wide}' if current else 'split'):
         yield Card(
             Element('div', *filters(s), classes='pane-head'),

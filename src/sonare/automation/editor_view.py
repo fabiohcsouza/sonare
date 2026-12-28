@@ -9,7 +9,6 @@ from ardor import (
     Button,
     Column,
     DropdownMenu,
-    Icon,
     Input,
     MenuItem,
     MenuLabel,
@@ -29,6 +28,7 @@ from sonare.automation.props_view import properties
 from sonare.automation.running import running
 from sonare.automation.runs.view import run_bar, summary_dialog
 from sonare.automation.state import ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, AutomationState
+from sonare.desk.panes import list_toggle
 from sonare.i18n import t
 from sonare.literal import Item
 
@@ -37,20 +37,21 @@ if TYPE_CHECKING:
 
     from sonare.automation.model import Script
     from sonare.automation.store import StepView
+    from sonare.state import Sonare
 
 S = AutomationState
 
 
-def editor(a: AutomationState, sc: Script):
+def editor(s: Sonare, a: AutomationState, sc: Script):
     with Column(gap=0, cls='scr-editor', key='scr-editor'):
-        yield from toolbar(a, sc)
+        yield from toolbar(s, a, sc)
         with Row(gap=0, align='stretch', cls='scr-body'):
             yield from step_palette(a)
             with Column(gap=0, grow=True, cls='scr-center'):
                 with Column(gap=0, grow=True, cls='scr-canvas', key='scr-canvas'):
                     yield flow(sc, a.selected, results(a, sc), a.zoom)
                 yield from canvas_bar(a)
-            index = next((i for i, s in enumerate(sc.steps) if s.id == a.selected), None)
+            index = next((i for i, step in enumerate(sc.steps) if step.id == a.selected), None)
             if index is not None:
                 yield from properties(a, sc, index)
         yield from run_bar(a, sc)
@@ -74,20 +75,11 @@ def results(a: AutomationState, sc: Script) -> dict[int, StepView]:
 # ---------------------------------------------------------------- top bar
 
 
-def toolbar(a: AutomationState, sc: Script):
+def toolbar(s: Sonare, a: AutomationState, sc: Script):
     mine = a.last is not None and a.last.scenario_id == sc.id and running()
     count = len(sc.inputs)
     with Row(gap=2, align='center', wrap=True, cls='scr-toolbar'):
-        yield Button(
-            icon='arrow-left',
-            variant='ghost',
-            size='sm',
-            tooltip=t('All scripts'),
-            on_click=S.back,
-            key='scr-back',
-        )
-        yield Text(t('Scripts'), size='sm', muted=True, key='scr-crumb')
-        yield Icon('chevron-right', size=14, key='scr-crumb-sep')
+        yield list_toggle(s, 'scripts')
         yield DropdownMenu(sc.name, trigger_icon='scroll-text', items=picker(a), key='scr-pick')
         yield Select(
             sc.account,
@@ -164,6 +156,14 @@ def toolbar(a: AutomationState, sc: Script):
                 value=sc.id,
                 key='scr-run',
             )
+        yield Button(
+            icon='x',
+            variant='ghost',
+            size='sm',
+            tooltip=t('Close'),
+            on_click=S.back,
+            key='scr-back',
+        )
 
 
 def picker(a: AutomationState) -> list[MenuEntry]:

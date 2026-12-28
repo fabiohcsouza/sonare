@@ -25,7 +25,15 @@ from ardor import (
 )
 
 from sonare import autostart, i18n
-from sonare.desk.panes import explained, info, nav_button, page_header, page_top
+from sonare.desk.panes import (
+    explained,
+    info,
+    list_toggle,
+    nav_button,
+    page_header,
+    page_top,
+    side_layout,
+)
 from sonare.desk.state import DeskState, tray_running
 from sonare.i18n import t
 from sonare.literal import Alert
@@ -121,13 +129,14 @@ def page(s: Sonare):
     with Column(gap=4):
         yield from page_top(
             t('Settings'),
+            list_toggle(s, 'settings'),
             description=t(
                 'Audio, network, variables and the rest of the app. Saved on this computer.'
             ),
         )
-        with Element('div', classes='st-layout'):
+        with Element('div', classes=side_layout(s, 'settings')):
             with Element('nav', classes='st-nav'):
-                yield from nav(p)
+                yield from nav(p, closed='settings' in s.desk.closed_lists)
             with Column(gap=4, key='settings-section', css={'min-width': '0'}):
                 title, _, description = SECTIONS[p.section]
                 yield page_header(title, *section_actions(p), description=description)
@@ -141,12 +150,13 @@ def page(s: Sonare):
     yield hook_dialog(p)
 
 
-def nav(p: SettingsState):
+def nav(p: SettingsState, *, closed: bool):
     for key, (title, icon, _) in SECTIONS.items():
         yield nav_button(
             title,
             icon,
             chosen=p.section == key,
+            closed=closed,
             on_click=SettingsState.go,
             value=key,
             key=f'section-{key}',
@@ -155,7 +165,7 @@ def nav(p: SettingsState):
         yield Separator()
         for label, icon, handler, tip, key in transfer_actions():
             yield Button(
-                label,
+                '' if closed else label,
                 icon=icon,
                 variant='ghost',
                 size='sm',

@@ -93,7 +93,7 @@ Stat(t('Missed', ctx='plural'), n)  # same English, another translation
   line appears only when no command matches.
 - Side-by-side panes: `Resizable(stack_below=...)` (`desk/panes.py`). Narrower than that, Ardor stacks the
   panes, removes the divider and adds the `stacked` class, which each page's CSS uses. The width is the page
-  area's, not the window's. The fixed phone is a `SidePanel`; its width is in `dock_width` and in the database.
+  area's, not the window's. `list_toggle(s, page)` closes the list, or the menu of Tools and Settings. The fixed phone is a `SidePanel`; its width is in `dock_width` and in the database.
 - Open a folder with `sonare.folder.open_folder` (it creates the folder first; `open_path` needs it to exist).
   `focus_window()` brings the window forward. Hidden in the tray, it needs `window('show')` first
   (`Sonare._raise`).

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Accounts and Scripts keep the list at the left and open the account or script at the right.
+- Every page with a side list or menu can close it, as History does.
+- Fixed: opening another script no longer drops unsaved changes without asking.
 - The home of the site has a clickable demo of the app, in place of the pictures.
 - "Close to tray" and "Check for a new version" are now on by default. Closing the window keeps
   Sonare in the tray; turn either off in Settings > General.

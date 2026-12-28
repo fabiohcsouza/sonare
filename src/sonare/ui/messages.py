@@ -26,7 +26,7 @@ from sonare.contacts import bridge, store
 from sonare.contacts.chat import chat
 from sonare.contacts.messages import MessagesState
 from sonare.contacts.state import ContactsState
-from sonare.desk.panes import list_head, page_top, panes
+from sonare.desk.panes import list_head, list_toggle, page_top, panes
 from sonare.fmt import party, short_when
 from sonare.i18n import t
 from sonare.literal import Item
@@ -167,11 +167,11 @@ def talk_row(s: Sonare, talk: Conversation):
 
 def conversation(s: Sonare, peer: str):
     owner = store.contact_of_peer(peer, s.contacts.items)
-    yield head(peer, owner)
+    yield head(s, peer, owner)
     yield from chat(s, owner, owner.name if owner else '')
 
 
-def head(peer: str, owner: Contact | None):
+def head(s: Sonare, peer: str, owner: Contact | None):
     name = owner.name if owner else party(peer)
     sub = peer if owner else t('Not in contacts')
     if owner is not None:
@@ -216,6 +216,7 @@ def head(peer: str, owner: Contact | None):
             ),
             classes='back-only',
         ),
+        list_toggle(s, 'messages'),
         Avatar(name=name, size=10),
         Column(
             Text(name, weight='semibold', size='lg', truncate=True, mono=not owner),

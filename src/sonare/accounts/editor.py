@@ -19,6 +19,7 @@ from ardor import (
     Input,
     Row,
     Select,
+    Separator,
     SortableList,
     Spacer,
     Switch,
@@ -29,7 +30,7 @@ from ardor import (
 )
 
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
-from sonare.desk.panes import explained, info, page_top
+from sonare.desk.panes import explained, info, list_toggle, page_header
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings.variables.variables import expand
@@ -142,13 +143,21 @@ def page(s: Sonare):
             )
         )
     with Column(gap=4, key='account-form'):
-        yield from page_top(
+        yield page_header(
             title,
             *actions,
+            list_toggle(s, 'accounts'),
+            Button(
+                icon='x',
+                variant='ghost',
+                size='sm',
+                tooltip=t('Close'),
+                on_click=Sonare.cancel_form,
+                key='f-close',
+            ),
             **head,
-            back=t('Accounts'),
-            on_back=Sonare.cancel_form,
         )
+        yield Separator()
         if f.error:
             yield Alert(t('Not saved'), f.error, tone='destructive')
         yield essentials(f, saved is not None and saved.id in s.passwords)

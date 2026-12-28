@@ -79,7 +79,9 @@ def add(cols: Columns, card: str) -> Columns:
 
 # Side-by-side panes with a draggable divider: page -> (default sizes, minimum), in %.
 PANES = {
+    'accounts': ((32.0, 68.0), (20.0, 40.0)),
     'contacts': ((30.0, 70.0), (20.0, 40.0)),
+    'scripts': ((28.0, 72.0), (20.0, 40.0)),
     'history': ((30.0, 70.0), (20.0, 40.0)),
     'messages': ((30.0, 70.0), (20.0, 40.0)),
     'logs': ((56.0, 44.0), (30.0, 30.0)),

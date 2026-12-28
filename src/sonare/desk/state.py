@@ -61,7 +61,7 @@ class DeskState(State):
     history_way: str = 'all'  # all, in, out
     history_range: str = 'all'  # all, today, yesterday, 7, 30, custom
     history_dates: tuple[str, str] = ('', '')  # YYYY-MM-DD, start and end of the custom period
-    history_wide: bool = False  # the open call takes the place of the list too
+    closed_lists: frozenset[str] = frozenset()  # pages whose side list or menu is closed
     history_clear: bool = False  # the clear-history dialog
     history_older: str = '30'  # clear what is older than this many days; '0' is everything
     history_search: Field = Field()
@@ -141,8 +141,8 @@ class DeskState(State):
         self.leave_phone()
         navigate(page)
 
-    def toggle_history_list(self) -> None:
-        self.history_wide = not self.history_wide
+    def toggle_list(self, page: str) -> None:
+        self.closed_lists ^= {page}
 
     def toggle_dock(self) -> None:
         self.docked = not self.docked
