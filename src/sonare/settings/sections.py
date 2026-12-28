@@ -12,7 +12,7 @@ from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING, Any
 
 from ardor import Look
-from ardor.theme import ACCENTS, BASES, RADII, SCALES
+from ardor.theme import ACCENTS, BASES, RADII, SCALES, WIDTHS
 
 from sonare import i18n
 from sonare.accounts.handlers import imported_accounts
@@ -142,6 +142,7 @@ def _look(table: dict[str, Any]) -> Look | None:
         and type(look.scale) is int
         and look.scale in SCALES
         and type(look.motion) is bool
+        and look.width in WIDTHS
     )
     if not valid:
         raise ValueError(t('Appearance outside the available options'))

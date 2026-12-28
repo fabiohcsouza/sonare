@@ -156,15 +156,15 @@ library). The engine is simple-phone 0.1.45.
 
 ## Settings
 
-| Feature                                                                                             | State   | Tests                          | Limitations                                                  |
-| --------------------------------------------------------------------------------------------------- | ------- | ------------------------------ | ------------------------------------------------------------ |
-| Variables with environments and secrets in the vault                                                | done    | `test_settings`                | No `${env.X}`; Environment card and table with inline values |
-| Network and NAT: ports, interface, transport, User-Agent, STUN, public IP                           | done    | `test_settings`, `test_engine` | Changing restarts the engine                                 |
-| Recording: when, folder, name, retention                                                            | done    | `test_settings`                |                                                              |
-| Webhooks with HMAC-SHA256                                                                           | done    | `test_settings`                |                                                              |
-| Appearance: theme, color, radius, scale                                                             | done    | `test_settings`                |                                                              |
-| Export and import the configuration as .zip (TOML); edit `config.toml` in the app or in another one | done    | `test_bundle`, `test_settings` | Merges by id, deletes nothing, copy made first               |
-| Passwords encrypted in the .zip                                                                     | done    | `test_bundle`, `test_settings` | Only the ones missing on the other machine are filled in     |
+| Feature                                                                                             | State | Tests                          | Limitations                                                  |
+| --------------------------------------------------------------------------------------------------- | ----- | ------------------------------ | ------------------------------------------------------------ |
+| Variables with environments and secrets in the vault                                                | done  | `test_settings`                | No `${env.X}`; Environment card and table with inline values |
+| Network and NAT: ports, interface, transport, User-Agent, STUN, public IP                           | done  | `test_settings`, `test_engine` | Changing restarts the engine                                 |
+| Recording: when, folder, name, retention                                                            | done  | `test_settings`                |                                                              |
+| Webhooks with HMAC-SHA256                                                                           | done  | `test_settings`                |                                                              |
+| Appearance: theme, color, radius, scale, width                                                      | done  | `test_settings`                |                                                              |
+| Export and import the configuration as .zip (TOML); edit `config.toml` in the app or in another one | done  | `test_bundle`, `test_settings` | Merges by id, deletes nothing, copy made first               |
+| Passwords encrypted in the .zip                                                                     | done  | `test_bundle`, `test_settings` | Only the ones missing on the other machine are filled in     |
 
 ## Platform
 

@@ -265,7 +265,7 @@ Na prática: [por que a chamada falhou](../tutorials/why-it-failed.md) e [confer
 | Voz        | Arquivo `.onnx` da voz do Piper (Falar), modelo Whisper e idioma da fala (Ouvir)                                                                                       |
 | Webhooks   | POST JSON assinado com HMAC-SHA256 para as URLs cadastradas                                                                                                            |
 | Geral      | Idioma, janela (iniciar com o sistema, minimizado, fechar para a bandeja, sempre no topo), versão nova, atalhos globais, keep alive, alerta de MOS, aviso de digitação |
-| Aparência  | Tema, cor base, destaque, raio, escala                                                                                                                                 |
+| Aparência  | Tema, cor base, destaque, raio, escala, largura                                                                                                                        |
 
 ### Simular perda de pacotes (Ajustes › Áudio)
 

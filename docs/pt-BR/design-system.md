@@ -54,7 +54,7 @@ uma coluna. O menu tem 68 px de altura, com 8 px em volta e 4 px entre os itens.
 
 ## Tema
 
-Claro, escuro ou o do sistema; Ajustes › Aparência muda cor base, destaque, raio e escala.
+Claro, escuro ou o do sistema; Ajustes › Aparência muda cor base, destaque, raio, escala e largura da página.
 
 ## Acessibilidade
 

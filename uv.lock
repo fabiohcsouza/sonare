@@ -1204,7 +1204,7 @@ wheels = [
 
 [[package]]
 name = "pyardor"
-version = "0.0.69"
+version = "0.0.70"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyside6", marker = "sys_platform == 'linux'" },
@@ -1212,9 +1212,9 @@ dependencies = [
     { name = "qtpy", marker = "sys_platform == 'linux'" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/e0/3a1f4a06ee8c3b55ff3a9a656cb72676275c3775c763df03ec2182c8aad3/pyardor-0.0.69.tar.gz", hash = "sha256:bbad49c64eea52fc2cc0c9f54e9405ce2f3de7f5178e2883adb00f31589fb25c", size = 3166337, upload-time = "2026-12-27T23:35:50.828Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/78/7a/d31ae7e2fa7474bf747f9f78b346e255bad099890aae48b6371760f5bf72/pyardor-0.0.70.tar.gz", hash = "sha256:49c1f9db65381523ff11bd9b8ccacff5258387bff7a5b94ec265f7cbc6ecd454", size = 3180972, upload-time = "2026-12-28T02:41:19.697Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b5/dd/99283e1e63640e369a3851bcd5494e5b9a4530a2fe6063e2f586cf709824/pyardor-0.0.69-py3-none-any.whl", hash = "sha256:96445802a54932d9c32d32fcff130a27b2ef8586d745565f2051057c6f0d3b9b", size = 3361268, upload-time = "2026-12-27T23:35:49.297Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/74/abfaf6ee995b49950e2db6d385f867af13c222b39b6b1b914e355d9a2b05/pyardor-0.0.70-py3-none-any.whl", hash = "sha256:d83694a13b83284a7e2a11f53f2ad8d01f9c49fb9b28ada9c5df0dfa6a1232b0", size = 3375987, upload-time = "2026-12-28T02:41:18.465Z" },
 ]
 
 [[package]]
@@ -1777,7 +1777,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=46" },
     { name = "desktop-notifier", marker = "sys_platform == 'darwin'", specifier = ">=6.3.0" },
     { name = "keyring", specifier = ">=25" },
-    { name = "pyardor", specifier = ">=0.0.69,<0.0.70" },
+    { name = "pyardor", specifier = ">=0.0.70,<0.0.71" },
     { name = "pynput", specifier = ">=1.8.2" },
     { name = "pystray", marker = "sys_platform == 'darwin'", specifier = ">=0.19.5" },
     { name = "simple-phone", specifier = ">=0.1.45" },

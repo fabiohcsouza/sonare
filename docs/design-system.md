@@ -53,7 +53,7 @@ is 68 px high, with 8 px around it and 4 px between items.
 
 ## Theme
 
-Light, dark, or the system's. Settings › Appearance changes base color, accent, radius and scale.
+Light, dark, or the system's. Settings › Appearance changes base color, accent, radius, scale and page width.
 
 ## Accessibility
 
