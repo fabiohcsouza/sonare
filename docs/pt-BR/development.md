@@ -126,7 +126,7 @@ Um teste headless não garante o visual. Antes de dar uma tela por pronta, abra 
 `uv run python -m sonare --screenshot /caminho/tela.png --size 1440x900` (Linux com Qt).
 
 `uv run python tests/shots` refaz as imagens do README, com dados inventados, e
-`uv run python tests/shots live` refaz as da página inicial do site, registrado num Asterisk no
+`uv run python tests/shots live` refaz o conjunto maior em `docs/assets/images/app`, registrado num Asterisk no
 Docker (Linux, Docker e openssl).
 
 ## Site da documentação
@@ -135,6 +135,11 @@ Docker (Linux, Docker e openssl).
 `zensical.pt-BR.toml` são publicadas. `uv run --group docs task docs` gera os dois sites em `site/`;
 `uv run --group docs zensical serve` mostra o em inglês (com `-f zensical.pt-BR.toml`, o em português, sem o estilo e o ícone comuns).
 O workflow `docs` gera o site em todo pull request para `master` e publica a partir do `master`.
+
+A demonstração da página inicial é feita pelo `scripts/demo/record.py`, o último passo de `task docs`: ele opera
+o app de verdade com dados inventados e sem engine, guarda cada tela e o que leva a ela, e as mostra com o
+desenhador do Ardor. O que é gravado em cada página está em `scripts/demo/tour.py`; um clique não gravado não faz
+nada. O `zensical serve` não a gera.
 
 ## CI e releases
 

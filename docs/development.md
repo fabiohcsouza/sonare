@@ -125,7 +125,7 @@ A headless test does not prove the look. Before calling a screen done, open the 
 `uv run python -m sonare --screenshot /path/screen.png --size 1440x900` (Linux with Qt).
 
 `uv run python tests/shots` takes the pictures of the README again, with made-up data, and
-`uv run python tests/shots live` takes those of the site's home page, registered to an Asterisk in
+`uv run python tests/shots live` takes the larger set in `docs/assets/images/app`, registered to an Asterisk in
 Docker (Linux, Docker and openssl).
 
 ## Documentation site
@@ -134,6 +134,11 @@ Docker (Linux, Docker and openssl).
 `zensical.pt-BR.toml` are published. `uv run --group docs task docs` builds both into `site/`;
 `uv run --group docs zensical serve` previews the English one (with `-f zensical.pt-BR.toml`, the Portuguese one, without the shared style and icon).
 The `docs` workflow builds it on every pull request to `master` and publishes it from `master`.
+
+The demo on the home page is made by `scripts/demo/record.py`, the last step of `task docs`: it drives the real
+app with made-up data and no engine, keeps each screen and what leads to it, and shows them with Ardor's renderer.
+What is recorded on each page is in `scripts/demo/tour.py`; a click that was not recorded does nothing.
+`zensical serve` does not make it.
 
 ## CI and releases
 

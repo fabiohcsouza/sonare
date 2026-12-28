@@ -26,15 +26,8 @@ home:
     loss: loss
     replay: Replay
   app: The app
-  screens:
-    - { name: Home, image: home, alt: "Home of Sonare", line: "The day's calls, keep alive and your accounts." }
-    - { name: Dialpad, image: dialpad, alt: "Contacts with the dialpad open beside it", line: "The dialpad stays open beside any page, here Contacts with BLF." }
-    - { name: Accounts, image: accounts, alt: "The list of accounts", line: "Many accounts at once, each with its state." }
-    - { name: Messages, image: messages, alt: "A conversation in Messages", line: "SIP messages, one conversation per contact." }
-    - { name: History, image: history, alt: "A call in History, with its SIP ladder", line: "Every call keeps its SIP ladder, log and RTP report." }
-    - { name: Tools, image: tools, alt: "The network tests in Tools", line: "Network tests: DNS, TCP, TLS, SIP ALG and NAT." }
-    - { name: Scripts, image: scripts, alt: "A script open in the editor", line: "Test calls as flows: drag a step to reorder it." }
-    - { name: Logs, image: logs, alt: "The Logs screen", line: "SIP, RTP and DTMF lines, with the likely cause of errors." }
+  demo_title: Sonare, a clickable demo
+  demo_note: "Click around: menu, calls, tools. This is the app with made-up data: nothing is saved and no call is made."
 ---
 
 <!-- rumdl-disable MD041 -->

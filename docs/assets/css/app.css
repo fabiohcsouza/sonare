@@ -1,4 +1,4 @@
-/* The app window on the home (overrides/partials/home/extra.html), in the theme's variables.
+/* The app demo on the home (overrides/partials/home/extra.html), in the theme's variables.
    Colours and screens follow the theme: light or dark. */
 .app {
   margin-top: var(--folio-12);
@@ -11,263 +11,27 @@
   letter-spacing: -0.02em;
 }
 
-.window {
-  color: var(--text);
-  border-radius: var(--folio-radius);
+/* Drawn at a desktop size and scaled to the column (app.js); a phone gets the app's own narrow layout. */
+.demo {
+  height: 32rem;
   overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--folio-radius);
   background: var(--surface);
 }
 
-.window__tabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--folio-1);
-  padding: var(--folio-2);
-  border-bottom: 1px solid var(--line);
-}
-
-.window__tabs button {
-  height: var(--folio-control);
-  padding: 0 var(--folio-1);
-  border: 0;
-  border-radius: var(--folio-radius-s);
-  font-size: var(--folio-small);
-  font-weight: 500;
-  color: var(--muted);
-  background: none;
-  cursor: pointer;
-  transition: color 150ms, background-color 150ms;
-}
-
-.window__tabs button:hover {
-  color: var(--text);
-}
-
-.window__tabs button[aria-selected="true"] {
-  color: var(--text);
-  background: var(--solid);
-}
-
-.window__tabs button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-.window__stage {
-  display: grid;
-}
-
-.screen {
-  width: 100%; /* the theme shrinks a figure to its content */
-  grid-area: 1 / 1;
-  min-width: 0;
-  margin: 0;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 180ms, visibility 0s 180ms;
-}
-
-.screen.is-on {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 180ms;
-}
-
-.screen {
-  width: 100%; /* the theme shrinks a figure to its content */
-  display: flex;
-  flex-direction: column;
-}
-
-/* The picture's own shape (2360x1476), in layers when it is taller: the first screenful stands still (header,
-   sidebar), the content scrolls over it, and the foot of the sidebar and the status bar come from the bottom.
-   The numbers are pixels of the picture: --side is where the content starts, --foot the height of the sidebar's foot. */
-.screen__view {
-  --side: 84;
-  --foot: 176;
-  position: relative;
-  aspect-ratio: 2360 / 1476;
-  overflow: hidden;
-}
-
-.screen__view--sidebar {
-  --side: 448;
-  --foot: 340;
-}
-
-.screen__scroll {
-  position: absolute;
-  inset: calc(148 / 1476 * 100%) calc(16 / 2360 * 100%) calc(54 / 1476 * 100%) calc(var(--side) / 2360 * 100%);
-  overflow: hidden auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) transparent;
-}
-
-.screen__scroll:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-/* The wrapper takes the negative margins, so the scroll ends where the content ends. */
-.screen__page {
-  display: flow-root;
-  overflow: hidden;
-}
-
-/* Percentages of the content box, 2344 - side pixels wide. */
-.screen .screen__scroll img {
-  width: calc(236000% / (2344 - var(--side)));
-  max-width: none;
-  margin: calc(-14800% / (2344 - var(--side))) 0 calc(-5400% / (2344 - var(--side)))
-    calc(-100% * var(--side) / (2344 - var(--side)));
-}
-
-.screen__foot,
-.screen__status {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  overflow: hidden;
-}
-
-.screen__foot {
-  width: calc(var(--side) / 2360 * 100%);
-  height: calc(var(--foot) / 1476 * 100%);
-}
-
-.screen__status {
-  right: 0;
-  height: calc(54 / 1476 * 100%);
-}
-
-.screen .screen__foot img,
-.screen .screen__status img {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  max-width: none;
-}
-
-.screen .screen__foot img {
-  width: calc(236000% / var(--side));
-}
-
-.screen img {
+.demo iframe {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  border: 0;
+  transform-origin: 0 0;
 }
 
-[data-md-color-scheme="default"] .screen--dark,
-[data-md-color-scheme="slate"] .screen--light {
-  display: none;
-}
-
-/* A lazy picture without a box is not fetched: app.js marks the screens near the one shown. */
-.screen:not(.is-seen) img {
-  display: none !important;
-}
-
-.screen figcaption {
-  padding: var(--folio-2) var(--folio-4);
-  border-top: 1px solid var(--line);
+.demo__note {
+  margin: var(--folio-2) 0 0;
   font-size: var(--folio-small);
   color: var(--muted);
-}
-
-/* The track (app.js adds the class): the window stays put while the page scrolls through its screens. */
-@media screen {
-  .track.is-live::after {
-    content: "";
-    display: block;
-    height: calc(var(--n) * 45svh);
-  }
-
-  .is-live .track__stick {
-    position: sticky;
-    top: calc(var(--folio-header) + 4px);
-    /* The 2360x1476 picture plus tabs and caption must fit under the header. */
-    max-width: max(34rem, round(down, (100svh - 6.5rem - 8px) * 1.5989, 2px));
-    margin-inline: auto;
-  }
-
-  /* Equal tabs, so one pill can slide between them. */
-  .is-live .window__tabs {
-    --pill: calc((100% - 2 * var(--folio-2) - (var(--n) - 1) * var(--folio-1)) / var(--n));
-    position: relative;
-  }
-
-  .is-live .window__tabs button {
-    position: relative;
-    background: none;
-  }
-
-  .is-live .window__tabs::before,
-  .is-live .window__tabs::after {
-    content: "";
-    position: absolute;
-    transition: translate 350ms var(--folio-ease);
-    pointer-events: none;
-  }
-
-  .is-live .window__tabs::before {
-    top: var(--folio-2);
-    left: var(--folio-2);
-    width: var(--pill);
-    height: var(--folio-control);
-    border-radius: var(--folio-radius-s);
-    background: var(--solid);
-    translate: calc(var(--i, 0) * (100% + var(--folio-1)));
-  }
-
-  /* How far through the screen the reader is. */
-  .is-live .window__tabs::after {
-    top: calc(var(--folio-2) + var(--folio-control) - 4px);
-    left: calc(var(--folio-2) + var(--folio-3));
-    width: calc(var(--pill) - 2 * var(--folio-3));
-    height: 2px;
-    background: var(--muted);
-    opacity: 0.5;
-    translate: calc(var(--i, 0) * (100% + 2 * var(--folio-3)));
-    scale: var(--p, 0) 1;
-    transform-origin: left;
-  }
-
-  /* A moving picture must not paint over the tabs. */
-  .is-live .window__stage {
-    overflow: clip;
-  }
-
-  /* Screens before the current one wait above it, those after wait below. */
-  .is-live .screen {
-    transform: translateY(-24px);
-    transition: opacity 350ms var(--folio-ease), transform 350ms var(--folio-ease), visibility 0s 350ms;
-  }
-
-  .is-live .screen.is-on {
-    transform: none;
-    transition: opacity 350ms var(--folio-ease), transform 350ms var(--folio-ease);
-  }
-
-  .is-live .screen.is-on ~ .screen {
-    transform: translateY(24px);
-  }
-}
-
-/* Phones: the tabs scroll sideways. */
-@media screen and (max-width: 44.984375em) {
-  .window__tabs {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .window__tabs button {
-    flex: 1 0 auto;
-    min-height: var(--folio-tap);
-    padding: 0 var(--folio-3);
-  }
 }
 
 /* Wide: the call sits beside the words; narrower, the two stack. */

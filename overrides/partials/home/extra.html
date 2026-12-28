@@ -1,4 +1,4 @@
-{#- Sonare's own block on the home, in the theme's slot for a project: the SIP call and the app window.
+{#- Sonare's own block on the home, in the theme's slot for a project: the SIP call and the app demo.
     The words are in the front matter of docs/index.md and docs/pt-BR/index.md; the SIP text is in partials/ladder.html. -#}
 {% set home = page.meta.home %}
 {% set t = home.ladder %}
@@ -7,35 +7,7 @@
 {% set t = home %}
 <section class="app md-typeset">
   <h2 class="home-window-title">{{ t.app }}</h2>
-  <div class="track" style="--n: {{ t.screens | length }}"><div class="track__stick">
-    <div class="window" data-screens>
-      <div class="window__tabs" role="tablist" aria-label="{{ t.app | e }}" hidden>
-        {% for s in t.screens %}
-        <button type="button" role="tab" id="tab-{{ s.image }}" aria-controls="panel-{{ s.image }}"
-          aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ s.name }}</button>
-        {% endfor %}
-      </div>
-      <div class="window__stage">
-        {#- Both screens of each pair; app.css shows the one of the theme in use. -#}
-        {% for s in t.screens %}
-        <figure class="screen{% if loop.first %} is-on is-seen{% endif %}" role="tabpanel" id="panel-{{ s.image }}" aria-labelledby="tab-{{ s.image }}">
-          {#- One picture in layers: the header and sidebar stay, only the content scrolls (app.css).
-              Home is taken with the sidebar open, the others with it collapsed. -#}
-          {#- The pictures are in the English site, one level above pt-BR. #}
-          {% set up = '../' if '/pt-BR/' in config.site_url else '' %}
-          {% set shots %}{% for scheme, suffix in [('light', '-light'), ('dark', '')] %}<img class="screen--{{ scheme }}" src="{{ up ~ (('assets/images/app/' ~ s.image ~ suffix ~ '.png') | url) }}" alt="" loading="lazy">{% endfor %}{% endset %}
-          {#- The base layer is the one a screen reader reads; the others repeat it. #}
-          {% set described = shots | replace('alt=""', 'alt="' ~ (s.alt | e) ~ '"') %}
-          <div class="screen__view{% if s.image == 'home' %} screen__view--sidebar{% endif %}">
-            {{ described | safe }}
-            <div class="screen__scroll" tabindex="0" role="group" aria-label="{{ s.alt | e }}"><div class="screen__page">{{ shots }}</div></div>
-            <div class="screen__foot" aria-hidden="true">{{ shots }}</div>
-            <div class="screen__status" aria-hidden="true">{{ shots }}</div>
-          </div>
-          <figcaption>{{ s.line }}</figcaption>
-        </figure>
-        {% endfor %}
-      </div>
-    </div>
-  </div></div>
+  {#- The real app's screens, recorded at build time (scripts/demo/record.py); each language has its own. #}
+  <div class="demo"><iframe src="demo/index.html" title="{{ t.demo_title | e }}" loading="lazy"></iframe></div>
+  <p class="demo__note">{{ t.demo_note }}</p>
 </section>

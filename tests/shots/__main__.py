@@ -1,7 +1,7 @@
 """Takes the pictures of the app again, with made-up data.
 
 - `uv run python tests/shots`: README and docs, with the fake engine of the tests.
-- `uv run python tests/shots live [name...]`: the site home (`docs/assets/images/app`), with the
+- `uv run python tests/shots live [name...]`: a larger set (`docs/assets/images/app`), with the
   real engine registered to an Asterisk in Docker. Linux, Docker and openssl.
 - `--fill` takes no picture: it puts the made-up data in the default profile, for the `publish`
   workflow to photograph the packaged app on each system. It stops if Sonare already has data there.

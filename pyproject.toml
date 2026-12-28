@@ -79,6 +79,9 @@ max-complexity = 10
 [tool.ruff.format]
 quote-style = "single"
 
+[tool.ty.environment]
+extra-paths = ["tests", "tests/shots"]  # scripts/demo/record.py records with the fake engine and data
+
 [tool.ty.rules]
 all = "error"
 
@@ -104,7 +107,7 @@ sec = "bandit -q -r src && pip-audit --ignore-vuln CVE-2026-137940"
 test = "pytest"
 check = "task lint && task type && task sec && task test"
 # The site, as docs.yml builds it: English into site/, Portuguese into site/pt-BR. Needs --group docs.
-docs = "zensical build --clean --strict && zensical build --clean --strict -f zensical.pt-BR.toml"
+docs = "zensical build --clean --strict && zensical build --clean --strict -f zensical.pt-BR.toml && python scripts/demo/record.py site/demo en && python scripts/demo/record.py site/pt-BR/demo pt-BR"
 
 [tool.briefcase]
 project_name = "Sonare"

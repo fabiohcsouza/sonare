@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- O início do site tem uma demonstração clicável do app, no lugar das imagens.
 - "Fechar para a bandeja" e "Procurar versão nova" agora vêm ligadas. Fechar a janela deixa o Sonare na
   bandeja; desligue em Ajustes > Geral.
 - O logo dentro do app é o do site, e o site fica em <https://sonare.fabiohcsouza.dev/pt-BR/>.

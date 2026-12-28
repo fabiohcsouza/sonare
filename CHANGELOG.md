@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The home of the site has a clickable demo of the app, in place of the pictures.
 - "Close to tray" and "Check for a new version" are now on by default. Closing the window keeps
   Sonare in the tray; turn either off in Settings > General.
 - The logo inside the app is the one of the site, and the site is at <https://sonare.fabiohcsouza.dev/>.
