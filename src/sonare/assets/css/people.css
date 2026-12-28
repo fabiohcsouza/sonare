@@ -30,8 +30,13 @@
 .blf-dot.tone-success { background: var(--success, #16a34a); }
 .blf-dot.tone-warning { background: var(--warning, #d97706); }
 .blf-dot.tone-destructive { background: var(--destructive); }
-/* One row of monitored extensions; the others scroll. */
-.ui-grid.watched { grid-auto-rows: 4.6rem; max-height: 4.6rem; overflow-y: auto; scrollbar-width: thin; }
+/* Monitored extensions: as many rows as chosen in the card's options; the others scroll. */
+.ui-grid.watched { --cell: 4.6rem; grid-auto-rows: var(--cell); overflow-y: auto; scrollbar-width: thin; }
+.ui-grid.watched.compact { --cell: 2.6rem; }
+.watched.compact .ui-item-description { display: none; }
+.watched.rows-1 { max-height: var(--cell); }
+.watched.rows-2 { max-height: calc(var(--cell) * 2 + 0.5rem); }
+.watched.rows-3 { max-height: calc(var(--cell) * 3 + 1rem); }
 .watched .ui-item-title, .watched .ui-item-description {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }

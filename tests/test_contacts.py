@@ -1,5 +1,6 @@
 """Contacts, BLF, presence and SIP messages: the parsers and the UI over the fake engine."""
 
+import json
 import sqlite3
 import time
 
@@ -652,3 +653,14 @@ def test_pinned_conversation_stays_on_top_until_unpinned(desk) -> None:
     assert [c.peer for c in desk.state.messages.conversations] == [older, newer]
     desk.ui.click('talk-pin')
     assert [c.peer for c in desk.state.messages.conversations] == [newer, older]
+
+
+def test_monitored_card_options_are_kept(desk) -> None:
+    add_contact(desk, 'Ana', '3001', account=add_account(desk).id, monitor='blf')
+    desk.ui.navigate('contacts')
+    desk.ui.click('watched-options')
+    desk.ui.change('watched-rows', '2')
+    desk.ui.change('watched-compact', True)
+    desk.ui.change('watched-busy-first', True)
+    saved = json.loads(desk.store.get('watched_view', '{}'))
+    assert saved == {'rows': '2', 'compact': True, 'busy_first': True}

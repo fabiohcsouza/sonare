@@ -2,10 +2,10 @@
 
 ## Unreleased
 
+- Contacts: the Monitored card has its own options in a side panel: rows in view, a compact size and busy first.
 - Accounts: the save bar stays at the bottom of the form, whatever its height.
 - Messages: pin a conversation to the top, mark its contact as favorite from it and filter by favorites.
 - Contacts: a star at the top of the open contact marks and unmarks it as favorite.
-- Contacts: the monitored extensions take one row, and the others scroll.
 - Accounts has the same search, Filters button and tabs as History, and the side lists open wide enough for the filters to show whole. The account rows no longer push the list sideways.
 - The sidebar has links to GitHub and to support the project.
 - Settings > Voice shows the command that installs the voice extra.

@@ -1,4 +1,9 @@
 {
+  "View options": "Opções de exibição",
+  "How the monitored extensions show on this page.": "Como os ramais monitorados aparecem nesta página.",
+  "Rows in view": "Fileiras à vista",
+  "Compact: name and dot only": "Compacto: só nome e ponto",
+  "Busy first": "Ocupados primeiro",
   "Pin": "Fixar",
   "Unpin": "Desafixar",
   "accounts|Off": "Inativas",

@@ -2,10 +2,10 @@
 
 ## Unreleased
 
+- Contatos: o cartão Monitorados tem ajustes num painel lateral: fileiras à vista, tamanho compacto e ocupados primeiro.
 - Contas: a barra de salvar fica no fim do formulário, seja qual for a altura dele.
 - Mensagens: fixe uma conversa no topo, marque o contato dela como favorito e filtre pelos favoritos.
 - Contatos: uma estrela no alto do contato aberto marca e desmarca o favorito.
-- Contatos: os ramais monitorados ocupam uma fileira só, e os demais aparecem rolando.
 - Contas tem a mesma busca, botão Filtros e abas do Histórico, e as listas laterais abrem com largura para os filtros aparecerem inteiros. As linhas das contas não empurram mais a lista para o lado.
 - A barra lateral tem links para o GitHub e para apoiar o projeto.
 - Ajustes > Voz mostra o comando que instala o extra de voz.

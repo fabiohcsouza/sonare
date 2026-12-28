@@ -26,6 +26,7 @@ from ardor import (
     Text,
     TextArea,
     Toggle,
+    ToggleGroup,
     markdown_escape,
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
@@ -65,6 +66,9 @@ _MONITOR = [
     ('blf', t('BLF: free, ringing or on a call')),
     ('presence', t('Presence')),
 ]
+
+
+_URGENCY = {'destructive': 0, 'warning': 1, 'success': 2}  # line state tones, busy first
 
 
 def matches(c: Contact, needle: str) -> bool:
@@ -132,6 +136,7 @@ def contacts(s: Sonare):
                 key=f'mwi-{box.account_id}',
             )
     yield from watched(s)
+    yield watched_sheet(s)
     # the list and the detail reach the footer; in a narrow window one or the other shows
     # (people.css)
     shown = 'people'
@@ -161,8 +166,22 @@ def watched(s: Sonare):
     if not shown:
         return
     with Card(title=t('Monitored'), key='watched'):
-        yield CardAction(info(t('Extension state with BLF. Click to call.')))
-        with Grid(min_cell='14rem', gap=2, cls='watched'):
+        yield CardAction(
+            info(t('Extension state with BLF. Click to call.')),
+            Button(
+                icon='settings-2',
+                variant='ghost',
+                size='sm',
+                tooltip=t('View options'),
+                on_click=ContactsState.show_watched_view,
+                key='watched-options',
+            ),
+        )
+        if c.watched_busy_first:
+            shown.sort(key=lambda x: _URGENCY.get(line_state(x[0])[1], 3))
+        cell = '10rem' if c.watched_compact else '14rem'
+        look = f'watched rows-{c.watched_rows}' + (' compact' if c.watched_compact else '')
+        with Grid(min_cell=cell, gap=2, cls=look):
             for p, contact in shown:
                 label, tone = line_state(p)
                 number = contact.numbers[0]
@@ -177,6 +196,39 @@ def watched(s: Sonare):
                     key=f'watched-{contact.id}',
                     tooltip=t('Call {number}', number=contact.numbers[0]),
                 )
+
+
+def watched_sheet(s: Sonare):
+    """The side panel of the Monitored card: how many rows, how big and in which order."""
+    c = s.contacts
+    with side_sheet(
+        t('Monitored'),
+        open=c.watched_open,
+        on_change=ContactsState.hide_watched_view,
+        description=t('How the monitored extensions show on this page.'),
+        size='sm',
+        key='watched-view',
+    ):
+        yield ToggleGroup(
+            ContactsState.watched_rows,
+            [('1', '1'), ('2', '2'), ('3', '3'), ('all', t('All'))],
+            label=t('Rows in view'),
+            required=True,
+            on_change=ContactsState.set_watched_rows,
+            key='watched-rows',
+        )
+        yield Switch(
+            ContactsState.watched_compact,
+            t('Compact: name and dot only'),
+            on_change=ContactsState.set_watched_compact,
+            key='watched-compact',
+        )
+        yield Switch(
+            ContactsState.watched_busy_first,
+            t('Busy first'),
+            on_change=ContactsState.set_watched_busy_first,
+            key='watched-busy-first',
+        )
 
 
 # ---------------------------------------------------------------- list
