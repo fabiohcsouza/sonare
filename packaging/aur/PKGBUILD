@@ -1,5 +1,6 @@
 # Maintainer: fabiohcsouza <https://github.com/fabiohcsouza>
 # Installs the AppImage of the GitHub release; nothing is built here.
+# The release workflow runs update.sh, which sets the version and the checksums.
 pkgname=sonare-bin
 pkgver=0.0.46
 pkgrel=1
@@ -20,8 +21,8 @@ source=(
 noextract=("Sonare-${pkgver}-x86_64.AppImage")
 sha256sums=(
   '7ab6aafa8bbae1d9ac699fb3b9dfaf4561b39599fb5afad1d5725dbe231c9835'
-  'SKIP'
-  'SKIP'
+  '8eaf12a23d5a2d54f59f459c84dcbacf25c7c7583a9ae1c3f3a6ffc4bc64e83d'
+  '1a722dfbdda01239bb8a00a9b078327d4184e9356f15590ffe7db6576409117b'
 )
 
 package() {
