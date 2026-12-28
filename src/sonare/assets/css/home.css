@@ -19,6 +19,16 @@
 /* Charts in a card stay compact. */
 [data-key='home-grid'] .ui-chart svg { max-height: 20rem; }
 
+/* View options: a compact card trims padding and gaps and scrolls its content instead of cutting it. */
+.home-card.compact > .ui-card {
+  gap: 0.75rem;
+  padding: 0.875rem;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+/* the pie draws its legend inside the drawing, so it keeps its size and the card scrolls */
+[data-key='home-grid'] .home-card.compact .ui-chart:not(.pie) svg { max-height: 10rem; }
+
 /* Final SIP codes: each slice and its legend swatch in the color of the code's class (stats.py). */
 .class-colors :is(path.slice, rect):nth-of-type(1) { fill: var(--code-1); }
 .class-colors :is(path.slice, rect):nth-of-type(2) { fill: var(--code-2); }

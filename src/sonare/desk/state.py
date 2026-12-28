@@ -71,6 +71,8 @@ class DeskState(State):
     account_search: Field = Field()
     contact_search: Field = Field()
     home_cols: layout.Columns = layout.DEFAULT  # the Home cards, per column
+    home_view: layout.View = field(default_factory=layout.View)  # column ratio and card sizes
+    home_options: bool = False  # the side panel of Home's view options
     # divider sizes, per page
     panes: layout.Panes = field(default_factory=lambda: layout.load_panes(None))
     home_editing: bool = False  # Customize mode: the layout is a draft until Done
@@ -82,6 +84,7 @@ class DeskState(State):
         self.dock_width = clamp_dock(rt().store.get('dock_width'))
         self.fab = layout.fab_place(rt().store.get('fab_place'))
         self.home_cols = layout.load(rt().store.get('home_layout'))
+        self.home_view = layout.load_view(rt().store.get('home_view'))
         if rt().store.get('home_stats') != '1':  # once: a layout saved before these cards existed
             for card in layout.NEW_STATS:
                 self.home_cols = layout.add_left(self.home_cols, card)
@@ -294,13 +297,33 @@ class DeskState(State):
     def add_card(self, card: str) -> None:
         self.home_cols = layout.add(self.home_cols, card)
 
+    def show_home_options(self) -> None:
+        self.home_options = True
+
+    def hide_home_options(self) -> None:
+        self.home_options = False
+
+    def set_home_columns(self, columns: str) -> None:
+        self._set_home_view(layout.view_columns(self.home_view, columns))
+
+    def set_home_size(self, card: str, size: str) -> None:
+        self._set_home_view(layout.view_size(self.home_view, card, size))
+
+    def _set_home_view(self, view: layout.View) -> None:
+        if view != self.home_view:
+            self.home_view = view
+            rt().store.set('home_view', layout.dump_view(view))
+
     def reset_home(self) -> None:
         self.home_cols = layout.DEFAULT
+        self.home_view = layout.View()
 
     def finish_home(self) -> None:
         rt().store.set('home_layout', layout.dump(self.home_cols))
+        rt().store.set('home_view', layout.dump_view(self.home_view))
         self.home_editing = False
 
     def discard_home(self) -> None:
         self.home_cols = layout.load(rt().store.get('home_layout'))
+        self.home_view = layout.load_view(rt().store.get('home_view'))
         self.home_editing = False

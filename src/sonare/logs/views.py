@@ -18,19 +18,20 @@ from ardor import (
     Row,
     Scroll,
     Select,
+    Switch,
     Text,
     ToggleGroup,
 )
 from simple_phone import redact
 
-from sonare.desk.panes import page_top, panes
+from sonare.desk.panes import page_top, panes, side_sheet
 from sonare.diagnostics.export import stamp
 from sonare.diagnostics.state import DiagState
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.logs import causes
 from sonare.logs.feed import feed
-from sonare.logs.state import FILTERS, LogsState, is_error
+from sonare.logs.state import FILTERS, LINE_COUNTS, LogsState, is_error
 from sonare.paths import ASSETS
 from sonare.runtime import rt
 from sonare.state import DIRECT_LABEL
@@ -44,10 +45,9 @@ if TYPE_CHECKING:
     from sonare.state import Sonare
 
 LOGS_CSS = (ASSETS / 'css' / 'logs.css').read_text(encoding='utf-8')
-SHOWN = 500  # lines drawn; Copy takes all the filtered ones
+_CELLS = {'time': '6.5rem', 'source': '6rem', 'account': '7rem'}  # the columns the view can hide
 _TONES: dict[str, Tone] = {'error': 'destructive', 'warning': 'warning'}
 _KINDS: dict[str, Tone] = {'sip': 'info', 'rtp': 'success', 'dtmf': 'warning'}
-_ROW = '6.5rem 6rem 7rem 1fr'
 
 
 def tone_of(line: LogLine) -> Tone:
@@ -104,6 +104,7 @@ def logs(s: Sonare):
                 key='log-detail',
             ):
                 yield from detail(lg.selected, tags.get(lg.selected), accounts)
+    yield view_sheet(s)
 
 
 def pending(paused_at: float) -> int:
@@ -135,6 +136,10 @@ def toolbar(paused_at: float, shown: int, total: int, waiting: int):
             tooltip=t('Clear the list (does not delete the history)'), on_click=LogsState.clear,
             disabled=not total, key='log-clear',
         )  # fmt: skip
+        yield Button(
+            icon='settings-2', variant='ghost', size='sm',
+            tooltip=t('View options'), on_click=LogsState.show_view, key='log-options',
+        )  # fmt: skip
 
 
 def rows(s: Sonare, lines: list[LogLine], tags: dict[LogLine, Tag], accounts: dict[str, str]):
@@ -142,18 +147,10 @@ def rows(s: Sonare, lines: list[LogLine], tags: dict[LogLine, Tag], accounts: di
         title = t('Nothing matches this filter') if rt().journal.logs else t('No lines yet')
         yield Empty(icon='scroll-text', title=title, css={'flex': '1'})
         return
-    tail = lines[-SHOWN:]
+    tail = lines[-int(s.logs.view_lines) :]
 
     def render(line: LogLine):
-        tag = tags.get(line)
-        where = accounts.get(tag.account_id, tag.account_id) if tag and tag.account_id else ''
-        return Grid(
-            Text(stamp(line.at), size='xs', mono=True, muted=True),
-            Badge(line.source.upper(), tone='outline', dot=tone_of(line)),
-            Text(where, size='xs', muted=True, truncate=True),
-            Text(redact(line.text), size='xs', mono=True, truncate=True),
-            cols=_ROW, gap=2, align='center', css={'line-height': '1.4'},
-        )  # fmt: skip
+        return line_row(s.logs, line, tags.get(line), accounts)
 
     selected = s.logs.selected
     index = tail.index(selected) if selected in tail else None
@@ -172,6 +169,67 @@ def rows(s: Sonare, lines: list[LogLine], tags: dict[LogLine, Tag], accounts: di
             key='log-list',
             cls='log-list',  # dense, no border: the card already scrolls and already has a border
             css={'max-height': 'none'},
+        )
+
+
+def line_row(lg: LogsState, line: LogLine, tag: Tag | None, accounts: dict[str, str]):
+    """A line as the view has it: the columns shown, then the text (whole or truncated)."""
+    tag = tag if tag and tag.account_id else None
+    where = accounts.get(tag.account_id, tag.account_id) if tag else ''
+    cells = {
+        'time': Text(stamp(line.at), size='xs', mono=True, muted=True),
+        'source': Badge(line.source.upper(), tone='outline', dot=tone_of(line)),
+        'account': Text(where, size='xs', muted=True, truncate=True),
+    }
+    on = {'time': lg.view_time, 'source': lg.view_source, 'account': lg.view_account}
+    shown = [name for name, yes in on.items() if yes]
+    return Grid(
+        *(cells[name] for name in shown),
+        Text(redact(line.text), size='xs', mono=True, truncate=not lg.view_wrap),
+        cols=' '.join([*(_CELLS[name] for name in shown), 'minmax(0, 1fr)']),
+        gap=2,
+        align='center',
+        css={'line-height': '1.4'},
+        cls='log-wrap' if lg.view_wrap else None,
+    )
+
+
+def view_sheet(s: Sonare):
+    """The side panel of the list: which columns, long lines and how many lines are drawn."""
+    lg = s.logs
+    with side_sheet(
+        t('View options'),
+        open=lg.view_open,
+        on_change=LogsState.hide_view,
+        description=t('How the lines show on this page.'),
+        size='sm',
+        key='log-view',
+    ):
+        yield Switch(
+            lg.view_time, t('Time'), on_change=LogsState.set_view_time, key='log-view-time'
+        )
+        yield Switch(
+            lg.view_source, t('Source'), on_change=LogsState.set_view_source, key='log-view-source'
+        )
+        yield Switch(
+            lg.view_account,
+            t('Account'),
+            on_change=LogsState.set_view_account,
+            key='log-view-account',
+        )
+        yield Switch(
+            lg.view_wrap,
+            t('Wrap long lines'),
+            on_change=LogsState.set_view_wrap,
+            key='log-view-wrap',
+        )
+        yield ToggleGroup(
+            lg.view_lines,
+            [(n, n) for n in LINE_COUNTS],
+            label=t('Lines drawn'),
+            required=True,
+            on_change=LogsState.set_view_lines,
+            key='log-view-lines',
         )
 
 

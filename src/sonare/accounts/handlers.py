@@ -93,6 +93,7 @@ class AccountsMixin:
         account_search: Field
         account_tab: str
         account_kind: str
+        account_info: str
         prefs: SettingsState
 
         def choose_outgoing(self, account_id: str) -> None: ...
@@ -158,6 +159,16 @@ class AccountsMixin:
             navigate('accounts')  # the list stays in sight: a click on the open one keeps it
         else:
             self._leave_form(account_id)
+
+    def show_account_info(self, account_id: str) -> None:
+        self.account_info = account_id
+
+    def close_account_info(self) -> None:
+        self.account_info = ''
+
+    def edit_account_from_info(self, account_id: str) -> None:
+        self.close_account_info()
+        self.edit_account(account_id)
 
     def _leave_form(self, account_id: str) -> None:
         """Opens an account ('' is a new one), asking first if another has unsaved changes."""
@@ -341,6 +352,8 @@ class AccountsMixin:
         self.accounts = tuple(v for v in self.accounts if v.account.id != account_id)
         if self.form.id == account_id:
             self.form = AccountForm()  # Save would bring it back
+        if self.account_info == account_id:
+            self.close_account_info()
         if self.outgoing == account_id:
             self.choose_outgoing(DIRECT)
         toast(t('{label} deleted', label=label))

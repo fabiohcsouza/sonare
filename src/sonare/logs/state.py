@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 from ardor import Field, State, copy, toast
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from sonare.telephony.models import Event
 
 ERROR_CODE = 400
+LINE_COUNTS = ('200', '500', '2000')  # lines drawn at once; the default is the middle one
 # filter -> label; AMD and raw PJSIP are left out: Sonare's engine does not deliver them
 FILTERS = {
     'all': t('All', ctx='masc'),
@@ -73,9 +75,21 @@ class LogsState(State):
     cleared: int = (
         0  # changes on clear: the lines live outside the state and the screen must redraw
     )
+    view_open: bool = False  # the side panel with what to show
+    view_time: bool = True
+    view_source: bool = True
+    view_account: bool = True
+    view_wrap: bool = False  # the whole text of a long line, not one truncated line
+    view_lines: str = '500'  # one of LINE_COUNTS
 
     def boot(self) -> None:
-        """Nothing to load: the lines live in the journal (`rt().journal`)."""
+        """Restores the view; the lines themselves live in the journal (`rt().journal`)."""
+        saved = json.loads(rt().store.get('log_view', '{}'))
+        self.view_time = bool(saved.get('time', True))
+        self.view_source = bool(saved.get('source', True))
+        self.view_account = bool(saved.get('account', True))
+        self.view_wrap = bool(saved.get('wrap', False))
+        self.view_lines = saved['lines'] if saved.get('lines') in LINE_COUNTS else '500'
 
     def on_event(self, event: Event) -> None:
         """Tags the line the root state just wrote with the account and the Call-ID."""
@@ -162,6 +176,42 @@ class LogsState(State):
         feed(journal).clear()
         self.selected, self.paused_at = None, 0.0
         self.cleared += 1
+
+    def show_view(self) -> None:
+        self.view_open = True
+
+    def hide_view(self) -> None:
+        self.view_open = False
+
+    def set_view_time(self, on: bool) -> None:
+        self.view_time = on
+        self._save_view()
+
+    def set_view_source(self, on: bool) -> None:
+        self.view_source = on
+        self._save_view()
+
+    def set_view_account(self, on: bool) -> None:
+        self.view_account = on
+        self._save_view()
+
+    def set_view_wrap(self, on: bool) -> None:
+        self.view_wrap = on
+        self._save_view()
+
+    def set_view_lines(self, lines: str) -> None:
+        self.view_lines = lines
+        self._save_view()
+
+    def _save_view(self) -> None:
+        view = {
+            'time': self.view_time,
+            'source': self.view_source,
+            'account': self.view_account,
+            'wrap': self.view_wrap,
+            'lines': self.view_lines,
+        }
+        rt().store.set('log_view', json.dumps(view))
 
 
 def labels() -> dict[str, str]:

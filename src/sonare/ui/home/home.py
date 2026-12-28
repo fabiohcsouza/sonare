@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from functools import partial
+from typing import Any
 
 from ardor import (
     Avatar,
@@ -24,7 +25,7 @@ from ardor import (
 
 from sonare.automation import views as automation
 from sonare.desk import layout
-from sonare.desk.panes import page_top
+from sonare.desk.panes import page_top, side_sheet
 from sonare.desk.state import DeskState
 from sonare.fmt import clock, measured
 from sonare.i18n import t
@@ -61,6 +62,8 @@ MONTHS = (
     t('December'),
 )
 GOOD_MOS = 4.0
+COLUMN_OPTIONS = (('2:1', '2:1'), ('3:2', '3:2'), ('1:1', '1:1'), ('single', t('Single')))
+SIZE_OPTIONS = (('normal', t('Normal')), ('compact', t('Compact')), ('wide', t('Wide')))
 
 
 def today(now: float) -> str:
@@ -113,13 +116,47 @@ def home(s: Sonare):
     summary = metrics.summarize(metrics.in_period(s.history, s.tools.period, time.time()))
     for name, card in STATS.items():
         cards[name] = partial(card, summary=summary)
-    grid = Grid(cols='2fr 1fr', gap=4, align='start', cls=editing, key='home-grid')
+    if d.home_editing:
+        yield from editable_cards(s, cards, editing)
+    else:
+        yield from placed_cards(s, cards)
+    yield from home_options_sheet(s)
+
+
+def editable_cards(s: Sonare, cards: dict[str, Any], editing: str):
+    d = s.desk
+    grid = Grid(cols='2fr 1fr', gap=4, align='start', cls=editing, key='home-grid', narrow=1)
     with grid.on('arrange', DeskState.arrange):
         for index, column in enumerate(d.home_cols):
             with Column(gap=4, key=f'home-col-{index}', cls='home-col'):
                 for card in column:
-                    with Column(key=f'home-card-{card}'):
-                        yield from cards[card](s, corner(s))
+                    yield from show_card(s, card, cards, d.home_view.size(card))
+
+
+def placed_cards(s: Sonare, cards: dict[str, Any]):
+    d = s.desk
+    view = d.home_view
+    if view.columns == 'single':
+        with Column(gap=4, key='home-grid', cls='home-bands'):
+            for card in (*d.home_cols[0], *d.home_cols[1]):
+                yield from show_card(s, card, cards, view.size(card))
+        return
+    ratio = layout.COLUMN_RATIOS[view.columns]
+    with Column(gap=4, key='home-grid', cls='home-bands'):
+        for index, band in enumerate(layout.bands(d.home_cols, view)):
+            if isinstance(band, str):
+                yield from show_card(s, band, cards, 'wide')
+                continue
+            with Grid(cols=ratio, gap=4, align='start', narrow=1, key=f'home-band-{index}'):
+                for side, column in enumerate(band):
+                    with Column(gap=4, key=f'home-band-{index}-{side}'):
+                        for card in column:
+                            yield from show_card(s, card, cards, view.size(card))
+
+
+def show_card(s: Sonare, card: str, cards: dict[str, Any], size: str):
+    with Column(key=f'home-card-{card}', cls=f'home-card {size}'):
+        yield from cards[card](s, corner(s))
 
 
 def home_actions():
@@ -128,6 +165,14 @@ def home_actions():
         on_change=ToolsState.set_period, tooltip=t('Period of the statistics cards'), key='period',
     )  # fmt: skip
     yield Button(
+        icon='settings-2',
+        tooltip=t('View options'),
+        variant='outline',
+        size='sm',
+        on_click=DeskState.show_home_options,
+        key='home-options',
+    )
+    yield Button(
         icon='layout-grid',
         tooltip=t('Customize'),
         variant='outline',
@@ -135,6 +180,38 @@ def home_actions():
         on_click=DeskState.edit_home,
         key='home-customize',
     )
+
+
+def home_options_sheet(s: Sonare):
+    """The side panel of Home: the column ratio and each visible card's size."""
+    d = s.desk
+    names = titles()
+    with side_sheet(
+        t('View options'),
+        open=d.home_options,
+        on_change=DeskState.hide_home_options,
+        description=t('How the Home cards show on this page.'),
+        size='sm',
+        key='home-view',
+    ):
+        yield ToggleGroup(
+            d.home_view.columns,
+            COLUMN_OPTIONS,
+            label=t('Columns'),
+            required=True,
+            on_change=DeskState.set_home_columns,
+            key='home-columns',
+        )
+        for card in (c for column in d.home_cols for c in column):
+            sizes = ToggleGroup(
+                d.home_view.size(card),
+                SIZE_OPTIONS,
+                label=names[card],
+                required=True,
+                key=f'home-size-{card}',
+            )
+            sizes.on('change', DeskState.set_home_size, card)
+            yield sizes
 
 
 def edit_bar(s: Sonare):

@@ -127,6 +127,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
     account_page: int = 1  # of the Accounts list
     account_tab: str = 'all'  # all, ready, failed, off
     account_kind: str = 'all'  # all, register, ip, local, nopass, dnd
+    account_info: str = ''  # account shown in the read-only sheet
     bulk: BulkForm = BulkForm()  # accounts picked in the list for bulk edit
     prefs: SettingsState = SettingsState()
     contacts: ContactsState = ContactsState()

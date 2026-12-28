@@ -8,7 +8,7 @@ in this guide. The "i" beside a title or a field explains it. SIP messages never
 The day's summary: calls, answered, missed, failed, time on the line, average MOS. Also the pinned scripts,
 recent calls, accounts and contacts. Clicking an account selects it for the next calls.
 
-The statistics are cards too: success and quality, final SIP codes and MOS by day, with one period switch at the top. **Customize** drags any card and **Add** brings in the ones left out (MOS by account, MOS by destination). The app name in the sidebar opens a menu with the everyday commands.
+The statistics are cards too: success and quality, final SIP codes and MOS by day, with one period switch at the top. **Customize** drags any card and **Add** brings in the ones left out (MOS by account, MOS by destination). **View options** sets the column widths and makes each card normal, compact or wide. The app name in the sidebar opens a menu with the everyday commands.
 
 ## Profiles
 
@@ -99,7 +99,7 @@ on "Hide the digits typed in the call" in Settings > Recording.
 
 ## Contacts and messages
 
-The Monitored card has its own options: rows in view, a compact size and busy first. In Messages you can pin a conversation to the top; the star there is the contact's favorite.
+The Monitored card has its own options: rows in view, a compact size and busy first. In Messages you can pin a conversation to the top; the star there is the contact's favorite. The **i** button of a conversation opens who the peer is: numbers, notes and recent calls.
 
 Contacts have several labeled numbers, favorites, a preferred account and notes. Import vCard and CSV (Google,
 Outlook and Sonare's own). "Monitor" shows the extension's state (BLF) when the server reports it. A contact has
@@ -122,7 +122,7 @@ in Settings › General.
 
 ## Accounts
 
-Click an account to open it beside the list. Its "…" menu has Test and Do not disturb.
+Click an account to open it beside the list. Its "…" menu has Test and Do not disturb. **Account info** shows the registration state, the last result, server, codecs and keep alive without opening the form.
 
 See [user flows](../user-flows.md). Exporting accounts writes JSON with no passwords. The general export in Settings is
 a different file.
@@ -195,7 +195,7 @@ says so ("use Python 3.14").
 Walkthroughs: [why a call failed](../tutorials/why-it-failed.md) and [check the network](../tutorials/check-network.md).
 
 - **Logs**: All, Errors, SIP, RTP and DTMF. Search, account filter, pause, copy and clear. The chosen line shows the
-  whole SIP message and the likely cause of the error.
+  whole SIP message and the likely cause of the error. **View options** hides columns, wraps long lines and sets how many lines are drawn.
 - **Tools**: pick one in the menu at the left: OPTIONS, URI, trace, SIP codes, network, dial plan.
 - **OPTIONS** (in Tools): click a result to see the message sent and the answer.
 - **URI** (in Tools): paste a URI or a whole From, To, Contact or Via line. It shows the name, each part and what each

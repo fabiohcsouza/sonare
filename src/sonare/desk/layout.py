@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from typing import Any
 
 CARDS = (
@@ -50,6 +51,89 @@ def load(raw: str | None) -> Columns:
 
 def dump(cols: Columns) -> str:
     return json.dumps(cols)
+
+
+COLUMN_RATIOS = {'2:1': '2fr 1fr', '3:2': '3fr 2fr', '1:1': '1fr 1fr', 'single': '1fr'}
+DEFAULT_COLUMNS = '2:1'
+SIZES = ('normal', 'compact', 'wide')
+
+
+@dataclass(frozen=True)
+class View:
+    """How Home shows: the column ratio and each card's size (sizes keeps only non-normal ones)."""
+
+    columns: str = DEFAULT_COLUMNS
+    sizes: tuple[tuple[str, str], ...] = ()
+
+    def size(self, card: str) -> str:
+        return dict(self.sizes).get(card, 'normal')
+
+
+def load_view(raw: str | None) -> View:
+    """Reads what was stored; bad columns, cards or sizes fall back to the defaults."""
+    try:
+        saved = json.loads(raw or '')
+    except ValueError:
+        return View()
+    if not isinstance(saved, dict):
+        return View()
+    columns = saved.get('columns')
+    sizes = saved.get('sizes') if isinstance(saved.get('sizes'), dict) else {}
+    kept = tuple((c, sizes[c]) for c in CARDS if sizes.get(c) in SIZES and sizes[c] != 'normal')
+    return View(
+        columns if isinstance(columns, str) and columns in COLUMN_RATIOS else DEFAULT_COLUMNS, kept
+    )
+
+
+def dump_view(view: View) -> str:
+    return json.dumps({'columns': view.columns, 'sizes': dict(view.sizes)})
+
+
+def view_columns(view: View, columns: str) -> View:
+    return View(columns, view.sizes) if columns in COLUMN_RATIOS else view
+
+
+def view_size(view: View, card: str, size: str) -> View:
+    if card not in CARDS or size not in SIZES:
+        return view
+    sizes = dict(view.sizes)
+    if size == 'normal':
+        sizes.pop(card, None)
+    else:
+        sizes[card] = size
+    return View(view.columns, tuple((c, sizes[c]) for c in CARDS if c in sizes))
+
+
+Band = str | tuple[tuple[str, ...], tuple[str, ...]]
+
+
+def bands(cols: Columns, view: View) -> tuple[Band, ...]:
+    """Where each card goes: a wide card takes a full row, splitting both columns at its index."""
+    wide = sorted(
+        (i, side, card)
+        for side, column in enumerate(cols)
+        for i, card in enumerate(column)
+        if view.size(card) == 'wide'
+    )
+    pos = [0, 0]
+    found: list[Band] = []
+    for index, side, card in wide:
+        pair = []
+        for s, column in enumerate(cols):
+            stop = min(index, len(column))
+            pair.append(tuple(c for c in column[pos[s] : stop] if view.size(c) != 'wide'))
+            pos[s] = max(pos[s], stop)
+        if pair[0] or pair[1]:
+            found.append((pair[0], pair[1]))
+        found.append(card)
+        pos[side] = max(pos[side], index + 1)
+    rest = (
+        tuple(c for c in cols[0][pos[0] :] if view.size(c) != 'wide'),
+        tuple(c for c in cols[1][pos[1] :] if view.size(c) != 'wide'),
+    )
+    if rest[0] or rest[1]:
+        found.append(rest)
+    return tuple(found)
 
 
 def hidden(cols: Columns) -> tuple[str, ...]:

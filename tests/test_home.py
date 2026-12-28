@@ -111,6 +111,56 @@ def test_restore_default_brings_back_the_original_layout(desk) -> None:
     assert desk.state.desk.home_cols == layout.DEFAULT
 
 
+def test_home_view_options_save_and_apply_columns_and_card_sizes(desk) -> None:
+    desk.ui.click('home-options')
+    assert desk.state.desk.home_options
+    desk.ui.change('home-columns', '1:1')
+    desk.ui.change('home-size-today', 'compact')
+    desk.ui.change('home-size-recent', 'wide')
+    assert json.loads(desk.store.get('home_view', '{}')) == {
+        'columns': '1:1',
+        'sizes': {'today': 'compact', 'recent': 'wide'},
+    }
+    assert desk.ui.find('home-card-today').props['cls'] == 'home-card compact'
+    assert desk.ui.find('home-card-recent').props['cls'] == 'home-card wide'
+    grid = desk.ui.find('home-grid')
+    bands = [c for c in grid.children if str(c.key).startswith('home-band-')]
+    assert [b.props['cols'] for b in bands] == ['1fr 1fr', '1fr 1fr']
+    assert any(c.key == 'home-card-recent' for c in grid.children)  # spans both columns
+
+
+def test_single_column_puts_every_card_in_one_column(desk) -> None:
+    desk.ui.click('home-options')
+    desk.ui.change('home-columns', 'single')
+    grid = desk.ui.find('home-grid')
+    assert not [c for c in grid.children if str(c.key).startswith('home-band-')]
+    assert desk.state.desk.home_view.columns == 'single'
+
+
+def test_saved_home_view_is_loaded_and_invalid_values_fall_back(desk) -> None:
+    assert layout.load_view('lixo') == layout.View()
+    assert layout.load_view('[]') == layout.View()
+    assert layout.load_view('{"columns": "9:1", "sizes": {"x": "wide"}}') == layout.View()
+    view = layout.load_view('{"columns": "3:2", "sizes": {"today": "compact", "codes": "huge"}}')
+    assert view == layout.View('3:2', (('today', 'compact'),))
+    desk.store.set('home_view', layout.dump_view(view))
+    desk.ui.session.submit(desk.ui.session.apply_handler, DeskState.boot).result()
+    desk.ui.settle()
+    assert desk.state.desk.home_view == view
+    assert desk.ui.find('home-card-today').props['cls'] == 'home-card compact'
+
+
+def test_restore_default_also_resets_home_view(desk) -> None:
+    desk.ui.click('home-options')
+    desk.ui.change('home-size-today', 'compact')
+    desk.ui.change('home-columns', '3:2')
+    desk.ui.click('home-customize')
+    desk.ui.click('home-reset')
+    assert desk.state.desk.home_view == layout.View()
+    desk.ui.click('home-done')
+    assert json.loads(desk.store.get('home_view', '{}')) == {'columns': '2:1', 'sizes': {}}
+
+
 def test_dropping_a_card_keeps_the_new_order_only_with_the_same_cards(desk) -> None:
     desk.ui.click('home-customize')
     left, right = layout.DEFAULT

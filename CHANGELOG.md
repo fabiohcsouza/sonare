@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Messages: an info side panel about the peer of the conversation, with numbers, notes and recent calls.
+- Accounts: an info side panel with the registration state, the last result, server, codecs and keep alive.
+- Logs: view options in a side panel: columns, wrapping and how many lines are drawn.
+- Home: view options in a side panel: column widths, and each card normal, compact or wide.
 - With the sidebar closed, the hover on the logo button is centered on the logo.
 - History and Scripts: in the closed list, a contact shows their avatar, and a script the letters of its name.
 - Contacts: the Monitored card has its own options in a side panel: rows in view, a compact size and busy first.

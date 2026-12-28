@@ -12,6 +12,8 @@ OPTIONS na hora e liga o monitor) e os contatos. Clicar numa conta a escolhe par
 
 As estatísticas também são cartões: sucesso e qualidade, códigos SIP finais e MOS por dia, com um seletor de período no topo. **Personalizar** arrasta qualquer cartão e **Adicionar** traz os que ficaram de fora (MOS por conta, MOS por destino). O nome do app na barra lateral abre um menu com os comandos do dia a dia.
 
+**Opções de exibição** muda a largura das colunas e deixa cada cartão normal, compacto ou largo.
+
 ## Perfis
 
 Um perfil é um conjunto separado de contas, contatos, ajustes, histórico e gravações: um para o
@@ -107,7 +109,7 @@ Gravação.
 
 ## Contatos e mensagens
 
-O cartão Monitorados tem os próprios ajustes: fileiras à vista, tamanho compacto e ocupados primeiro. Em Mensagens dá para fixar uma conversa no topo; a estrela ali é o favorito do contato.
+O cartão Monitorados tem os próprios ajustes: fileiras à vista, tamanho compacto e ocupados primeiro. Em Mensagens dá para fixar uma conversa no topo; a estrela ali é o favorito do contato. O botão **i** da conversa abre quem é a outra ponta: números, notas e ligações recentes.
 
 Contatos com vários números rotulados, favoritos, conta preferida e notas; importação de vCard e de CSV
 (Google, Outlook e o do Sonare). "Monitorar" mostra o estado do ramal (BLF) quando o servidor informa.
@@ -158,6 +160,8 @@ que é exatamente um `${NOME}` é trocada por essa variável.
 Para editar várias contas, marque-as na lista (ou **Selecionar todas** para o que o filtro mostra) e use **Editar
 selecionadas**. Servidor, domínio, porta, senha e ligada/desligada valem para todas; um campo vazio mantém o valor de
 cada conta. As contas reconectam como depois de uma edição.
+
+**Informações da conta** mostra o estado do registro, o último resultado, servidor, codecs e keep alive sem abrir o formulário.
 
 ## Scripts
 
@@ -257,6 +261,8 @@ Na prática: [por que a chamada falhou](../tutorials/why-it-failed.md) e [confer
   relatório e as linhas de log em torno da chamada. Credenciais, notas e etiquetas ficam de fora; números e
   endereços vão junto. O log só existe para chamadas desta sessão.
 - Uma chamada encerrada também exporta como **cenário SIPp**, um ponto de partida para repeti-la fora do Sonare.
+
+Em Logs, **Opções de exibição** esconde colunas, quebra linhas longas e define quantas linhas aparecem.
 
 ## Ajustes
 

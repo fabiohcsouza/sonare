@@ -1,7 +1,13 @@
 """The Messages page: search, unread, links with Contacts and the send field."""
 
-from sonare.telephony.models import DIRECT, MessageReceived, RequestResult
+from sonare.telephony.models import (
+    DIRECT,
+    CallEnded,
+    MessageReceived,
+    RequestResult,
+)
 from test_contacts import add_contact, sent
+from test_diagnostics import RECORD
 
 
 def receive(desk, *people):
@@ -125,3 +131,48 @@ def test_message_bodies_are_plain_text_not_markdown(desk) -> None:
     assert '*oi* #1 `x`' in html
     assert '<em>' not in html
     assert '<code>' not in html
+
+
+def test_info_panel_shows_the_contact_and_the_calls_with_the_peer(desk) -> None:
+    from dataclasses import replace
+
+    add_contact(desk, 'Ana Lima', ('Work', 'ana@pbx.test'), notes='From the support team')
+    desk.emit(CallEnded(replace(RECORD, remote='sip:ana@pbx.test', ref='a1')))
+    receive(desk, 'ana')
+    desk.ui.navigate('messages')
+    desk.ui.click('talk-ana@pbx.test')
+
+    desk.ui.click('talk-info')
+
+    assert desk.state.messages.info_open
+    shown = desk.ui.texts()
+    assert 'Work' in shown
+    assert 'ana@pbx.test' in shown
+    assert 'From the support team' in shown
+    assert desk.ui.find(f'contact-call-{desk.state.history[0].id}')  # the Calls tab rows
+    assert desk.ui.find('info-contact')
+
+
+def test_info_panel_of_a_peer_outside_the_address_book_offers_to_save_it(desk) -> None:
+    receive(desk, 'bruno')
+    desk.ui.navigate('messages')
+    desk.ui.click('talk-bruno@pbx.test')
+
+    desk.ui.click('talk-info')
+
+    assert desk.ui.find('info-save')
+    assert 'Nenhuma chamada com este contato ainda.' in desk.ui.texts()
+    assert desk.ui.find('info-call')
+    desk.ui.click('info-call')
+    assert desk.engine.commands[-1][-1] == 'bruno@pbx.test'
+
+
+def test_info_panel_closes_from_its_handle(desk) -> None:
+    receive(desk, 'bruno')
+    desk.ui.navigate('messages')
+    desk.ui.click('talk-bruno@pbx.test')
+    desk.ui.click('talk-info')
+    assert desk.state.messages.info_open
+
+    desk.ui.change('talk-info-view', False)  # the panel's own close (Esc, backdrop, handle)
+    assert not desk.state.messages.info_open

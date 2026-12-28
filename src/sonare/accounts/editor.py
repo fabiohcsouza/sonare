@@ -43,6 +43,7 @@ from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from sonare.accounts.form import RuleForm
+    from sonare.telephony.models import Account
 
 KINDS = [('register', t('Register')), ('ip', t('By IP')), ('local', t('Local'))]
 KIND_INFO = {
@@ -117,6 +118,29 @@ FEATURES = (
 )
 
 
+def _account_actions(s: Sonare, a: Account):
+    yield Button(
+        icon='activity',
+        variant='outline',
+        size='sm',
+        on_click=Sonare.test_account,
+        value=a.id,
+        tooltip=f'{t("Test")}: '
+        + t('REGISTER again and an OPTIONS to the server (with what is saved)'),
+        disabled=not a.enabled or s.engine != 'running',
+        key='f-test',
+    )
+    yield Button(
+        icon='info',
+        variant='ghost',
+        size='sm',
+        tooltip=t('Account info'),
+        on_click=Sonare.show_account_info,
+        value=a.id,
+        key='account-info',
+    )
+
+
 def page(s: Sonare):
     f = s.form
     saved = next((v.account for v in s.accounts if v.account.id == f.id), None)
@@ -131,25 +155,10 @@ def page(s: Sonare):
                 'only joins the list when saved.'
             )
         }
-    actions = []
-    if saved:
-        actions.append(
-            Button(
-                icon='activity',
-                variant='outline',
-                size='sm',
-                on_click=Sonare.test_account,
-                value=saved.id,
-                tooltip=f'{t("Test")}: '
-                + t('REGISTER again and an OPTIONS to the server (with what is saved)'),
-                disabled=not saved.enabled or s.engine != 'running',
-                key='f-test',
-            )
-        )
     with Column(gap=4, key='account-form'):
         yield page_header(
             title,
-            *actions,
+            *(_account_actions(s, saved) if saved is not None else ()),
             Button(
                 icon='x',
                 variant='ghost',

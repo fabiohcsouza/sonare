@@ -5,6 +5,7 @@ from dataclasses import replace
 from typing import override
 
 import pytest
+from ardor.testing import iter_nodes
 
 from sonare.runtime import rt
 from sonare.settings.variables import variables as vars_mod
@@ -55,6 +56,65 @@ def test_advanced_starts_closed_counts_changes_and_opens_on_an_error(desk) -> No
     desk.ui.click('f-save')
     assert desk.state.accounts == ()
     assert section()['open']
+
+
+def test_account_info_reads_saved_facts_without_opening_the_editor(desk) -> None:
+    desk.emit(RUNNING)
+    account = add(
+        desk,
+        **{'f-proxy': 'sip:edge:proxy-pass@edge.test:5080;lr?token=proxy-token'},
+    )
+    desk.ui.click(f'account-{account.id}')
+    desk.ui.change('f-monitor', True)
+    desk.ui.click('f-save')
+    desk.emit(
+        RegistrationChanged(account.id, 403, 'Forbidden segredo', False),
+        RequestResult(f'ping:{account.id}', 'OPTIONS', 'sip:pbx.test', 200, 'OK', 12.4),
+    )
+    sent = len(desk.engine.commands)
+
+    desk.ui.send(f'menu-{account.id}', 'item:account-info')
+
+    sheet = desk.ui.find('account-info-sheet')
+    assert sheet.props['open'] is True
+    assert sheet.props['size'] == 'sm'
+    assert not desk.state.form.open
+    assert len(desk.engine.commands) == sent
+    assert desk.services.vault.get(account.id) == 'segredo'
+    facts = dict(desk.ui.find('account-info-facts').props['items'])
+    assert facts['Último resultado'] == '403 Forbidden'
+    assert facts['Servidor'] == 'pbx.test:5060'
+    assert facts['Proxy de saída'] == 'edge.test:5080'
+    assert facts['Transporte'] == 'UDP'
+    assert facts['Codecs'] == 'PCMA, PCMU'
+    keepalive = dict(desk.ui.find('account-info-keepalive').props['items'])
+    assert keepalive['Última latência'] == '12 ms'
+    assert keepalive['Último OPTIONS'].startswith('200 · ')
+    assert keepalive['Intervalo de OPTIONS (s)'] == str(desk.state.prefs.monitor_interval)
+    serialized = repr([node.props for node in iter_nodes(sheet)])
+    assert all(x not in serialized for x in ('segredo', 'proxy-pass', 'proxy-token'))
+
+    desk.ui.click('account-info-edit')
+    assert desk.state.form.open
+    assert desk.state.form.id == account.id
+    with pytest.raises(LookupError):
+        desk.ui.find('account-info-sheet')
+
+
+def test_account_info_from_editor_reregisters_only_its_account_and_can_close(desk) -> None:
+    desk.emit(RUNNING)
+    account = add(desk)
+    desk.ui.click(f'account-{account.id}')
+    desk.ui.click('account-info')
+
+    desk.ui.click('account-info-register')
+    assert desk.engine.commands[-1] == ('register', account.id)
+    assert desk.state.accounts[0].status == 'connecting'
+
+    desk.ui.change('account-info-sheet', False)
+    assert desk.state.form.open
+    with pytest.raises(LookupError):
+        desk.ui.find('account-info-sheet')
 
 
 def test_filters_count_and_narrow_the_list(desk) -> None:

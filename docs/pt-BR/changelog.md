@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Mensagens: painel lateral com informações de quem está na conversa: números, notas e ligações recentes.
+- Contas: painel lateral com estado do registro, último resultado, servidor, codecs e keep alive.
+- Logs: ajustes de exibição num painel lateral: colunas, quebra de linha e quantas linhas aparecem.
+- Início: ajustes de exibição num painel lateral: largura das colunas, e cada cartão normal, compacto ou largo.
 - Com a barra lateral recolhida, o destaque do botão do logo fica centrado no logo.
 - Histórico e Scripts: na lista recolhida, o contato aparece com o avatar, e o script com as letras do nome.
 - Contatos: o cartão Monitorados tem ajustes num painel lateral: fileiras à vista, tamanho compacto e ocupados primeiro.

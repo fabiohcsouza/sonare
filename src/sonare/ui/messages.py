@@ -23,16 +23,18 @@ from ardor import (
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
 
-from sonare.contacts import bridge, store
+from sonare.contacts import bridge, detail, store
 from sonare.contacts.chat import chat
 from sonare.contacts.messages import MessagesState
 from sonare.contacts.state import ContactsState
+from sonare.contacts.store import Contact
 from sonare.desk.panes import (
     list_head,
     list_top,
     page_top,
     panes,
     rail_tip,
+    side_sheet,
 )
 from sonare.fmt import party, short_when
 from sonare.i18n import t
@@ -40,11 +42,12 @@ from sonare.literal import Item
 from sonare.state import Sonare  # noqa: TC001 (Ardor reads the handler annotation)
 
 if TYPE_CHECKING:
-    from sonare.contacts.store import Contact, Conversation
+    from sonare.contacts.store import Conversation
 
 PREVIEW = (
     400  # characters of the last message in the list; the rest is the ellipsis and Ardor's hover
 )
+INFO_CALLS = 5  # calls with the peer on the conversation's info panel
 
 
 def open_chat(s: Sonare, peer: str) -> None:
@@ -109,6 +112,8 @@ def messages(s: Sonare):
                 title=t('Pick a conversation'),
                 description=t('Messages with an extension or contact appear here.'),
             )
+    if m.info_open and m.current:
+        yield from talk_info(s, m.current)
 
 
 # ---------------------------------------------------------------- list
@@ -293,6 +298,14 @@ def head(s: Sonare, peer: str, owner: Contact | None):
             key='talk-call',
         ),
         other,
+        Button(
+            icon='info',
+            tooltip=t('Conversation info'),
+            variant='outline',
+            size='sm',
+            on_click=MessagesState.show_info,
+            key='talk-info',
+        ),
         DropdownMenu(
             trigger_icon='ellipsis',
             items=menu,
@@ -306,3 +319,101 @@ def head(s: Sonare, peer: str, owner: Contact | None):
         key='talk-head',
         cls='talk-head',
     )
+
+
+# ---------------------------------------------------------------- info panel
+
+
+def talk_info(s: Sonare, peer: str):
+    """The side panel of the open conversation: who the peer is, the calls, what can be done."""
+    m = s.messages
+    owner = store.contact_of_peer(peer, s.contacts.items)
+    name = owner.name if owner else party(peer)
+    action = (
+        Button(
+            t('View contact'),
+            icon='user',
+            variant='outline',
+            on_click=bridge.show_contact,
+            value=owner.id,
+            key='info-contact',
+        )
+        if owner
+        else Button(
+            t('Save contact'),
+            icon='user-plus',
+            variant='outline',
+            on_click=bridge.save_stranger,
+            value=peer,
+            key='info-save',
+        )
+    )
+    with side_sheet(
+        t('Conversation info'),
+        open=m.info_open,
+        on_change=MessagesState.hide_info,
+        size='sm',
+        key='talk-info-view',
+    ):
+        yield Row(
+            Avatar(name=name, size='lg'),
+            Column(
+                Text(name, weight='semibold', size='lg', truncate=True, mono=not owner),
+                Text(
+                    t('Not in contacts') if owner is None else peer,
+                    size='sm',
+                    muted=True,
+                    truncate=True,
+                ),
+                gap=0,
+            ),
+            gap=3,
+            align='center',
+            key='info-head',
+        )
+        yield from info_numbers(owner) if owner else ()
+        yield from info_props(owner)
+        yield from info_calls(s, peer, owner)
+        yield Row(
+            Button(
+                t('Call', ctx='verb'),
+                icon='phone',
+                on_click=ContactsState.call,
+                value=peer,
+                key='info-call',
+            ),
+            action,
+            gap=2,
+        )
+
+
+def info_numbers(c: Contact):
+    with Column(gap=1):
+        for i, number in enumerate(c.numbers):
+            yield Row(
+                Text(c.label(i), size='xs', muted=True, width='6rem'),
+                Text(number, mono=True, truncate=True),
+                gap=2,
+                align='center',
+                key=f'info-number-{i}',
+            )
+
+
+def info_props(c: Contact | None):
+    """Company, e-mail, tags and notes of the contact; each only when filled."""
+    values = (c.company, c.email, ', '.join(c.tags), c.notes) if c else ('', '', '', '')
+    for title, value in zip((t('Company'), 'E-mail', t('Tags'), t('Notes')), values, strict=True):
+        if value:
+            yield Column(
+                Text(title, size='xs', muted=True), Text(value), gap=0, key=f'info-{title}'
+            )
+
+
+def info_calls(s: Sonare, peer: str, owner: Contact | None):
+    """The last calls with the peer, on the rows of the contact's Calls tab."""
+    # the stand-in has only the numbers `calls_with` reads; `calls` gives a heading, then the rows
+    rows = list(detail.calls(s, owner or Contact(id=0, name=peer, numbers=(peer,))))
+    yield Text(t('Recent calls'), size='sm', muted=True)
+    if len(rows) == 1:  # only the Empty
+        yield Text(t('No calls with this peer yet.'), size='sm', muted=True)
+    yield from rows[1 : INFO_CALLS + 1]

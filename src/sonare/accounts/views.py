@@ -9,6 +9,7 @@ from ardor import (
     Badge,
     Button,
     Card,
+    DescriptionList,
     DropdownMenu,
     Element,
     Empty,
@@ -20,11 +21,14 @@ from ardor import (
     Row,
     Scroll,
     Select,
+    Separator,
     Switch,
     Tabs,
     Text,
+    markdown_escape,
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
+from simple_phone import redact
 
 from sonare.accounts import bulk, editor
 from sonare.desk.panes import (
@@ -32,10 +36,15 @@ from sonare.desk.panes import (
     page_top,
     panes,
     rail_tip,
+    side_sheet,
 )
 from sonare.i18n import t
 from sonare.literal import Item
+from sonare.settings.views import DEFAULT_CODECS
 from sonare.state import Sonare
+from sonare.tools.codes import describe
+from sonare.tools.sip import parse_uri, valid_host
+from sonare.ui.keepalive import clock_of, latency_text
 
 if TYPE_CHECKING:
     from ardor import Node
@@ -145,6 +154,97 @@ def page(s: Sonare):
                 description=t('Choose an account from the list.'),
             )
     yield from bulk.dialog(s)
+    yield from account_info(s)
+
+
+def account_info(s: Sonare):
+    if not s.account_info:
+        return
+    view = next((v for v in s.accounts if v.account.id == s.account_info), None)
+    if view is None:
+        return
+    a = view.account
+    with side_sheet(
+        t('Account info'),
+        description=markdown_escape(redact(a.label)),
+        on_change=Sonare.close_account_info,
+        size='sm',
+        key='account-info-sheet',
+    ):
+        yield account_facts(s, view)
+        yield Separator()
+        yield Text(t('Keep alive'), weight='medium')
+        yield keepalive_facts(s, view)
+        with Row(gap=2, justify='end', wrap=True):
+            if a.register:
+                yield Button(
+                    t('Register now'),
+                    on_click=Sonare.register,
+                    value=a.id,
+                    icon='refresh-cw',
+                    variant='outline',
+                    disabled=not a.enabled or s.engine != 'running',
+                    key='account-info-register',
+                )
+            yield Button(
+                t('Edit'),
+                on_click=Sonare.edit_account_from_info,
+                value=a.id,
+                icon='pencil',
+                key='account-info-edit',
+            )
+
+
+def account_facts(s: Sonare, view: AccountView) -> DescriptionList:
+    a, saved = view.account, s.prefs.saved
+    status = t('Not registered') if a.enabled and view.status == 'off' else _status_word(view)
+    return DescriptionList(
+        {
+            t('Status'): Row(status_dot(view), Text(status), gap=2, align='center'),
+            t('Last account result'): _result_text(view) if view.detail != status else '—',
+            t('Server'): _endpoint(a.server, a.port),
+            t('Outbound proxy'): _endpoint(a.proxy),
+            t('Transport'): saved.transport.upper(),
+            t('Codecs'): ', '.join(saved.codecs or DEFAULT_CODECS),
+        },
+        key='account-info-facts',
+    )
+
+
+def _endpoint(text: str, port: int | None = None) -> str:
+    """Show only the host and port, never URI userinfo, parameters, or headers."""
+    host = text.strip().removeprefix('[').removesuffix(']')
+    if not valid_host(host):
+        uri = text.strip()
+        if '<' not in uri and not uri.lower().startswith(('sip:', 'sips:')):
+            uri = f'sip:{uri}'
+        try:
+            parsed = parse_uri(uri)
+        except ValueError:
+            return '—'
+        host, port = parsed.host, parsed.port or port
+    if not host:
+        return '—'
+    if port is None:
+        return host
+    return f'[{host}]:{port}' if ':' in host else f'{host}:{port}'
+
+
+def keepalive_facts(s: Sonare, view: AccountView) -> DescriptionList:
+    a = view.account
+    last = view.pings[-1] if view.pings else None
+    reply = f'{last.code or t("no response")} · {clock_of(last.at)}' if last else '—'
+    return DescriptionList(
+        {
+            t('UDP keep alive (s)'): str(a.keepalive) if a.keepalive else t('Off'),
+            t('OPTIONS interval (s)'): str(s.prefs.monitor_interval)
+            if a.enabled and a.monitor
+            else t('Off'),
+            t('Last OPTIONS'): reply,
+            t('Last latency'): latency_text(view) if view.latency_ms is not None else '—',
+        },
+        key='account-info-keepalive',
+    )
 
 
 def account_list(s: Sonare):
@@ -244,13 +344,25 @@ def filters(s: Sonare):
     yield Tabs(value=Sonare.account_tab, tabs=list(TABS), key='account-tab')
 
 
+def _status_word(view: AccountView) -> str:
+    return STATE_WORDS.get(view.status, '…') if view.account.enabled else t('disabled')
+
+
+def _result_text(view: AccountView) -> str:
+    # A SIP reason phrase comes from the peer. Display the app's reference phrase instead.
+    code = view.detail.partition(' ')[0]
+    if len(code) == 3 and code.isascii() and code.isdecimal():
+        return f'{code} {describe(int(code))}'
+    return redact(view.detail) or '—'
+
+
 def _detail(view: AccountView) -> str:
     a = view.account
+    text = _status_word(view)
     if not a.enabled:
-        return t('disabled')
-    text = STATE_WORDS.get(view.status, '…')
+        return text
     if view.status == 'failed' and view.detail:
-        text = t('failed: {detail}', detail=view.detail)
+        text = t('failed: {detail}', detail=_result_text(view))
     if a.monitor:
         text += f' · {view.options}' if view.options else t(' · OPTIONS: waiting')
     elif view.options:
@@ -353,6 +465,9 @@ def menu_items(s: Sonare, view: AccountView) -> list[MenuItem | MenuSeparator]:
             Sonare.unregister,
             value=a.id,
             disabled=off or view.status != 'registered',
+        ),
+        MenuItem(
+            t('Account info'), Sonare.show_account_info, value=a.id, icon='info', key='account-info'
         ),
         MenuSeparator(),
         MenuItem(
