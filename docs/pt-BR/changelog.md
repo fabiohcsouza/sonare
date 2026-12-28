@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- "Fechar para a bandeja" e "Procurar versão nova" agora vêm ligadas. Fechar a janela deixa o Sonare na
+  bandeja; desligue em Ajustes > Geral.
+- O logo dentro do app é o do site, e o site fica em <https://sonare.fabiohcsouza.dev/pt-BR/>.
 - Ardor 0.0.70: a Aparência ganhou a largura da página (compacta, padrão ou larga).
 - Windows: o Sonare instalado com `uv tool install` entra no menu Iniciar, e o novo comando `sonarew`
   abre sem janela de console.
@@ -59,7 +62,7 @@
 ## 0.0.41
 
 - O projeto mudou para <https://github.com/fabiohcsouza/sonare>. O aviso de versão nova consulta esse endereço.
-- Site da documentação, em inglês e português: <https://fabiohcsouza.github.io/sonare/pt-BR/>.
+- Site da documentação, em inglês e português: <https://sonare.fabiohcsouza.dev/pt-BR/>.
 
 ## 0.0.40
 

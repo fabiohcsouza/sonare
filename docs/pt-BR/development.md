@@ -131,7 +131,7 @@ Docker (Linux, Docker e openssl).
 
 ## Site da documentação
 
-<https://fabiohcsouza.github.io/sonare/pt-BR/>, feito com Zensical; só as páginas listadas em `zensical.toml` e
+<https://sonare.fabiohcsouza.dev/pt-BR/>, feito com Zensical; só as páginas listadas em `zensical.toml` e
 `zensical.pt-BR.toml` são publicadas. `uv run --group docs task docs` gera os dois sites em `site/`;
 `uv run --group docs zensical serve` mostra o em inglês (com `-f zensical.pt-BR.toml`, o em português, sem o estilo e o ícone comuns).
 O workflow `docs` gera o site em todo pull request para `master` e publica a partir do `master`.

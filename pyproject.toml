@@ -26,7 +26,7 @@ voz = ["simple-phone[stt,tts]>=0.1.45"]  # Speak and Listen steps; on Python 3.1
 
 [project.urls]
 Repository = "https://github.com/fabiohcsouza/sonare"
-Documentation = "https://fabiohcsouza.github.io/sonare/"
+Documentation = "https://sonare.fabiohcsouza.dev/"
 Changelog = "https://github.com/fabiohcsouza/sonare/blob/master/CHANGELOG.md"
 
 [project.scripts]
