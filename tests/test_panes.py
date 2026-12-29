@@ -93,3 +93,10 @@ def test_logs_and_tools_start_with_a_page_header(desk, route, title, line) -> No
     shown = tree(desk)
     assert line in shown
     assert f'"{title}"' in shown
+
+
+@pytest.mark.parametrize(
+    'page', ['accounts', 'contacts', 'scripts', 'history', 'messages', 'tools', 'settings']
+)
+def test_side_lists_can_shrink_to_the_width_of_the_filters(page) -> None:
+    assert layout.valid_panes(page, [20.0, 80.0]) == (20.0, 80.0)

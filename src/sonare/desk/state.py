@@ -312,8 +312,8 @@ class DeskState(State):
         self._set_home_view(layout.view_size(self.home_view, card, size))
 
     def size_card(self, value: str) -> None:
-        """Customize's corner grip: JSON [card, height, side]. Height 0 drops the height;
-        side is 'wide' or 'normal' when the drag went sideways."""
+        """Customize's grips: JSON [card, height, side]. Height 0 drops the height;
+        side is 'wide' or 'normal' when the width changed. Both may arrive together."""
         try:
             card, height, side = json.loads(value)
         except ValueError, TypeError:
@@ -321,9 +321,9 @@ class DeskState(State):
         view = self.home_view
         if side in ('wide', 'normal'):
             view = layout.view_size(view, card, side)
-        elif type(height) is int:
+        if type(height) is int:
             view = layout.view_height(view, card, height or None)
-            if not height:
+            if not height and side is None:
                 view = layout.view_size(view, card, 'normal')
         self._set_home_view(view)
 

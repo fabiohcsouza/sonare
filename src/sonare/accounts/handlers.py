@@ -6,7 +6,6 @@ A plain class (not `State`): Ardor runs the inherited methods at the root.
 from __future__ import annotations
 
 import json
-import re
 import time
 from dataclasses import MISSING, asdict, dataclass, fields, replace
 from pathlib import Path
@@ -26,6 +25,7 @@ from sonare.accounts.form import (
 )
 from sonare.i18n import t
 from sonare.runtime import rt
+from sonare.settings import secrets as secrets_mod
 from sonare.settings.variables import variables as vars_mod
 from sonare.storage import account_from
 from sonare.telephony.audio import is_wav
@@ -41,11 +41,11 @@ from sonare.telephony.models import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from sonare.accounts.transfer import AccountTransfer
     from sonare.settings.state import SettingsState
 
 IMPORT_LIMIT = 1_000_000  # bytes of an imported accounts file
 IMPORT_DEPTH = 16  # an account has lists of rules inside: 4 levels
-_JSON_STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 ACCOUNT_KEY = 'account:'  # key prefix of an account's test OPTIONS
 MONITOR_KEY = 'monitor:'  # key prefix of the periodic OPTIONS (keep alive)
 PING_KEY = 'ping:'  # key prefix of the manual keep alive OPTIONS (no toast)
@@ -96,6 +96,7 @@ class AccountsMixin:
         account_tab: str
         account_kind: str
         account_view: str
+        accounts_io: AccountTransfer
         prefs: SettingsState
 
         def choose_outgoing(self, account_id: str) -> None: ...
@@ -456,44 +457,101 @@ class AccountsMixin:
     # ------------------------------------------------------------ export and import
 
     def export_accounts(self) -> None:
+        from sonare.accounts.importing import account_passwords  # late: it imports this module
+        from sonare.accounts.transfer import AccountTransfer
+
+        services = rt()
+        saved = len(
+            account_passwords(services.vault, (v.account for v in self.accounts), services.store)
+        )
+        self.accounts_io = AccountTransfer(
+            open=True, mode='export', saved=saved, take_passwords=bool(saved)
+        )
+
+    def confirm_export_accounts(self) -> None:
+        tr = self.accounts_io
+        if tr.take_passwords and tr.saved:
+            if len(tr.password.value) < secrets_mod.MIN_PASSPHRASE:
+                tr.error = t(
+                    'Use a passphrase of at least {n} characters', n=secrets_mod.MIN_PASSPHRASE
+                )
+                return
+            if tr.password.value != tr.again.value:
+                tr.error = t('The two passphrases differ')
+                return
+        tr.error = ''
         save_file(
             AccountsMixin.write_accounts,
-            name='contas-sonare.json',
+            name='sonare-accounts.json',
             types=(t('JSON (*.json)'),),
         )
 
     def write_accounts(self, path: str | tuple[str, ...]) -> None:
+        from sonare.accounts.importing import account_passwords, dump_accounts  # late
+        from sonare.accounts.transfer import AccountTransfer
+
         target = Path(path[0] if isinstance(path, tuple) else path)
-        data = [
-            asdict(v.account) for v in self.accounts
-        ]  # passwords do not live here: they do not leave
+        rows = [asdict(v.account) for v in self.accounts]
+        tr = self.accounts_io
+        pairs: tuple[tuple[str, str], ...] = ()
         try:
-            target.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-        except OSError as exc:
+            if tr.take_passwords and tr.saved:
+                services = rt()
+                pairs = account_passwords(
+                    services.vault, (v.account for v in self.accounts), services.store
+                )
+            text = (
+                dump_accounts(rows, pairs, tr.password.value)
+                if pairs
+                else json.dumps(rows, ensure_ascii=False, indent=2)
+            )
+            target.write_text(text, encoding='utf-8')
+        except (OSError, ValueError) as exc:
             toast(t('Could not export'), description=str(exc), tone='destructive')
             return
-        toast(t('{n} accounts exported, without passwords', n=len(data)), tone='success')
+        message = (
+            t('{n} accounts exported, with encrypted passwords', n=len(rows))
+            if pairs
+            else t('{n} accounts exported, without passwords', n=len(rows))
+        )
+        toast(message, tone='success')
+        self.accounts_io = AccountTransfer()
 
     def import_accounts(self) -> None:
-        open_file(AccountsMixin.read_accounts, types=(t('Accounts (*.json *.toml)'),))
+        from sonare.accounts.transfer import AccountTransfer
 
-    def import_microsip_accounts(self) -> None:
+        self.accounts_io = AccountTransfer(open=True, mode='import')
+
+    def choose_accounts_file(self, fmt: str) -> None:
+        self.accounts_io.error = ''
+        types = (t('TOML (*.toml)'),) if fmt == 'toml' else (t('JSON (*.json)'),)
+        open_file(AccountsMixin.read_accounts, types=types)
+
+    def choose_microsip_file(self) -> None:
+        self.accounts_io.error = ''
         open_file(AccountsMixin.read_microsip_accounts, types=(t('MicroSIP settings (*.ini)'),))
 
     def read_accounts(self, paths: tuple[str, ...]) -> None:
-        from sonare.accounts.importing import read_toml_accounts  # late: it imports this module
+        from sonare.accounts.importing import (  # late: it imports this module
+            read_accounts_json,
+            read_toml_accounts,
+        )
 
         source = Path(paths[0])
         try:
-            data = (
-                read_toml_accounts(source)
-                if source.suffix.lower() == '.toml'
-                else read_json_list(source)
-            )
+            if source.suffix.lower() == '.toml':
+                rows, sealed = read_toml_accounts(source), None
+            else:
+                rows, sealed = read_accounts_json(source)
         except (OSError, ValueError, RecursionError) as exc:
-            toast(t('Import refused'), description=str(exc), tone='destructive')
+            self.accounts_io.error = str(exc)
             return
-        self._import_accounts_data(data)
+        if sealed is not None:
+            tr = self.accounts_io
+            tr.mode, tr.path, tr.file, tr.error = 'unlock', str(source), source.name, ''
+            tr.password = Field()
+            return
+        self._import_accounts_data(rows)
 
     def read_microsip_accounts(self, paths: tuple[str, ...]) -> None:
         from sonare.accounts.importing import read_microsip_accounts  # late
@@ -501,14 +559,29 @@ class AccountsMixin:
         try:
             data = read_microsip_accounts(Path(paths[0]))
         except (OSError, ValueError, RecursionError) as exc:
-            toast(t('Import refused'), description=str(exc), tone='destructive')
+            self.accounts_io.error = str(exc)
             return
         self._import_accounts_data(data)
 
+    def confirm_import_accounts(self) -> None:
+        from sonare.accounts.importing import open_accounts_rows, read_accounts_json  # late
+
+        tr = self.accounts_io
+        try:
+            rows, sealed = read_accounts_json(Path(tr.path))
+            if sealed is not None and tr.password.value:
+                rows = open_accounts_rows(rows, sealed, tr.password.value)
+        except (OSError, ValueError, RecursionError) as exc:
+            tr.error = str(exc)
+            return
+        self._import_accounts_data(rows)
+
     def _import_accounts_data(self, data: list[Any]) -> None:
         from sonare.accounts.importing import import_rows  # late: it imports this module
+        from sonare.accounts.transfer import AccountTransfer
 
         added, waiting = import_rows(data)
+        self.accounts_io = AccountTransfer()
         self.accounts = (*self.accounts, *(AccountView(a) for a in added))
         for account in added:
             self._has_password(account.id, account.register)
@@ -534,23 +607,6 @@ class AccountsMixin:
             description=' '.join(notes),
             tone='success' if added else 'warning',
         )
-
-
-def read_json_list(source: Path) -> list[Any]:
-    if source.stat().st_size > IMPORT_LIMIT:
-        raise ValueError(t('The file is too large for a list of accounts'))
-    text = source.read_text(encoding='utf-8')
-    depth = 0
-    for char in _JSON_STRING.sub(
-        '', text
-    ):  # how deep a parser recurses depends on the Python build
-        depth += (char in '[{') - (char in ']}')
-        if depth > IMPORT_DEPTH:
-            raise ValueError(t('The file is nested too deep for a list of accounts'))
-    data = json.loads(text)
-    if not isinstance(data, list):
-        raise ValueError(t('The file is not a list of accounts'))
-    return data
 
 
 _TYPES = {f.name: str if f.default is MISSING else type(f.default) for f in fields(Account)}

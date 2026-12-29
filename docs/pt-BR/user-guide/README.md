@@ -22,7 +22,7 @@ existem; **Novo perfil** cria um. Trocar de perfil fecha o Sonare e abre de novo
 desligue antes. O idioma é o mesmo para todos. O perfil padrão é a própria pasta de dados; os
 outros ficam em `profiles/<nome>` dentro dela. Não há excluir no app: apague a pasta.
 
-**Personalizar** arrasta cada cartão para outra posição ou coluna, e o esconde ou traz de volta. Arraste o canto inferior direito para cima ou para baixo para mudar a altura, ou para qualquer lado para alternar entre largo e normal; clique duplo no canto desfaz. Três cartões cuidam do
+**Personalizar** arrasta cada cartão para outra posição ou coluna, e o esconde ou traz de volta. Arraste qualquer borda ou canto para o cartão seguir o ponteiro: as bordas de cima e de baixo mudam a altura, e as laterais ou os cantos também alternam entre largo e normal, empurrando os cartões de baixo enquanto você puxa; clique duplo numa borda ou canto desfaz. Três cartões cuidam do
 que pede atenção:
 
 - **Avisos**: só problemas de verdade, cada um com o botão que leva ao conserto: a engine parou
@@ -64,7 +64,7 @@ rápido.
 Perdidas, Falhas e Scripts (as chamadas que um script discou, com o selo "script" na linha). **Filtros**
 guarda conta, período e direção, e diz quantos estão ligados. O período tem Tudo (o padrão), Hoje, Ontem,
 7 dias e 30 dias, que contam o dia de hoje, e "Datas…", com início e fim. As chamadas em andamento ficam
-no topo. O ícone de baixar salva as chamadas da lista em CSV.
+no topo. O ícone de baixar abre um painel lateral que exporta as chamadas filtradas em JSON, JSON Lines ou CSV; o ícone de enviar importa chamadas de JSON ou JSON Lines e pula duplicadas. Os dois painéis oferecem um exemplo de cada formato para baixar.
 
 À direita, a chamada escolhida: cronômetro, codec, MOS, jitter, RTT, perda, PDD e "Encerrada por", os
 controles da chamada e as abas Ladder SIP, SDP, Diálogo,
@@ -112,13 +112,16 @@ Gravação.
 
 O cartão Monitorados tem os próprios ajustes: fileiras à vista, tamanho compacto e ocupados primeiro. Em Mensagens dá para fixar uma conversa no topo; a estrela ali é o favorito do contato. O botão **i** da conversa abre quem é a outra ponta: números, notas e ligações recentes.
 
-Contatos com vários números rotulados, favoritos, conta preferida e notas; importação de vCard e de CSV
-(Google, Outlook e o do Sonare). "Monitorar" mostra o estado do ramal (BLF) quando o servidor informa.
+Contatos com vários números rotulados, favoritos, conta preferida e notas; importação de vCard, CSV (Google,
+Outlook e o do Sonare) ou JSON, e exportação em vCard, CSV ou JSON pelos painéis laterais, com um exemplo de cada
+formato para baixar. "Monitorar" mostra o estado do ramal (BLF) quando o servidor informa.
 Dentro do contato: Detalhes (números, última chamada, última mensagem, notas), Mensagens e Chamadas. O
 botão Mensagem abre a conversa; "Abrir em Mensagens" leva à página Mensagens e "Ver no Histórico" filtra o
 Histórico pelo número do contato. As abas mostram quantas mensagens não foram lidas.
 
-A página Mensagens lista todas as conversas, com busca (nome, número ou texto), filtro "Não lidas",
+A página Mensagens lista todas as conversas, com busca (nome, número ou texto), filtro "Não lidas", e os botões
+de enviar e baixar do cabeçalho abrem painéis laterais para importar e exportar mensagens em JSON ou JSON Lines, com
+exemplos.
 a hora da última mensagem e a contagem de não lidas, que também aparece como selo no item Mensagens da
 barra lateral ("99+" a partir de 100; um ponto na barra recolhida). O texto das mensagens é puro: `*`, `#` e
 crases aparecem como vieram, sem Markdown. São SIP MESSAGE, fora de chamada: cada mensagem mostra
@@ -134,11 +137,17 @@ desligue isso em Ajustes › Geral.
 
 Clique numa conta para abri-la ao lado da lista. O menu "…" dela tem Testar e Não perturbe.
 
-Veja [fluxos de uso](../user-flows.md). Exportar contas gera um JSON sem senhas; a exportação geral de Ajustes é outra.
+O divisor da lista para na menor largura que mantém os filtros inteiros, como nas outras páginas.
 
-O formulário da conta mantém a conta num cartão só: tipo, nome, servidor e porta, usuário e senha, domínio, proxy de
-saída, usuário de autenticação, nome de exibição, descrição, ativa e a nota de transporte (o transporte vale para
-todas as contas e se muda em Ajustes > Rede e NAT). O resto fica em **Avançado**, que diz quantas opções diferem do
+Veja [fluxos de uso](../user-flows.md). **Exportar contas...** abre um painel lateral. Ele pode gravar JSON sem
+senhas, ou, com "Levar as senhas junto" ligado, cifrar as senhas guardadas no arquivo com uma frase secreta de pelo
+menos 12 caracteres; sem a frase ninguém as recupera. A exportação geral de Ajustes é outra.
+
+O formulário da conta mantém a conta num cartão só: tipo, nome, servidor e porta, usuário e senha (com a chave
+"Guardar a senha no cofre do sistema" embaixo), domínio, proxy de saída, usuário de autenticação, nome de exibição,
+descrição, ativa, a nota de transporte (o transporte vale para todas as contas e se muda em Ajustes > Rede e NAT) e o
+ID da conta. Um cartão **Recursos** mantém Monitorar com OPTIONS, Não perturbe, Detectar quem atendeu (AMD), Ocupado
+se em chamada e SIP-I fora de Avançado também. O resto fica em **Avançado**, que diz quantas opções diferem do
 padrão. Em Avançado:
 
 - **Codecs**: a mesma lista de Ajustes > Áudio. Arraste para mudar a ordem; vale na hora e para todas as
@@ -154,14 +163,18 @@ padrão. Em Avançado:
 Ao importar contas, um DTMF desconhecido volta para RFC 4733 e um WAV que não existe volta para o toque
 do app.
 
-**Importar contas...** aceita JSON e TOML. Um arquivo TOML pode ter uma conta, tabelas `[[accounts]]` ou
+**Importar contas...** abre um painel lateral com **Arquivo JSON...**, **Arquivo TOML...** e **Do MicroSIP...**, além
+de um exemplo JSON e um exemplo TOML para baixar. Um arquivo do Sonare em JSON ou TOML pode ter uma conta, tabelas `[[accounts]]` ou
 `[accounts.<nome>]`; só os campos desejados precisam estar lá. Campo que falta recebe o padrão e conta sem id ganha
 um id novo (o mesmo vale para conta sem id no `config.toml`). Senha escrita no arquivo vai para uma variável secreta;
 senha vazia ou ausente cria uma variável secreta vazia, para você preencher em Ajustes > Variáveis. A variável é o
 `${NOME}` do arquivo ou uma com o nome da conta (`Alfa Support` vira `${ALFA_SUPPORT_PASSWORD}`); se esse nome já
 existe, um sufixo (`_2`, `_3`...) mantém a senha de cada conta separada. Um `${NOME}` explícito mantém o nome e o
 valor. A mensagem da importação diz quantas contas ainda aguardam. A senha digitada no editor também pode ser um
-`${NOME}`. Quando a conta abre, uma senha guardada que é exatamente um `${NOME}` é trocada por essa variável.
+`${NOME}`. Quando a conta abre, uma senha guardada que é exatamente um `${NOME}` é trocada por essa variável. Um
+arquivo exportado com senhas cifradas pede a frase secreta; deixe vazia para importar as contas sem as senhas, ou
+digite para trazê-las para as variáveis secretas delas. A importação recusa um arquivo cujas contas mudaram depois da
+exportação.
 
 **Importar do MicroSIP...** lê o `microsip.ini` (`%APPDATA%\MicroSIP\microsip.ini` no Windows, ou ao lado do
 programa portátil): servidor com porta se houver, usuário, usuário de autenticação, domínio, proxy de saída, nome de
@@ -219,8 +232,9 @@ não instala nenhum: o aviso diz isso ("use o Python 3.14").
 
 Na prática: [por que a chamada falhou](../tutorials/why-it-failed.md) e [conferir a rede](../tutorials/check-network.md).
 
-- **Logs**: Tudo, Erros, SIP, RTP e DTMF; busca, filtro por conta, pausar, copiar e limpar. A linha
-  escolhida mostra a mensagem SIP inteira e a causa provável do erro.
+- **Logs**: Tudo, Erros, SIP, RTP e DTMF; busca, filtro por conta, pausar, copiar e limpar. O ícone de baixar abre um
+  painel lateral que exporta as linhas filtradas em JSON, JSON Lines ou CSV, sempre sem credenciais. A linha escolhida
+  mostra a mensagem SIP inteira e a causa provável do erro.
 - **Ferramentas**: escolha uma no menu à esquerda: OPTIONS, URI, trace, códigos SIP, rede, plano de discagem.
 - **OPTIONS** (em Ferramentas): clique num resultado para ver a mensagem enviada e a resposta.
 - **URI** (em Ferramentas): cole uma URI ou a linha inteira de um From, To, Contact ou Via. Ela mostra o nome, cada parte
@@ -339,11 +353,13 @@ Com "Fechar para a bandeja" desligada, fechar a janela encerra o Sonare. A janel
 | `config.toml`       | Preferências, aparência, idioma, telefone fixo, disposição do Início, contas, variáveis, webhooks |
 | `contacts.toml`     | Contatos                                                                                          |
 | `scripts/<id>.json` | Um script por arquivo, o mesmo JSON de Scripts > Exportar                                         |
+| `logs.jsonl`        | As linhas de log desta sessão, já sem credenciais, na exportação                                  |
 
 Os arquivos são TOML e dá para abri-los e editá-los à mão. As senhas das contas e os valores das variáveis do tipo
 segredo ficam no cofre desta máquina, e o aviso diz quantos ficaram de fora. Para levá-los, ligue **Levar as senhas
 junto** na exportação e digite uma frase secreta de pelo menos 12 caracteres: eles vão cifrados no `secrets.enc`. Quem
-perde a frase digita as senhas de novo. A pasta de gravação não vai, porque é um caminho desta máquina. Histórico,
+perde a frase digita as senhas de novo. A pasta de gravação não vai, porque é um caminho desta máquina. Os logs vão
+em JSON Lines sem credenciais (`logs.jsonl`): a importação acrescenta as linhas que ainda não estão aqui. Histórico,
 mensagens, gravações e destinos autorizados dos scripts não fazem parte da configuração.
 
 **Importar...** lê o `.zip`, valida tudo e mostra o resumo antes de gravar. Você confirma:

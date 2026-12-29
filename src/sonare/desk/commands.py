@@ -37,6 +37,7 @@ class CommandsMixin:
         def toggle_mute(self, ref: str) -> None: ...
         def ask_transfer(self, ref: str) -> None: ...
         def _dial(self, text: str) -> None: ...
+        def open_transfer(self, spec: str) -> None: ...
 
     def ask_profile(self) -> None:
         prompt(
@@ -102,7 +103,7 @@ class CommandsMixin:
 
     def import_contacts(self) -> None:
         navigate('contacts')
-        self.contacts.ask_import()
+        self.open_transfer('contacts:import')
 
     def new_script(self) -> None:
         navigate('automation')

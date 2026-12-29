@@ -8,7 +8,6 @@
   "Discard to load them again; saving this text would undo that change.": "Descarte para carregar de novo; salvar este texto desfaria essa mudança.",
   "Duration (s)": "Duração (s)",
   "Edit config.toml": "Editar config.toml",
-  "Export these calls (CSV)": "Exportar estas chamadas (CSV)",
   "Filters": "Filtros",
   "Filters · {n}": "Filtros · {n}",
   "Headers and limits": "Cabeçalhos e limites",

@@ -8,22 +8,140 @@ The engine expands the reference when it opens the account.
 
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 import re
 import tomllib
 import unicodedata
 from typing import TYPE_CHECKING, Any
 
-from sonare.accounts.handlers import IMPORT_LIMIT, imported_accounts
+from sonare.accounts.handlers import IMPORT_DEPTH, IMPORT_LIMIT, imported_accounts
 from sonare.i18n import t
 from sonare.runtime import rt
+from sonare.settings import secrets as secrets_mod
 from sonare.settings.variables import variables
+from sonare.telephony.convert import real_password
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
     from pathlib import Path
 
+    from sonare.storage import Store
     from sonare.telephony.models import Account
+    from sonare.vault import Vault
 
 REFERENCE = re.compile(rf'\$\{{({variables.NAME.pattern})\}}')
+_JSON_STRING = re.compile(r'"(?:\\.|[^"\\])*"')
+ACCOUNTS_FORMAT, ACCOUNTS_VERSION = 'sonare-accounts', 1
+
+
+def _check_depth(text: str) -> None:
+    depth = 0
+    for char in _JSON_STRING.sub('', text):  # how deep a parser recurses depends on the build
+        depth += (char in '[{') - (char in ']}')
+        if depth > IMPORT_DEPTH:
+            raise ValueError(t('The file is nested too deep for a list of accounts'))
+
+
+def _encrypted_file(data: object) -> tuple[list[Any], str | None]:
+    if not isinstance(data, dict) or data.get('format') != ACCOUNTS_FORMAT:
+        raise ValueError(t('The file is not a list of accounts'))
+    version = data.get('version')
+    if type(version) is not int or version < 1:
+        raise ValueError(t('The file is not a list of accounts'))
+    if version > ACCOUNTS_VERSION:
+        raise ValueError(t('Unknown format {version}: update Sonare to import it', version=version))
+    rows = data.get('accounts')
+    if not isinstance(rows, list):
+        raise ValueError(t('The file is not a list of accounts'))
+    raw = data.get('secrets')
+    if raw is not None and not isinstance(raw, str):
+        raise ValueError(t('The passwords in the file are in an unknown format'))
+    return rows, raw
+
+
+def _unseal_base64(raw: str) -> bytes:
+    try:
+        return base64.b64decode(raw, validate=True)
+    except ValueError, binascii.Error:
+        raise ValueError(t('The passwords in the file are in an unknown format')) from None
+
+
+def read_accounts_json(source: Path) -> tuple[list[Any], bytes | None]:
+    """A Sonare accounts file: the JSON list, or the object with encrypted passwords."""
+    if source.stat().st_size > IMPORT_LIMIT:
+        raise ValueError(t('The file is too large for a list of accounts'))
+    text = source.read_text(encoding='utf-8')
+    _check_depth(text)
+    data = json.loads(text)
+    if isinstance(data, list):
+        return data, None
+    rows, raw = _encrypted_file(data)
+    return rows, _unseal_base64(raw) if raw is not None else None
+
+
+def _canonical(rows: Sequence[Any]) -> bytes:
+    return json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+
+
+def dump_accounts(
+    rows: Sequence[Any], passwords: Sequence[tuple[str, str]], passphrase: str
+) -> str:
+    """The accounts file with their passwords encrypted by `passphrase`."""
+    sealed = secrets_mod.seal(
+        secrets_mod.Secrets(accounts=tuple(passwords)),
+        passphrase,
+        {'accounts.json': _canonical(rows)},
+    )
+    return json.dumps(
+        {
+            'format': ACCOUNTS_FORMAT,
+            'version': ACCOUNTS_VERSION,
+            'accounts': rows,
+            'secrets': base64.b64encode(sealed).decode('ascii'),
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def open_accounts_rows(rows: list[Any], sealed: bytes, passphrase: str) -> list[Any]:
+    """The rows with each saved password back in its `password` field."""
+    found = secrets_mod.unseal(
+        sealed,
+        passphrase,
+        {'accounts.json': _canonical(rows)},
+        changed=t('The accounts changed after the export: the passwords stay locked'),
+    )
+    passwords = dict(found.accounts)
+    opened: list[Any] = []
+    for row in rows:
+        key = row.get('id') if isinstance(row, dict) else None
+        password = passwords.get(key) if isinstance(key, str) else None
+        opened.append({**row, 'password': password} if password is not None else row)
+    return opened
+
+
+def account_passwords(
+    vault: Vault, accounts: Iterable[Account], store: Store
+) -> tuple[tuple[str, str], ...]:
+    """The saved account passwords, with `${NAME}` references already resolved."""
+    values = variables.resolve(store, vault)
+    found: list[tuple[str, str]] = []
+    for account in accounts:
+        if not (account.register and account.remember_password):
+            continue
+        stored = vault.get(account.id)
+        if stored is None:
+            continue
+        try:
+            value = real_password(stored, values)
+        except ValueError:
+            continue  # a missing variable: nothing to export for this account
+        if value is not None and value != '':
+            found.append((account.id, value))
+    return tuple(found)
 
 
 def read_toml_accounts(source: Path) -> list[Any]:

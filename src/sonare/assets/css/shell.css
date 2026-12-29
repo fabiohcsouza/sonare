@@ -27,7 +27,6 @@
 /* One scale for the whole app: card 1rem inside, 0.75rem between blocks. */
 .ui-card { gap: 0.75rem; padding: 1rem; }
 .list { display: flex; flex-direction: column; min-width: 0; }
-.list.inset { margin: 0 -0.75rem; }
 .list .ui-item { padding: 0.5rem 0.75rem; gap: 0.75rem; flex-wrap: nowrap; }
 .list .ui-item-media.icon {
   width: 1.25rem; height: 1.25rem; border: 0; background: none; color: var(--muted-foreground);
@@ -45,8 +44,13 @@
 .list [data-key^='alert-'] .ui-item-title { display: block; max-width: 100%; }
 /* Accounts: the switch and the menu sit on the name's line, and the lines below keep the whole width. */
 .list [data-key^='account-'] { position: relative; }
-.list [data-key^='account-'] .ui-item-content > .ui-row { min-height: 2rem; padding-right: 5.25rem; }
-.list [data-key^='account-'] .ui-item-actions { position: absolute; top: 0.4rem; right: 0.5rem; gap: 0.25rem; }
+.list [data-key^='account-'] .ui-item-content > .ui-row { min-height: 2rem; padding-right: 5.75rem; }
+.list [data-key^='account-'] .ui-item-actions { position: absolute; top: 0.4rem; right: 0.5rem; gap: 0.5rem; }
+/* The list rows share the input's side margins, and the select-all box lines up with them. */
+.split:not(.menu) > .ui-card:first-child .pane-body { padding-inline: 1rem; }
+.split:not(.menu) > .ui-card:first-child .pane-head [data-key='account-select-all'] {
+  padding-left: 0.75rem;
+}
 .pane { display: flex; flex-direction: column; min-width: 0; padding: 0; gap: 0; }
 .pane-head { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
 .pane-bar {

@@ -216,6 +216,27 @@ def test_ctrl_slash_opens_the_shortcuts_dialog(desk) -> None:
     assert desk.state.desk.shortcuts
 
 
+def test_changing_width_keeps_the_chosen_height(desk) -> None:
+    desk.ui.click('home-customize')
+    desk.ui.send('home-grid', 'sizing', '["recent", 320, null]')
+    desk.ui.send('home-grid', 'sizing', '["recent", null, "wide"]')
+    assert (
+        desk.state.desk.home_view.size('recent'),
+        desk.state.desk.home_view.height('recent'),
+    ) == (
+        'wide',
+        320,
+    )
+    desk.ui.send('home-grid', 'sizing', '["recent", 280, "normal"]')
+    assert (
+        desk.state.desk.home_view.size('recent'),
+        desk.state.desk.home_view.height('recent'),
+    ) == (
+        'normal',
+        280,
+    )
+
+
 def test_customize_sizes_a_card_by_its_corner_and_discard_takes_it_back(desk) -> None:
     desk.ui.click('home-customize')
     desk.ui.send('home-grid', 'sizing', '["contacts", null, "wide"]')

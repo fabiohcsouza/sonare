@@ -6,10 +6,10 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ardor import Field, confirm, copy, open_file, save_file, toast
+from ardor import Field, confirm, copy, save_file, toast
 
 from sonare.automation import store
-from sonare.automation.check import dump, read_file
+from sonare.automation.check import dump
 from sonare.automation.editing import EditMixin
 from sonare.automation.model import new_id
 from sonare.automation.running import RunMixin
@@ -23,7 +23,6 @@ if TYPE_CHECKING:
     from sonare.automation.model import Script
     from sonare.telephony.models import Event
 
-JSON_TYPES = ('JSON (*.json)',)
 CSV_TYPES = ('CSV (*.csv)',)
 MAX_PATTERN = 200
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.5, 1.5, 0.25
@@ -136,32 +135,6 @@ class AutomationState(RunMixin, EditMixin):
         )
 
     # ------------------------------------------------------------ file
-
-    def ask_import(self) -> None:
-        open_file(AutomationState.imported, types=JSON_TYPES)
-
-    def imported(self, paths: str | tuple[str, ...]) -> None:
-        try:
-            script, cleared = read_file(_pick(paths))
-        except (OSError, UnicodeDecodeError, ValueError) as exc:
-            toast(t('Script not imported'), description=str(exc), tone='destructive')
-            return
-        self._add(script)
-        audio = t(' Choose {n} audio file(s) again.', n=cleared) if cleared else ''
-        toast(
-            t('Script imported'),
-            description=t('Check the steps before running.{audio}', audio=audio),
-        )
-
-    def ask_export(self) -> None:
-        if self.work is not None:
-            save_file(
-                AutomationState.exported, name=f'{_slug(self.work.name)}.json', types=JSON_TYPES
-            )
-
-    def exported(self, path: str | tuple[str, ...]) -> None:
-        if self.work is not None:
-            self._write(_pick(path), dump(self.work), t('Script exported'))
 
     def copy_json(self) -> None:
         if self.work is not None:

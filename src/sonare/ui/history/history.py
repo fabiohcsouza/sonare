@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ardor import (
@@ -22,7 +21,6 @@ from ardor import (
     Spacer,
     Tabs,
     Text,
-    save_file,
     toast,
 )
 
@@ -39,15 +37,15 @@ from sonare.fmt import clock, num, party
 from sonare.i18n import t
 from sonare.literal import Item
 from sonare.runtime import rt
+from sonare.state import Sonare
 from sonare.ui.history.clear import clear_dialog
 from sonare.ui.history.detail import Shown, call_card, detail, shown
-from sonare.ui.history.filter import RANGES, matching, to_csv
+from sonare.ui.history.filter import RANGES, matching
 from sonare.ui.history.notes import tags_of
 from sonare.ui.home.home import outcome
 from sonare.ui.views import call_state
 
 if TYPE_CHECKING:
-    from sonare.state import Sonare
     from sonare.telephony.models import CallInfo, CallRecord
 
 FILTERS = [
@@ -56,7 +54,6 @@ FILTERS = [
     ('failed', t('Failures')),
     ('scripts', t('Scripts')),
 ]
-CSV_TYPES = ('CSV (*.csv)',)
 MAX_TAG_BADGES = 3
 WAYS = [('all', t('Both')), ('in', t('Received', ctx='plural')), ('out', t('Made'))]
 
@@ -148,21 +145,6 @@ def more_filters(s: Sonare, used: int):
     )
 
 
-def ask_csv(s: Sonare) -> None:
-    save_file(write_csv, name=f'sonare-history-{time.strftime("%Y-%m-%d")}.csv', types=CSV_TYPES)
-
-
-def write_csv(s: Sonare, path: str | tuple[str, ...]) -> None:
-    """The calls the list shows, with its filters."""
-    target = Path(path[0] if isinstance(path, tuple) else path)
-    try:
-        target.write_text(to_csv(matching(s)), encoding='utf-8-sig', newline='')
-    except OSError as exc:
-        toast(t('Could not save'), description=str(exc), tone='destructive')
-        return
-    toast(t('Saved to {name}', name=target.name), tone='success')
-
-
 def refresh(s: Sonare) -> None:
     s.history = rt().store.calls()
     toast(t('History refreshed'))
@@ -188,11 +170,21 @@ def rows(s: Sonare, current: Shown | None):
             key='refresh-history',
         ),
         Button(
+            icon='upload',
+            variant='ghost',
+            size='sm',
+            tooltip=t('Import calls'),
+            on_click=Sonare.open_transfer,
+            value='history:import',
+            key='import-history',
+        ),
+        Button(
             icon='download',
             variant='ghost',
             size='sm',
-            tooltip=t('Export these calls (CSV)'),
-            on_click=ask_csv,
+            tooltip=t('Export these calls'),
+            on_click=Sonare.open_transfer,
+            value='history:export',
             disabled=not records,
             key='export-history',
         ),

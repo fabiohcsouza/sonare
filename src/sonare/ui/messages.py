@@ -39,7 +39,7 @@ from sonare.desk.panes import (
 from sonare.fmt import party, short_when
 from sonare.i18n import t
 from sonare.literal import Item
-from sonare.state import Sonare  # noqa: TC001 (Ardor reads the handler annotation)
+from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from sonare.contacts.store import Conversation
@@ -86,6 +86,24 @@ def messages(s: Sonare):
     talks = shown(s, m.conversations)
     yield from page_top(
         t('Messages'),
+        Button(
+            icon='upload',
+            variant='outline',
+            size='sm',
+            tooltip=t('Import messages'),
+            on_click=Sonare.open_transfer,
+            value='messages:import',
+            key='messages-import',
+        ),
+        Button(
+            icon='download',
+            variant='outline',
+            size='sm',
+            tooltip=t('Export messages'),
+            on_click=Sonare.open_transfer,
+            value='messages:export',
+            key='messages-export',
+        ),
         Button(
             t('New conversation'),
             icon='plus',

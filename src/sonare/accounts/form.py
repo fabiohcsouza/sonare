@@ -84,7 +84,7 @@ class AccountForm(State):
 ESSENTIAL = {
     'open', 'id', 'label', 'kind', 'server', 'port', 'user', 'password', 'clear_password',
     'auth_user', 'domain', 'proxy', 'display_name', 'description', 'enabled', 'remember',
-    'probe', 'error', 'advanced',
+    'probe', 'error', 'advanced', 'monitor', 'dnd', 'amd', 'busy_if_in_call', 'sipi',
 }  # fmt: skip
 
 

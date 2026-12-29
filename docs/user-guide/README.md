@@ -21,7 +21,7 @@ the same for all of them. The default profile is the data folder itself; the oth
 - **Keep alive** tab: each account's state, latency and last 30 OPTIONS. It sends an OPTIONS right away and
   turns on the monitor.
 
-**Customize** drags each card to another position or column, and hides or shows it. Drag a card's bottom-right corner up or down to set its height, or sideways (either way) to switch between wide and normal; double-click the corner to undo. Three cards show what
+**Customize** drags each card to another position or column, and hides or shows it. Drag any edge or corner so the card follows the pointer: the top and bottom edges set its height, and the sides or corners also switch between wide and normal, pushing the cards below down while you pull; double-click an edge or corner to undo. Three cards show what
 needs attention:
 
 - **Alerts**: real problems only, each with the button that fixes it: engine stopped (Reconnect); accounts with
@@ -59,7 +59,7 @@ Press and hold the delete key to erase the number faster.
 On the left, the list. Search by number, Call-ID, account, note or tag. Tabs: All, Missed, Failures and Scripts (calls
 a script dialed, with a "script" badge on the row). **Filters** holds account, period and direction, and says how many
 are on. Period: All (the default), Today, Yesterday, 7 days, 30 days (these count today), or "Dates…" for a start and
-end. Calls in progress stay at the top. The download icon saves the calls in the list as a CSV.
+end. Calls in progress stay at the top. The download icon opens a side panel that exports the filtered calls as JSON, JSON Lines or CSV; the upload icon imports calls from JSON or JSON Lines and skips duplicates. Both panels offer a downloadable example of each format.
 
 On the right, the chosen call: timer, codec, MOS, jitter, RTT, loss, PDD and "Ended by". During the call, a wave draws the sound of the last seconds, the
 microphone above the line and the other side below. The controls are one row of icons, with the name and the shortcut on
@@ -102,13 +102,14 @@ on "Hide the digits typed in the call" in Settings > Recording.
 
 The Monitored card has its own options: rows in view, a compact size and busy first. In Messages you can pin a conversation to the top; the star there is the contact's favorite. The **i** button of a conversation opens who the peer is: numbers, notes and recent calls.
 
-Contacts have several labeled numbers, favorites, a preferred account and notes. Import vCard and CSV (Google,
-Outlook and Sonare's own). "Monitor" shows the extension's state (BLF) when the server reports it. A contact has
+Contacts have several labeled numbers, favorites, a preferred account and notes. Import vCard, CSV (Google, Outlook
+and Sonare's own) or JSON, and export vCard, CSV or JSON from the side panels, with an example of each format to download. "Monitor" shows the extension's state (BLF) when the server reports it. A contact has
 Details (numbers, last call, last message, notes), Messages and Calls. The Message button opens the conversation.
 "Open in Messages" goes to the Messages page. "View in History" filters History by the contact's number. The tabs
 show how many messages are unread.
 
-The Messages page lists all conversations. Search by name, number or text, or use the "Unread" filter. Each row shows
+The Messages page lists all conversations. Search by name, number or text, or use the "Unread" filter. The upload and
+download buttons of the header open side panels to import and export messages as JSON or JSON Lines, with examples. Each row shows
 the time of the last message and the unread count. The unread count also appears as a badge on the Messages item of
 the side bar ("99+" from 100; a dot on the collapsed bar).
 
@@ -125,12 +126,17 @@ in Settings › General.
 
 Click an account to see it beside the list: registration state, last result, server, codecs and keep alive. The pencil opens the form. Its "…" menu has Edit, Test and Do not disturb.
 
-See [user flows](../user-flows.md). Exporting accounts writes JSON with no passwords. The general export in Settings is
-a different file.
+The list divider stops at the narrowest width that keeps its filters whole, as on the other pages.
 
-The account form keeps the account itself in one card: type, name, server and port, user and password, domain,
-outbound proxy, authentication user, display name, description, active and the transport note (transport applies to
-all accounts and changes in Settings > Network and NAT). Everything else is under **Advanced**, which says how many
+See [user flows](../user-flows.md). **Export accounts...** opens a side panel. It can write plain JSON with no
+passwords, or, with "Take the passwords along" on, encrypt the saved passwords in the file with a passphrase of at
+least 12 characters; without the passphrase nobody recovers them. The general export in Settings is a different file.
+
+The account form keeps the account itself in one card: type, name, server and port, user and password (with the
+"Store the password in the system vault" switch under it), domain, outbound proxy, authentication user, display
+name, description, active, the transport note (transport applies to all accounts and changes in Settings > Network
+and NAT) and the account ID. A **Features** card keeps Monitor with OPTIONS, Do not disturb, Detect who answered
+(AMD), Busy if on a call and SIP-I outside Advanced too. Everything else is under **Advanced**, which says how many
 options differ from the default. In Advanced:
 
 - **Codecs**: the same list as Settings > Audio. Drag to reorder. The order applies at once to all accounts, because
@@ -144,7 +150,8 @@ options differ from the default. In Advanced:
 On import, an unknown DTMF mode goes back to RFC 4733, and a WAV file that does not exist goes back to Sonare's
 ringtone.
 
-**Import accounts...** accepts JSON and TOML. A TOML file can have one account, `[[accounts]]` or
+**Import accounts...** opens a side panel with **JSON file...**, **TOML file...** and **From MicroSIP...**, plus a
+JSON example and a TOML example to download. A Sonare file in JSON or TOML can have one account, `[[accounts]]` or
 `[accounts.<name>]` tables; only the fields you want need to be there. Missing fields get their default and an
 account with no id gets a new one (the same works for an account without id in `config.toml`). A password written in
 the file goes into a secret variable; an empty or missing password creates an empty secret variable, for you to fill
@@ -152,7 +159,9 @@ in Settings > Variables. The variable is the file's `${NAME}` or one named after
 `${ALFA_SUPPORT_PASSWORD}`); if that name is already used, a suffix (`_2`, `_3`...) keeps each account's password
 apart. An explicit `${NAME}` keeps its name and value. The import message says how many accounts still wait. A
 password typed in the editor can be a `${NAME}` too. When the account opens, a stored password that is exactly one
-`${NAME}` is replaced by that variable.
+`${NAME}` is replaced by that variable. A file exported with encrypted passwords asks for its passphrase; leave it
+empty to import the accounts without the passwords, or enter it to bring them into their secret variables. The
+import refuses a file whose accounts changed after the export.
 
 **Import from MicroSIP...** reads `microsip.ini` (`%APPDATA%\MicroSIP\microsip.ini` on Windows, or beside the
 portable program): server with port if present, user, authentication user, domain, outbound proxy, display name,
@@ -207,8 +216,10 @@ says so ("use Python 3.14").
 
 Walkthroughs: [why a call failed](../tutorials/why-it-failed.md) and [check the network](../tutorials/check-network.md).
 
-- **Logs**: All, Errors, SIP, RTP and DTMF. Search, account filter, pause, copy and clear. The chosen line shows the
-  whole SIP message and the likely cause of the error. **View options** hides columns, wraps long lines and sets how many lines are drawn.
+- **Logs**: All, Errors, SIP, RTP and DTMF. Search, account filter, pause, copy and clear. The download icon opens a
+  side panel that exports the filtered lines as JSON, JSON Lines or CSV, always without credentials. The chosen line shows
+  the whole SIP message and the likely cause of the error. **View options** hides columns, wraps long lines and sets how
+  many lines are drawn.
 - **Tools**: pick one in the menu at the left: OPTIONS, URI, trace, SIP codes, network, dial plan.
 - **OPTIONS** (in Tools): click a result to see the message sent and the answer.
 - **URI** (in Tools): paste a URI or a whole From, To, Contact or Via line. It shows the name, each part and what each
@@ -323,12 +334,14 @@ With "Close to tray" turned off, closing the window quits Sonare. The window clo
 | `config.toml`       | Preferences, appearance, language, fixed phone, Home layout, accounts, variables, webhooks                           |
 | `contacts.toml`     | Contacts                                                                                                             |
 | `scripts/<id>.json` | One script per file, the same JSON as Scripts > Export                                                               |
+| `logs.jsonl`        | The redacted log lines of this session, from the export                                                              |
 
 The files are TOML, and you can open and edit them by hand. Account passwords and secret-type variable values stay in
 this machine's keyring, and the notice says how many stayed out. To take them, turn on **Take the passwords along** in
 the export and type a passphrase of at least 12 characters: they go encrypted in `secrets.enc`. Whoever loses the
 passphrase types the passwords again. The recording folder is not exported, since it is a path on this machine.
-History, messages, recordings and the authorized destinations of scripts are not part of the configuration.
+Logs travel as redacted JSON Lines (`logs.jsonl`): importing adds the lines not already here. History, messages,
+recordings and the authorized destinations of scripts are not part of the configuration.
 
 **Import...** reads the `.zip`, validates everything, and shows a summary before writing. You confirm:
 

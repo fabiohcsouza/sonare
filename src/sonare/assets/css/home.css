@@ -9,13 +9,30 @@
 
 /* Customize: cards can be dragged; the one being dragged is translucent. */
 .home-editing [data-key^="home-card-"] { cursor: grab; }
-.home-editing [data-key^="home-card-"].home-resize { cursor: nwse-resize; }
 .home-editing [data-key^="home-card-"].dragging { opacity: 0.4; }
 .home-editing .home-col { min-height: 6rem; align-self: stretch; }
 .home-grip { color: var(--muted-foreground); }
 
-/* The corner grip: up or down sets the height, sideways makes the card wide (homedrag.js). */
+/* Every edge and corner resizes the card (homedrag.js): cursor plus a subtle line at the edge. */
 .home-editing .home-card { position: relative; }
+.home-editing .home-card.home-resize-n, .home-editing .home-card.home-resize-s { cursor: ns-resize; }
+.home-editing .home-card.home-resize-e, .home-editing .home-card.home-resize-w { cursor: ew-resize; }
+.home-editing .home-card.home-resize-ne, .home-editing .home-card.home-resize-sw { cursor: nesw-resize; }
+.home-editing .home-card.home-resize-nw, .home-editing .home-card.home-resize-se { cursor: nwse-resize; }
+.home-editing .home-card::before {
+  content: ''; position: absolute; z-index: 2; pointer-events: none; opacity: 0;
+  background: var(--muted-foreground); border-radius: 999px; transition: opacity 0.12s;
+}
+.home-editing .home-card.home-resize-n::before, .home-editing .home-card.home-resize-s::before {
+  left: 25%; right: 25%; height: 3px; opacity: 0.55;
+}
+.home-editing .home-card.home-resize-n::before { top: 0; }
+.home-editing .home-card.home-resize-s::before { bottom: 0; }
+.home-editing .home-card.home-resize-e::before, .home-editing .home-card.home-resize-w::before {
+  top: 25%; bottom: 25%; width: 3px; opacity: 0.55;
+}
+.home-editing .home-card.home-resize-e::before { right: 0; }
+.home-editing .home-card.home-resize-w::before { left: 0; }
 .home-editing .home-card::after {
   content: ''; position: absolute; right: 0.2rem; bottom: 0.2rem; width: 0.9rem; height: 0.9rem;
   cursor: nwse-resize; pointer-events: none; color: var(--muted-foreground);
@@ -38,6 +55,7 @@
   max-height: 18rem;
   overflow-y: auto;
 }
+.home-card.sized.compact > .ui-card { max-height: none; }
 /* the pie draws its legend inside the drawing, so it keeps its size and the card scrolls */
 [data-key='home-grid'] .home-card.compact .ui-chart:not(.pie) svg { max-height: 10rem; }
 

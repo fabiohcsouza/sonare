@@ -48,7 +48,7 @@ def recent_card(s: Sonare, action: ACTION):
             yield Text(t('No calls yet.'), size='sm', muted=True)
             return
         rows = [recent_row(s, record) for record in s.history[:RECENT]]
-        yield Element('div', *rows, classes='list inset recent')
+        yield Element('div', *rows, classes='list recent')
 
 
 def name_of(s: Sonare, remote: str) -> str:
@@ -145,9 +145,7 @@ def accounts_card(s: Sonare, action: ACTION):
         pages = -(-len(shown) // ACCOUNTS)
         first = (max(1, min(d.accounts_page, pages)) - 1) * ACCOUNTS
         row = keepalive_row if d.accounts_tab == 'keepalive' else account_row
-        yield Element(
-            'div', *(row(s, v) for v in shown[first : first + ACCOUNTS]), classes='list inset'
-        )
+        yield Element('div', *(row(s, v) for v in shown[first : first + ACCOUNTS]), classes='list')
         if pages > 1:
             yield Pagination(DeskState.accounts_page, pages=pages, key='accounts-pages')
         if d.accounts_tab == 'keepalive':

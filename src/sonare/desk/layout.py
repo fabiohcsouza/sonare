@@ -113,7 +113,7 @@ def view_size(view: View, card: str, size: str) -> View:
     else:
         sizes[card] = size
     kept = tuple((c, sizes[c]) for c in CARDS if c in sizes)
-    return replace(view_height(view, card, None), sizes=kept)  # a chosen size drops the height
+    return replace(view, sizes=kept)
 
 
 def view_height(view: View, card: str, height: int | None) -> View:
@@ -190,16 +190,16 @@ def add(cols: Columns, card: str) -> Columns:
 
 
 # Side-by-side panes with a draggable divider: page -> (default sizes, minimum), in %.
-# A list at the left starts at its minimum: the room goes to what is open.
-_LIST = ((30.0, 70.0), (30.0, 45.0))
+# A list stops at the width its filters need (CSS); the floor here only stops collapse.
+_LIST = ((30.0, 70.0), (10.0, 45.0))
 PANES = {
-    'accounts': _LIST,
+    'accounts': ((22.0, 78.0), (10.0, 30.0)),  # a narrow list: the account form needs the room
     'contacts': _LIST,
     'scripts': _LIST,
     'history': _LIST,
     'messages': _LIST,
     'tools': _LIST,
-    'settings': ((22.0, 78.0), (20.0, 45.0)),  # short section names, no filters
+    'settings': ((22.0, 78.0), (10.0, 45.0)),  # short section names, no filters
     'logs': ((56.0, 44.0), (30.0, 30.0)),
     'trace': ((60.0, 40.0), (30.0, 30.0)),
 }

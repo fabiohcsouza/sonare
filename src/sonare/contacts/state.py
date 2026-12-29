@@ -7,13 +7,12 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, replace
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ardor import Field, State, confirm, copy, open_file, save_file, toast
+from ardor import Field, State, confirm, copy, toast
 
 from sonare import actions
-from sonare.contacts import csvfile, formats, store, vcard
+from sonare.contacts import store
 from sonare.contacts.form import ContactForm, contact_of, form_for
 from sonare.contacts.messages import MessagesState
 from sonare.contacts.store import Contact, number_key, peer_key
@@ -306,52 +305,3 @@ class ContactsState(State):
         toast(t('Contact deleted'))
 
     # ------------------------------------------------------------ files
-
-    def ask_import(self) -> None:
-        open_file(ContactsState.imported, types=FILE_TYPES)
-
-    def imported(self, paths: tuple[str, ...]) -> None:
-        path = _pick(paths)
-        try:
-            text = formats.read_text(path)
-            is_vcard = path.lower().endswith(('.vcf', '.vcard'))
-            is_vcard = is_vcard or text.lstrip().upper().startswith('BEGIN:VCARD')
-            found, invalid = (vcard.parse if is_vcard else csvfile.parse)(text)
-        except (OSError, ValueError) as exc:
-            toast(t('Could not import'), description=str(exc), tone='destructive')
-            return
-        taken = {number_key(n) for c in self.items for n in c.numbers}
-        fresh: list[Contact] = []
-        for c in found:
-            keys = {number_key(n) for n in c.numbers}
-            if not keys & taken:
-                fresh.append(c)
-                taken |= keys
-        db = rt().store.db
-        store.add_contacts(db, fresh)
-        self.items = store.contacts(db)
-        duplicates = len(found) - len(fresh)
-        toast(
-            t('{n} contacts imported', n=len(fresh)),
-            description=t(
-                '{ignored} ignored: {duplicates} duplicates, {invalid} invalid',
-                ignored=invalid + duplicates,
-                duplicates=duplicates,
-                invalid=invalid,
-            ),
-            tone='success' if fresh else 'warning',
-        )
-
-    def ask_export(self) -> None:
-        if not self.items:
-            toast(t('No contacts to export'))
-            return
-        save_file(ContactsState.exported, name='contatos.vcf', types=('vCard (*.vcf)',))
-
-    def exported(self, path: str | tuple[str, ...]) -> None:
-        try:
-            Path(_pick(path)).write_text(vcard.dump(self.items), 'utf-8', newline='')
-        except OSError as exc:
-            toast(t('Could not export'), description=str(exc), tone='destructive')
-            return
-        toast(t('{n} contacts exported', n=len(self.items)), tone='success')

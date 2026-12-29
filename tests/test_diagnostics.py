@@ -52,7 +52,7 @@ from sonare.telephony.models import (
 from sonare.ui.history import detail as history_detail
 
 RUNNING = EngineStarted(('PCMA/8000/1',), '0.1.25')
-IMPORT_ACCOUNTS, EXPORT_ACCOUNTS = 'item:3', 'item:5'  # items of the Accounts "…" menu
+IMPORT_ACCOUNTS, EXPORT_ACCOUNTS = 'item:3', 'item:4'  # items of the Accounts "…" menu
 DUPLICATE = 'item:5'  # item of an account's "…" menu
 INVITE = (
     'INVITE sip:1002@pbx.test SIP/2.0\r\n'
@@ -569,12 +569,17 @@ def test_options_test_reports_reachability_not_registration(desk) -> None:
     assert desk.state.accounts[0].reachable is False
 
 
-def test_exported_accounts_have_no_password_and_import_back_disabled(desk, tmp_path) -> None:
+def test_exported_accounts_without_passwords_have_none_and_import_back_disabled(
+    desk, tmp_path
+) -> None:
     account = add_account(desk)
     target = tmp_path / 'contas.json'
-    pick(desk, 'accounts-menu', str(target), EXPORT_ACCOUNTS)
+    desk.ui.send('accounts-menu', EXPORT_ACCOUNTS)
+    desk.ui.change('accounts-export-secrets', False)
+    pick(desk, 'accounts-export-go', str(target))
     assert 'segredo' not in target.read_text(encoding='utf-8')
-    pick(desk, 'accounts-menu', (str(target),), IMPORT_ACCOUNTS)
+    desk.ui.send('accounts-menu', IMPORT_ACCOUNTS)
+    pick(desk, 'accounts-import-json', (str(target),))
     imported = desk.state.accounts[-1].account
     assert (imported.server, imported.user, imported.enabled) == ('pbx.test', '1001', False)
     assert imported.id != account.id
@@ -586,12 +591,12 @@ def test_invalid_import_is_refused_and_bad_entries_are_skipped(desk, tmp_path) -
     bad = tmp_path / 'ruim.json'
     bad.write_text('{"não": "lista"}', encoding='utf-8')
     desk.ui.navigate('accounts')
-    pick(desk, 'accounts-menu', (str(bad),), IMPORT_ACCOUNTS)
+    desk.ui.send('accounts-menu', IMPORT_ACCOUNTS)
+    pick(desk, 'accounts-import-json', (str(bad),))
     assert desk.state.accounts == ()
-    assert 'Importação recusada' in desk.ui.toasts
+    assert desk.ui.find('Importação recusada')
     bad.write_text('[{"server": "", "user": "x"}, 7, {"server": "a.test", "user": "9"}]', 'utf-8')
-    desk.ui.navigate('accounts')
-    pick(desk, 'accounts-menu', (str(bad),), IMPORT_ACCOUNTS)
+    pick(desk, 'accounts-import-json', (str(bad),))
     assert [v.account.server for v in desk.state.accounts] == ['a.test']
 
 

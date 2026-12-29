@@ -34,7 +34,7 @@ from sonare.logs.feed import feed
 from sonare.logs.state import FILTERS, LINE_COUNTS, LogsState, is_error
 from sonare.paths import ASSETS
 from sonare.runtime import rt
-from sonare.state import DIRECT_LABEL
+from sonare.state import DIRECT_LABEL, Sonare
 from sonare.telephony.models import DIRECT
 
 if TYPE_CHECKING:
@@ -42,7 +42,6 @@ if TYPE_CHECKING:
 
     from sonare.journal import LogLine
     from sonare.logs.feed import Tag
-    from sonare.state import Sonare
 
 LOGS_CSS = (ASSETS / 'css' / 'logs.css').read_text(encoding='utf-8')
 _CELLS = {'time': '6.5rem', 'source': '6rem', 'account': '7rem'}  # the columns the view can hide
@@ -85,7 +84,9 @@ def logs(s: Sonare):
         )  # fmt: skip
     with panes(s, 'logs', 'log-grid'):
         with Card(pad=0, css={'min-height': '0', 'display': 'flex', 'flex-direction': 'column'}):
-            yield from toolbar(lg.paused_at, len(lines), len(journal.logs), pending(lg.paused_at))
+            yield from toolbar(
+                s, lg.paused_at, len(lines), len(journal.logs), pending(lg.paused_at)
+            )
             yield from rows(s, lines, tags, accounts)
         if lg.selected is None:
             yield Empty(
@@ -113,7 +114,7 @@ def pending(paused_at: float) -> int:
     return sum(1 for x in reversed(rt().journal.logs) if x.at > paused_at)
 
 
-def toolbar(paused_at: float, shown: int, total: int, waiting: int):
+def toolbar(s: Sonare, paused_at: float, shown: int, total: int, waiting: int):
     count = (
         t('{n} new while paused', n=waiting)
         if waiting
@@ -130,6 +131,12 @@ def toolbar(paused_at: float, shown: int, total: int, waiting: int):
             icon='copy', variant='ghost', size='sm',
             tooltip=t('Copy the filtered lines'),
             on_click=LogsState.copy_lines, disabled=not shown, key='log-copy',
+        )  # fmt: skip
+        yield Button(
+            icon='download', variant='ghost', size='sm',
+            tooltip=t('Export the filtered lines'),
+            on_click=Sonare.open_transfer, value='logs:export',
+            disabled=not shown, key='log-export',
         )  # fmt: skip
         yield Button(
             icon='trash-2', variant='ghost', size='sm',

@@ -81,7 +81,9 @@ def seal(secrets: Secrets, passphrase: str, files: Mapping[str, bytes]) -> bytes
     return MAGIC + salt + _cipher(passphrase, salt).encrypt(json.dumps(body).encode())
 
 
-def unseal(data: bytes, passphrase: str, files: Mapping[str, bytes]) -> Secrets:
+def unseal(
+    data: bytes, passphrase: str, files: Mapping[str, bytes], *, changed: str | None = None
+) -> Secrets:
     """Raises `ValueError` with the reason: wrong passphrase, or files changed after the export."""
     if not data.startswith(MAGIC):
         raise ValueError(t('The passwords in the file are in an unknown format'))
@@ -100,7 +102,9 @@ def unseal(data: bytes, passphrase: str, files: Mapping[str, bytes]) -> Secrets:
     except KeyError, TypeError, ValueError:
         raise ValueError(t('The passwords in the file are in an unknown format')) from None
     if not same:
-        raise ValueError(t('The settings changed after the export: the passwords stay locked'))
+        raise ValueError(
+            changed or t('The settings changed after the export: the passwords stay locked')
+        )
     return found
 
 

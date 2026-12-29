@@ -42,6 +42,7 @@ from ardor import (
 )
 
 from sonare import __version__
+from sonare.accounts.transfer import accounts_io_dialog
 from sonare.desk.state import DeskState
 from sonare.fmt import clock, party
 from sonare.i18n import t
@@ -52,6 +53,7 @@ from sonare.settings.state import SettingsState
 from sonare.settings.transfer.view import pack_dialog
 from sonare.settings.views import LOOK_LABELS
 from sonare.state import Sonare
+from sonare.transfers.view import transfer_dialog
 from sonare.ui.commands import ALL_PAGES, PAGES, brand_menu, dialogs, menubar, palette
 from sonare.ui.dialer import KEYPAD, call_state, dock, floating, go_history
 from sonare.ui.manage import ENGINE, account_dialog
@@ -189,7 +191,9 @@ def shell(s: Sonare):
     yield from floating(s)
     yield palette(s)
     yield account_dialog(s.form)
+    yield accounts_io_dialog(s)  # also from the command palette and the File menu
     yield pack_dialog(s.prefs)  # also from the command palette and the File menu
+    yield transfer_dialog(s)
     yield from dialogs(s)
 
 

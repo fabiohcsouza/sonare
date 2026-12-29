@@ -7,6 +7,7 @@ sonare-config.zip
 │                     [[check_rules]]
 ├── contacts.toml     [[contacts]]
 ├── scripts/<id>.json one script per file (the same JSON as Scripts > Export)
+├── logs.jsonl       the redacted log lines of this session, on export
 └── secrets.enc       passwords and secret values, only when exported with a passphrase
 ```
 
@@ -43,11 +44,13 @@ from sonare.settings.tomlfile import dumps
 from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
+    from sonare.journal import LogLine
     from sonare.storage import Store
     from sonare.vault import Vault
 
 FORMAT, VERSION = 'sonare-config', 1
-MANIFEST, CONFIG, CONTACTS, SCRIPTS = 'manifest.toml', 'config.toml', 'contacts.toml', 'scripts/'
+MANIFEST, CONFIG, CONTACTS = 'manifest.toml', 'config.toml', 'contacts.toml'
+SCRIPTS, LOGS = 'scripts/', 'logs.jsonl'
 SECRETS = 'secrets.enc'
 LEGACY_JSON = ('manifest.json', 'accounts.json', 'prefs.json', 'variables.json', 'webhooks.json')
 ZIP_LIMIT = 16 * 1024 * 1024  # bytes of the .zip
@@ -73,7 +76,9 @@ class Exported:
 # ---------------------------------------------------------------- export
 
 
-def write(store: Store, vault: Vault, target: Path, passphrase: str | None = None) -> Exported:
+def write(
+    store: Store, vault: Vault, target: Path, passphrase: str | None = None, logs: str = ''
+) -> Exported:
     """Writes the .zip to `target`; the passwords go in only with a `passphrase`.
     Raises `OSError` if it cannot write."""
     db = store.db
@@ -97,6 +102,8 @@ def write(store: Store, vault: Vault, target: Path, passphrase: str | None = Non
     }
     parts |= {f'{SCRIPTS}{s.id}.json': dump(s) for s in scripts}
     files = {name: text.encode() for name, text in parts.items()}
+    if logs.strip():
+        files[LOGS] = logs.encode()
     secrets = secrets_mod.collect(vault, accounts, variables, envs)
     if bool(passphrase):  # an empty one never encrypts
         files[SECRETS] = secrets_mod.seal(secrets, passphrase, files)
@@ -232,7 +239,7 @@ def _check_names(names: list[str]) -> None:
 def _known(name: str) -> bool:
     if name.startswith(SCRIPTS):
         return name.endswith('.json') and '/' not in name[len(SCRIPTS) :]
-    return name in (MANIFEST, CONFIG, CONTACTS, SECRETS, *LEGACY_JSON)
+    return name in (MANIFEST, CONFIG, CONTACTS, LOGS, SECRETS, *LEGACY_JSON)
 
 
 def _read_members(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo]) -> dict[str, bytes]:
@@ -273,11 +280,20 @@ def _read_toml(members: dict[str, bytes]) -> Bundle:
         if name.startswith(SCRIPTS)
     }
     bundle = parse(_toml(members[CONFIG], CONFIG), people, scripts)
+    logs: tuple[LogLine, ...] = ()
+    if LOGS in members:
+        from sonare.transfers.logs import parse_logs
+
+        try:
+            logs = parse_logs(members[LOGS].decode('utf-8'))
+        except UnicodeDecodeError as exc:
+            raise BundleError(t('{name} invalid: {exc}', name=LOGS, exc=exc)) from exc
     return replace(
         bundle,
         created=_text(manifest, 'created'),
         app_version=_text(manifest, 'app_version'),
         locked=SECRETS in members,
+        logs=logs,
     )
 
 
