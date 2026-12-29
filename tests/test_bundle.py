@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import sys
 import tomllib
 import zipfile
 from dataclasses import replace
@@ -87,9 +88,7 @@ class Machine:
 def zipped(path: Path, files: Mapping[str, str | bytes]) -> Path:
     with zipfile.ZipFile(path, 'w') as archive:
         for name, data in files.items():
-            info = zipfile.ZipInfo(name)
-            info.filename = name  # zipfile turns `\` into `/` on Windows unless set back
-            archive.writestr(info, data)
+            archive.writestr(name, data)
     return path
 
 
@@ -362,12 +361,29 @@ def test_importing_the_same_file_twice_changes_nothing_the_second_time(tmp_path)
 
 @pytest.mark.parametrize(
     'name',
-    ['../fora.toml', '/etc/passwd', 'scripts/../../x.json', 'a\\b.toml', 'C:/x.toml', 'ok/../x'],
+    [
+        '../fora.toml',
+        '/etc/passwd',
+        'scripts/../../x.json',
+        pytest.param(
+            'a\\b.toml',
+            marks=pytest.mark.skipif(
+                sys.platform == 'win32', reason='zipfile normalizes backslashes on Windows'
+            ),
+        ),
+        'C:/x.toml',
+        'ok/../x',
+    ],
 )
 def test_a_path_that_climbs_out_or_is_absolute_is_refused(tmp_path, name) -> None:
     source = zipped(tmp_path / 'ruim.zip', {**good_files(), name: 'x'})
     with pytest.raises(bundle.BundleError, match='Caminho recusado'):
         bundle.read(source)
+
+
+def test_a_backslash_in_a_zip_member_name_is_refused() -> None:
+    with pytest.raises(bundle.BundleError, match='Caminho recusado'):
+        bundle._check_names(['a\\b.toml'])
 
 
 def test_a_file_bigger_than_the_cap_is_refused_even_if_it_lies_about_its_size(
