@@ -126,12 +126,30 @@ def home(s: Sonare):
 
 def editable_cards(s: Sonare, cards: dict[str, Any], editing: str):
     d = s.desk
-    grid = Grid(cols='2fr 1fr', gap=4, align='start', cls=editing, key='home-grid', narrow=1)
+    view = d.home_view
+    if view.columns == 'single':
+        # one column leaves no side to drag to: keep the two stored columns while editing
+        grid = Grid(cols='2fr 1fr', gap=4, align='start', cls=editing, key='home-grid', narrow=1)
+        with grid.on('arrange', DeskState.arrange).on('sizing', DeskState.size_card):
+            for index, column in enumerate(d.home_cols):
+                with Column(gap=4, key=f'home-col-{index}', cls=f'home-col home-col-{index}'):
+                    for card in column:
+                        yield from show_card(s, card, cards, view.size(card))
+        return
+    ratio = layout.COLUMN_RATIOS[view.columns]
+    sides = {card: side for side, column in enumerate(d.home_cols) for card in column}
+    grid = Column(gap=4, key='home-grid', cls=f'home-bands {editing}')
     with grid.on('arrange', DeskState.arrange).on('sizing', DeskState.size_card):
-        for index, column in enumerate(d.home_cols):
-            with Column(gap=4, key=f'home-col-{index}', cls='home-col'):
-                for card in column:
-                    yield from show_card(s, card, cards, d.home_view.size(card))
+        for index, band in enumerate(layout.bands(d.home_cols, view)):
+            if isinstance(band, str):
+                yield from show_card(s, band, cards, 'wide', side=sides[band])
+                continue
+            with Grid(cols=ratio, gap=4, align='start', narrow=1, key=f'home-band-{index}'):
+                for side, column in enumerate(band):
+                    key = f'home-band-{index}-{side}'
+                    with Column(gap=4, key=key, cls=f'home-col home-col-{side}'):
+                        for card in column:
+                            yield from show_card(s, card, cards, view.size(card))
 
 
 def placed_cards(s: Sonare, cards: dict[str, Any]):
@@ -155,10 +173,11 @@ def placed_cards(s: Sonare, cards: dict[str, Any]):
                             yield from show_card(s, card, cards, view.size(card))
 
 
-def show_card(s: Sonare, card: str, cards: dict[str, Any], size: str):
+def show_card(s: Sonare, card: str, cards: dict[str, Any], size: str, side: int | None = None):
     height = s.desk.home_view.height(card)
     sized = {'height': f'{height}px'} if height is not None else {}
-    cls = f'home-card {size}{" sized" if height is not None else ""}'
+    edge = f' home-side-{side}' if side is not None else ''
+    cls = f'home-card {size}{" sized" if height is not None else ""}{edge}'
     with Column(key=f'home-card-{card}', cls=cls, **sized):
         yield from cards[card](s, corner(s))
 

@@ -185,6 +185,26 @@ def test_hidden_card_comes_back_through_the_shorter_column() -> None:
     assert layout.add(layout.DEFAULT, 'today') == layout.DEFAULT
 
 
+def test_customize_shows_wide_cards_as_a_row_of_their_own_with_the_chosen_columns(desk) -> None:
+    desk.ui.click('home-options')
+    desk.ui.change('home-columns', '1:1')
+    desk.ui.click('home-customize')
+    desk.ui.send('home-grid', 'sizing', '["recent", null, "wide"]')
+    desk.ui.settle()
+    grid = desk.ui.find('home-grid')
+    assert grid.props['cls'] == 'home-bands home-editing'
+    wide = [c for c in grid.children if c.key == 'home-card-recent']
+    assert [c.props['cls'] for c in wide] == ['home-card wide home-side-0']
+    bands = [c for c in grid.children if str(c.key).startswith('home-band-')]
+    assert [b.props['cols'] for b in bands] == ['1fr 1fr', '1fr 1fr']
+    assert [col.props['cls'] for b in bands for col in b.children] == [
+        'home-col home-col-0',
+        'home-col home-col-1',
+        'home-col home-col-0',
+        'home-col home-col-1',
+    ]
+
+
 def test_corrupt_saved_layout_falls_back_to_the_default() -> None:
     assert layout.load('lixo') == layout.DEFAULT
     assert layout.load('[["today", "today"], []]') == layout.DEFAULT
