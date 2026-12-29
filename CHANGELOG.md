@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.51
 
 - Accounts: the editor keeps type, name, server, port, user, password, domain, outbound proxy, authentication user,
   display name, description, active and the transport note outside Advanced.

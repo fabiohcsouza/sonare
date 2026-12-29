@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.51
 
 - Contas: o editor mantém tipo, nome, servidor, porta, usuário, senha, domínio, proxy de saída, usuário de
   autenticação, nome de exibição, descrição, ativa e a nota de transporte fora de Avançado.
