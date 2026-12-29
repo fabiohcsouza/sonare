@@ -477,6 +477,15 @@ url = "ftp://x.test"
     assert set(found.skipped) == {'Ruim', 'Tipo errado', 'w1', 'lixo', 'id com espaço'}
 
 
+def test_an_account_without_an_id_gets_a_new_one_and_defaults(tmp_path) -> None:
+    config = '[[accounts]]\nlabel = "Parcial"\nserver = "pbx.test"\nuser = "7"\n'
+    found = bundle.read(zipped(tmp_path / 'p.zip', good_files() | {'config.toml': config}))
+    [account] = found.accounts
+    assert account.id
+    assert account.label == 'Parcial'
+    assert (account.port, account.max_calls, account.enabled) == (5060, 4, False)
+
+
 def test_a_contact_file_over_the_cap_is_refused(tmp_path, monkeypatch) -> None:
     from sonare.contacts import formats
 

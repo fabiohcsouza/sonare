@@ -53,9 +53,15 @@ def test_advanced_starts_closed_counts_changes_and_opens_on_an_error(desk) -> No
     desk.ui.navigate('accounts')
     desk.ui.click('Nova conta')
     desk.ui.type('f-server', 'pbx.test')
-    assert section()['title'] == 'Avançado'  # the essentials do not count
-    assert not section()['open']
     desk.ui.type('f-proxy', 'edge.test')
+    desk.ui.type('f-domain', 'pbx.test')
+    desk.ui.type('f-auth', 'user')
+    desk.ui.type('f-display', 'Recepção')
+    desk.ui.type('f-description', 'Ramal')
+    desk.ui.change('f-enabled', False)
+    assert section()['title'] == 'Avançado'  # the account fields are not options
+    assert not section()['open']
+    desk.ui.type('f-keepalive', '30')
     assert section()['title'] == 'Avançado · 1 opção alterada'
     desk.ui.type('f-port', 'x')
     desk.ui.click('f-save')
@@ -375,6 +381,121 @@ def test_import_keeps_an_existing_variable_and_accepts_a_reference(desk, tmp_pat
     assert desk.services.vault.get(account.id) == '${TRONCO}'
     assert desk.services.vault.get(vars_mod.secret_key('default', 'TRONCO')) == 'x'
     assert [v.name for v in vars_mod.load(desk.store)] == ['TRONCO']
+
+
+def test_toml_import_fills_defaults_and_moves_the_password_to_a_variable(desk, tmp_path) -> None:
+    source = tmp_path / 'contas.toml'
+    source.write_text(
+        """
+[[accounts]]
+label = "SIP Trunk (Tests)"
+server = "pbx.test"
+user = "1001"
+port = 5070
+register = true
+enabled = true
+password = "s3cr3t"
+
+[[accounts]]
+label = "Sem senha"
+server = "pbx2.test"
+user = "2002"
+register = true
+password = ""
+""",
+        encoding='utf-8',
+    )
+
+    desk.ui.navigate('accounts')
+    desk.ui.transport.file_answers.append((str(source),))
+    desk.ui.send('accounts-menu', 'item:3')
+    desk.ui.settle()
+
+    first, second = [v.account for v in desk.state.accounts]
+    assert first.id
+    assert second.id
+    assert first.id != second.id
+    assert (first.port, first.transport, first.enabled, first.max_calls) == (
+        5070,
+        'udp',
+        False,
+        4,
+    )
+    assert desk.services.vault.get(first.id) == '${SIP_TRUNK_TESTS_PASSWORD}'
+    assert (
+        desk.services.vault.get(vars_mod.secret_key('default', 'SIP_TRUNK_TESTS_PASSWORD'))
+        == 's3cr3t'
+    )
+    assert desk.services.vault.get(second.id) == '${SEM_SENHA_PASSWORD}'
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'SEM_SENHA_PASSWORD')) is None
+    assert {v.name for v in vars_mod.load(desk.store)} == {
+        'SIP_TRUNK_TESTS_PASSWORD',
+        'SEM_SENHA_PASSWORD',
+    }
+    notes = [p[1].get('description') or '' for p in desk.ui.patches if p[0] == 'toast']
+    assert '1 aguardam uma variável de senha' in notes[-1]
+
+
+def test_toml_import_accepts_a_single_account_at_the_top_level(desk, tmp_path) -> None:
+    source = tmp_path / 'uma.toml'
+    source.write_text('label = "Uma"\nserver = "a.test"\nuser = "1"\n', encoding='utf-8')
+    desk.ui.navigate('accounts')
+    desk.ui.transport.file_answers.append((str(source),))
+    desk.ui.send('accounts-menu', 'item:3')
+    desk.ui.settle()
+    [account] = [v.account for v in desk.state.accounts]
+    assert (account.server, account.user, account.enabled, account.register) == (
+        'a.test',
+        '1',
+        False,
+        True,
+    )
+
+
+def test_microsip_import_maps_the_account_and_leaves_the_password_waiting(desk, tmp_path) -> None:
+    source = tmp_path / 'microsip.ini'
+    source.write_text(
+        """[Settings]
+accountId=1
+
+[Account1]
+server=pbx.test:5070
+username=1001
+authID=auth1001
+domain=pbx.test
+proxy=proxy.test:5080
+displayName=Recepção
+password=ENCRYPTED
+SRTP=optional
+ICE=1
+transport=tcp
+""",
+        encoding='utf-8',
+    )
+    desk.ui.navigate('accounts')
+    desk.ui.transport.file_answers.append((str(source),))
+    desk.ui.send('accounts-menu', 'item:4')
+    desk.ui.settle()
+
+    [account] = [v.account for v in desk.state.accounts]
+    assert (account.label, account.server, account.port) == ('Recepção', 'pbx.test', 5070)
+    assert (
+        account.user,
+        account.auth_user,
+        account.domain,
+        account.proxy,
+        account.display_name,
+    ) == ('1001', 'auth1001', 'pbx.test', 'proxy.test:5080', 'Recepção')
+    assert (account.register, account.enabled, account.srtp, account.ice) == (
+        True,
+        False,
+        'optional',
+        True,
+    )
+    assert desk.services.vault.get(account.id) == '${RECEPCAO_PASSWORD}'
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'RECEPCAO_PASSWORD')) is None
+    notes = [p[1].get('description') or '' for p in desk.ui.patches if p[0] == 'toast']
+    assert '1 aguardam uma variável de senha' in notes[-1]
 
 
 def test_bulk_edit_applies_only_the_filled_fields_to_the_selected_accounts(desk) -> None:

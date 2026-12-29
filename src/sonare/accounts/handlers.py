@@ -475,16 +475,39 @@ class AccountsMixin:
         toast(t('{n} accounts exported, without passwords', n=len(data)), tone='success')
 
     def import_accounts(self) -> None:
-        open_file(AccountsMixin.read_accounts, types=(t('JSON (*.json)'),))
+        open_file(AccountsMixin.read_accounts, types=(t('Accounts (*.json *.toml)'),))
+
+    def import_microsip_accounts(self) -> None:
+        open_file(AccountsMixin.read_microsip_accounts, types=(t('MicroSIP settings (*.ini)'),))
 
     def read_accounts(self, paths: tuple[str, ...]) -> None:
-        from sonare.accounts.importing import import_rows  # late: it imports this module
+        from sonare.accounts.importing import read_toml_accounts  # late: it imports this module
 
+        source = Path(paths[0])
         try:
-            data = read_json_list(Path(paths[0]))
+            data = (
+                read_toml_accounts(source)
+                if source.suffix.lower() == '.toml'
+                else read_json_list(source)
+            )
         except (OSError, ValueError, RecursionError) as exc:
             toast(t('Import refused'), description=str(exc), tone='destructive')
             return
+        self._import_accounts_data(data)
+
+    def read_microsip_accounts(self, paths: tuple[str, ...]) -> None:
+        from sonare.accounts.importing import read_microsip_accounts  # late
+
+        try:
+            data = read_microsip_accounts(Path(paths[0]))
+        except (OSError, ValueError, RecursionError) as exc:
+            toast(t('Import refused'), description=str(exc), tone='destructive')
+            return
+        self._import_accounts_data(data)
+
+    def _import_accounts_data(self, data: list[Any]) -> None:
+        from sonare.accounts.importing import import_rows  # late: it imports this module
+
         added, waiting = import_rows(data)
         self.accounts = (*self.accounts, *(AccountView(a) for a in added))
         for account in added:

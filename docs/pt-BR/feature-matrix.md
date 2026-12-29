@@ -7,30 +7,30 @@ biblioteca). A engine é o simple-phone 0.1.45.
 
 ## Contas
 
-| Funcionalidade                                                        | Estado    | Testes                         | Limitações                                                                              |
-| --------------------------------------------------------------------- | --------- | ------------------------------ | --------------------------------------------------------------------------------------- |
-| Várias contas simultâneas: Registro, Por IP, Local                    | feito     | `test_engine`, `test_accounts` | 64 contas por processo                                                                  |
-| Registrar e remover o registro                                        | parcial   | `test_app` (eventos)           |                                                                                         |
-| Chamada direta por IP ou URI                                          | feito     | `test_app`                     |                                                                                         |
-| Lista com busca, filtros por estado e por tipo                        | feito     | `test_accounts`                |                                                                                         |
-| Testar (REGISTER de novo e OPTIONS)                                   | feito     | `test_accounts`                | Sem credenciais: 401/407 quer dizer "vivo"                                              |
-| Não perturbe por conta e em todas; conta padrão; duplicar             | feito     | `test_accounts`                |                                                                                         |
-| Importar e exportar JSON                                              | feito     | `test_diagnostics`             | A exportação não leva senhas; entram desligadas e sem auto-atender                      |
-| Importar sem id ou sem senha                                          | feito     | `test_accounts`                | A senha vira a variável secreta `${ROTULO_PASSWORD}`, preenchida em Ajustes > Variáveis |
-| Edição em lote das contas marcadas                                    | feito     | `test_accounts`                | Servidor, domínio, porta, senha, ligada/desligada                                       |
-| Editor em página, com prévia de discagem                              | feito     | `test_accounts`                |                                                                                         |
-| Dial plan, regras, prefixo e sufixo                                   | feito     | `test_units`                   |                                                                                         |
-| Headers extras com `${var}`, limite de chamadas, chamadas por segundo | feito     | `test_accounts`                |                                                                                         |
-| Ocupado se em chamada, auto-atender                                   | feito     | `test_diagnostics`             |                                                                                         |
-| Atender depois de N s (0 a 30), cancelado se a chamada acaba antes    | feito     | `test_incoming`, `test_engine` | Toca durante a espera                                                                   |
-| Modo DTMF por conta: RFC 4733, SIP INFO ou in-band                    | feito     | `test_incoming`, `test_engine` |                                                                                         |
-| Toque por conta: padrão, silencioso ou um WAV                         | parcial   | `test_incoming`, `test_engine` | WAV que sumiu cai no padrão                                                             |
-| Codecs no editor da conta                                             | feito     | `test_incoming`                | Do endpoint: é a lista de Ajustes, vale para todas                                      |
-| Keep alive por OPTIONS, com latência                                  | feito     | `test_accounts`                |                                                                                         |
-| Porta SIP local por conta                                             | feito     | `test_engine`                  |                                                                                         |
-| Transporte, STUN, IP público, bind, User-Agent por conta              | bloqueado |                                | São do endpoint: ficam em Ajustes                                                       |
-| AMD e RTT por conta                                                   | feito     | `test_live`, `test_engine`     | O veredito do AMD vai para Logs; o texto da chamada fica até o Sonare fechar            |
-| TLS                                                                   | parcial   |                                |                                                                                         |
+| Funcionalidade                                                        | Estado    | Testes                              | Limitações                                                                                            |
+| --------------------------------------------------------------------- | --------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Várias contas simultâneas: Registro, Por IP, Local                    | feito     | `test_engine`, `test_accounts`      | 64 contas por processo                                                                                |
+| Registrar e remover o registro                                        | parcial   | `test_app` (eventos)                |                                                                                                       |
+| Chamada direta por IP ou URI                                          | feito     | `test_app`                          |                                                                                                       |
+| Lista com busca, filtros por estado e por tipo                        | feito     | `test_accounts`                     |                                                                                                       |
+| Testar (REGISTER de novo e OPTIONS)                                   | feito     | `test_accounts`                     | Sem credenciais: 401/407 quer dizer "vivo"                                                            |
+| Não perturbe por conta e em todas; conta padrão; duplicar             | feito     | `test_accounts`                     |                                                                                                       |
+| Importar contas (JSON, TOML, MicroSIP) e exportar JSON                | feito     | `test_accounts`, `test_diagnostics` | Exportação sem senhas; entram desligadas; TOML preenche padrões; senha escrita vai a variável secreta |
+| Importar sem id ou sem senha                                          | feito     | `test_accounts`                     | A senha vira a variável secreta `${ROTULO_PASSWORD}`, preenchida em Ajustes > Variáveis               |
+| Edição em lote das contas marcadas                                    | feito     | `test_accounts`                     | Servidor, domínio, porta, senha, ligada/desligada                                                     |
+| Editor em página, com prévia de discagem                              | feito     | `test_accounts`                     |                                                                                                       |
+| Dial plan, regras, prefixo e sufixo                                   | feito     | `test_units`                        |                                                                                                       |
+| Headers extras com `${var}`, limite de chamadas, chamadas por segundo | feito     | `test_accounts`                     |                                                                                                       |
+| Ocupado se em chamada, auto-atender                                   | feito     | `test_diagnostics`                  |                                                                                                       |
+| Atender depois de N s (0 a 30), cancelado se a chamada acaba antes    | feito     | `test_incoming`, `test_engine`      | Toca durante a espera                                                                                 |
+| Modo DTMF por conta: RFC 4733, SIP INFO ou in-band                    | feito     | `test_incoming`, `test_engine`      |                                                                                                       |
+| Toque por conta: padrão, silencioso ou um WAV                         | parcial   | `test_incoming`, `test_engine`      | WAV que sumiu cai no padrão                                                                           |
+| Codecs no editor da conta                                             | feito     | `test_incoming`                     | Do endpoint: é a lista de Ajustes, vale para todas                                                    |
+| Keep alive por OPTIONS, com latência                                  | feito     | `test_accounts`                     |                                                                                                       |
+| Porta SIP local por conta                                             | feito     | `test_engine`                       |                                                                                                       |
+| Transporte, STUN, IP público, bind, User-Agent por conta              | bloqueado |                                     | São do endpoint: ficam em Ajustes                                                                     |
+| AMD e RTT por conta                                                   | feito     | `test_live`, `test_engine`          | O veredito do AMD vai para Logs; o texto da chamada fica até o Sonare fechar                          |
+| TLS                                                                   | parcial   |                                     |                                                                                                       |
 
 ## Chamadas e áudio
 

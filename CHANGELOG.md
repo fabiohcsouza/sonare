@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Accounts: the editor keeps type, name, server, port, user, password, domain, outbound proxy, authentication user,
+  display name, description, active and the transport note outside Advanced.
+- Accounts: **Import accounts...** accepts TOML too: partial accounts get the default fields and a new id, a written
+  password goes into its secret variable and an empty one creates an empty secret variable. `config.toml` accepts an
+  account without id too.
+- Accounts: **Import from MicroSIP...** reads `microsip.ini`; its encrypted password is left behind and the account
+  waits for its secret variable.
+- Fixed: **Register now** while the account is still connecting waits for the REGISTER in flight instead of showing
+  `PJSIP_EBUSY`.
 - Site: the download page uses the new theme template: install cards per system, verify tabs and the version filled from the latest release.
 
 ## 0.0.50

@@ -304,7 +304,12 @@ def header_actions(s: Sonare):
                 disabled=not any_dnd,
             ),
             MenuSeparator(),
-            MenuItem(t('Import accounts (JSON)...'), Sonare.import_accounts, icon='upload'),
+            MenuItem(t('Import accounts...'), Sonare.import_accounts, icon='upload'),
+            MenuItem(
+                t('Import from MicroSIP...'),
+                Sonare.import_microsip_accounts,
+                icon='upload',
+            ),
             MenuItem(
                 t('Export accounts, without passwords...'),
                 Sonare.export_accounts,

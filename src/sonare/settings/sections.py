@@ -174,12 +174,19 @@ def _id(row: Any) -> str:
 
 def _account(row: Any) -> Account:
     """Comes in disabled and without auto-answer (`imported_accounts`), with the id from the
-    file."""
-    ident = _id(row)
+    file; without one, a new id."""
+    ident = row.get('id') if isinstance(row, dict) else None
+    if isinstance(ident, str) and ID.fullmatch(ident):
+        valid = imported_accounts([row])
+        if not valid:
+            raise ValueError(t('Invalid account'))
+        return replace(valid[0], id=ident)
+    if ident is not None:
+        raise ValueError(t('Invalid identifier'))
     valid = imported_accounts([row])
     if not valid:
         raise ValueError(t('Invalid account'))
-    return replace(valid[0], id=ident)
+    return valid[0]
 
 
 def _variable(row: Any) -> vars_mod.Variable:

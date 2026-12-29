@@ -47,7 +47,8 @@ dígitos digitados na chamada" estiver desligado (Ajustes > Gravação). Olhe an
 
 - Arquivo importado (contas, contatos, scripts, configuração) tem limite de tamanho e é validado campo a
   campo; JSON aninhado demais é recusado. Conta importada entra desligada, sem atendimento automático,
-  e a mensagem avisa quando ela traz proxy.
+  e a mensagem avisa quando ela traz proxy. Senha escrita num arquivo de contas vai direto para uma variável
+  secreta no cofre, nunca para o banco; a senha guardada por outro softphone (o MicroSIP cifra a dele) não é lida.
 - A importação geral (Ajustes) lê o `.zip` sem extrair nada para o disco e recusa caminho absoluto,
   `..`, barra invertida, nome repetido, arquivo acima de 4 MB (medido ao descomprimir, não pelo
   cabeçalho), mais de 16 MB no total, formato de versão desconhecida e TOML inválido. Contas,

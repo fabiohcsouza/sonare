@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Contas: o editor mantém tipo, nome, servidor, porta, usuário, senha, domínio, proxy de saída, usuário de
+  autenticação, nome de exibição, descrição, ativa e a nota de transporte fora de Avançado.
+- Contas: **Importar contas...** aceita TOML também: conta parcial recebe os campos padrão e um id novo, senha escrita
+  vai para a variável secreta dela e senha vazia cria uma variável secreta vazia. O `config.toml` aceita conta sem id
+  também.
+- Contas: **Importar do MicroSIP...** lê o `microsip.ini`; a senha cifrada dele fica de fora e a conta aguarda a
+  variável secreta.
+- Correção: **Registrar agora** enquanto a conta ainda conecta aguarda o REGISTER em andamento em vez de mostrar
+  `PJSIP_EBUSY`.
 - Site: a página de download usa o modelo novo do tema: cartões por sistema, abas de verificação e a versão preenchida pela última release.
 
 ## 0.0.50

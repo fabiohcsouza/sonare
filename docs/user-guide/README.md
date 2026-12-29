@@ -128,8 +128,10 @@ Click an account to see it beside the list: registration state, last result, ser
 See [user flows](../user-flows.md). Exporting accounts writes JSON with no passwords. The general export in Settings is
 a different file.
 
-A new account needs only the server, the user and the password. Everything else is under **Advanced**, which says how
-many options differ from the default. In Advanced:
+The account form keeps the account itself in one card: type, name, server and port, user and password, domain,
+outbound proxy, authentication user, display name, description, active and the transport note (transport applies to
+all accounts and changes in Settings > Network and NAT). Everything else is under **Advanced**, which says how many
+options differ from the default. In Advanced:
 
 - **Codecs**: the same list as Settings > Audio. Drag to reorder. The order applies at once to all accounts, because
   simple-phone accepts codecs only for the whole endpoint, so changing it reconnects. With none chosen, PCMA and PCMU
@@ -142,11 +144,20 @@ many options differ from the default. In Advanced:
 On import, an unknown DTMF mode goes back to RFC 4733, and a WAV file that does not exist goes back to Sonare's
 ringtone.
 
-Import accepts accounts with no id or no password. Each gets a new id. A Register account's password becomes a
-variable: the file's `${NAME}`, or one named after the account (`Alfa Support` becomes `${ALFA_SUPPORT_PASSWORD}`).
-A missing variable is created as an empty secret: fill it in Settings > Variables. The import message says how many
-accounts still wait. A password typed in the editor can be a `${NAME}` too. When the account opens, a stored
-password that is exactly one `${NAME}` is replaced by that variable.
+**Import accounts...** accepts JSON and TOML. A TOML file can have one account, `[[accounts]]` or
+`[accounts.<name>]` tables; only the fields you want need to be there. Missing fields get their default and an
+account with no id gets a new one (the same works for an account without id in `config.toml`). A password written in
+the file goes into a secret variable; an empty or missing password creates an empty secret variable, for you to fill
+in Settings > Variables. The variable is the file's `${NAME}` or one named after the account (`Alfa Support` becomes
+`${ALFA_SUPPORT_PASSWORD}`); if it already exists it keeps its name. The import message says how many accounts still
+wait. A password typed in the editor can be a `${NAME}` too. When the account opens, a stored password that is
+exactly one `${NAME}` is replaced by that variable.
+
+**Import from MicroSIP...** reads `microsip.ini` (`%APPDATA%\MicroSIP\microsip.ini` on Windows, or beside the
+portable program): server with port if present, user, authentication user, domain, outbound proxy, display name,
+SRTP and ICE. MicroSIP keeps its password encrypted, so it is not read: the account waits for its secret variable.
+Accounts imported from any source come in disabled, without automatic answer and with a new id; check the outbound
+proxy warning.
 
 To edit several accounts, tick them in the list (or **Select all** for what the filter shows), then **Edit selected**.
 Server, domain, port, password and on/off apply to all of them; an empty field keeps each account's value. The
