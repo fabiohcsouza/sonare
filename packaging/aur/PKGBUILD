@@ -2,7 +2,7 @@
 # Installs the AppImage of the GitHub release; nothing is built here.
 # The release workflow runs update.sh, which sets the version and the checksums.
 pkgname=sonare-bin
-pkgver=0.0.49
+pkgver=0.0.50
 pkgrel=1
 pkgdesc='Desktop SIP softphone with call diagnostics'
 arch=('x86_64')
@@ -20,7 +20,7 @@ source=(
 )
 noextract=("Sonare-${pkgver}-x86_64.AppImage")
 sha256sums=(
-  'c3dc1f18879fe2fef307b4949d585e3f817668d406801af6db69592e9bd6b4c5'
+  '640e1154077bf06cfc33205b84a3f7f714f907a6fb9b5511e75d050c9661a9bb'
   '8eaf12a23d5a2d54f59f459c84dcbacf25c7c7583a9ae1c3f3a6ffc4bc64e83d'
   '1a722dfbdda01239bb8a00a9b078327d4184e9356f15590ffe7db6576409117b'
 )
