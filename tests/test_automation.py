@@ -400,6 +400,15 @@ def pick_file(desk, key: str, answer) -> None:
     desk.ui.settle()
 
 
+def import_script(desk, path) -> None:
+    desk.ui.transport.file_answers.append((str(path),))
+    desk.ui.click('scr-import')
+    desk.ui.settle()
+    desk.ui.click('transfer-import-json')
+    time.sleep(0.05)
+    desk.ui.settle()
+
+
 def open_template(desk, template: str = 'call') -> Script:
     desk.ui.navigate('automation')
     desk.ui.click('scr-new')
@@ -561,7 +570,7 @@ def test_import_never_comes_active(desk, tmp_path) -> None:
     good = tmp_path / 'script.json'
     good.write_text(dump(Script('Importado', (new_step('trigger', mode='interval'),), active=True)))
     desk.ui.navigate('automation')
-    pick_file(desk, 'scr-import', (str(good),))
+    import_script(desk, good)
     imported = desk.state.automation.work
     assert imported is not None
     assert imported.active is False
@@ -569,8 +578,9 @@ def test_import_never_comes_active(desk, tmp_path) -> None:
     bad = tmp_path / 'bad.json'
     bad.write_text(json.dumps({'format': 'sonare-script', 'steps': [{'kind': 'shell'}]}))
     desk.ui.click('scr-back')
-    pick_file(desk, 'scr-import', (str(bad),))
-    assert desk.ui.toasts[-1] == 'Script não importado'
+    import_script(desk, bad)
+    assert desk.state.transfer_panel.error
+    assert desk.ui.find('Importação recusada')
 
 
 def fake_engine_run(desk, monkeypatch, phone: FakePhone) -> None:

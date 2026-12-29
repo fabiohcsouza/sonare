@@ -263,14 +263,14 @@ class ToolsState(State):
     # ------------------------------------------------------------ trace
 
     def open_trace(self) -> None:
-        open_file(ToolsState.trace_opened, types=('PCAP (*.pcap *.pcapng *.cap)',))
+        open_file(ToolsState.trace_opened, types=('PCAP (*.pcap;*.pcapng;*.cap)',))
 
     def trace_opened(self, paths: str | tuple[str, ...]) -> None:
         if found := self._read_capture(paths):
             self.trace_name, self.trace_file, self.trace_rtp = found
 
     def open_other(self) -> None:
-        open_file(ToolsState.other_opened, types=('PCAP (*.pcap *.pcapng *.cap)',))
+        open_file(ToolsState.other_opened, types=('PCAP (*.pcap;*.pcapng;*.cap)',))
 
     def other_opened(self, paths: str | tuple[str, ...]) -> None:
         if found := self._read_capture(paths):

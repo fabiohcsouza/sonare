@@ -12,6 +12,7 @@ import re
 import sys
 import tempfile
 from collections import defaultdict
+from importlib.metadata import version
 from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -241,7 +242,9 @@ def open_app() -> Any:
     sample.network()
     recordings = Path(os.environ['XDG_DATA_HOME']) / 'sonare' / 'recordings'  # hidden by record()
     ui = Tester(build(runtime.Runtime(store, vault, engine, recordings=recordings)))
-    engine.events.put(EngineStarted(('PCMA', 'PCMU', 'opus', 'G722'), '0.1', TRANSPORTS))
+    engine.events.put(
+        EngineStarted(('PCMA', 'PCMU', 'opus', 'G722'), version('simple-phone'), TRANSPORTS)
+    )
     for account in ACCOUNTS:
         if account.register:
             engine.events.put(RegistrationChanged(account.id, 200, 'OK', True))

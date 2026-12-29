@@ -8,7 +8,6 @@ from typing import Any
 
 from ardor import (
     Avatar,
-    Badge,
     Button,
     Card,
     CardAction,
@@ -101,7 +100,9 @@ def home(s: Sonare):
     yield from page_top(
         t('Home'),
         *(edit_bar(s) if editing else home_actions()),
-        description=t('Drag a card to move it, or its corner to resize it.') if editing else '',
+        description=t('Drag a card to move it, or its edges and corners to resize it.')
+        if editing
+        else '',
         subtitle='' if editing else today(s.now or time.time()),
     )
     cards = {
@@ -282,7 +283,6 @@ def corner(s: Sonare):
         if not s.desk.home_editing:
             return CardAction(*normal)
         return CardAction(
-            *([Badge(t('Wide'))] if s.desk.home_view.size(card) == 'wide' else []),
             Icon('grip-vertical', cls='home-grip'),
             Button(
                 icon='x',

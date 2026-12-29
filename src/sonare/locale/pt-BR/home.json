@@ -13,5 +13,5 @@
   "Outgoing through {label}": "Saída por {label}",
   "{label} is turned off": "{label} está desligada",
   "{n} pinned": "{n} fixados",
-  "Drag a card to move it, or its corner to resize it.": "Arraste um cartão para mover, ou o canto dele para mudar o tamanho."
+  "Drag a card to move it, or its edges and corners to resize it.": "Arraste um cartão para mover, ou as bordas e os cantos dele para mudar o tamanho."
 }

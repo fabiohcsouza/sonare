@@ -37,6 +37,7 @@ if TYPE_CHECKING:
 
     from sonare.automation.model import Script
     from sonare.contacts.store import Contact
+    from sonare.journal import LogLine
     from sonare.settings.sections import Bundle
     from sonare.telephony.models import Account
     from sonare.vault import Vault
@@ -66,6 +67,7 @@ class Merge:
     docked: bool | None = None
     home: layout.Columns | None = None
     counts: dict[str, Count] = field(default_factory=dict)
+    logs: tuple[LogLine, ...] = ()
 
 
 def _upsert[T](
@@ -179,6 +181,7 @@ def merge(bundle: Bundle, store: Store) -> Merge:
         look=bundle.look if bundle.look != look_of(store) else None,
         docked=bundle.docked if bundle.docked != (store.get('dialer_docked') == '1') else None,
         home=bundle.home if bundle.home != layout.load(store.get('home_layout')) else None,
+        logs=bundle.logs,
         counts={
             'accounts': a_count,
             'variables': v_count,
@@ -305,6 +308,9 @@ def summary(merged: Merge, bundle: Bundle) -> str:
         for k, c in merged.counts.items()
         if c.new or c.updated
     ]
+    if merged.logs:
+        names['logs'] = t('Logs')
+        merged.counts['logs'] = Count(new=len(merged.logs))
     loose = (merged.prefs, merged.look, merged.docked is not None, merged.home)
     if any((*loose, merged.muted is not None)):
         lines.append(t('Preferences, appearance and Home layout from the file'))

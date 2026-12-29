@@ -30,13 +30,13 @@ from sonare.automation.runs.view import run_bar, summary_dialog
 from sonare.automation.state import ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, AutomationState
 from sonare.i18n import t
 from sonare.literal import Item
+from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from ardor.components.overlay import MenuEntry
 
     from sonare.automation.model import Script
     from sonare.automation.store import StepView
-    from sonare.state import Sonare
 
 S = AutomationState
 
@@ -131,7 +131,7 @@ def toolbar(s: Sonare, a: AutomationState, sc: Script):
             tooltip=t('More'),
             size='sm',
             align='end',
-            items=more(sc),
+            items=more(s, sc),
             key='scr-more',
         )
         if mine:
@@ -184,7 +184,7 @@ def picker(a: AutomationState) -> list[MenuEntry]:
     return items
 
 
-def more(sc: Script) -> list[MenuEntry]:
+def more(s: Sonare, sc: Script) -> list[MenuEntry]:
     return [
         MenuItem(t('New script…'), S.open_new, icon='plus'),
         MenuItem(t('Rename…'), S.open_rename, icon='pencil'),
@@ -197,7 +197,7 @@ def more(sc: Script) -> list[MenuEntry]:
         ),
         MenuItem(t('Duplicate script'), S.duplicate_script, sc.id, icon='files'),
         MenuItem(t('Copy as JSON'), S.copy_json, icon='copy'),
-        MenuItem(t('Export JSON…'), S.ask_export, icon='download'),
+        MenuItem(t('Export JSON…'), Sonare.open_transfer, 'scripts:export', icon='download'),
         MenuSeparator(),
         MenuItem(t('Delete script…'), S.ask_delete, sc.id, icon='trash', destructive=True),
     ]

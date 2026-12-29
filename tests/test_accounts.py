@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from typing import override
+from typing import Any, override
 
 import pytest
 from ardor.testing import iter_nodes
@@ -44,6 +44,25 @@ def run(desk, handler, *args) -> None:
 def edit(desk, account_id: str) -> None:
     desk.ui.click(f'account-{account_id}')
     desk.ui.click('account-edit')
+
+
+def test_main_features_and_account_id_are_outside_advanced(desk) -> None:
+    account = add(desk)
+    edit(desk, account.id)
+    advanced = desk.ui.find('f-advanced')
+
+    def keys_under(node: Any) -> set[str]:
+        found: set[str] = {node.key} if node.key else set()
+        for child in node.children:
+            found |= keys_under(child)
+        return found
+
+    inside = keys_under(advanced)
+    outside = {
+        'f-monitor', 'f-dnd', 'f-amd', 'f-busy_if_in_call', 'f-sipi', 'f-id',
+    }  # fmt: skip
+    assert not (outside & inside)
+    assert all(desk.ui.find(key) is not None for key in outside)
 
 
 def test_advanced_starts_closed_counts_changes_and_opens_on_an_error(desk) -> None:
@@ -268,14 +287,140 @@ def test_editing_with_remember_off_moves_the_saved_password_to_the_session(desk)
     assert calls[-1] == (account.id, 'segredo', False)
 
 
+PHRASE = 'uma frase bem comprida'  # above the minimum
+
+
+def choose_import(desk, path, key: str | None = None) -> None:
+    if key is None:
+        key = (
+            'accounts-import-toml'
+            if str(path).lower().endswith('.toml')
+            else 'accounts-import-json'
+        )
+    desk.ui.navigate('accounts')
+    desk.ui.send('accounts-menu', 'item:3')
+    desk.ui.transport.file_answers.append((str(path),))
+    desk.ui.click(key)
+    desk.ui.settle()
+
+
+def export_encrypted(desk, target) -> None:
+    desk.ui.navigate('accounts')
+    desk.ui.send('accounts-menu', 'item:4')
+    desk.ui.type('accounts-export-pass', PHRASE)
+    desk.ui.type('accounts-export-again', PHRASE)
+    desk.ui.transport.file_answers.append((str(target),))
+    desk.ui.click('accounts-export-go')
+    desk.ui.settle()
+
+
+def test_export_with_passphrase_encrypts_and_import_unlocks(desk, tmp_path) -> None:
+    account = add(desk)
+    target = tmp_path / 'contas.json'
+    export_encrypted(desk, target)
+    text = target.read_text(encoding='utf-8')
+    data = json.loads(text)
+    assert data['format'] == 'sonare-accounts'
+    assert data['version'] == 1
+    assert data['secrets']
+    assert 'segredo' not in text
+    assert [row['id'] for row in data['accounts']] == [account.id]
+    toast = next(p[1]['text'] for p in reversed(desk.ui.patches) if p[0] == 'toast')
+    assert toast == '1 contas exportadas, com senhas cifradas'
+
+    desk.ui.send('accounts-menu', 'item:3')
+    desk.ui.transport.file_answers.append((str(target),))
+    desk.ui.click('accounts-import-json')
+    desk.ui.settle()
+    assert desk.state.accounts_io.mode == 'unlock'
+    assert len(desk.state.accounts) == 1
+    desk.ui.type('accounts-import-pass', 'frase-errada-longa')
+    desk.ui.click('accounts-import-go')
+    desk.ui.settle()
+    assert len(desk.state.accounts) == 1
+    assert desk.state.accounts_io.error
+    desk.ui.type('accounts-import-pass', PHRASE)
+    desk.ui.click('accounts-import-go')
+    desk.ui.settle()
+    assert len(desk.state.accounts) == 2
+    imported = desk.state.accounts[-1].account
+    reference = desk.services.vault.get(imported.id)
+    assert reference is not None
+    assert reference.startswith('${')
+    assert reference.endswith('}')
+    name = reference[2:-1]
+    assert desk.services.vault.get(vars_mod.secret_key('default', name)) == 'segredo'
+    assert not desk.state.accounts_io.open
+
+
+def test_import_encrypted_file_without_passphrase_brings_accounts_without_passwords(
+    desk, tmp_path
+) -> None:
+    add(desk)
+    target = tmp_path / 'contas.json'
+    export_encrypted(desk, target)
+    desk.ui.send('accounts-menu', 'item:3')
+    desk.ui.transport.file_answers.append((str(target),))
+    desk.ui.click('accounts-import-json')
+    desk.ui.settle()
+    desk.ui.click('accounts-import-go')
+    desk.ui.settle()
+    imported = desk.state.accounts[-1].account
+    reference = desk.services.vault.get(imported.id)
+    assert reference is not None
+    assert reference.startswith('${')
+    assert reference.endswith('}')
+    name = reference[2:-1]
+    assert desk.services.vault.get(vars_mod.secret_key('default', name)) is None
+
+
+def test_export_passphrase_is_checked_before_asking_for_the_file(desk, tmp_path) -> None:
+    add(desk)
+    target = tmp_path / 'contas.json'
+    desk.ui.navigate('accounts')
+    desk.ui.send('accounts-menu', 'item:4')
+    desk.ui.type('accounts-export-pass', 'curta')
+    desk.ui.type('accounts-export-again', 'curta')
+    desk.ui.click('accounts-export-go')
+    desk.ui.settle()
+    assert desk.state.accounts_io.open
+    assert chest(desk) == 'Use uma frase secreta de pelo menos 12 caracteres'
+    desk.ui.type('accounts-export-pass', PHRASE)
+    desk.ui.type('accounts-export-again', 'outra frase longa')
+    desk.ui.click('accounts-export-go')
+    desk.ui.settle()
+    assert chest(desk) == 'As duas frases são diferentes'
+    assert not target.exists()
+
+
+def chest(desk) -> str:
+    return str(desk.state.accounts_io.error)
+
+
+def test_encrypted_accounts_refuse_changed_rows(desk, tmp_path) -> None:
+    from sonare.accounts.importing import (
+        dump_accounts,
+        open_accounts_rows,
+        read_accounts_json,
+    )
+
+    rows = [{'id': 'a1', 'label': 'A', 'server': 'a.test', 'user': '1'}]
+    source = tmp_path / 'contas.json'
+    source.write_text(dump_accounts(rows, [('a1', 'segredo')], PHRASE), encoding='utf-8')
+    read, sealed = read_accounts_json(source)
+    assert sealed is not None
+    assert open_accounts_rows(read, sealed, PHRASE) == [{**rows[0], 'password': 'segredo'}]
+    with pytest.raises(ValueError, match='Frase secreta errada'):
+        open_accounts_rows(read, sealed, 'frase-errada-longa')
+    with pytest.raises(ValueError, match='mudaram depois'):
+        open_accounts_rows([{**rows[0], 'user': '2'}], sealed, PHRASE)
+
+
 def test_import_never_brings_auto_answer_and_refuses_wrong_types(desk, tmp_path) -> None:
     source = tmp_path / 'contas.json'
     good = {'server': 'a.test', 'user': '1', 'auto_answer': True, 'proxy': 'evil.test'}
     source.write_text(json.dumps([good, {'server': 'b.test', 'user': '2', 'port': True}]), 'utf-8')
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:3')
-    desk.ui.settle()
+    choose_import(desk, source)
     imported = [v.account for v in desk.state.accounts]
     assert [(a.server, a.auto_answer, a.enabled) for a in imported] == [('a.test', False, False)]
 
@@ -283,11 +428,8 @@ def test_import_never_brings_auto_answer_and_refuses_wrong_types(desk, tmp_path)
 def test_deeply_nested_import_is_refused(desk, tmp_path) -> None:
     source = tmp_path / 'fundo.json'
     source.write_text('[' * 100_000 + ']' * 100_000, 'utf-8')
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:3')
-    desk.ui.settle()
-    assert 'Importação recusada' in desk.ui.toasts
+    choose_import(desk, source)
+    assert desk.ui.find('Importação recusada')
 
 
 def ping_result(desk, account, code=200, reason='OK', ms=12.4):
@@ -351,10 +493,7 @@ def test_row_shows_the_default_badge_and_the_description(desk) -> None:
 def import_file(desk, tmp_path, rows) -> None:
     source = tmp_path / 'contas.json'
     source.write_text(json.dumps(rows), 'utf-8')
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:3')
-    desk.ui.settle()
+    choose_import(desk, source)
 
 
 def test_import_without_id_or_password_gets_an_id_and_a_password_variable(desk, tmp_path) -> None:
@@ -407,10 +546,7 @@ password = ""
         encoding='utf-8',
     )
 
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:3')
-    desk.ui.settle()
+    choose_import(desk, source)
 
     first, second = [v.account for v in desk.state.accounts]
     assert first.id
@@ -532,10 +668,7 @@ user = "2"
 """,
         encoding='utf-8',
     )
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:3')
-    desk.ui.settle()
+    choose_import(desk, source)
     first, second = [v.account for v in desk.state.accounts]
     assert (first.label, second.label) == ('portaria', 'ramal')
     assert desk.services.vault.get(first.id) == '${PORTARIA_PASSWORD}'
@@ -547,10 +680,7 @@ user = "2"
 def test_toml_import_accepts_a_single_account_at_the_top_level(desk, tmp_path) -> None:
     source = tmp_path / 'uma.toml'
     source.write_text('label = "Uma"\nserver = "a.test"\nuser = "1"\n', encoding='utf-8')
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:3')
-    desk.ui.settle()
+    choose_import(desk, source)
     [account] = [v.account for v in desk.state.accounts]
     assert (account.server, account.user, account.enabled, account.register) == (
         'a.test',
@@ -580,10 +710,7 @@ transport=tcp
 """,
         encoding='utf-8',
     )
-    desk.ui.navigate('accounts')
-    desk.ui.transport.file_answers.append((str(source),))
-    desk.ui.send('accounts-menu', 'item:4')
-    desk.ui.settle()
+    choose_import(desk, source, 'accounts-import-microsip')
 
     [account] = [v.account for v in desk.state.accounts]
     assert (account.label, account.server, account.port) == ('Recepção', 'pbx.test', 5070)

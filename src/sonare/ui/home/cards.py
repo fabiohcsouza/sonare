@@ -187,7 +187,7 @@ def alerts_card(s: Sonare, action: ACTION):
                 key='alerts-ok',
             )
             return
-        yield Element('div', *(problem_row(p) for p in found), classes='list inset')
+        yield Element('div', *(problem_row(p) for p in found), classes='list')
 
 
 # ---------------------------------------------------------------- Quality

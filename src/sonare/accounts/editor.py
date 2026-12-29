@@ -116,6 +116,15 @@ FEATURES = (
 )
 
 
+MAIN_FEATURES = ('monitor', 'dnd', 'amd', 'busy_if_in_call', 'sipi')
+
+
+def feature_switches(f: AccountForm, names: tuple[str, ...]):
+    for name, label, description in FEATURES:
+        if name in names:
+            yield explained(Switch(getattr(AccountForm, name), label, key=f'f-{name}'), description)
+
+
 def account_actions(s: Sonare, a: Account):
     yield Button(
         icon='activity',
@@ -162,6 +171,8 @@ def page(s: Sonare):
         if f.error:
             yield Alert(t('Not saved'), f.error, tone='destructive')
         yield essentials(f, saved is not None and saved.id in s.passwords, s.prefs.saved.transport)
+        with Card(title=t('Features')):
+            yield from feature_switches(f, MAIN_FEATURES)
         with Collapsible(
             title=advanced_title(changed_options(f)),
             open=AccountForm.advanced,
@@ -220,16 +231,16 @@ def essentials(f: AccountForm, stored: bool, transport: str):
                 key='f-user',
             )
             if f.kind == 'register':
-                yield from password(f, stored)
-        if f.kind == 'register':
-            yield explained(
-                Switch(
-                    AccountForm.remember,
-                    t('Store the password in the system vault'),
-                    key='f-remember',
-                ),
-                t('Off: the password is valid only until Sonare closes.'),
-            )
+                with Column(gap=2):
+                    yield from password(f, stored)
+                    yield explained(
+                        Switch(
+                            AccountForm.remember,
+                            t('Store the password in the system vault'),
+                            key='f-remember',
+                        ),
+                        t('Off: the password is valid only until Sonare closes.'),
+                    )
         with Grid(cols=2, gap=3):
             yield Input(
                 f.domain,
@@ -271,6 +282,14 @@ def essentials(f: AccountForm, stored: bool, transport: str):
             Switch(AccountForm.enabled, t('Active'), key='f-enabled'),
             t('Off: the account is saved but does not register or receive calls.'),
         )
+        if f.id:
+            yield Input(
+                f.id,
+                label=t('Account ID'),
+                readonly=True,
+                info=t('Fixed: links the account to history and contacts.'),
+                key='f-id',
+            )
         yield Text(
             t(
                 (
@@ -355,8 +374,9 @@ def media(s: Sonare):
 
 def features(f: AccountForm):
     with Card(title=t('Features')):
-        for name, label, description in FEATURES:
-            yield explained(Switch(getattr(AccountForm, name), label, key=f'f-{name}'), description)
+        yield from feature_switches(
+            f, tuple(name for name, _, _ in FEATURES if name not in MAIN_FEATURES)
+        )
         yield from incoming(f)
 
 
@@ -550,14 +570,6 @@ def advanced(f: AccountForm):
             ),
         )
         yield limits(f)
-        if f.id:
-            yield Input(
-                f.id,
-                label=t('Account ID'),
-                readonly=True,
-                info=t('Fixed: links the account to history and contacts.'),
-                key='f-id',
-            )
 
 
 def limits(f: AccountForm):

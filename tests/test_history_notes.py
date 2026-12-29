@@ -126,8 +126,9 @@ def test_csv_has_the_listed_calls_and_no_formula_from_the_network(desk, tmp_path
     desk.ui.navigate('history')
     desk.ui.change('history-way', 'out')
     target = tmp_path / 'calls.csv'
-    desk.ui.transport.file_answers.append(str(target))
     desk.ui.click('export-history')
+    desk.ui.transport.file_answers.append(str(target))
+    desk.ui.click('transfer-export-csv')
     time.sleep(0.05)
     desk.ui.settle()
     header, row = csv.reader(target.read_text(encoding='utf-8-sig').splitlines())

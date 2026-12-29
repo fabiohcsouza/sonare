@@ -48,10 +48,10 @@ from sonare.desk.panes import (
 )
 from sonare.i18n import t
 from sonare.literal import Item
+from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from sonare.automation.model import Script
-    from sonare.state import Sonare
 
 __all__ = ['FLOW_CSS', 'automation', 'pinned']
 FILTERS = [('all', t('All', ctx='masc')), ('pinned', t('Pinned')), ('auto', t('Automatic'))]
@@ -157,7 +157,8 @@ def list_actions():
         tooltip=t('Import'),
         variant='outline',
         size='sm',
-        on_click=AutomationState.ask_import,
+        on_click=Sonare.open_transfer,
+        value='scripts:import',
         key='scr-import',
     )
     yield Button(

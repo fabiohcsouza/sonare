@@ -78,6 +78,18 @@ def sent(desk):
     return [c for c in desk.engine.commands if c[0] == 'send message']
 
 
+def import_contacts(desk, path, fmt: str = 'csv') -> None:
+    desk.ui.navigate('contacts')
+    desk.ui.click('import')
+    pick_file(desk, f'transfer-import-{fmt}', (str(path),))
+
+
+def export_contacts(desk, path, fmt: str = 'vcf'):
+    desk.ui.navigate('contacts')
+    desk.ui.click('export')
+    pick_file(desk, f'transfer-export-{fmt}', str(path))
+
+
 # ---------------------------------------------------------------- unit: addresses and files
 
 
@@ -394,18 +406,18 @@ def test_calls_tab_lists_history_with_the_contact(desk) -> None:
 def test_import_of_a_binary_file_is_refused(desk, tmp_path) -> None:
     path = tmp_path / 'contatos.csv'
     path.write_bytes(b'\x00\x01\x02')
-    desk.ui.navigate('contacts')
-    pick_file(desk, 'import', (str(path),))
+    import_contacts(desk, path)
 
-    assert desk.ui.toasts[-1] == 'Não foi possível importar'
     assert desk.state.contacts.items == ()
+    assert desk.state.transfer_panel.error
+    assert desk.ui.find('Importação recusada')
 
 
 def test_import_skips_duplicates_and_invalid_rows_and_says_how_many(desk, tmp_path) -> None:
     add_contact(desk, 'Ana', '1002')
     path = tmp_path / 'contatos.csv'
     path.write_text('nome,numero\nAna de novo,1002\nBia,1003\nBia 2,1003\nRuim,\n', 'utf-8')
-    pick_file(desk, 'import', (str(path),))
+    import_contacts(desk, path)
 
     assert [c.name for c in desk.state.contacts.items] == ['Ana', 'Bia']
     toast = next(p[1] for p in reversed(desk.ui.patches) if p[0] == 'toast')
@@ -416,7 +428,7 @@ def test_import_skips_duplicates_and_invalid_rows_and_says_how_many(desk, tmp_pa
 def test_export_writes_a_vcard_file(desk, tmp_path) -> None:
     add_contact(desk, 'Ana', ('ramal', '1002'))
     path = tmp_path / 'saida.vcf'
-    pick_file(desk, 'export', str(path))
+    export_contacts(desk, path)
 
     (back,), _ = vcard.parse(path.read_text('utf-8'))
     assert (back.name, back.numbers, back.labels) == ('Ana', ('1002',), ('ramal',))

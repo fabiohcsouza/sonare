@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from sonare.contacts.state import ContactsState
     from sonare.desk.state import DeskState
     from sonare.diagnostics.state import DiagState
+    from sonare.journal import LogLine
+    from sonare.logs.state import LogsState
     from sonare.settings.state import SettingsState
     from sonare.telephony.models import Account
 
@@ -43,6 +45,7 @@ class ConfigMixin:
         automation: AutomationState
         desk: DeskState
         diag: DiagState
+        logs: LogsState
 
         def _reopen(self, account: Account) -> None: ...
 
@@ -85,7 +88,10 @@ class ConfigMixin:
         services, p = rt(), self.prefs
         passphrase = p.pack_pass.value if p.pack_secrets else None
         try:
-            done = bundle.write(services.store, services.vault, target, passphrase)
+            from sonare.transfers.logs import logs_text
+
+            logs = logs_text(rt().journal.logs, 'jsonl') if rt().journal.logs else ''
+            done = bundle.write(services.store, services.vault, target, passphrase, logs)
         except (OSError, ValueError) as exc:
             toast(t('Could not export'), description=str(exc), tone='destructive')
             return
@@ -215,6 +221,7 @@ class ConfigMixin:
             return
         self._fill_passwords(merged, secrets)
         self._refresh(merged)
+        self._import_logs(merged.logs)
         if Path(path) == bundle.config_path():
             self.prefs.config_draft = None
         if found.language and found.language != i18n.chosen():
@@ -231,6 +238,18 @@ class ConfigMixin:
             ),
             tone='success',
         )
+
+    def _import_logs(self, lines: tuple[LogLine, ...]) -> None:
+        if not lines:
+            return
+        journal = rt().journal
+        held = set(journal.logs)
+        fresh = [line for line in lines if line not in held]
+        if not fresh:
+            return
+        for line in fresh:
+            journal.logs.append(line)
+        self.logs.cleared += 1
 
     def _fill_passwords(self, merged: restore.Merge, secrets: secrets_mod.Secrets | None) -> None:
         if secrets is None:

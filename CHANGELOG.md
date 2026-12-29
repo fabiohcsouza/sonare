@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- Accounts: **Import accounts...** opens a side panel with **JSON file...**, **TOML file...** and **From MicroSIP...**,
+  plus a JSON example and a TOML example to download; the file picker now opens for accounts, MicroSIP settings and PCAP files.
+- Contacts, messages, history and scripts: import and export open side panels with the available formats, a
+  downloadable example of each, duplicate skipping and validation; contacts also export CSV and JSON and import JSON,
+  messages and history use JSON or JSON Lines, history also exports CSV and scripts export JSON from the open script.
+- Accounts: **Export accounts...** opens a side panel and can take the saved passwords encrypted with a passphrase of
+  at least 12 characters; off, it writes plain JSON without passwords. Importing an encrypted file asks for the
+  passphrase, or brings the accounts without passwords.
+- Accounts: the editor keeps Monitor with OPTIONS, Do not disturb, Detect who answered (AMD), Busy if on a call,
+  SIP-I and the account ID outside Advanced; the password vault switch sits under the password field.
+- Accounts: the side list starts narrower, and the divider of every side list stops at the narrowest width that keeps its
+  filters whole; the switch and the menu of a row have more space between them.
+- Home: in Customize, every edge and corner resizes the card live as you drag; widening or narrowing pushes the cards
+  below in place, keeps a chosen height, and double-clicking an edge resets it. The Wide badge is gone.
+- Home: card lists align with their search field and keep the same side margin.
+- Logs: the download button opens a side panel that exports the filtered lines as JSON, JSON Lines or CSV, always
+  without credentials; the redacted lines of the session also travel in the configuration `.zip` (`logs.jsonl`).
+- Fixed: the file picker filters for PCAP files and MicroSIP settings use the right syntax.
+
 ## 0.0.51
 
 - Accounts: the editor keeps type, name, server, port, user, password, domain, outbound proxy, authentication user,

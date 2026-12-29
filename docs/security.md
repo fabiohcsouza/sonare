@@ -5,9 +5,13 @@
 - Account passwords go to the system keyring, never to SQLite.
 - "Save password" off, or no keyring: the password lasts until Sonare closes. Turning the option off on an
   account with a saved password removes it from the keyring.
-- Duplicating an account and exporting accounts as JSON never carry passwords.
-- The configuration `.zip` leaves out passwords, secret values and the recording folder, unless "Take the passwords
-  along" is on in the export. Then they go in `secrets.enc`, encrypted (Fernet: AES-128-CBC with HMAC-SHA256) with a key
+- Duplicating an account never carries its password. Exporting accounts as JSON leaves passwords out unless "Take
+  the passwords along" is on: then they go encrypted in the same file with a passphrase of at least 12 characters
+  (scrypt, 128 MB; Fernet: AES-128-CBC with HMAC-SHA256), bound to the exported accounts, so changed rows no longer
+  unlock. Nothing recovers a lost passphrase. Importing an encrypted file without the passphrase brings the accounts
+  without passwords; with it, each password goes to a secret variable.
+- The configuration `.zip` carries the log lines of this session already redacted (`logs.jsonl`), and leaves out
+  passwords, secret values and the recording folder, unless "Take the passwords along" is on in the export. Then they go in `secrets.enc`, encrypted (Fernet: AES-128-CBC with HMAC-SHA256) with a key
   made from a passphrase of at least 12 characters (scrypt, 128 MB). Nothing recovers a lost passphrase.
 - `secrets.enc` opens only with the other files of the `.zip` exactly as exported, so nobody can swap a server and get
   the password sent there. An import fills in only the passwords this machine does not have.

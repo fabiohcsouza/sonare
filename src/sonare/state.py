@@ -34,6 +34,7 @@ from sonare.accounts.handlers import (
     AccountView,
     initial_status,
 )
+from sonare.accounts.transfer import AccountTransfer
 from sonare.automation.running import running as script_running
 from sonare.automation.state import AutomationState
 from sonare.contacts.state import ContactsState, MessagesState
@@ -81,6 +82,7 @@ from sonare.telephony.models import (
     keep_levels,
 )
 from sonare.tools.state import ToolsState
+from sonare.transfers.state import TransferMixin, TransferState
 
 PUMP_SECONDS = 0.1
 LEVEL_SECONDS = 0.25  # how often the open call's sound is measured: one bar of the wave
@@ -93,7 +95,7 @@ RING_TOAST_GAP_S = 2.0  # one incoming call notice at a time, even in a flood of
 __all__ = ('AccountForm', 'AccountView', 'RuleForm', 'Sonare')  # the frame imports from here
 
 
-class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
+class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin, State):
     engine: str = 'starting'  # starting, running, failed
     engine_detail: str = ''
     codecs: tuple[str, ...] = ()
@@ -128,6 +130,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
     account_tab: str = 'all'  # all, ready, failed, off
     account_kind: str = 'all'  # all, register, ip, local, nopass, dnd
     account_view: str = ''  # account whose read-only page is open
+    accounts_io: AccountTransfer = AccountTransfer()  # import/export side panel
     bulk: BulkForm = BulkForm()  # accounts picked in the list for bulk edit
     prefs: SettingsState = SettingsState()
     contacts: ContactsState = ContactsState()
@@ -137,6 +140,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
     diag: DiagState = DiagState()
     desk: DeskState = DeskState()
     logs: LogsState = LogsState()
+    transfer_panel: TransferState = TransferState()  # import/export side panel
 
     # ------------------------------------------------------------ lifecycle
 

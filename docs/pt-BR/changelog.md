@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- Contas: **Importar contas...** abre um painel lateral com **Arquivo JSON...**, **Arquivo TOML...** e **Do MicroSIP...**,
+  além de um exemplo JSON e um exemplo TOML para baixar; o seletor de arquivo agora abre para contas, configurações do
+  MicroSIP e arquivos PCAP.
+- Contatos, mensagens, histórico e scripts: importar e exportar abrem painéis laterais com os formatos disponíveis, um
+  exemplo de cada para baixar, pulo de duplicados e validação; contatos também exportam CSV e JSON e importam JSON,
+  mensagens e histórico usam JSON ou JSON Lines, histórico também exporta CSV e scripts exportam JSON do script aberto.
+- Contas: **Exportar contas...** abre um painel lateral e pode levar as senhas guardadas cifradas com uma frase
+  secreta de pelo menos 12 caracteres; desligado, grava JSON sem senhas. Importar um arquivo cifrado pede a frase
+  secreta, ou traz as contas sem senhas.
+- Contas: o editor mantém Monitorar com OPTIONS, Não perturbe, Detectar quem atendeu (AMD), Ocupado se em chamada,
+  SIP-I e o ID da conta fora de Avançado; a chave de guardar a senha no cofre fica embaixo do campo senha.
+- Contas: a lista lateral começa mais estreita, e o divisor de toda lista lateral para na menor largura que mantém
+  os filtros inteiros; a chave e o menu da linha têm mais espaço entre si.
+- Início: no modo de personalizar, qualquer borda e canto redimensiona o cartão ao vivo enquanto você arrasta;
+  alargar ou estreitar empurra os cartões de baixo na hora, mantém a altura escolhida e clique duplo numa borda
+  desfaz. O selo Largo saiu.
+- Início: as listas dos cartões alinham com o campo de busca e guardam a mesma margem lateral.
+- Logs: o botão de baixar abre um painel lateral que exporta as linhas filtradas em JSON, JSON Lines ou CSV, sempre
+  sem credenciais; as linhas da sessão já sem credenciais também vão no `.zip` de configuração (`logs.jsonl`).
+- Corrigido: os seletores de arquivo de PCAP e das configurações do MicroSIP usam a sintaxe certa de filtro.
+
 ## 0.0.51
 
 - Contas: o editor mantém tipo, nome, servidor, porta, usuário, senha, domínio, proxy de saída, usuário de

@@ -48,13 +48,13 @@ from sonare.desk.panes import (
 from sonare.fmt import party
 from sonare.i18n import t
 from sonare.literal import Alert, Item
+from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from ardor import Node
 
     from sonare.contacts.state import Presence
     from sonare.contacts.store import Contact
-    from sonare.state import Sonare
 
 MAX_STRANGERS = 30  # conversations outside the address book listed
 PREVIEW = 400  # characters of the last message; Ardor cuts with an ellipsis and shows all on hover
@@ -105,7 +105,8 @@ def contacts(s: Sonare):
             variant='outline',
             size='sm',
             tooltip=f'{t("Import")}: {t("CSV (Google, Outlook) or vCard (.vcf)")}',
-            on_click=ContactsState.ask_import,
+            on_click=Sonare.open_transfer,
+            value='contacts:import',
             key='import',
         ),
         Button(
@@ -113,7 +114,8 @@ def contacts(s: Sonare):
             variant='outline',
             size='sm',
             tooltip=t('Export vCard'),
-            on_click=ContactsState.ask_export,
+            on_click=Sonare.open_transfer,
+            value='contacts:export',
             key='export',
         ),
         Button(

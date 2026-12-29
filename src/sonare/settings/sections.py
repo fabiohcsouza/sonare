@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 
     from sonare.automation.model import Script
     from sonare.contacts.store import Contact
+    from sonare.journal import LogLine
     from sonare.telephony.models import Account
 
 ID = re.compile(r'[A-Za-z0-9_-]{1,64}')
@@ -60,6 +61,7 @@ class Bundle:
     muted: tuple[str, ...] | None = None  # built-in findings turned off; None: the file says none
     skipped: tuple[str, ...] = ()  # what did not pass validation
     locked: bool = False  # brings passwords, encrypted with a passphrase
+    logs: tuple[LogLine, ...] = ()  # redacted log lines from a configuration export
 
 
 def parse(config: dict[str, Any], people: dict[str, Any], scripts: Mapping[str, bytes]) -> Bundle:

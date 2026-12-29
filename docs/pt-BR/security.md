@@ -5,9 +5,13 @@
 - A senha de uma conta vai para o cofre do sistema (keyring). Ela nunca entra no SQLite.
 - "Guardar a senha" desligado, ou cofre indisponível: a senha vale só até fechar o Sonare. Desligar a
   opção numa conta que já tinha senha guardada tira a senha do cofre e a deixa só na sessão.
-- Duplicar uma conta e exportar contas em JSON nunca levam senha.
-- O `.zip` de configuração deixa de fora as senhas, os valores de segredo e a pasta de gravação, a não ser com "Levar as
-  senhas junto" ligado na exportação. Nesse caso elas vão no `secrets.enc`, cifradas (Fernet: AES-128-CBC com
+- Duplicar uma conta nunca leva a senha. Exportar contas em JSON deixa as senhas de fora, a não ser com "Levar as
+  senhas junto" ligado: nesse caso elas vão cifradas no mesmo arquivo com uma frase secreta de pelo menos 12
+  caracteres (scrypt, 128 MB; Fernet: AES-128-CBC com HMAC-SHA256), presas às contas exportadas, então linhas
+  alteradas não abrem mais. Nada recupera uma frase perdida. Importar um arquivo cifrado sem a frase traz as contas
+  sem senhas; com ela, cada senha vai para uma variável secreta.
+- O `.zip` de configuração leva as linhas de log desta sessão já sem credenciais (`logs.jsonl`) e deixa de fora as senhas,
+  os valores de segredo e a pasta de gravação, a não ser com "Levar as senhas junto" ligado na exportação. Nesse caso elas vão no `secrets.enc`, cifradas (Fernet: AES-128-CBC com
   HMAC-SHA256) com uma chave feita de uma frase secreta de pelo menos 12 caracteres (scrypt, 128 MB). Nada recupera uma
   frase perdida.
 - O `secrets.enc` só abre com os outros arquivos do `.zip` exatamente como foram exportados: ninguém troca um servidor
