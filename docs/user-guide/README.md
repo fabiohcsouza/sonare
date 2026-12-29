@@ -51,6 +51,7 @@ until you answer, decline, or the caller gives up. It does not ring with Do not 
 away, or with the ringtone set to Silent.
 
 "Key tones" is on by default (turn it off in Settings > Audio). Each dialer key then plays its DTMF tone right away.
+Press and hold the delete key to erase the number faster.
 "Early media (183)" lets the caller be heard before you answer.
 
 ## History

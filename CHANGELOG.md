@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Dialer: press and hold the delete key to erase the number faster.
+- Site: the download page shows uvx, uv tool and cloning the repository as separate ways, with `@latest` on the uv commands.
+
 ## 0.0.49
 
 - Sidebar: the support link is named "Sponsor" and opens the GitHub Sponsors page.
@@ -490,7 +495,6 @@ The first release with files: Windows installer (.msi), wheel and sdist.
 - Call: PDD and "Ended by" in the strip, in the report and in the summary.
 - Home: Alerts, Quality and Mode cards.
 - Settings › General: start with the system (Linux and Windows), start minimized, always on top saved.
-- Dialer: key tones on by default, played instantly by the screen.
 - History: direction filter with "Both", no cut text.
 
 ## 0.0.5 · unreleased
