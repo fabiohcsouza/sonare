@@ -7,30 +7,30 @@ library). The engine is simple-phone 0.1.45.
 
 ## Accounts
 
-| Feature                                                            | State   | Tests                          | Limitations                                                                                |
-| ------------------------------------------------------------------ | ------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| Several simultaneous accounts: Registration, By IP, Local          | done    | `test_engine`, `test_accounts` | 64 accounts per process                                                                    |
-| Register and unregister                                            | partial | `test_app` (events)            |                                                                                            |
-| Direct call by IP or URI                                           | done    | `test_app`                     |                                                                                            |
-| List with search, filters by state and by type                     | done    | `test_accounts`                |                                                                                            |
-| Test (REGISTER again and OPTIONS)                                  | done    | `test_accounts`                | Without credentials: 401/407 means "alive"                                                 |
-| Do not disturb per account and for all; default account; duplicate | done    | `test_accounts`                |                                                                                            |
-| Import and export JSON                                             | done    | `test_diagnostics`             | Export has no passwords; imported off and without auto-answer                              |
-| Import with no id or no password                                   | done    | `test_accounts`                | The password becomes a secret variable `${LABEL_PASSWORD}`, filled in Settings > Variables |
-| Bulk edit of selected accounts                                     | done    | `test_accounts`                | Server, domain, port, password, on/off                                                     |
-| Page editor, with dialing preview                                  | done    | `test_accounts`                |                                                                                            |
-| Dial plan, rules, prefix and suffix                                | done    | `test_units`                   |                                                                                            |
-| Extra headers with `${var}`, call limit, calls per second          | done    | `test_accounts`                |                                                                                            |
-| Busy if on a call, auto-answer                                     | done    | `test_diagnostics`             |                                                                                            |
-| Answer after N s (0 to 30), canceled if the call ends first        | done    | `test_incoming`, `test_engine` | Rings during the wait                                                                      |
-| DTMF mode per account: RFC 4733, SIP INFO or in-band               | done    | `test_incoming`, `test_engine` |                                                                                            |
-| Ringtone per account: default, silent or a WAV                     | partial | `test_incoming`, `test_engine` | A WAV that is gone falls back to default                                                   |
-| Codecs in the account editor                                       | done    | `test_incoming`                | Of the endpoint: it is the Settings list, applies to all                                   |
-| Keep alive by OPTIONS, with latency                                | done    | `test_accounts`                |                                                                                            |
-| Local SIP port per account                                         | done    | `test_engine`                  |                                                                                            |
-| Transport, STUN, public IP, bind, User-Agent per account           | blocked |                                | They belong to the endpoint: they live in Settings                                         |
-| AMD and RTT per account                                            | done    | `test_live`, `test_engine`     | The AMD verdict goes to Logs; the text of a call is kept until Sonare closes               |
-| TLS                                                                | partial |                                |                                                                                            |
+| Feature                                                            | State   | Tests                               | Limitations                                                                                              |
+| ------------------------------------------------------------------ | ------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Several simultaneous accounts: Registration, By IP, Local          | done    | `test_engine`, `test_accounts`      | 64 accounts per process                                                                                  |
+| Register and unregister                                            | partial | `test_app` (events)                 |                                                                                                          |
+| Direct call by IP or URI                                           | done    | `test_app`                          |                                                                                                          |
+| List with search, filters by state and by type                     | done    | `test_accounts`                     |                                                                                                          |
+| Test (REGISTER again and OPTIONS)                                  | done    | `test_accounts`                     | Without credentials: 401/407 means "alive"                                                               |
+| Do not disturb per account and for all; default account; duplicate | done    | `test_accounts`                     |                                                                                                          |
+| Import accounts (JSON, TOML, MicroSIP) and export JSON             | done    | `test_accounts`, `test_diagnostics` | Export has no passwords; imported off; TOML fills defaults; a written password goes to a secret variable |
+| Import with no id or no password                                   | done    | `test_accounts`                     | The password becomes a secret variable `${LABEL_PASSWORD}`, filled in Settings > Variables               |
+| Bulk edit of selected accounts                                     | done    | `test_accounts`                     | Server, domain, port, password, on/off                                                                   |
+| Page editor, with dialing preview                                  | done    | `test_accounts`                     |                                                                                                          |
+| Dial plan, rules, prefix and suffix                                | done    | `test_units`                        |                                                                                                          |
+| Extra headers with `${var}`, call limit, calls per second          | done    | `test_accounts`                     |                                                                                                          |
+| Busy if on a call, auto-answer                                     | done    | `test_diagnostics`                  |                                                                                                          |
+| Answer after N s (0 to 30), canceled if the call ends first        | done    | `test_incoming`, `test_engine`      | Rings during the wait                                                                                    |
+| DTMF mode per account: RFC 4733, SIP INFO or in-band               | done    | `test_incoming`, `test_engine`      |                                                                                                          |
+| Ringtone per account: default, silent or a WAV                     | partial | `test_incoming`, `test_engine`      | A WAV that is gone falls back to default                                                                 |
+| Codecs in the account editor                                       | done    | `test_incoming`                     | Of the endpoint: it is the Settings list, applies to all                                                 |
+| Keep alive by OPTIONS, with latency                                | done    | `test_accounts`                     |                                                                                                          |
+| Local SIP port per account                                         | done    | `test_engine`                       |                                                                                                          |
+| Transport, STUN, public IP, bind, User-Agent per account           | blocked |                                     | They belong to the endpoint: they live in Settings                                                       |
+| AMD and RTT per account                                            | done    | `test_live`, `test_engine`          | The AMD verdict goes to Logs; the text of a call is kept until Sonare closes                             |
+| TLS                                                                | partial |                                     |                                                                                                          |
 
 ## Calls and audio
 

@@ -1,8 +1,11 @@
+import asyncio
 import queue
 import re
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
+from simple_phone import PhoneError, RegistrationFailed
 
 from sonare import instance, paths
 from sonare.fmt import clock, measured, party, plain
@@ -177,6 +180,44 @@ def test_only_a_password_that_is_one_reference_is_replaced() -> None:
     assert engine_module.real_password(None, values) is None
     with pytest.raises(ValueError, match='ALFA2'):
         engine_module.real_password('${ALFA2}', values)
+
+
+def test_register_while_a_register_is_in_flight_waits_for_that_one() -> None:
+    class Phone:
+        waited = False
+
+        async def register(self) -> None:
+            raise PhoneError('Object is busy (PJSIP_EBUSY)')
+
+        async def wait_registered(self) -> None:
+            self.waited = True
+
+    phone = Phone()
+    engine = engine_module.SipEngine(audio=False)
+    engine._phones['acc'] = cast('Any', phone)
+    try:
+        asyncio.run(engine._register('acc'))
+    finally:
+        engine._loop.close()
+    assert phone.waited
+    assert engine.events.empty()
+
+
+def test_register_while_busy_reports_the_first_register_result() -> None:
+    class Phone:
+        async def register(self) -> None:
+            raise PhoneError('Object is busy (PJSIP_EBUSY)')
+
+        async def wait_registered(self) -> None:
+            raise RegistrationFailed(403, 'Forbidden')
+
+    engine = engine_module.SipEngine(audio=False)
+    engine._phones['acc'] = cast('Any', Phone())
+    try:
+        asyncio.run(engine._register('acc'))
+    finally:
+        engine._loop.close()
+    assert engine.events.get_nowait() == engine_module.AccountFailed('acc', '403 Forbidden')
 
 
 @pytest.fixture

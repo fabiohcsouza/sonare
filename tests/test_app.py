@@ -3,6 +3,7 @@
 import os
 import sys
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -204,7 +205,11 @@ def test_profile_does_not_switch_during_a_call(desk, monkeypatch) -> None:
     ('executable', 'appimage', 'head'),
     [
         ('/usr/bin/python3', '', ['/usr/bin/python3', '-m', 'sonare']),
-        ('', '', ['/opt/Sonare/Sonare']),  # the packaged Windows app has no `sys.executable`
+        (
+            '',
+            '',
+            [str(Path('/opt/Sonare/Sonare').absolute())],
+        ),  # packaged Windows app: no sys.executable
         ('/mnt/S/python3', '/opt/Sonare.AppImage', ['/opt/Sonare.AppImage']),
         ('/usr/bin/python3', '/opt/Editor.AppImage', ['/usr/bin/python3', '-m', 'sonare']),
     ],

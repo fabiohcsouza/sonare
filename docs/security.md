@@ -45,7 +45,9 @@ typed in the call" is on (Settings > Recording). Check it before sharing.
 ## Input from outside
 
 - Imported files have a size limit and are validated field by field. JSON nested too deeply is refused. An
-  imported account comes in off, without automatic answer. The import warns when the account has a proxy.
+  imported account comes in off, without automatic answer. The import warns when the account has a proxy. A password
+  written in an accounts file goes straight to a secret variable in the vault, never to the database; a password
+  saved by another softphone (MicroSIP encrypts its own) is not read.
 - The general import (Settings) reads the `.zip` without extracting anything to disk. It refuses an absolute
   path, `..`, a backslash, a repeated name, a file over 4 MB (measured while decompressing, not from the
   header), more than 16 MB in total, an unknown format version, and invalid TOML.

@@ -455,8 +455,15 @@ class SipEngine:
             await phone.close()  # simple-phone 0.1.29: account() waits for a close in progress
 
     async def _register(self, account_id: str) -> None:
+        phone = self._phone(account_id)
         try:
-            await self._phone(account_id).register()
+            try:
+                await phone.register()
+            except PhoneError as exc:
+                if 'PJSIP_EBUSY' not in str(exc):
+                    raise
+                # a REGISTER is already in flight (Register now while connecting): wait for it
+                await phone.wait_registered()
         except RegistrationFailed as exc:
             self.events.put(AccountFailed(account_id, f'{exc.code} {exc.reason}'))
         except WaitTimeout:

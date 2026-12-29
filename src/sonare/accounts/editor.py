@@ -161,15 +161,13 @@ def page(s: Sonare):
         yield Separator()
         if f.error:
             yield Alert(t('Not saved'), f.error, tone='destructive')
-        yield essentials(f, saved is not None and saved.id in s.passwords)
+        yield essentials(f, saved is not None and saved.id in s.passwords, s.prefs.saved.transport)
         with Collapsible(
             title=advanced_title(changed_options(f)),
             open=AccountForm.advanced,
             cls='acc-advanced',
             key='f-advanced',
         ):
-            yield general(f)
-            yield server(f, s.prefs.saved.transport)
             yield media(s)
             yield features(f)
             yield dialing(s)
@@ -185,8 +183,8 @@ def advanced_title(changed: int) -> str:
     return t('Advanced · {n} options changed', n=changed)
 
 
-def essentials(f: AccountForm, stored: bool):
-    """What an account needs to work. The rest is under Advanced, with a default that works."""
+def essentials(f: AccountForm, stored: bool, transport: str):
+    """The account itself. The rest is under Advanced, with a default that works."""
     local = f.kind == 'local'
     with Card(key='f-essentials'):
         yield ToggleGroup(
@@ -223,11 +221,40 @@ def essentials(f: AccountForm, stored: bool):
             )
             if f.kind == 'register':
                 yield from password(f, stored)
-
-
-def general(f: AccountForm):
-    with Card(title=t('General')):
+        if f.kind == 'register':
+            yield explained(
+                Switch(
+                    AccountForm.remember,
+                    t('Store the password in the system vault'),
+                    key='f-remember',
+                ),
+                t('Off: the password is valid only until Sonare closes.'),
+            )
         with Grid(cols=2, gap=3):
+            yield Input(
+                f.domain,
+                label=t('Domain'),
+                info=t('Empty: uses the server.'),
+                key='f-domain',
+            )
+            yield Input(
+                f.proxy,
+                label=t('Outbound proxy'),
+                placeholder=t('none'),
+                info=t('Leave empty if you are not sure.'),
+                key='f-proxy',
+            )
+        with Grid(cols=2, gap=3):
+            if f.kind == 'register':
+                yield Input(
+                    f.auth_user,
+                    label=t('Authentication user'),
+                    info=t(
+                        'Only when it differs from the extension (auth_user). '
+                        'Common in Asterisk with its own user.'
+                    ),
+                    key='f-auth',
+                )
             yield Input(
                 f.display_name,
                 label=t('Display name'),
@@ -244,43 +271,6 @@ def general(f: AccountForm):
             Switch(AccountForm.enabled, t('Active'), key='f-enabled'),
             t('Off: the account is saved but does not register or receive calls.'),
         )
-
-
-def server(f: AccountForm, transport: str):
-    with Card(title=t('Server and authentication')):
-        with Grid(cols=2, gap=3):
-            yield Input(
-                f.domain,
-                label=t('Domain'),
-                info=t('Empty: uses the server.'),
-                key='f-domain',
-            )
-            yield Input(
-                f.proxy,
-                label=t('Outbound proxy'),
-                placeholder=t('none'),
-                info=t('Leave empty if you are not sure.'),
-                key='f-proxy',
-            )
-            if f.kind == 'register':
-                yield Input(
-                    f.auth_user,
-                    label=t('Authentication user'),
-                    info=t(
-                        'Only when it differs from the extension (auth_user). '
-                        'Common in Asterisk with its own user.'
-                    ),
-                    key='f-auth',
-                )
-        if f.kind == 'register':
-            yield explained(
-                Switch(
-                    AccountForm.remember,
-                    t('Store the password in the system vault'),
-                    key='f-remember',
-                ),
-                t('Off: the password is valid only until Sonare closes.'),
-            )
         yield Text(
             t(
                 (

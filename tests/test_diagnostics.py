@@ -52,7 +52,7 @@ from sonare.telephony.models import (
 from sonare.ui.history import detail as history_detail
 
 RUNNING = EngineStarted(('PCMA/8000/1',), '0.1.25')
-IMPORT_ACCOUNTS, EXPORT_ACCOUNTS = 'item:3', 'item:4'  # items of the Accounts "…" menu
+IMPORT_ACCOUNTS, EXPORT_ACCOUNTS = 'item:3', 'item:5'  # items of the Accounts "…" menu
 DUPLICATE = 'item:5'  # item of an account's "…" menu
 INVITE = (
     'INVITE sip:1002@pbx.test SIP/2.0\r\n'
