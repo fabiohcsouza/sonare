@@ -12,7 +12,30 @@ Version 0.0.47. Older ones and the release notes are on [GitHub](https://github.
 
 ## Other ways
 
-- **PyPI:** `uvx sonare`, with [uv](https://docs.astral.sh/uv/). See [Install](installation.md#pypi).
-- **Arch Linux:** the project's `PKGBUILD`. See [Install](installation.md#arch).
+With [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer:
+
+```bash
+uvx sonare                # run it
+uv tool install sonare    # or keep it installed
+uvx sonare@latest         # the newest release
+uvx --from git+https://github.com/fabiohcsouza/sonare@dev sonare    # not released yet, to test
+uv tool install --reinstall https://github.com/fabiohcsouza/sonare/archive/refs/heads/dev.zip    # the same, installed and without git
+```
+
+From the source code:
+
+```bash
+uv sync
+uv run sonare
+```
+
+On Arch, the project's `PKGBUILD` installs the AppImage of the release:
+
+```bash
+curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
+makepkg -si -D ~/sonare-bin
+```
+
+More notes in [Install](installation.md): Windows, Linux and the `voz` extra.
 
 The files are not signed, so the system warns the first time: [First run](installation.md#first-run).

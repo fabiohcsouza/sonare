@@ -78,6 +78,7 @@ alternate = [
 github = "fabiohcsouza/sonare"
 pypi = "sonare"
 links = [
+  { name = "Começar", href = "installation/" },
   { name = "Baixar", href = "download/" },
   { name = "Docs", href = "installation/" },
   { name = "Sobre", href = "about/" },

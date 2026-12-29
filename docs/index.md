@@ -4,6 +4,7 @@ template: home.html
 home:
   buttons:
     - { label: Get started, href: installation/, icon: lucide/rocket }
+    - { label: Download, href: download/, icon: lucide/download }
     - { label: GitHub, href: "https://github.com/fabiohcsouza/sonare", icon: fontawesome/brands/github }
   highlights:
     - { icon: lucide/phone, title: "Softphone", text: "Calls on several accounts at once: hold, transfer, conference and recording." }
