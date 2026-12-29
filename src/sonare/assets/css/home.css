@@ -10,7 +10,7 @@
 /* Customize: cards can be dragged; the one being dragged is translucent. */
 .home-editing [data-key^="home-card-"] { cursor: grab; }
 .home-editing [data-key^="home-card-"].dragging { opacity: 0.4; }
-.home-editing .home-col { min-height: 6rem; }
+.home-editing .home-col { min-height: 6rem; align-self: stretch; }
 .home-grip { color: var(--muted-foreground); }
 
 /* The corner grip: up or down sets the height, sideways makes the card wide (homedrag.js). */

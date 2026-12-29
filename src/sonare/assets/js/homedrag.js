@@ -5,34 +5,59 @@
   let dragged = null;
   let origin = null; // where the card was: the renderer must find its nodes where it left them
 
+  // The column of a card: its column wrapper, or the home-side class of a wide card (a row of its own).
+  const sideOf = (card) => {
+    const col = card.closest('.home-col');
+    if (col) return col.classList.contains('home-col-1') ? 1 : 0;
+    return card.classList.contains('home-side-1') ? 1 : 0;
+  };
+  const setSide = (card, side) => {
+    card.classList.toggle('home-side-0', side === 0);
+    card.classList.toggle('home-side-1', side === 1);
+  };
+
   document.addEventListener('dragstart', (ev) => {
     const card = ev.target.closest?.('[data-key^="home-card-"]');
     if (!card || !grid()?.contains(card)) return;
     dragged = card;
-    origin = { parent: card.parentNode, next: card.nextSibling };
+    const edge = card.classList.contains('home-side-1') ? 1 : card.classList.contains('home-side-0') ? 0 : null;
+    origin = { parent: card.parentNode, next: card.nextSibling, edge };
     card.classList.add('dragging');
     ev.dataTransfer.effectAllowed = 'move';
     ev.dataTransfer.setData('text/plain', name(card));
   });
 
   document.addEventListener('dragover', (ev) => {
-    const col = ev.target.closest?.('[data-key^="home-col-"]');
-    if (!dragged || !col || !grid()?.contains(col)) return;
+    const g = grid();
+    if (!dragged || !g) return;
+    const col = ev.target.closest?.('.home-col');
+    if (col && g.contains(col)) {
+      ev.preventDefault();
+      const after = [...col.querySelectorAll(':scope > [data-key^="home-card-"]:not(.dragging)')]
+        .find((card) => ev.clientY < card.getBoundingClientRect().top + card.offsetHeight / 2);
+      if (after) col.insertBefore(dragged, after);
+      else col.append(dragged);
+      return;
+    }
+    // A wide card is its own row: drop above or below it, in the same column.
+    const wide = ev.target.closest?.('[data-key^="home-card-"]');
+    if (!wide || wide === dragged || wide.parentElement !== g) return;
     ev.preventDefault();
-    const after = [...col.querySelectorAll(':scope > [data-key^="home-card-"]:not(.dragging)')]
-      .find((card) => ev.clientY < card.getBoundingClientRect().top + card.offsetHeight / 2);
-    if (after) col.insertBefore(dragged, after);
-    else col.append(dragged);
+    const box = wide.getBoundingClientRect();
+    g.insertBefore(dragged, ev.clientY > box.top + box.height / 2 ? wide.nextSibling : wide);
+    setSide(dragged, sideOf(wide));
   });
 
   document.addEventListener('dragend', () => {
     const g = grid();
     if (!dragged || !g) return;
     dragged.classList.remove('dragging');
-    const cols = [...g.querySelectorAll(':scope > [data-key^="home-col-"]')].map((col) =>
-      [...col.querySelectorAll(':scope > [data-key^="home-card-"]')].map(name));
+    const cols = [[], []];
+    g.querySelectorAll('[data-key^="home-card-"]').forEach((card) => cols[sideOf(card)].push(name(card)));
     // Put the card back: the new order arrives from the state, and a node moved behind the
     // renderer's back ends up duplicated or in the wrong column.
+    dragged.classList.remove('home-side-0', 'home-side-1');
+    if (origin.edge !== null) dragged.classList.add(`home-side-${origin.edge}`);
     origin.parent.insertBefore(dragged, origin.next?.parentNode === origin.parent ? origin.next : null);
     dragged = null;
     UI.emit(Number(g.dataset.id), 'arrange', JSON.stringify(cols));
@@ -40,7 +65,7 @@
 
   // The corner grip of a card. Sideways toggles wide; up or down sets the height.
   const CORNER = 20; // px of the corner that resizes
-  const SIDE = 80; // px sideways to change the width
+  const SIDE = 48; // px sideways to change the width
   const corner = (ev) => {
     const card = ev.target.closest?.('[data-key^="home-card-"]');
     if (!card || !grid()?.contains(card)) return null;
