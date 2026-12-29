@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.49
 
 - Barra lateral: o link de apoio agora se chama "Sponsor" e abre a página do GitHub Sponsors.
 - README e página Sobre: um link Sponsor para a página do GitHub Sponsors.

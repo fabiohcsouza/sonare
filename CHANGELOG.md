@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.49
 
 - Sidebar: the support link is named "Sponsor" and opens the GitHub Sponsors page.
 - README and About page: a Sponsor link to the GitHub Sponsors page.
