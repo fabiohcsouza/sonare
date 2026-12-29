@@ -12,6 +12,8 @@
   variável secreta.
 - Correção: **Registrar agora** enquanto a conta ainda conecta aguarda o REGISTER em andamento em vez de mostrar
   `PJSIP_EBUSY`.
+- Início: no modo de personalizar, o canto de redimensionar é maior, mostra o ponteiro de redimensionar e tem uma
+  área maior para a altura e o cartão largo.
 - Site: a página de download usa o modelo novo do tema: cartões por sistema, abas de verificação e a versão preenchida pela última release.
 
 ## 0.0.50
