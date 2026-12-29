@@ -158,9 +158,10 @@ do app.
 `[accounts.<nome>]`; só os campos desejados precisam estar lá. Campo que falta recebe o padrão e conta sem id ganha
 um id novo (o mesmo vale para conta sem id no `config.toml`). Senha escrita no arquivo vai para uma variável secreta;
 senha vazia ou ausente cria uma variável secreta vazia, para você preencher em Ajustes > Variáveis. A variável é o
-`${NOME}` do arquivo ou uma com o nome da conta (`Alfa Support` vira `${ALFA_SUPPORT_PASSWORD}`); se ela já existe,
-mantém o nome. A mensagem da importação diz quantas contas ainda aguardam. A senha digitada no editor também pode ser
-um `${NOME}`. Quando a conta abre, uma senha guardada que é exatamente um `${NOME}` é trocada por essa variável.
+`${NOME}` do arquivo ou uma com o nome da conta (`Alfa Support` vira `${ALFA_SUPPORT_PASSWORD}`); se esse nome já
+existe, um sufixo (`_2`, `_3`...) mantém a senha de cada conta separada. Um `${NOME}` explícito mantém o nome e o
+valor. A mensagem da importação diz quantas contas ainda aguardam. A senha digitada no editor também pode ser um
+`${NOME}`. Quando a conta abre, uma senha guardada que é exatamente um `${NOME}` é trocada por essa variável.
 
 **Importar do MicroSIP...** lê o `microsip.ini` (`%APPDATA%\MicroSIP\microsip.ini` no Windows, ou ao lado do
 programa portátil): servidor com porta se houver, usuário, usuário de autenticação, domínio, proxy de saída, nome de

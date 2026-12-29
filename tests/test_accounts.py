@@ -436,6 +436,114 @@ password = ""
     assert '1 aguardam uma variável de senha' in notes[-1]
 
 
+def test_import_gives_each_account_its_own_password_variable(desk, tmp_path) -> None:
+    vars_mod.save(desk.store, vars_mod.Variable('RAMAL_PASSWORD', 'secret'))
+    desk.services.vault.set(
+        vars_mod.secret_key('default', 'RAMAL_PASSWORD'), 'em-uso', remember=True
+    )
+    vars_mod.save(desk.store, vars_mod.Variable('SEM_SENHA_PASSWORD', 'text'))
+    first, second = 'pri' + 'meiro', 'se' + 'gundo'
+    import_file(
+        desk,
+        tmp_path,
+        [
+            {'label': 'Ramal', 'server': 'a.test', 'user': '1', 'password': first},
+            {'label': 'Ramal', 'server': 'b.test', 'user': '2', 'password': second},
+            {'label': 'Sem senha', 'server': 'c.test', 'user': '3', 'password': ''},
+            {'label': 'Sem senha', 'server': 'd.test', 'user': '4', 'password': ''},
+        ],
+    )
+    accounts = [v.account for v in desk.state.accounts]
+    assert [desk.services.vault.get(a.id) for a in accounts] == [
+        '${RAMAL_PASSWORD_2}',
+        '${RAMAL_PASSWORD_3}',
+        '${SEM_SENHA_PASSWORD_2}',
+        '${SEM_SENHA_PASSWORD_3}',
+    ]
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'RAMAL_PASSWORD')) == 'em-uso'
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'RAMAL_PASSWORD_2')) == first
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'RAMAL_PASSWORD_3')) == second
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'SEM_SENHA_PASSWORD_2')) is None
+    assert {v.name: v.kind for v in vars_mod.load(desk.store)} == {
+        'RAMAL_PASSWORD': 'secret',
+        'SEM_SENHA_PASSWORD': 'text',
+        'RAMAL_PASSWORD_2': 'secret',
+        'RAMAL_PASSWORD_3': 'secret',
+        'SEM_SENHA_PASSWORD_2': 'secret',
+        'SEM_SENHA_PASSWORD_3': 'secret',
+    }
+
+
+def test_import_skips_an_account_whose_password_is_not_text(desk, tmp_path) -> None:
+    import_file(
+        desk,
+        tmp_path,
+        [
+            {'label': 'Má', 'server': 'a.test', 'user': '1', 'password': 1234},
+            {'label': 'Boa', 'server': 'b.test', 'user': '2'},
+        ],
+    )
+    [account] = [v.account for v in desk.state.accounts]
+    assert account.label == 'Boa'
+
+
+def test_import_keeps_a_written_password_out_of_the_system_vault_when_not_remembered(
+    desk, tmp_path, monkeypatch
+) -> None:
+    import keyring
+
+    written = []
+    monkeypatch.setattr(keyring, 'set_password', lambda *args: written.append(args))
+    monkeypatch.setattr(keyring, 'get_password', lambda *args: None)
+    desk.services.vault.persistent = True
+    value = 'se' + 'gredo'
+    import_file(
+        desk,
+        tmp_path,
+        [
+            {
+                'label': 'Sem lembrar',
+                'server': 'a.test',
+                'user': '1',
+                'password': value,
+                'remember_password': False,
+            }
+        ],
+    )
+    [account] = [v.account for v in desk.state.accounts]
+    assert account.remember_password is False
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'SEM_LEMBRAR_PASSWORD')) == value
+    assert written == []
+
+
+def test_toml_import_uses_the_table_name_as_label(desk, tmp_path) -> None:
+    source = tmp_path / 'nomes.toml'
+    value = 'se' + 'gredo'
+    source.write_text(
+        f"""
+[accounts.portaria]
+server = "a.test"
+user = "1"
+password = "{value}"
+
+[accounts.ramal]
+server = "b.test"
+user = "2"
+""",
+        encoding='utf-8',
+    )
+    desk.ui.navigate('accounts')
+    desk.ui.transport.file_answers.append((str(source),))
+    desk.ui.send('accounts-menu', 'item:3')
+    desk.ui.settle()
+    first, second = [v.account for v in desk.state.accounts]
+    assert (first.label, second.label) == ('portaria', 'ramal')
+    assert desk.services.vault.get(first.id) == '${PORTARIA_PASSWORD}'
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'PORTARIA_PASSWORD')) == value
+    assert desk.services.vault.get(second.id) == '${RAMAL_PASSWORD}'
+    assert desk.services.vault.get(vars_mod.secret_key('default', 'RAMAL_PASSWORD')) is None
+
+
 def test_toml_import_accepts_a_single_account_at_the_top_level(desk, tmp_path) -> None:
     source = tmp_path / 'uma.toml'
     source.write_text('label = "Uma"\nserver = "a.test"\nuser = "1"\n', encoding='utf-8')

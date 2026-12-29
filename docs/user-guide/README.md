@@ -149,9 +149,10 @@ ringtone.
 account with no id gets a new one (the same works for an account without id in `config.toml`). A password written in
 the file goes into a secret variable; an empty or missing password creates an empty secret variable, for you to fill
 in Settings > Variables. The variable is the file's `${NAME}` or one named after the account (`Alfa Support` becomes
-`${ALFA_SUPPORT_PASSWORD}`); if it already exists it keeps its name. The import message says how many accounts still
-wait. A password typed in the editor can be a `${NAME}` too. When the account opens, a stored password that is
-exactly one `${NAME}` is replaced by that variable.
+`${ALFA_SUPPORT_PASSWORD}`); if that name is already used, a suffix (`_2`, `_3`...) keeps each account's password
+apart. An explicit `${NAME}` keeps its name and value. The import message says how many accounts still wait. A
+password typed in the editor can be a `${NAME}` too. When the account opens, a stored password that is exactly one
+`${NAME}` is replaced by that variable.
 
 **Import from MicroSIP...** reads `microsip.ini` (`%APPDATA%\MicroSIP\microsip.ini` on Windows, or beside the
 portable program): server with port if present, user, authentication user, domain, outbound proxy, display name,

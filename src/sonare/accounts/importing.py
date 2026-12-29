@@ -38,7 +38,10 @@ def read_toml_accounts(source: Path) -> list[Any]:
     if 'accounts' in data:
         rows = data['accounts']
         if isinstance(rows, dict):
-            rows = list(rows.values())
+            rows = [
+                {**row, 'label': row.get('label') or str(key)} if isinstance(row, dict) else row
+                for key, row in rows.items()
+            ]
         if isinstance(rows, list):
             return rows
         raise ValueError(t('The file is not a list of accounts'))
@@ -87,6 +90,17 @@ def ensure_secret(name: str) -> None:
         variables.save(store, variables.Variable(name, 'secret'))
 
 
+def free_name(base: str, taken: set[str]) -> str:
+    """`base`, or `base_2`, `base_3`... when the name is already used, so imports never share or
+    overwrite a variable."""
+    name, suffix = base, 2
+    while name in taken:
+        name = f'{base}_{suffix}'
+        suffix += 1
+    taken.add(name)
+    return name
+
+
 def publish_variables() -> None:
     services = rt()
     services.engine.set_variables(variables.resolve(services.store, services.vault))
@@ -98,21 +112,30 @@ def import_rows(data: list[Any]) -> tuple[list[Account], int]:
     services = rt()
     added: list[Account] = []
     names: list[str] = []
+    taken = {v.name for v in variables.load(services.store)}
     for item in data:
         found = imported_accounts([item])
         if not found:
             continue
         account = found[0]
+        text = item.get('password')
+        if text is not None and not isinstance(text, str):
+            continue
         services.store.save_account(account)
         added.append(account)
         if account.register:
-            text = item.get('password')
             reference = reference_of(text)
-            name = reference or variable_for(account.label)
+            if reference is not None:
+                name = reference
+                taken.add(name)
+            else:
+                name = free_name(variable_for(account.label), taken)
             ensure_secret(name)
-            if reference is None and isinstance(text, str) and text:
+            if reference is None and text:
                 services.vault.set(
-                    variables.secret_key(variables.DEFAULT_ENV, name), text, remember=True
+                    variables.secret_key(variables.DEFAULT_ENV, name),
+                    text,
+                    remember=account.remember_password,
                 )
             services.vault.set(account.id, f'${{{name}}}', remember=account.remember_password)
             names.append(name)
