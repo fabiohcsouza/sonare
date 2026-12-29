@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Barra lateral: o link de apoio agora se chama "Sponsor".
+- Site: a home tem um botão Baixar com ícone ao lado de Começar, o cabeçalho leva para Começar antes de Baixar, e a página de download mostra os comandos para rodar e instalar o Sonare com `uv`, a partir do código e com o `PKGBUILD` do Arch.
+
 ## 0.0.48
 
 - A demonstração no site: o botão do telefone abre o teclado sobre qualquer tela, com abas, acoplar e dígitos; o telefone continua aberto ao trocar de tela, e o texto digitado é mantido.

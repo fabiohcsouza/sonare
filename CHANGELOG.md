@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Sidebar: the support link is named "Sponsor".
+- Site: the home has a Download button with an icon next to Get started, the header links to Get started before Download, and the download page shows the commands to run and install Sonare with `uv`, from the source and with the Arch `PKGBUILD`.
+
 ## 0.0.48
 
 - The demo on the site: the phone button opens the keypad over any screen, with tabs, dock and digits; the phone stays open as you move around, and typed text is kept.

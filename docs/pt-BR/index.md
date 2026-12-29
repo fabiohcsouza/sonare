@@ -4,6 +4,7 @@ template: home.html
 home:
   buttons:
     - { label: Começar, href: installation/, icon: lucide/rocket }
+    - { label: Baixar, href: download/, icon: lucide/download }
     - { label: GitHub, href: "https://github.com/fabiohcsouza/sonare", icon: fontawesome/brands/github }
   highlights:
     - { icon: lucide/phone, title: "Softphone", text: "Chamadas em várias contas ao mesmo tempo: espera, transferência, conferência e gravação." }
