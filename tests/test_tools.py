@@ -278,7 +278,8 @@ def test_compression_loop_is_caught() -> None:
         net.read_name(b'\xc0\x00', 0)
 
 
-def test_nameserver_comes_from_resolv_conf(tmp_path) -> None:
+def test_nameserver_comes_from_resolv_conf(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr('sys.platform', 'linux')
     conf = tmp_path / 'resolv.conf'
     conf.write_text('# comentário\nsearch lan\nnameserver 10.0.0.53\nnameserver 1.1.1.1\n')
 

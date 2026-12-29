@@ -249,6 +249,7 @@ def test_autostart_reads_the_entry_that_is_already_there(tmp_path, monkeypatch) 
 
 
 def test_autostart_failure_keeps_the_switch_off(desk, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr('sys.platform', 'linux')
     blocker = tmp_path / 'file'
     blocker.write_text('')
     monkeypatch.setenv('XDG_CONFIG_HOME', str(blocker))  # the folder cannot be created inside

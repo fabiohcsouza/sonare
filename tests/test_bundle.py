@@ -87,7 +87,9 @@ class Machine:
 def zipped(path: Path, files: Mapping[str, str | bytes]) -> Path:
     with zipfile.ZipFile(path, 'w') as archive:
         for name, data in files.items():
-            archive.writestr(name, data)
+            info = zipfile.ZipInfo(name)
+            info.filename = name  # zipfile turns `\` into `/` on Windows unless set back
+            archive.writestr(info, data)
     return path
 
 
