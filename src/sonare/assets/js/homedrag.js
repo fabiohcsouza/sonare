@@ -64,8 +64,9 @@
   });
 
   // The corner grip of a card. Sideways toggles wide; up or down sets the height.
-  const CORNER = 20; // px of the corner that resizes
+  const CORNER = 24; // px of the corner that resizes
   const SIDE = 48; // px sideways to change the width
+  let hover = null;
   const corner = (ev) => {
     const card = ev.target.closest?.('[data-key^="home-card-"]');
     if (!card || !grid()?.contains(card)) return null;
@@ -75,7 +76,12 @@
   const send = (card, height, side) =>
     UI.emit(Number(grid().dataset.id), 'sizing', JSON.stringify([name(card), height, side]));
   document.addEventListener('pointermove', (ev) => {
-    if (grid() && !ev.buttons) document.body.style.cursor = corner(ev) ? 'nwse-resize' : '';
+    if (!grid() || ev.buttons) return;
+    const over = corner(ev);
+    if (hover === over) return;
+    hover?.classList.remove('home-resize');
+    hover = over;
+    over?.classList.add('home-resize');
   });
   document.addEventListener('dblclick', (ev) => {
     const card = corner(ev);
@@ -85,6 +91,7 @@
     const card = ev.button === 0 && corner(ev);
     if (!card) return;
     ev.preventDefault(); // no card drag or text selection from the corner
+    card.classList.add('home-resize');
     const body = card.querySelector(':scope > .ui-card');
     const start = { x: ev.clientX, y: ev.clientY, height: card.offsetHeight, style: body.style.cssText };
     const move = (e) => {

@@ -11,7 +11,9 @@
 
 1. Accounts → New account. Choose the type: Registration (an extension on a PBX), By IP (a trunk with no
    registration) or Local (tests on the same machine).
-2. The editor is a page with cards: General, Server, Authentication, Media, Features, Dialing and Advanced.
+2. The editor is a page: the account card (type, name, server, port, user, password, domain, proxy, authentication
+   user, display name, description, active and the transport note) and Advanced with Media and signaling, Features,
+   Dialing and Headers and limits.
 3. The account registers on save. The row shows the state and the reason when it fails.
 4. Test sends REGISTER again and an OPTIONS: it says whether the server responds, which is not the same
    as being registered.

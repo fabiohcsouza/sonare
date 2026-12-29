@@ -179,7 +179,7 @@ class AutomationState(RunMixin, EditMixin):
 
     def _write(self, path: str, text: str, done: str) -> None:
         try:
-            Path(path).write_text(text, 'utf-8')
+            Path(path).write_bytes(text.encode('utf-8'))  # no newline translation on Windows
         except OSError as exc:
             toast(t('Could not save'), description=str(exc), tone='destructive')
             return

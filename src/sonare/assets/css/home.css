@@ -9,6 +9,7 @@
 
 /* Customize: cards can be dragged; the one being dragged is translucent. */
 .home-editing [data-key^="home-card-"] { cursor: grab; }
+.home-editing [data-key^="home-card-"].home-resize { cursor: nwse-resize; }
 .home-editing [data-key^="home-card-"].dragging { opacity: 0.4; }
 .home-editing .home-col { min-height: 6rem; align-self: stretch; }
 .home-grip { color: var(--muted-foreground); }
@@ -16,7 +17,7 @@
 /* The corner grip: up or down sets the height, sideways makes the card wide (homedrag.js). */
 .home-editing .home-card { position: relative; }
 .home-editing .home-card::after {
-  content: ''; position: absolute; right: 0.25rem; bottom: 0.25rem; width: 0.75rem; height: 0.75rem;
+  content: ''; position: absolute; right: 0.2rem; bottom: 0.2rem; width: 0.9rem; height: 0.9rem;
   cursor: nwse-resize; pointer-events: none; color: var(--muted-foreground);
   background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px);
   clip-path: polygon(100% 0, 100% 100%, 0 100%);

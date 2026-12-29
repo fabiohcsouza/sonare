@@ -11,7 +11,9 @@
 
 1. Contas → Nova conta. Escolha o tipo: Registro (ramal de um PABX), Por IP (tronco sem registro) ou
    Local (testes na própria máquina).
-2. O editor é uma página com cartões: Geral, Servidor, Autenticação, Mídia, Recursos, Discagem e Avançado.
+2. O editor é uma página: o cartão da conta (tipo, nome, servidor, porta, usuário, senha, domínio, proxy, usuário de
+   autenticação, nome de exibição, descrição, ativa e a nota de transporte) e Avançado com Mídia e sinalização,
+   Recursos, Discagem e Cabeçalhos e limites.
 3. A conta registra ao salvar. A linha mostra o estado e o motivo quando falha.
 4. Testar manda REGISTER de novo e um OPTIONS: diz se o servidor responde, o que não é o mesmo que estar
    registrada.

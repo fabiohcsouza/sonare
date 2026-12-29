@@ -136,8 +136,10 @@ Clique numa conta para abri-la ao lado da lista. O menu "…" dela tem Testar e 
 
 Veja [fluxos de uso](../user-flows.md). Exportar contas gera um JSON sem senhas; a exportação geral de Ajustes é outra.
 
-Uma conta nova só pede servidor, usuário e senha. O resto fica em **Avançado**, que diz quantas opções
-diferem do padrão. Em Avançado:
+O formulário da conta mantém a conta num cartão só: tipo, nome, servidor e porta, usuário e senha, domínio, proxy de
+saída, usuário de autenticação, nome de exibição, descrição, ativa e a nota de transporte (o transporte vale para
+todas as contas e se muda em Ajustes > Rede e NAT). O resto fica em **Avançado**, que diz quantas opções diferem do
+padrão. Em Avançado:
 
 - **Codecs**: a mesma lista de Ajustes > Áudio. Arraste para mudar a ordem; vale na hora e para todas as
   contas, porque o simple-phone só aceita codecs no endpoint inteiro (mexer reconecta). Sem nenhum
@@ -152,11 +154,20 @@ diferem do padrão. Em Avançado:
 Ao importar contas, um DTMF desconhecido volta para RFC 4733 e um WAV que não existe volta para o toque
 do app.
 
-A importação aceita contas sem id ou sem senha. Cada uma ganha um id novo. A senha de uma conta Register vira uma
-variável: o `${NOME}` do arquivo, ou uma com o nome da conta (`Alfa Support` vira `${ALFA_SUPPORT_PASSWORD}`). Uma
-variável que não existe é criada secreta e vazia: preencha em Ajustes > Variáveis. A mensagem da importação diz quantas
-contas ainda aguardam. A senha digitada no editor também pode ser um `${NOME}`. Quando a conta abre, uma senha guardada
-que é exatamente um `${NOME}` é trocada por essa variável.
+**Importar contas...** aceita JSON e TOML. Um arquivo TOML pode ter uma conta, tabelas `[[accounts]]` ou
+`[accounts.<nome>]`; só os campos desejados precisam estar lá. Campo que falta recebe o padrão e conta sem id ganha
+um id novo (o mesmo vale para conta sem id no `config.toml`). Senha escrita no arquivo vai para uma variável secreta;
+senha vazia ou ausente cria uma variável secreta vazia, para você preencher em Ajustes > Variáveis. A variável é o
+`${NOME}` do arquivo ou uma com o nome da conta (`Alfa Support` vira `${ALFA_SUPPORT_PASSWORD}`); se esse nome já
+existe, um sufixo (`_2`, `_3`...) mantém a senha de cada conta separada. Um `${NOME}` explícito mantém o nome e o
+valor. A mensagem da importação diz quantas contas ainda aguardam. A senha digitada no editor também pode ser um
+`${NOME}`. Quando a conta abre, uma senha guardada que é exatamente um `${NOME}` é trocada por essa variável.
+
+**Importar do MicroSIP...** lê o `microsip.ini` (`%APPDATA%\MicroSIP\microsip.ini` no Windows, ou ao lado do
+programa portátil): servidor com porta se houver, usuário, usuário de autenticação, domínio, proxy de saída, nome de
+exibição, SRTP e ICE. O MicroSIP guarda a senha cifrada, então ela não é lida: a conta aguarda a variável secreta.
+Contas importadas de qualquer origem entram desligadas, sem atendimento automático e com id novo; confira o aviso de
+proxy de saída.
 
 Para editar várias contas, marque-as na lista (ou **Selecionar todas** para o que o filtro mostra) e use **Editar
 selecionadas**. Servidor, domínio, porta, senha e ligada/desligada valem para todas; um campo vazio mantém o valor de
