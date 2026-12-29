@@ -12,22 +12,34 @@ Version 0.0.47. Older ones and the release notes are on [GitHub](https://github.
 
 ## Other ways
 
-With [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer:
+### uvx
+
+With [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer, run it without installing:
 
 ```bash
-uvx sonare                # run it
-uv tool install sonare    # or keep it installed
-uvx sonare@latest         # the newest release
-uvx --from git+https://github.com/fabiohcsouza/sonare@dev sonare    # not released yet, to test
-uv tool install --reinstall https://github.com/fabiohcsouza/sonare/archive/refs/heads/dev.zip    # the same, installed and without git
+uvx sonare@latest
 ```
 
-From the source code:
+### uv tool
+
+Install it and keep it:
 
 ```bash
+uv tool install sonare@latest
+```
+
+After that, open it with `sonare`.
+
+### Clone the repository
+
+```bash
+git clone https://github.com/fabiohcsouza/sonare
+cd sonare
 uv sync
 uv run sonare
 ```
+
+### Arch
 
 On Arch, the project's `PKGBUILD` installs the AppImage of the release:
 

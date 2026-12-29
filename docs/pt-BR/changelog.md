@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Site: a página de download mostra uvx, uv tool e clonar o repositório como jeitos separados, com `@latest` nos comandos do uv.
+
 ## 0.0.49
 
 - Barra lateral: o link de apoio agora se chama "Sponsor" e abre a página do GitHub Sponsors.
@@ -493,7 +497,6 @@ A primeira release com arquivos: instalador de Windows (.msi), wheel e sdist.
 - Chamada: PDD e "Encerrada por" na faixa, no relatório e no resumo.
 - Início: cartões Avisos, Qualidade e Modo.
 - Ajustes › Geral: iniciar com o sistema (Linux e Windows), iniciar minimizado, sempre no topo salvo.
-- Discador: tom nas teclas ligado de fábrica, tocado na hora pela tela.
 - Histórico: filtro de direção com "Ambas", sem cortar.
 
 ## 0.0.5 · ainda sem release
