@@ -240,8 +240,7 @@ class DeskState(State):
         webbrowser.open(updates.ENGINE_REPO)
 
     def open_support(self) -> None:
-        # the repository's sponsor dialog: whatever .github/FUNDING.yml lists, no release needed
-        webbrowser.open(f'{updates.REPO}?sponsor=1')
+        webbrowser.open('https://github.com/sponsors/fabiohcsouza')
 
     def set_global_keys(self, on: bool) -> None:
         """Turns the global shortcuts on; where the system refuses (Wayland), it stays off."""

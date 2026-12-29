@@ -12,6 +12,7 @@ O Sonare é um softphone SIP para desktop, com diagnóstico de chamadas. Ele é 
 | Pacote    | <https://pypi.org/project/sonare/>              |
 | Problemas | <https://github.com/fabiohcsouza/sonare/issues> |
 | Licença   | GPL-2.0-or-later                                |
+| Sponsor   | <https://github.com/sponsors/fabiohcsouza>      |
 
 ## Outros trabalhos
 

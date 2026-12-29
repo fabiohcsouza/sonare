@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.0.49
 
-- Sidebar: the support link is named "Sponsor".
+- Sidebar: the support link is named "Sponsor" and opens the GitHub Sponsors page.
+- README and About page: a Sponsor link to the GitHub Sponsors page.
 - Site: the home has a Download button with an icon next to Get started, the header links to Get started before Download, and the download page shows the commands to run and install Sonare with `uv`, from the source and with the Arch `PKGBUILD`.
 - Home: in Customize, a wide card takes a full row while you edit, the columns fill the height so any card can be dragged to the other side, and dropping on a wide card puts the card before or after it.
 

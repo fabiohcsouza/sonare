@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.0.49
 
-- Barra lateral: o link de apoio agora se chama "Sponsor".
+- Barra lateral: o link de apoio agora se chama "Sponsor" e abre a página do GitHub Sponsors.
+- README e página Sobre: um link Sponsor para a página do GitHub Sponsors.
 - Site: a home tem um botão Baixar com ícone ao lado de Começar, o cabeçalho leva para Começar antes de Baixar, e a página de download mostra os comandos para rodar e instalar o Sonare com `uv`, a partir do código e com o `PKGBUILD` do Arch.
 - Início: no modo de personalizar, um cartão largo ocupa a linha inteira enquanto você edita, as colunas ocupam a altura toda para arrastar qualquer cartão para o outro lado, e soltar sobre um cartão largo coloca o cartão antes ou depois dele.
 

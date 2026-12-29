@@ -8,8 +8,8 @@
 [![PyPI downloads](https://img.shields.io/pypi/dm/sonare)](https://pypistats.org/packages/sonare)
 [![GitHub downloads](https://img.shields.io/github/downloads/fabiohcsouza/sonare/total)](https://github.com/fabiohcsouza/sonare/releases)
 [![license](https://img.shields.io/github/license/fabiohcsouza/sonare)](https://github.com/fabiohcsouza/sonare/blob/master/LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa)](https://github.com/sponsors/fabiohcsouza)
 
-Desktop SIP softphone with call diagnostics, written in Python. Website:
 Desktop SIP softphone with call diagnostics, written in Python. Website:
 <https://sonare.fabiohcsouza.dev/>. Em português: <https://sonare.fabiohcsouza.dev/pt-BR/>.
 
