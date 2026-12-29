@@ -55,7 +55,8 @@ escolhe o código: Ocupado (486) ou Indisponível (480). Enquanto a chamada toca
 (Contas > editar > Recursos) repete até você atender, recusar ou quem ligou desistir. Não toca com
 Não perturbe, com atendimento automático na hora nem com o toque da conta em Silencioso. Com "Tom nas
 teclas" ligado (o padrão; desliga em Ajustes > Áudio), cada tecla do discador toca o seu tom DTMF na hora; com "Mídia antecipada
-(183)", quem liga já ouve o seu áudio antes de você atender.
+(183)", quem liga já ouve o seu áudio antes de você atender. Segure o botão de apagar para apagar o número mais
+rápido.
 
 ## Histórico
 
