@@ -28,7 +28,9 @@ from sonare.contacts import bridge, store
 from sonare.contacts.chat import chat, unread_of
 from sonare.contacts.state import ContactsState
 from sonare.contacts.store import number_key
-from sonare.desk.panes import explained
+from sonare.desk.panes import (
+    explained,
+)
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import party, short_when
 from sonare.i18n import t
@@ -86,7 +88,7 @@ def detail(s: Sonare):
     if c.stranger:
         yield from stranger(s)
     elif contact:
-        yield head(contact)
+        yield head(s, contact)
         with Tabs(
             value=c.tab,
             tabs=tabs(s, contact),
@@ -112,12 +114,6 @@ def head_menu(c: Contact) -> list[MenuItem | MenuSeparator]:
     return [
         MenuItem(t('Duplicate'), ContactsState.duplicate, value=c.id, icon='files'),
         MenuItem(t('Copy as text'), ContactsState.copy_contact, value=c.id, icon='copy'),
-        MenuItem(
-            t('Remove from favorites') if c.favorite else t('Favorite'),
-            ContactsState.toggle_favorite,
-            value=c.id,
-            icon='star',
-        ),
         *(
             [
                 MenuItem(
@@ -141,7 +137,7 @@ def head_menu(c: Contact) -> list[MenuItem | MenuSeparator]:
     ]
 
 
-def head(c: Contact):
+def head(s: Sonare, c: Contact):
     count = t(' · {n} numbers', n=len(c.numbers)) if len(c.numbers) > 1 else ''
     menu = head_menu(c)
     return Row(
@@ -163,6 +159,16 @@ def head(c: Contact):
             Text(c.numbers[0] + count, size='sm', muted=True, truncate=True),
             gap=0,
             grow=True,
+        ),
+        Button(
+            icon='star',
+            tooltip=t('Remove from favorites') if c.favorite else t('Favorite'),
+            variant='ghost',
+            size='sm',
+            on_click=ContactsState.toggle_favorite,
+            value=c.id,
+            key='detail-favorite',
+            cls='starred' if c.favorite else '',
         ),
         Button(
             icon='phone',

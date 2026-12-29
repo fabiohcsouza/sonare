@@ -127,6 +127,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
     account_page: int = 1  # of the Accounts list
     account_tab: str = 'all'  # all, ready, failed, off
     account_kind: str = 'all'  # all, register, ip, local, nopass, dnd
+    account_view: str = ''  # account whose read-only page is open
     bulk: BulkForm = BulkForm()  # accounts picked in the list for bulk edit
     prefs: SettingsState = SettingsState()
     contacts: ContactsState = ContactsState()
@@ -271,6 +272,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, State):
             case AccountOpened() if any(v.account.id == event.account_id for v in self.accounts):
                 self._put(replace(self._view(event.account_id), local=event.address))
             case OpenRequested():
+                self._raise()  # opening Sonare again: the window may be hidden in the tray
                 self._open(event.target)
             case DesktopAction():
                 self._desktop(event)

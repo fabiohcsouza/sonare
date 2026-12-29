@@ -26,6 +26,7 @@ from ardor import (
     Text,
     TextArea,
     Toggle,
+    ToggleGroup,
     markdown_escape,
 )
 from ardor.components.groups import ItemActions, ItemContent, ItemMedia
@@ -34,7 +35,17 @@ from sonare.contacts import bridge, store
 from sonare.contacts.detail import account_label, detail, line_state
 from sonare.contacts.form import ContactForm
 from sonare.contacts.state import ContactsState
-from sonare.desk.panes import form_end, info, list_head, page_top, panes, side_sheet
+from sonare.desk.panes import (
+    form_end,
+    info,
+    list_head,
+    list_top,
+    page_top,
+    panes,
+    rail_tip,
+    side_sheet,
+)
+from sonare.fmt import party
 from sonare.i18n import t
 from sonare.literal import Alert, Item
 
@@ -55,6 +66,9 @@ _MONITOR = [
     ('blf', t('BLF: free, ringing or on a call')),
     ('presence', t('Presence')),
 ]
+
+
+_URGENCY = {'destructive': 0, 'warning': 1, 'success': 2}  # line state tones, busy first
 
 
 def matches(c: Contact, needle: str) -> bool:
@@ -122,6 +136,7 @@ def contacts(s: Sonare):
                 key=f'mwi-{box.account_id}',
             )
     yield from watched(s)
+    yield watched_sheet(s)
     # the list and the detail reach the footer; in a narrow window one or the other shows
     # (people.css)
     shown = 'people'
@@ -151,8 +166,22 @@ def watched(s: Sonare):
     if not shown:
         return
     with Card(title=t('Monitored'), key='watched'):
-        yield CardAction(info(t('Extension state with BLF. Click to call.')))
-        with Grid(min_cell='14rem', gap=2, cls='watched'):
+        yield CardAction(
+            info(t('Extension state with BLF. Click to call.')),
+            Button(
+                icon='settings-2',
+                variant='ghost',
+                size='sm',
+                tooltip=t('View options'),
+                on_click=ContactsState.show_watched_view,
+                key='watched-options',
+            ),
+        )
+        if c.watched_busy_first:
+            shown.sort(key=lambda x: _URGENCY.get(line_state(x[0])[1], 3))
+        cell = '10rem' if c.watched_compact else '14rem'
+        look = f'watched rows-{c.watched_rows}' + (' compact' if c.watched_compact else '')
+        with Grid(min_cell=cell, gap=2, cls=look):
             for p, contact in shown:
                 label, tone = line_state(p)
                 number = contact.numbers[0]
@@ -169,6 +198,39 @@ def watched(s: Sonare):
                 )
 
 
+def watched_sheet(s: Sonare):
+    """The side panel of the Monitored card: how many rows, how big and in which order."""
+    c = s.contacts
+    with side_sheet(
+        t('Monitored'),
+        open=c.watched_open,
+        on_change=ContactsState.hide_watched_view,
+        description=t('How the monitored extensions show on this page.'),
+        size='sm',
+        key='watched-view',
+    ):
+        yield ToggleGroup(
+            ContactsState.watched_rows,
+            [('1', '1'), ('2', '2'), ('3', '3'), ('all', t('All'))],
+            label=t('Rows in view'),
+            required=True,
+            on_change=ContactsState.set_watched_rows,
+            key='watched-rows',
+        )
+        yield Switch(
+            ContactsState.watched_compact,
+            t('Compact: name and dot only'),
+            on_change=ContactsState.set_watched_compact,
+            key='watched-compact',
+        )
+        yield Switch(
+            ContactsState.watched_busy_first,
+            t('Busy first'),
+            on_change=ContactsState.set_watched_busy_first,
+            key='watched-busy-first',
+        )
+
+
 # ---------------------------------------------------------------- list
 
 
@@ -178,6 +240,7 @@ def contact_list(s: Sonare):
     rows = [x for x in c.items if (x.favorite or not c.only_favorites) and matches(x, needle)]
     total = len(c.items)
     word = t('contact') if total == 1 else t('contacts')
+    yield list_top(s, 'contacts')
     yield from list_head(
         c.search,
         t('Name, number or note'),
@@ -258,6 +321,7 @@ def contact_row(s: Sonare, c: Contact, presence: Presence | None, unread: int):
         on_click=bridge.open_contact,
         value=c.id,
         key=f'contact-{c.id}',
+        **rail_tip(s, 'contacts', c.name),
     )
 
 
@@ -270,7 +334,7 @@ def strangers(s: Sonare):
     yield Text(t('Not in contacts'), size='xs', muted=True, pad='0.75rem 0.75rem 0.25rem')
     for conv in convs:
         yield Item(
-            ItemMedia(Avatar(name=conv.peer)),
+            ItemMedia(Avatar(name=party(conv.peer))),
             ItemContent(
                 Text(conv.peer, weight='medium', truncate=True, mono=True),
                 Text(' '.join(conv.last.split())[:PREVIEW], size='xs', muted=True, truncate=True),
@@ -285,6 +349,7 @@ def strangers(s: Sonare):
             on_click=bridge.open_stranger,
             value=conv.peer,
             key=f'stranger-{conv.peer}',
+            **rail_tip(s, 'contacts', party(conv.peer)),
         )
 
 

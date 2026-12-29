@@ -93,7 +93,9 @@ Stat(t('Missed', ctx='plural'), n)  # same English, another translation
   line appears only when no command matches.
 - Side-by-side panes: `Resizable(stack_below=...)` (`desk/panes.py`). Narrower than that, Ardor stacks the
   panes, removes the divider and adds the `stacked` class, which each page's CSS uses. The width is the page
-  area's, not the window's. The fixed phone is a `SidePanel`; its width is in `dock_width` and in the database.
+  area's, not the window's. `list_top(s, page)` puts at the top of the left card the button that collapses it to icons; `rail_tip` gives each row
+  its tooltip then. Tools and Settings build their left card with `menu` and `menu_row`. The fixed phone is a
+  `SidePanel`; its width is in `dock_width` and in the database.
 - Open a folder with `sonare.folder.open_folder` (it creates the folder first; `open_path` needs it to exist).
   `focus_window()` brings the window forward. Hidden in the tray, it needs `window('show')` first
   (`Sonare._raise`).
@@ -125,7 +127,7 @@ A headless test does not prove the look. Before calling a screen done, open the 
 `uv run python -m sonare --screenshot /path/screen.png --size 1440x900` (Linux with Qt).
 
 `uv run python tests/shots` takes the pictures of the README again, with made-up data, and
-`uv run python tests/shots live` takes those of the site's home page, registered to an Asterisk in
+`uv run python tests/shots live` takes the larger set in `docs/assets/images/app`, registered to an Asterisk in
 Docker (Linux, Docker and openssl).
 
 ## Documentation site
@@ -134,6 +136,13 @@ Docker (Linux, Docker and openssl).
 `zensical.pt-BR.toml` are published. `uv run --group docs task docs` builds both into `site/`;
 `uv run --group docs zensical serve` previews the English one (with `-f zensical.pt-BR.toml`, the Portuguese one, without the shared style and icon).
 The `docs` workflow builds it on every pull request to `master` and publishes it from `master`.
+
+The demo on the home page is made by `scripts/demo/record.py`, the last step of `task docs`: it drives the real
+app with made-up data and no engine, keeps each screen and what leads to it, and shows them with Ardor's renderer.
+What is recorded on each page is in `scripts/demo/tour.py`; a click that was not recorded does nothing.
+The floating phone is recorded once (`tour.phone`) and drawn over whatever screen is open, staying open as the
+screens change; the keypad digits and the text typed in fields are kept by `scripts/demo/player.js`.
+`zensical serve` does not make it.
 
 ## CI and releases
 

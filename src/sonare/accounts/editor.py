@@ -13,14 +13,12 @@ from ardor import (
     CardAction,
     Collapsible,
     Column,
-    Element,
     Grid,
-    Icon,
     Input,
     Row,
     Select,
+    Separator,
     SortableList,
-    Spacer,
     Switch,
     Text,
     TextArea,
@@ -29,7 +27,12 @@ from ardor import (
 )
 
 from sonare.accounts.form import RULE_LABELS, AccountForm, changed_options, dirty, preview
-from sonare.desk.panes import explained, info, page_top
+from sonare.desk.panes import (
+    explained,
+    info,
+    page_header,
+    save_bar,
+)
 from sonare.i18n import t
 from sonare.literal import Alert
 from sonare.settings.variables.variables import expand
@@ -38,6 +41,7 @@ from sonare.state import Sonare
 
 if TYPE_CHECKING:
     from sonare.accounts.form import RuleForm
+    from sonare.telephony.models import Account
 
 KINDS = [('register', t('Register')), ('ip', t('By IP')), ('local', t('Local'))]
 KIND_INFO = {
@@ -112,6 +116,20 @@ FEATURES = (
 )
 
 
+def account_actions(s: Sonare, a: Account):
+    yield Button(
+        icon='activity',
+        variant='outline',
+        size='sm',
+        on_click=Sonare.test_account,
+        value=a.id,
+        tooltip=f'{t("Test")}: '
+        + t('REGISTER again and an OPTIONS to the server (with what is saved)'),
+        disabled=not a.enabled or s.engine != 'running',
+        key='f-test',
+    )
+
+
 def page(s: Sonare):
     f = s.form
     saved = next((v.account for v in s.accounts if v.account.id == f.id), None)
@@ -126,29 +144,21 @@ def page(s: Sonare):
                 'only joins the list when saved.'
             )
         }
-    actions = []
-    if saved:
-        actions.append(
-            Button(
-                icon='activity',
-                variant='outline',
-                size='sm',
-                on_click=Sonare.test_account,
-                value=saved.id,
-                tooltip=f'{t("Test")}: '
-                + t('REGISTER again and an OPTIONS to the server (with what is saved)'),
-                disabled=not saved.enabled or s.engine != 'running',
-                key='f-test',
-            )
-        )
     with Column(gap=4, key='account-form'):
-        yield from page_top(
+        yield page_header(
             title,
-            *actions,
+            *(account_actions(s, saved) if saved is not None else ()),
+            Button(
+                icon='x',
+                variant='ghost',
+                size='sm',
+                tooltip=t('Close'),
+                on_click=Sonare.cancel_form,
+                key='f-close',
+            ),
             **head,
-            back=t('Accounts'),
-            on_back=Sonare.cancel_form,
         )
+        yield Separator()
         if f.error:
             yield Alert(t('Not saved'), f.error, tone='destructive')
         yield essentials(f, saved is not None and saved.id in s.passwords)
@@ -164,7 +174,7 @@ def page(s: Sonare):
             yield features(f)
             yield dialing(s)
             yield advanced(f)
-        yield save_bar(f, saved)
+        yield from form_save_bar(f, saved)
 
 
 def advanced_title(changed: int) -> str:
@@ -600,34 +610,25 @@ def limits(f: AccountForm):
         )
 
 
-def save_bar(f: AccountForm, saved):
+def form_save_bar(f: AccountForm, saved):
     changed = dirty(f, saved)
-    with Element('div', classes='save-bar'), Card(pad=3, key='f-bar'), Row(gap=2, align='center'):
-        yield Icon('info' if changed else 'check', size=16)
-        if saved is None:
-            yield Text(t('New account, not saved yet'), size='sm', muted=True)
-        else:
-            yield Text(
-                t('You have unsaved changes') if changed else t('All saved'),
-                size='sm',
-                muted=True,
-            )
-        yield Spacer()
-        yield Button(
-            icon='undo-2',
-            variant='ghost',
-            size='sm',
-            tooltip=f'{t("Discard")}: {t("Reverts to what is saved")}',
-            on_click=Sonare.discard_form,
-            disabled=not changed,
-            key='f-discard',
-        )
-        yield Button(
-            t('Create account') if saved is None else t('Save and reconnect'),
-            icon='save',
-            variant='primary',
-            size='sm',
-            on_click=Sonare.save_account,
-            disabled=not changed,
-            key='f-save',
-        )
+    discard = Button(
+        icon='undo-2',
+        variant='ghost',
+        size='sm',
+        tooltip=f'{t("Discard")}: {t("Reverts to what is saved")}',
+        on_click=Sonare.discard_form,
+        disabled=not changed,
+        key='f-discard',
+    )
+    save = Button(
+        t('Create account') if saved is None else t('Save and reconnect'),
+        icon='save',
+        variant='primary',
+        size='sm',
+        on_click=Sonare.save_account,
+        disabled=not changed,
+        key='f-save',
+    )
+    status = t('New account, not saved yet') if saved is None else None
+    yield from save_bar(changed=changed, discard=discard, save=save, key='f-bar', status=status)

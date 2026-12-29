@@ -189,10 +189,22 @@ def build(f: AccountForm, base: Account | None = None) -> Account:
 def dirty(f: AccountForm, saved: Account | None) -> bool:
     if saved is None or f.password.value or f.clear_password:
         return True
-    try:
-        return build(f, saved) != saved
+    try:  # against the form as it opens: a stored value the form tidies is not a change
+        return build(f, saved) != build(form_of(saved), saved)
     except ValueError:
         return True
+
+
+def touched(f: AccountForm) -> bool:
+    """A new account with anything filled in or changed."""
+    fresh = AccountForm(open=True)
+
+    def value(form: AccountForm, name: str) -> object:
+        found = getattr(form, name)
+        return found.value if isinstance(found, Field) else found
+
+    names = AccountForm.__annotations__.keys() - {'advanced', 'error', 'probe'}
+    return any(value(f, name) != value(fresh, name) for name in names)
 
 
 def preview(f: AccountForm, expand) -> str:

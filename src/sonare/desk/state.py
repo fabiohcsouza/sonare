@@ -61,7 +61,7 @@ class DeskState(State):
     history_way: str = 'all'  # all, in, out
     history_range: str = 'all'  # all, today, yesterday, 7, 30, custom
     history_dates: tuple[str, str] = ('', '')  # YYYY-MM-DD, start and end of the custom period
-    history_wide: bool = False  # the open call takes the place of the list too
+    closed_lists: frozenset[str] = frozenset()  # pages whose side list or menu is closed
     history_clear: bool = False  # the clear-history dialog
     history_older: str = '30'  # clear what is older than this many days; '0' is everything
     history_search: Field = Field()
@@ -71,6 +71,8 @@ class DeskState(State):
     account_search: Field = Field()
     contact_search: Field = Field()
     home_cols: layout.Columns = layout.DEFAULT  # the Home cards, per column
+    home_view: layout.View = field(default_factory=layout.View)  # column ratio and card sizes
+    home_options: bool = False  # the side panel of Home's view options
     # divider sizes, per page
     panes: layout.Panes = field(default_factory=lambda: layout.load_panes(None))
     home_editing: bool = False  # Customize mode: the layout is a draft until Done
@@ -82,6 +84,7 @@ class DeskState(State):
         self.dock_width = clamp_dock(rt().store.get('dock_width'))
         self.fab = layout.fab_place(rt().store.get('fab_place'))
         self.home_cols = layout.load(rt().store.get('home_layout'))
+        self.home_view = layout.load_view(rt().store.get('home_view'))
         if rt().store.get('home_stats') != '1':  # once: a layout saved before these cards existed
             for card in layout.NEW_STATS:
                 self.home_cols = layout.add_left(self.home_cols, card)
@@ -141,8 +144,8 @@ class DeskState(State):
         self.leave_phone()
         navigate(page)
 
-    def toggle_history_list(self) -> None:
-        self.history_wide = not self.history_wide
+    def toggle_list(self, page: str) -> None:
+        self.closed_lists ^= {page}
 
     def toggle_dock(self) -> None:
         self.docked = not self.docked
@@ -230,6 +233,16 @@ class DeskState(State):
         if self.update is not None:
             webbrowser.open(self.update.url)
 
+    def open_repo(self) -> None:
+        webbrowser.open(updates.REPO)
+
+    def open_engine_repo(self) -> None:
+        webbrowser.open(updates.ENGINE_REPO)
+
+    def open_support(self) -> None:
+        # the repository's sponsor dialog: whatever .github/FUNDING.yml lists, no release needed
+        webbrowser.open(f'{updates.REPO}?sponsor=1')
+
     def set_global_keys(self, on: bool) -> None:
         """Turns the global shortcuts on; where the system refuses (Wayland), it stays off."""
         keys = rt().hotkeys
@@ -287,13 +300,50 @@ class DeskState(State):
     def add_card(self, card: str) -> None:
         self.home_cols = layout.add(self.home_cols, card)
 
+    def show_home_options(self) -> None:
+        self.home_options = True
+
+    def hide_home_options(self) -> None:
+        self.home_options = False
+
+    def set_home_columns(self, columns: str) -> None:
+        self._set_home_view(layout.view_columns(self.home_view, columns))
+
+    def set_home_size(self, card: str, size: str) -> None:
+        self._set_home_view(layout.view_size(self.home_view, card, size))
+
+    def size_card(self, value: str) -> None:
+        """Customize's corner grip: JSON [card, height, side]. Height 0 drops the height;
+        side is 'wide' or 'normal' when the drag went sideways."""
+        try:
+            card, height, side = json.loads(value)
+        except ValueError, TypeError:
+            return
+        view = self.home_view
+        if side in ('wide', 'normal'):
+            view = layout.view_size(view, card, side)
+        elif type(height) is int:
+            view = layout.view_height(view, card, height or None)
+            if not height:
+                view = layout.view_size(view, card, 'normal')
+        self._set_home_view(view)
+
+    def _set_home_view(self, view: layout.View) -> None:
+        if view != self.home_view:
+            self.home_view = view
+            if not self.home_editing:  # in Customize it is a draft until Done
+                rt().store.set('home_view', layout.dump_view(view))
+
     def reset_home(self) -> None:
         self.home_cols = layout.DEFAULT
+        self.home_view = layout.View()
 
     def finish_home(self) -> None:
         rt().store.set('home_layout', layout.dump(self.home_cols))
+        rt().store.set('home_view', layout.dump_view(self.home_view))
         self.home_editing = False
 
     def discard_home(self) -> None:
         self.home_cols = layout.load(rt().store.get('home_layout'))
+        self.home_view = layout.load_view(rt().store.get('home_view'))
         self.home_editing = False

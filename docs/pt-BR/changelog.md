@@ -1,7 +1,43 @@
 # Changelog
 
-## Unreleased
+## 0.0.48
 
+- A demonstração no site: o botão do telefone abre o teclado sobre qualquer tela, com abas, acoplar e dígitos; o telefone continua aberto ao trocar de tela, e o texto digitado é mantido.
+- Início: no modo de personalizar, arraste o canto de um cartão para mudar a altura ou deixá-lo largo; clique duplo no canto desfaz.
+- Barra lateral: a versão do simple-phone leva ao repositório dele.
+- Configurações: lista de seções mais estreita.
+- Configurações e `config.toml`: a barra de salvar é a mesma de Contas, e o editor vai até ela.
+- O balão de ajuda de um **i** não é mais cortado na borda de um painel.
+- O botão de aparência no cabeçalho tem tooltip, e um bloco de código sem linguagem não tem mais uma faixa vazia acima do texto.
+- As dicas e ajustes não citam mais o motor, e os botões de **i** mostram o ponteiro normal.
+- As listas laterais abrem mais largas, um nome longo não passa mais por baixo dos botões da linha, e os Scripts aparecem com as letras do nome.
+- Contas: cada linha da lista ficou mais curta, com a chave e o menu na linha do nome; o destaque de Avançado tem os cantos arredondados.
+- Mensagens: painel lateral com informações de quem está na conversa: números, notas e ligações recentes.
+- Contas: clicar numa conta mostra ao lado da lista o estado do registro, o último resultado, servidor, codecs e keep alive; o lápis edita.
+- Logs: ajustes de exibição num painel lateral: colunas, quebra de linha e quantas linhas aparecem.
+- Início: ajustes de exibição num painel lateral: largura das colunas, e cada cartão normal, compacto ou largo.
+- Com a barra lateral recolhida, o destaque do botão do logo fica centrado no logo.
+- Histórico e Scripts: na lista recolhida, o contato aparece com o avatar, e o script com as letras do nome.
+- Contatos: o cartão Monitorados tem ajustes num painel lateral: fileiras à vista, tamanho compacto e ocupados primeiro.
+- Contas: a barra de salvar fica no fim do formulário, seja qual for a altura dele.
+- Mensagens: fixe uma conversa no topo, marque o contato dela como favorito e filtre pelos favoritos.
+- Contatos: uma estrela no alto do contato aberto marca e desmarca o favorito.
+- Contas tem a mesma busca, botão Filtros e abas do Histórico, e as listas laterais abrem com largura para os filtros aparecerem inteiros. As linhas das contas não empurram mais a lista para o lado.
+- A barra lateral tem links para o GitHub e para apoiar o projeto.
+- Ajustes > Voz mostra o comando que instala o extra de voz.
+- Ferramentas: todas ficam sobre o mesmo fundo.
+- Corrigido: no Ctrl+K, o mouse agora destaca o item embaixo dele.
+- Corrigido (Windows, `uv tool install`): fixar o Sonare na barra de tarefas mantém o ícone dele. Um ícone fixado
+  antes precisa ser desafixado e fixado de novo.
+- As telas com lista lateral (Histórico, Contatos, Mensagens, Contas, Scripts, Ferramentas e Ajustes) têm o mesmo
+  desenho: a lista num cartão à esquerda, estreito no início. O botão no topo a recolhe em ícones e avatares, com os
+  nomes em dicas.
+- Contas: Testar e Não perturbe ficam no menu "…" da linha.
+- Scripts: fixar no Início passou para o menu "…" da linha.
+- Correção: sair de uma conta nova em que só o tipo ou a porta mudaram agora pergunta antes de descartar.
+- Correção: abrir o Sonare de novo com ele já rodando (escondido na bandeja ou minimizado) agora traz a janela de volta.
+- Correção: abrir outro script não descarta mais as alterações sem perguntar.
+- O início do site tem uma demonstração clicável do app, no lugar das imagens.
 - "Fechar para a bandeja" e "Procurar versão nova" agora vêm ligadas. Fechar a janela deixa o Sonare na
   bandeja; desligue em Ajustes > Geral.
 - O logo dentro do app é o do site, e o site fica em <https://sonare.fabiohcsouza.dev/pt-BR/>.

@@ -17,7 +17,9 @@ def test_a_uv_tool_install_gets_one_start_menu_entry(tmp_path: Path, monkeypatch
             link.parent.mkdir(parents=True)
             link.touch()
 
+    named = []
     monkeypatch.setattr(shortcut.subprocess, 'run', powershell)
+    monkeypatch.setattr(shortcut, 'set_app_id', named.append)
     monkeypatch.setenv('APPDATA', str(tmp_path / 'roaming'))
     monkeypatch.setattr(sys, 'platform', 'win32')
     monkeypatch.setattr(sys, 'prefix', str(tmp_path))
@@ -37,3 +39,9 @@ def test_a_uv_tool_install_gets_one_start_menu_entry(tmp_path: Path, monkeypatch
         shortcut.add_start_menu()
 
     assert [env['SONARE_TARGET'] for env in ran] == [str(tmp_path / 'Scripts' / 'sonarew.exe')] * 2
+    assert [link.name for link in named] == ['Sonare.lnk']
+
+    (tmp_path / 'start-menu-id').unlink()  # an entry an earlier version made
+    shortcut.add_start_menu()
+    assert len(named) == 2
+    assert len(ran) == 2

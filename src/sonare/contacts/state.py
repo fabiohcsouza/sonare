@@ -5,6 +5,7 @@ SIP messages live in `messages.MessagesState` (re-exported here).
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -83,14 +84,48 @@ class ContactsState(State):
     stranger: str = ''  # or the open conversation with someone not in the address book
     tab: str = 'info'  # info, chat, calls
     chat_number: str = ''  # the contact number the conversation is open with
+    watched_open: bool = False  # the side panel of the Monitored card
+    watched_rows: str = '1'  # rows in view: 1, 2, 3 or all
+    watched_compact: bool = False
+    watched_busy_first: bool = False
 
     def boot(self) -> None:
         """Runs once, when the app opens (inside a handler)."""
         db = rt().store.db
         store.create(db)
         self.items = store.contacts(db)
+        saved = json.loads(rt().store.get('watched_view', '{}'))
+        self.watched_rows = saved.get('rows', '1')
+        self.watched_compact = saved.get('compact', False)
+        self.watched_busy_first = saved.get('busy_first', False)
         accounts = enabled()
         self.presence = tuple(p for c in self.items if (p := self._target(c, accounts)))
+
+    def show_watched_view(self) -> None:
+        self.watched_open = True
+
+    def hide_watched_view(self) -> None:
+        self.watched_open = False
+
+    def set_watched_rows(self, rows: str) -> None:
+        self.watched_rows = rows
+        self._save_watched_view()
+
+    def set_watched_compact(self, on: bool) -> None:
+        self.watched_compact = on
+        self._save_watched_view()
+
+    def set_watched_busy_first(self, on: bool) -> None:
+        self.watched_busy_first = on
+        self._save_watched_view()
+
+    def _save_watched_view(self) -> None:
+        view = {
+            'rows': self.watched_rows,
+            'compact': self.watched_compact,
+            'busy_first': self.watched_busy_first,
+        }
+        rt().store.set('watched_view', json.dumps(view))
 
     def on_event(self, event: Event) -> None:
         """Receives each engine event (inside a handler)."""

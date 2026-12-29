@@ -578,7 +578,7 @@ def test_transport_picker_offers_only_what_the_engine_build_has(desk) -> None:
 
     desk.emit(EngineStarted((), '0.1.29', ('udp', 'tcp')))
     desk.ui.navigate('settings')
-    desk.ui.click('Rede e NAT')
+    desk.ui.click('section-network')
 
     values = [o['value'] for o in desk.ui.find('transport').props['options']]
     assert values == ['udp', 'tcp']
@@ -592,11 +592,8 @@ def test_voice_says_the_engines_are_missing_on_this_python_not_that_the_extra_is
     monkeypatch.setattr('sonare.settings.voice.no_engines', lambda: True)  # its own reference
     section(desk, 'voice')
     alert = desk.ui.find('voice-extra').props
-    assert (
-        alert['title']
-        == 'Os motores de voz ainda não têm versão para este Python: use o Python 3.14'
-    )
-    assert alert['text'].startswith('Falar e Ouvir funcionam no Python 3.14')
+    assert alert['title'] == 'Falar e Ouvir precisam do Python 3.14 por enquanto'
+    assert alert['text'].startswith('O extra de voz ainda não tem versão')
 
 
 def test_mos_alert_shows_the_comma_and_is_unchanged_by_it(desk) -> None:

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ardor import (
+    Avatar,
     Badge,
     Button,
     Card,
@@ -25,7 +26,13 @@ from ardor import (
     toast,
 )
 
-from sonare.desk.panes import page_top, panes
+from sonare.contacts.store import name_of, number_key
+from sonare.desk.panes import (
+    list_top,
+    page_top,
+    panes,
+    rail_tip,
+)
 from sonare.desk.state import DeskState
 from sonare.diagnostics.state import DiagState
 from sonare.fmt import clock, num, party
@@ -62,9 +69,10 @@ def history(s: Sonare):
     )
     # two calls side by side need the room of the list, which is of no use there
     comparing = s.diag.comparing and current is not None and current.record is not None
-    wide = ' wide' if s.desk.history_wide or comparing else ''
+    wide = ' compare' if comparing else ''
     with panes(s, 'history', f'split open{wide}' if current else 'split'):
         yield Card(
+            list_top(s, 'history'),
             Element('div', *filters(s), classes='pane-head'),
             *rows(s, current),
             pad=0,
@@ -203,7 +211,7 @@ def rows(s: Sonare, current: Shown | None):
     # counted from the open call: an old one is drawn too, and the end of the list still adds more
     last = next((n for n, r in enumerate(records, 1) if r.id == chosen), 0)
     drawn = records[: last + s.desk.history_rows]
-    ended = [record_row(r, r.id == chosen) for r in drawn]
+    ended = [record_row(s, r, r.id == chosen) for r in drawn]
     if not live and not ended:
         text = t('No calls yet.') if not s.history else t('Nothing matches this filter.')
         yield Element('div', Text(text, size='sm', muted=True), classes='pane-head')
@@ -219,36 +227,45 @@ def dotted(*parts: str) -> str:
     return ' · '.join(p for p in parts if p.strip())
 
 
+def _face(s: Sonare, peer: str, icon: str, extra: str = '') -> dict[str, Any]:
+    """A row's picture. In the closed list, someone in the contacts shows as in Contacts."""
+    name = name_of(number_key(peer), s.contacts.items)
+    tip = rail_tip(s, 'history', dotted(name or party(peer), extra))
+    if tip and name:
+        return {'media': Avatar(name=name, size=7), **tip}
+    return {'icon': icon, **tip}
+
+
 def live_row(s: Sonare, call: CallInfo, active: bool):
     state = call_state(s, call)
     time_ = clock(s.now - call.answered_at) if call.answered_at is not None else ''
     return Item(
         title=party(call.remote),
         description=dotted(s.label_of(call.account_id), time_),
-        icon='phone-incoming' if call.incoming else 'phone-outgoing',
         size='sm',
         variant='muted' if active else 'default',
         actions=[Badge(state)],
         on_click=DiagState.choose,
         value=call.call_id,
         key=f'live-{call.ref}',
+        **_face(s, call.remote, 'phone-incoming' if call.incoming else 'phone-outgoing'),
     )
 
 
-def record_row(r: CallRecord, active: bool):
+def record_row(s: Sonare, r: CallRecord, active: bool):
     icon, result, bad = outcome(r)
     when = time.strftime('%d/%m %H:%M', time.localtime(r.started_at))
     extra = f' · MOS {num(r.mos)}' if r.mos is not None else ''
     item = Item(
         title=party(r.remote),
         description=dotted(r.account_label, f'{result}{extra}'),
-        icon=icon,
         size='sm',
         variant='muted' if active else 'default',
         actions=[Text(when, size='xs', muted=True, mono=True)],
         on_click=DiagState.open_record,
         value=r.id,
         key=f'record-{r.id}',
+        **_face(s, r.remote, icon, when),
     )
     marks = badges(r)
     if not marks and not bad:

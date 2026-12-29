@@ -44,7 +44,7 @@ _CSS_FILES = (
     'chat',
     'narrow',
 )
-_JS_FILES = ('keytones', 'homedrag', 'flowdrag', 'fabdrag', 'player')
+_JS_FILES = ('keytones', 'homedrag', 'flowdrag', 'fabdrag', 'infotip', 'player')
 _PAGE_CSS = [(ASSETS / 'css' / f'{name}.css').read_text(encoding='utf-8') for name in _CSS_FILES]
 
 

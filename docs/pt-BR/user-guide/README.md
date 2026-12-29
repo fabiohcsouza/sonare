@@ -12,6 +12,8 @@ OPTIONS na hora e liga o monitor) e os contatos. Clicar numa conta a escolhe par
 
 As estatísticas também são cartões: sucesso e qualidade, códigos SIP finais e MOS por dia, com um seletor de período no topo. **Personalizar** arrasta qualquer cartão e **Adicionar** traz os que ficaram de fora (MOS por conta, MOS por destino). O nome do app na barra lateral abre um menu com os comandos do dia a dia.
 
+**Opções de exibição** muda a largura das colunas e deixa cada cartão normal, compacto ou largo.
+
 ## Perfis
 
 Um perfil é um conjunto separado de contas, contatos, ajustes, histórico e gravações: um para o
@@ -20,7 +22,7 @@ existem; **Novo perfil** cria um. Trocar de perfil fecha o Sonare e abre de novo
 desligue antes. O idioma é o mesmo para todos. O perfil padrão é a própria pasta de dados; os
 outros ficam em `profiles/<nome>` dentro dela. Não há excluir no app: apague a pasta.
 
-**Personalizar** arrasta cada cartão para outra posição ou coluna, e o esconde ou traz de volta. Três cartões cuidam do
+**Personalizar** arrasta cada cartão para outra posição ou coluna, e o esconde ou traz de volta. Arraste o canto inferior direito para cima ou para baixo para mudar a altura, ou para qualquer lado para alternar entre largo e normal; clique duplo no canto desfaz. Três cartões cuidam do
 que pede atenção:
 
 - **Avisos**: só problemas de verdade, cada um com o botão que leva ao conserto: a engine parou
@@ -76,8 +78,8 @@ chamada" em Ajustes > Gravação antes da chamada. "Exportar" nas 5 últimas cha
 PCAP (com áudio)**. Quem abre esse arquivo ouve a chamada, mesmo uma com SRTP. Os pacotes ficam na memória até o
 Sonare fechar. Sob cada mensagem com SDP, e sob o RTP, a ladder
 mostra o IP e a porta em que cada lado quer o áudio, e os codecs. Eles vêm do SDP: atrás de NAT os pacotes podem usar
-outro endereço. O botão ao lado do tempo esconde a lista,
-para a chamada usar a página toda; Comparar esconde sozinho. A ladder também marca cada dígito DTMF de uma chamada desta
+outro endereço. O botão no topo da lista a recolhe em ícones,
+para a chamada ter mais espaço; Comparar recolhe sozinho. A ladder também marca cada dígito DTMF de uma chamada desta
 sessão, com o método e a duração. O relatório e o `.zip` listam os dígitos, então uma senha digitada na chamada
 vai junto. Para trocar cada dígito por "x" nos dois, ligue "Esconder os dígitos digitados na chamada" em Ajustes >
 Gravação.
@@ -107,6 +109,8 @@ Gravação.
 
 ## Contatos e mensagens
 
+O cartão Monitorados tem os próprios ajustes: fileiras à vista, tamanho compacto e ocupados primeiro. Em Mensagens dá para fixar uma conversa no topo; a estrela ali é o favorito do contato. O botão **i** da conversa abre quem é a outra ponta: números, notas e ligações recentes.
+
 Contatos com vários números rotulados, favoritos, conta preferida e notas; importação de vCard e de CSV
 (Google, Outlook e o do Sonare). "Monitorar" mostra o estado do ramal (BLF) quando o servidor informa.
 Dentro do contato: Detalhes (números, última chamada, última mensagem, notas), Mensagens e Chamadas. O
@@ -126,6 +130,8 @@ ou a conversa, com a seta para voltar.
 desligue isso em Ajustes › Geral.
 
 ## Contas
+
+Clique numa conta para abri-la ao lado da lista. O menu "…" dela tem Testar e Não perturbe.
 
 Veja [fluxos de uso](../user-flows.md). Exportar contas gera um JSON sem senhas; a exportação geral de Ajustes é outra.
 
@@ -154,6 +160,8 @@ que é exatamente um `${NOME}` é trocada por essa variável.
 Para editar várias contas, marque-as na lista (ou **Selecionar todas** para o que o filtro mostra) e use **Editar
 selecionadas**. Servidor, domínio, porta, senha e ligada/desligada valem para todas; um campo vazio mantém o valor de
 cada conta. As contas reconectam como depois de uma edição.
+
+Clique numa conta para vê-la ao lado da lista: estado do registro, último resultado, servidor, codecs e keep alive. O lápis abre o formulário. O menu "…" tem Editar, Testar e Não perturbe.
 
 ## Scripts
 
@@ -190,7 +198,7 @@ Passos do grupo Áudio, para a chamada aberta:
   não vier, ou vai para o rótulo de **Se não conter, ir para**. O texto ouvido aparece só no log da
   execução, neste computador.
 
-Os dois pedem o extra `voz` (`uv sync --extra voz`) e um modelo que **você** baixou: o Sonare nunca baixa
+Os dois pedem o extra `voz` (pelo código-fonte: `uv sync --extra voz`; instalado com uv: `uv tool install --reinstall --python 3.14 "sonare[voz]"`) e um modelo que **você** baixou: o Sonare nunca baixa
 nada. Sem o extra os passos aparecem no editor com o aviso "Instale o Sonare com o extra voz" e a
 execução falha nesse passo, com a mesma mensagem. No Python 3.15 os motores ainda não têm versão, então o extra
 não instala nenhum: o aviso diz isso ("use o Python 3.14").
@@ -254,6 +262,8 @@ Na prática: [por que a chamada falhou](../tutorials/why-it-failed.md) e [confer
   endereços vão junto. O log só existe para chamadas desta sessão.
 - Uma chamada encerrada também exporta como **cenário SIPp**, um ponto de partida para repeti-la fora do Sonare.
 
+Em Logs, **Opções de exibição** esconde colunas, quebra linhas longas e define quantas linhas aparecem.
+
 ## Ajustes
 
 | Seção      | O que guarda                                                                                                                                                           |
@@ -296,7 +306,7 @@ Valem na hora, sem Salvar, e ficam guardadas neste computador.
 - **Iniciar minimizado**: ao abrir, a janela é minimizada uma vez.
 - **Fechar para a bandeja**: ligada por padrão; fechar a janela só a esconde e o Sonare segue ativo (chamadas, registro). Só
   liga se o ícone da bandeja está ativo; senão a chave fica desligada e diz por quê. "Abrir o Sonare" na
-  bandeja, o clique na notificação e Atender trazem a janela de volta; "Sair" da bandeja encerra de verdade.
+  bandeja, abrir o Sonare de novo, o clique na notificação e Atender trazem a janela de volta; "Sair" da bandeja encerra de verdade.
 - **Sempre no topo**: o mesmo item do menu Exibir; agora fica guardado e é reaplicado ao abrir.
 
 Com "Fechar para a bandeja" desligada, fechar a janela encerra o Sonare. A janela fecha na hora; a engine SIP para depois.

@@ -133,16 +133,6 @@ def call_card(s: Sonare, x: Shown):
                     yield Badge(t('Recording', ctx='verb'), tone='outline', dot='destructive')
             yield Text(subtitle(s, x), size='xs', muted=True, truncate=True)
         yield Html(t'<span class="big-timer">{timer(s, x)}</span>', key='timer')
-        if not s.diag.comparing:  # the comparison always hides the list
-            yield Button(
-                icon='panel-left-open' if s.desk.history_wide else 'panel-left-close',
-                variant='ghost',
-                size='sm',
-                tooltip=t('Show the list') if s.desk.history_wide else t('Hide the list'),
-                on_click=DeskState.toggle_history_list,
-                cls='list-toggle',
-                key='history-list-toggle',
-            )
         yield Button(
             icon='x',
             variant='ghost',

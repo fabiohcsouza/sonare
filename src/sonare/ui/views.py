@@ -20,6 +20,7 @@ from ardor import (
     Header,
     Html,
     Icon,
+    Link,
     MenuItem,
     NavItem,
     Outlet,
@@ -148,6 +149,7 @@ def header_tools(s: Sonare):
             key='look-panel',
         ),
         trigger_icon='palette',
+        tooltip=t('Appearance'),
         variant='ghost',
         size='sm',
         open=Sonare.look_open,
@@ -254,6 +256,8 @@ def sidebar(s: Sonare):
         with SidebarFooter():
             yield NavItem(t('Settings'), icon='sliders-horizontal', to='settings')
             yield NavItem(t('Shortcuts'), icon='keyboard', on_click=DeskState.show_shortcuts)
+            yield NavItem('GitHub', icon='github', on_click=DeskState.open_repo)
+            yield NavItem(t('Buy me a coffee'), icon='coffee', on_click=DeskState.open_support)
             if not s.collapsed:
                 ready = sum(v.status in ('registered', 'ready') for v in s.accounts)
                 failed = any(v.status == 'failed' for v in s.accounts)
@@ -263,8 +267,10 @@ def sidebar(s: Sonare):
                         tone='outline',
                         dot='destructive' if failed else 'success',
                     )
-                    yield Text(
-                        s.engine_detail or ENGINE[s.engine][0], size='xs', muted=True, truncate=True
+                    yield Link(
+                        s.engine_detail or ENGINE[s.engine][0],
+                        on_click=DeskState.open_engine_repo,
+                        key='engine-repo',
                     )
 
 

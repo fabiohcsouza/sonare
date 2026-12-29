@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from sonare.telephony.models import Event
 
 REPO = 'https://github.com/fabiohcsouza/sonare'
+ENGINE_REPO = 'https://github.com/fabiohcsouza/simple-phone'
 LATEST = 'https://api.github.com/repos/fabiohcsouza/sonare/releases/latest'
 TIMEOUT_S = 8
 ANSWER_LIMIT = 1 << 20  # bytes read from the answer

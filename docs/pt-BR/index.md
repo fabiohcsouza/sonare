@@ -27,15 +27,8 @@ home:
     jitter: jitter
     loss: perda
     replay: Repetir
-  screens:
-    - { name: Início, image: home, alt: "Início do Sonare", line: "As chamadas do dia, o keep alive e as suas contas." }
-    - { name: Discador, image: dialpad, alt: "Contatos com o discador aberto ao lado", line: "O discador fica aberto ao lado de qualquer tela, aqui Contatos com BLF." }
-    - { name: Contas, image: accounts, alt: "A lista de contas", line: "Várias contas ao mesmo tempo, cada uma com seu estado." }
-    - { name: Mensagens, image: messages, alt: "Uma conversa em Mensagens", line: "Mensagens SIP, uma conversa por contato." }
-    - { name: Histórico, image: history, alt: "Uma chamada no Histórico, com a escada SIP", line: "Cada chamada guarda a escada SIP, o log e o relatório RTP." }
-    - { name: Ferramentas, image: tools, alt: "Os testes de rede em Ferramentas", line: "Testes de rede: DNS, TCP, TLS, SIP ALG e NAT." }
-    - { name: Scripts, image: scripts, alt: "Um script aberto no editor", line: "Chamadas de teste em fluxos: arraste um passo para reordenar." }
-    - { name: Logs, image: logs, alt: "A tela de Logs", line: "Linhas SIP, RTP e DTMF, com a causa provável dos erros." }
+  demo_title: Demonstração clicável do Sonare
+  demo_note: "Clique à vontade: menu, chamadas, ferramentas. É o app com dados inventados: nada é salvo e nenhuma chamada é feita."
 ---
 
 <!-- rumdl-disable MD041 -->

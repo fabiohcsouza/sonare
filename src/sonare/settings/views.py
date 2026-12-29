@@ -9,9 +9,7 @@ from ardor import (
     CardAction,
     Column,
     DescriptionList,
-    Element,
     Grid,
-    Icon,
     Input,
     Row,
     Select,
@@ -25,7 +23,18 @@ from ardor import (
 )
 
 from sonare import autostart, i18n
-from sonare.desk.panes import explained, info, nav_button, page_header, page_top
+from sonare.desk.panes import (
+    explained,
+    info,
+    list_top,
+    menu,
+    menu_row,
+    page_header,
+    page_top,
+    panes,
+    rail_tip,
+    save_bar,
+)
 from sonare.desk.state import DeskState, tray_running
 from sonare.i18n import t
 from sonare.literal import Alert
@@ -118,53 +127,52 @@ FORM_SECTIONS = ('audio', 'network', 'recording', 'voice', 'general')
 
 def page(s: Sonare):
     p = s.prefs
-    with Column(gap=4):
-        yield from page_top(
-            t('Settings'),
-            description=t(
-                'Audio, network, variables and the rest of the app. Saved on this computer.'
-            ),
-        )
-        with Element('div', classes='st-layout'):
-            with Element('nav', classes='st-nav'):
-                yield from nav(p)
-            with Column(gap=4, key='settings-section', css={'min-width': '0'}):
-                title, _, description = SECTIONS[p.section]
-                yield page_header(title, *section_actions(p), description=description)
-                yield Separator()
-                yield from SECTION_VIEWS[p.section](s)
-                if p.section in FORM_SECTIONS:
-                    with Element('div', classes='st-bar'):
-                        yield from save_bar(p)
+    yield from page_top(
+        t('Settings'),
+        description=t('Audio, network, variables and the rest of the app. Saved on this computer.'),
+    )
+    title, _, description = SECTIONS[p.section]
+    with panes(s, 'settings', 'split open menu'):
+        rows = list(nav(s))
+        top = list_top(s, 'settings')
+        yield menu(top, rows, *transfer_buttons(), key='settings-menu')
+        with Card(key='settings-card'), Column(gap=4, key='settings-section'):
+            yield page_header(title, *section_actions(p), description=description)
+            yield Separator()
+            yield from SECTION_VIEWS[p.section](s)
+            if p.section in FORM_SECTIONS:
+                yield from prefs_bar(p)
     yield variable_dialog(p)
     yield env_dialog(p)
     yield hook_dialog(p)
 
 
-def nav(p: SettingsState):
+def nav(s: Sonare):
     for key, (title, icon, _) in SECTIONS.items():
-        yield nav_button(
+        yield menu_row(
             title,
             icon,
-            chosen=p.section == key,
+            chosen=s.prefs.section == key,
             on_click=SettingsState.go,
             value=key,
             key=f'section-{key}',
+            **rail_tip(s, 'settings', title),
         )
-    with Element('div', classes='st-nav-foot'):
-        yield Separator()
-        for label, icon, handler, tip, key in transfer_actions():
-            yield Button(
-                label,
-                icon=icon,
-                variant='ghost',
-                size='sm',
-                justify='start',
-                width='100%',
-                on_click=handler,
-                tooltip=tip,
-                key=key,
-            )
+
+
+def transfer_buttons():
+    for label, icon, handler, tip, key in transfer_actions():
+        yield Button(
+            label,
+            icon=icon,
+            variant='ghost',
+            size='sm',
+            justify='start',
+            width='100%',
+            on_click=handler,
+            tooltip=tip,
+            key=key,
+        )
 
 
 def transfer_actions():
@@ -201,39 +209,28 @@ def section_actions(p: SettingsState):
         yield from config_actions(p)
 
 
-def save_bar(p: SettingsState):
+def prefs_bar(p: SettingsState):
     changed = p.dirty()
-    if p.error:
-        yield Alert(t('Not saved'), p.error, tone='destructive')
-    with Card(pad=3, key='prefs-bar'), Row(gap=2, align='center'):
-        yield Button(
-            t('Save'),
-            icon='save',
-            variant='primary',
-            size='sm',
-            on_click=SettingsState.save,
-            disabled=not changed,
-            key='prefs-save',
-        )
-        yield Button(
-            icon='undo-2',
-            tooltip=t('Discard'),
-            variant='ghost',
-            size='sm',
-            on_click=SettingsState.discard,
-            disabled=not changed,
-            key='prefs-discard',
-        )
-        yield Icon('info' if changed else 'check', size=16)
-        yield Text(
-            t('You have unsaved changes') if changed else t('All saved'),
-            size='sm',
-            muted=True,
-            truncate=True,
-        )
-
-
-# ---------------------------------------------------------------- audio
+    discard = Button(
+        icon='undo-2',
+        tooltip=t('Discard'),
+        variant='ghost',
+        size='sm',
+        on_click=SettingsState.discard,
+        disabled=not changed,
+        key='prefs-discard',
+    )
+    save = Button(
+        t('Save'),
+        icon='save',
+        variant='primary',
+        size='sm',
+        on_click=SettingsState.save,
+        disabled=not changed,
+        key='prefs-save',
+    )
+    error = [Alert(t('Not saved'), p.error, tone='destructive')] if p.error else []
+    yield from save_bar(*error, changed=changed, discard=discard, save=save, key='prefs-bar')
 
 
 def audio(s: Sonare):
@@ -368,7 +365,7 @@ def codec_picker(s: Sonare):
     )
     if not p.codecs:
         yield Text(
-            t('None chosen: PCMA and PCMU apply, the simple-phone default.'),
+            t('None chosen: PCMA and PCMU apply.'),
             size='xs',
             muted=True,
         )

@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS messages_peer ON messages (peer, at);
 CREATE INDEX IF NOT EXISTS messages_key ON messages (key);
+CREATE TABLE IF NOT EXISTS pinned_chats (peer TEXT PRIMARY KEY);
 """
 _CONTACT_COLUMNS = (
     'SELECT id, name, numbers, company, email, notes, tags, favorite, account, watch, labels, blf '
@@ -47,12 +48,13 @@ _MESSAGE_COLUMNS = (
 )
 _CONVERSATIONS = """
 SELECT m.peer, m.account_id, m.body, m.at, m.outgoing,
-    (SELECT COUNT(*) FROM messages u WHERE u.peer = m.peer AND u.unread = 1)
+    (SELECT COUNT(*) FROM messages u WHERE u.peer = m.peer AND u.unread = 1),
+    EXISTS (SELECT 1 FROM pinned_chats p WHERE p.peer = m.peer) AS pinned
 FROM messages m
 WHERE m.id = (
     SELECT x.id FROM messages x WHERE x.peer = m.peer ORDER BY x.at DESC, x.id DESC LIMIT 1
 )
-ORDER BY m.at DESC
+ORDER BY pinned DESC, m.at DESC
 """
 _DIGITS_PUNCTUATION = re.compile(r'[\s().\-]')
 _DIALABLE = re.compile(r'\+?[0-9*#]+')
@@ -99,6 +101,7 @@ class Conversation:
     at: float
     outgoing: bool
     unread: int
+    pinned: bool = False
 
 
 def create(db: sqlite3.Connection) -> None:
@@ -278,12 +281,20 @@ def fail_pending(db: sqlite3.Connection, reason: str) -> None:
 
 def conversations(db: sqlite3.Connection) -> tuple[Conversation, ...]:
     rows = db.execute(_CONVERSATIONS).fetchall()
-    return tuple(Conversation(p, a, b, at, bool(o), n) for p, a, b, at, o, n in rows)
+    return tuple(
+        Conversation(p, a, b, at, bool(o), n, bool(pin)) for p, a, b, at, o, n, pin in rows
+    )
 
 
 def mark_read(db: sqlite3.Connection, peer: str) -> None:
     with db:
         db.execute('UPDATE messages SET unread = 0 WHERE peer = ? AND unread = 1', (peer,))
+
+
+def toggle_pin(db: sqlite3.Connection, peer: str) -> None:
+    with db:
+        if not db.execute('DELETE FROM pinned_chats WHERE peer = ?', (peer,)).rowcount:
+            db.execute('INSERT INTO pinned_chats (peer) VALUES (?)', (peer,))
 
 
 def delete_message(db: sqlite3.Connection, message_id: int) -> None:
@@ -294,3 +305,4 @@ def delete_message(db: sqlite3.Connection, message_id: int) -> None:
 def delete_conversation(db: sqlite3.Connection, peer: str) -> None:
     with db:
         db.execute('DELETE FROM messages WHERE peer = ?', (peer,))
+        db.execute('DELETE FROM pinned_chats WHERE peer = ?', (peer,))

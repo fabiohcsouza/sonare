@@ -94,7 +94,9 @@ Stat(t('Missed', ctx='plural'), n)  # mesmo inglês, outra tradução
   aparece quando nenhum comando casa com o texto.
 - Painéis lado a lado são `Resizable(stack_below=...)` (`desk/panes.py`): mais estreito que isso o Ardor empilha
   os painéis, tira o divisor e põe a classe `stacked`, que o CSS de cada página usa. A largura é a da área da
-  página, não a da janela. O telefone fixo é um `SidePanel`; a largura fica em `dock_width` e no banco.
+  página, não a da janela. `list_top(s, page)` põe no topo do cartão da esquerda o botão que o recolhe em ícones; `rail_tip` dá então a dica de
+  cada linha. Ferramentas e Ajustes montam o cartão da esquerda com `menu` e `menu_row`. O telefone fixo é um
+  `SidePanel`; a largura fica em `dock_width` e no banco.
 - Abrir uma pasta no sistema: `sonare.folder.open_folder` (cria a pasta antes; `open_path` exige que exista).
   `focus_window()` traz a janela para a frente; escondida na bandeja ela precisa de `window('show')` antes
   (`Sonare._raise`).
@@ -126,7 +128,7 @@ Um teste headless não garante o visual. Antes de dar uma tela por pronta, abra 
 `uv run python -m sonare --screenshot /caminho/tela.png --size 1440x900` (Linux com Qt).
 
 `uv run python tests/shots` refaz as imagens do README, com dados inventados, e
-`uv run python tests/shots live` refaz as da página inicial do site, registrado num Asterisk no
+`uv run python tests/shots live` refaz o conjunto maior em `docs/assets/images/app`, registrado num Asterisk no
 Docker (Linux, Docker e openssl).
 
 ## Site da documentação
@@ -135,6 +137,13 @@ Docker (Linux, Docker e openssl).
 `zensical.pt-BR.toml` são publicadas. `uv run --group docs task docs` gera os dois sites em `site/`;
 `uv run --group docs zensical serve` mostra o em inglês (com `-f zensical.pt-BR.toml`, o em português, sem o estilo e o ícone comuns).
 O workflow `docs` gera o site em todo pull request para `master` e publica a partir do `master`.
+
+A demonstração da página inicial é feita pelo `scripts/demo/record.py`, o último passo de `task docs`: ele opera
+o app de verdade com dados inventados e sem engine, guarda cada tela e o que leva a ela, e as mostra com o
+desenhador do Ardor. O que é gravado em cada página está em `scripts/demo/tour.py`; um clique não gravado não faz
+nada. O telefone flutuante é gravado uma vez (`tour.phone`) e desenhado sobre a tela que estiver aberta,
+ficando aberto ao trocar de tela; os dígitos do teclado e o texto digitado nos campos são mantidos pelo
+`scripts/demo/player.js`. O `zensical serve` não a gera.
 
 ## CI e releases
 

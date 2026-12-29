@@ -17,6 +17,13 @@
 .metric b { font-family: var(--font-mono); font-weight: 500; font-size: var(--text-sm); }
 .big-timer { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; }
 
+[data-key='engine-repo'] { font-size: var(--text-xs); color: var(--muted-foreground); }
+.ui-label-info > .ui-tooltip-bubble { display: none; }  /* infotip.js shows it */
+.ui-label-info-btn { cursor: pointer; }  /* Ardor's help cursor is a big question mark */
+.ui-tip-page { max-width: min(20rem, calc(100vw - 1rem)); white-space: pre-wrap; }  /* long help wraps */
+/* A code block without a language has no header row: the text stays on the first line, clear of the copy button. */
+.ui-code-block:not(:has(.ui-code-lang)) > .ui-code { padding-top: 0.75rem; padding-right: 2.5rem; }
+
 /* One scale for the whole app: card 1rem inside, 0.75rem between blocks. */
 .ui-card { gap: 0.75rem; padding: 1rem; }
 .list { display: flex; flex-direction: column; min-width: 0; }
@@ -36,6 +43,10 @@
 .list [data-key^='alert-'] { flex-wrap: wrap; }
 .list [data-key^='alert-'] .ui-item-content { flex-basis: 9rem; }
 .list [data-key^='alert-'] .ui-item-title { display: block; max-width: 100%; }
+/* Accounts: the switch and the menu sit on the name's line, and the lines below keep the whole width. */
+.list [data-key^='account-'] { position: relative; }
+.list [data-key^='account-'] .ui-item-content > .ui-row { min-height: 2rem; padding-right: 5.25rem; }
+.list [data-key^='account-'] .ui-item-actions { position: absolute; top: 0.4rem; right: 0.5rem; gap: 0.25rem; }
 .pane { display: flex; flex-direction: column; min-width: 0; padding: 0; gap: 0; }
 .pane-head { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
 .pane-bar {
@@ -44,8 +55,8 @@
 }
 .pane-head .ui-tabpanel { display: none; }  /* tabs that only filter have nothing below */
 /* four filters in a 16rem list, in the longer languages too */
-[data-key='history-filter'] .ui-tab { padding-inline: 0.375rem; }
-[data-key='history-filter'] .ui-tablist { scrollbar-width: none; }
+[data-key='history-filter'] .ui-tab, [data-key='account-tab'] .ui-tab { padding-inline: 0.375rem; }
+[data-key='history-filter'] .ui-tablist, [data-key='account-tab'] .ui-tablist { scrollbar-width: none; }
 /* Check rules: the rows start where the button and the titles do */
 :is([data-key='rule-list'], [data-key='rules-muted']) .ui-item { padding-inline: 0; }
 [data-key='rules-muted-title'] { margin-top: 0.75rem; }
@@ -64,13 +75,47 @@
 .split > .ui-card { overflow: auto; }
 .split > .ui-card:first-child { overflow: hidden; gap: 0; }
 .split > .ui-card:first-child > .ui-scroll { flex: 1 1 0; min-height: 0; }
+/* a long name is cut with an ellipsis instead of running under the row's buttons */
+.split:not(.wide) > .ui-card:first-child .ui-item-content { min-width: 0; }
+.split:not(.wide) > .ui-card:first-child .ui-item-title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Stacked: the list or the open call, each on the whole page; the x goes back to the list. */
 .split.stacked, .split.stacked > :is(:first-child, :last-child) { flex: 1 1 0 !important; }
 .split.stacked.open > :first-child, .split.stacked:not(.open) > :last-child { display: none; }
-/* The open call alone: the list and the divider leave (History, and always while comparing). */
-.split.open.wide:not(.stacked) > :not(:last-child) { display: none; }
-.split.open.wide > :last-child { flex: 1 1 0 !important; }
-.split.stacked .list-toggle { display: none; }
+/* A closed list is a column of icons in the same card; only the pictures of the rows stay. */
+/* Ardor turns the mouse off on an item's media; the checkbox needs it. */
+.ui-item-media:has(input) { pointer-events: auto; }
+.list .ui-item-media .ui-avatar { display: none; }
+.panes.wide:not(.stacked) .list .ui-item-media .ui-avatar { display: inline-flex; }
+.list [data-key^='scr-'] .ui-item-media .ui-avatar { display: inline-flex; }  /* a script has no other picture */
+.panes.wide:not(.stacked) .list .ui-item-media:has(input) > :not(.ui-avatar) { display: none; }
+/* Two calls compared: the list gives its room away. */
+.panes.compare:not(.stacked) > :not(:last-child) { display: none; }
+.panes.compare > :last-child { flex: 1 1 0 !important; }
+.pane-top { display: flex; flex-direction: column; padding: 0.5rem 0.5rem 0; }
+.pane-top .ui-button { align-self: flex-start; margin-bottom: 0.5rem; }
+.pane-foot { display: flex; flex-direction: column; padding: 0.5rem; }
+.panes.wide:not(.stacked) > :first-child { flex: 0 0 4.5rem !important; min-width: 0 !important; }
+.panes.wide:not(.stacked) > .ui-resizable-handle { visibility: hidden; }
+.panes.wide > :last-child { flex: 1 1 0 !important; }
+.panes.wide:not(.stacked) > :first-child :is(.pane-head, .ui-item-content, .ui-item-actions,
+  .pane-bar, .row-tags, .ui-pagination, .ui-empty, .ui-button-label),
+.panes.wide:not(.stacked) > :first-child :is(.list, .ui-scroll .ui-column) > .ui-text {
+  display: none !important;
+}
+.panes.wide:not(.stacked) > :first-child > .ui-separator,
+.panes.wide:not(.stacked) > :first-child > .ui-column > .ui-separator { display: none; }
+.panes.wide:not(.stacked) > :first-child .pane-top .ui-button { align-self: center; }
+.panes.wide:not(.stacked) > :first-child .ui-item { justify-content: center; padding-inline: 0; }
+.panes.wide:not(.stacked) > :first-child .pane-foot .ui-button { justify-content: center; }
+.panes.stacked :is(.list-toggle, .pane-top) { display: none; }
+/* Tools and Settings: with no room for two panes, the menu is a row above the content. */
+.split.menu.open.stacked > :first-child { display: flex; flex: none !important; }
+.split.menu.stacked .list { flex-direction: row; flex-wrap: wrap; }
+.split.menu.stacked .list > * { width: auto; }
+/* The scroll area has no height of its own to take here: the menu is as tall as its entries. */
+.split.menu.stacked > :first-child .ui-scroll { flex: none !important; height: auto !important; }
+/* Tools: every tool sits on the panel itself; a box inside it would set some apart from others. */
+.split.tools > .ui-card:last-child .ui-card { background: transparent; border: 0; box-shadow: none; padding: 0 !important; }
 /* Narrow window: the page columns become one and the day's numbers wrap into three. */
 @media (max-width: 1000px) {
   .ui-page > .ui-grid { grid-template-columns: minmax(0, 1fr) !important; }
@@ -83,6 +128,7 @@
 .ui-inset > .ui-page > :last-child:not(.split, .panes, .ui-empty, .ui-modal, .scr-editor) { margin-bottom: 5rem; }
 /* scroll-padding: what gets the focus is not brought to rest under the phone button */
 .split > .ui-card:last-child { padding-bottom: 5rem; scroll-padding-bottom: 5rem; }
+.split > .ui-card:last-child:has(.save-bar) { padding-bottom: 0.5rem; }  /* the bar steps aside from the phone button itself */
 .trace-pane[data-key='trace-ladder'] { padding-bottom: 4rem; }
 
 /* Keep alive: one bar per OPTIONS, the height is the latency. */
@@ -100,8 +146,10 @@
   transform: scale(0.98);
 }
 
-.scr-row:hover, .acc-card:hover, :is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
-.ui-collapsible-summary { cursor: pointer; }
+:is([data-key^='probe-'], [data-key^='problem-']).clickable:hover, .ui-table tbody tr:hover { background: var(--accent); }
+.ui-collapsible-summary { cursor: pointer; border-radius: calc(var(--radius) - 2px); }  /* as the card: `inherit` reads the slot, not details */
+.ui-collapsible[open] > .ui-collapsible-summary { border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0; }
+.ui-accordion .ui-collapsible-summary { border-radius: 0; }
 /* Advanced is one card: the groups inside are told apart by title and space. */
 .acc-advanced .ui-card { border: 0; background: none; box-shadow: none; padding: 0.5rem 0 0.75rem; }
 
@@ -139,3 +187,11 @@
 /* the logo in its own colors, as on the site, not in the primary color of the theme */
 .ui-sidebar-logo,
 .ui-header [data-key='brand-mark'] > .ui-button { background: #18181b; color: #fafafa; }
+
+/* shortcut: pyardor 0.0.70 paints only the keyboard's choice in Ctrl+K; drop this once the palette follows the mouse. */
+.ui-palette-item:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.ui-palette-list:hover .ui-palette-item[aria-selected="true"]:not(:hover) { background: transparent; color: inherit; }
+
+/* Closed sidebar: the brand button is wider than the logo and centered on it, so its hover
+   does not hang to the left. */
+.ui-sidebar.collapsed button.ui-sidebar-brand { width: calc(100% + 7px); justify-content: center; }

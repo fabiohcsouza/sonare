@@ -1,7 +1,43 @@
 # Changelog
 
-## Unreleased
+## 0.0.48
 
+- The demo on the site: the phone button opens the keypad over any screen, with tabs, dock and digits; the phone stays open as you move around, and typed text is kept.
+- Home: in Customize, drag a card's corner to set its height, or sideways to make it wide; double-click the corner to undo.
+- Sidebar: the simple-phone version links to its repository.
+- Settings: a narrower section list.
+- Settings and `config.toml`: the save bar is the same as in Accounts, and the editor reaches it.
+- The help bubble of an **i** is no longer cut at the edge of a panel.
+- The header's palette button has a tooltip, and a code block without a language no longer has an empty band above the text.
+- Hints and settings no longer name the engine, and the **i** buttons show the normal pointer.
+- The side lists open wider, a long name no longer runs under the row's buttons, and Scripts shows the letters of each name.
+- Accounts: each row of the list is shorter, with the switch and the menu on the name's line; the hover of Advanced has rounded corners.
+- Messages: an info side panel about the peer of the conversation, with numbers, notes and recent calls.
+- Accounts: clicking an account shows its registration state, last result, server, codecs and keep alive beside the list; the pencil edits it.
+- Logs: view options in a side panel: columns, wrapping and how many lines are drawn.
+- Home: view options in a side panel: column widths, and each card normal, compact or wide.
+- With the sidebar closed, the hover on the logo button is centered on the logo.
+- History and Scripts: in the closed list, a contact shows their avatar, and a script the letters of its name.
+- Contacts: the Monitored card has its own options in a side panel: rows in view, a compact size and busy first.
+- Accounts: the save bar stays at the bottom of the form, whatever its height.
+- Messages: pin a conversation to the top, mark its contact as favorite from it and filter by favorites.
+- Contacts: a star at the top of the open contact marks and unmarks it as favorite.
+- Accounts has the same search, Filters button and tabs as History, and the side lists open wide enough for the filters to show whole. The account rows no longer push the list sideways.
+- The sidebar has links to GitHub and to support the project.
+- Settings > Voice shows the command that installs the voice extra.
+- Tools: every tool sits on the same background.
+- Fixed: the mouse now highlights the entry under it in Ctrl+K.
+- Fixed (Windows, `uv tool install`): pinning Sonare to the taskbar keeps its icon. An icon pinned before has to be
+  unpinned and pinned again.
+- Pages with a side list (History, Contacts, Messages, Accounts, Scripts, Tools and Settings) share one layout: the
+  list in a card at the left, narrow at first. The button at its top collapses it to icons and avatars, with the names
+  in tooltips.
+- Accounts: Test and Do not disturb are in the row's "…" menu.
+- Scripts: pinning to Home moved to the row's "…" menu.
+- Fixed: leaving a new account where only the type or the port changed now asks before discarding.
+- Fixed: opening Sonare again while it is running (hidden in the tray or minimized) now brings the window back.
+- Fixed: opening another script no longer drops unsaved changes without asking.
+- The home of the site has a clickable demo of the app, in place of the pictures.
 - "Close to tray" and "Check for a new version" are now on by default. Closing the window keeps
   Sonare in the tray; turn either off in Settings > General.
 - The logo inside the app is the one of the site, and the site is at <https://sonare.fabiohcsouza.dev/>.

@@ -191,6 +191,56 @@ def test_logs_css_is_exposed_for_the_app_to_register() -> None:
     assert '.log-list' in LOGS_CSS
 
 
+def test_view_options_are_kept_and_applied(desk) -> None:
+    import json
+
+    desk.emit(*(LogSeen('info', 'engine', f'linha {i}') for i in range(201)))
+    desk.ui.navigate('logs')
+    assert len(rows(desk)) == 201
+
+    desk.ui.click('log-options')
+    desk.ui.change('log-view-time', False)
+    desk.ui.change('log-view-source', False)
+    desk.ui.change('log-view-account', False)
+    desk.ui.change('log-view-wrap', True)
+    desk.ui.change('log-view-lines', '200')
+
+    saved = json.loads(desk.store.get('log_view', '{}'))
+    assert saved == {
+        'time': False,
+        'source': False,
+        'account': False,
+        'wrap': True,
+        'lines': '200',
+    }
+    assert len(rows(desk)) == 200  # the oldest line is no longer drawn
+    grid = desk.ui.find('log-list').children[0].children[0]
+    assert len(grid.children) == 1  # no column before the text
+    assert grid.children[0].props['truncate'] is False  # the whole line, not one truncated
+
+
+def reboot(desk) -> None:
+    """Runs the logs state's `boot` again, inside a handler as the app does at start."""
+    session = desk.ui.session
+    session.submit(session.apply_handler, desk.state.logs.boot).result()
+    desk.ui.settle()
+
+
+def test_view_options_come_back_at_boot(desk) -> None:
+    import json
+
+    desk.store.set('log_view', json.dumps({'source': False, 'lines': '2000', 'wrap': True}))
+    reboot(desk)
+    assert (desk.state.logs.view_source, desk.state.logs.view_wrap) == (False, True)
+    assert desk.state.logs.view_lines == '2000'
+    assert desk.state.logs.view_time
+    assert desk.state.logs.view_account
+
+    desk.store.set('log_view', json.dumps({'lines': '7', 'account': 'no'}))
+    reboot(desk)
+    assert (desk.state.logs.view_lines, desk.state.logs.view_account) == ('500', True)
+
+
 def test_clear_empties_the_list(desk) -> None:
     desk.emit(LogSeen('info', 'engine', 'uma linha'))
     desk.ui.navigate('logs')

@@ -7,13 +7,18 @@ from typing import TYPE_CHECKING, Any
 
 from ardor import (
     Button,
+    Card,
     Column,
+    Element,
+    Icon,
     Input,
     PageHeader,
     Resizable,
     Row,
+    Scroll,
     Separator,
     Sheet,
+    Spacer,
     Text,
     Tooltip,
     markdown_escape,
@@ -22,6 +27,7 @@ from ardor import (
 from sonare.desk import layout
 from sonare.desk.state import DeskState
 from sonare.i18n import t
+from sonare.literal import Item
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -40,6 +46,8 @@ def panes(
     """Use with `with`; `page` is a key of `layout.PANES`. Narrower than `stack_below`, Ardor
     stacks the panes and drops the divider (the `stacked` class leaves the rest to the page CSS).
     """
+    if page in s.desk.closed_lists:
+        cls += ' wide'  # the list closed to its icons (shell.css)
     return Resizable(
         sizes=list(s.desk.panes[page]),
         minimum=list(layout.PANES[page][1]),
@@ -77,16 +85,48 @@ def page_top(title: str, *actions: Any, **props: Any):
     yield Separator()
 
 
-def nav_button(label: str, icon: str, *, chosen: bool, **props: Any) -> Button:
-    """One entry of the side menu (`st-nav`) of Settings and Tools."""
+def list_toggle(s: Sonare, page: str) -> Button:
+    """Closes and opens the side list (or menu) of a page."""
+    closed = page in s.desk.closed_lists
     return Button(
-        label,
-        icon=icon,
-        variant='secondary' if chosen else 'ghost',
-        justify='start',
-        width='100%',
-        aria_current='page' if chosen else None,
-        **props,
+        icon='panel-left-open' if closed else 'panel-left-close',
+        variant='ghost',
+        size='sm',
+        tooltip=t('Show the list') if closed else t('Hide the list'),
+        on_click=DeskState.toggle_list,
+        value=page,
+        cls='list-toggle',
+        key=f'{page}-list-toggle',
+    )
+
+
+def list_top(s: Sonare, page: str) -> Element:
+    """The first line of a left pane: closes it to a column of icons, and opens it again."""
+    return Element('div', list_toggle(s, page), Separator(), classes='pane-top')
+
+
+def rail_tip(s: Sonare, page: str, text: str) -> dict[str, str]:
+    """A row of a closed list is only its picture: its name goes to the tooltip."""
+    return {'tooltip': text} if page in s.desk.closed_lists else {}
+
+
+def menu(top: Element, entries: list[Any], *foot: Any, key: str) -> Card:
+    """The left pane of Tools and Settings: `menu_row`s, and what sits below them."""
+    below = [Element('div', *foot, classes='pane-foot')] if foot else []
+    return Card(
+        top,
+        Scroll(Element('div', *entries, classes='list pane-body')),
+        *below,
+        pad=0,
+        gap=0,
+        key=key,
+    )
+
+
+def menu_row(label: str, icon: str, *, chosen: bool, **props: Any) -> Item:
+    """One entry of `menu`, the same row as the lists of the other pages."""
+    return Item(
+        title=label, icon=icon, size='sm', variant='muted' if chosen else 'default', **props
     )
 
 
@@ -106,9 +146,31 @@ def form_end(cancel: Handler, ok: Button, *, cancel_key: str | None = None) -> R
     return Row(back, ok, gap=2, justify='end')
 
 
+def save_bar(
+    *above: Any,
+    changed: bool,
+    discard: Button,
+    save: Button,
+    key: str,
+    status: str | None = None,
+    icon: str | None = None,
+):
+    """The foot of an edited page: the state at the left, Discard and Save at the right."""
+    with Element('div', classes='save-bar'):
+        yield from above
+        with Card(pad=3, key=key), Row(gap=2, align='center'):
+            yield Icon(icon or ('info' if changed else 'check'), size=16)
+            if status is None:
+                status = t('You have unsaved changes') if changed else t('All saved')
+            yield Text(status, size='sm', muted=True, truncate=True)
+            yield Spacer()
+            yield discard
+            yield save
+
+
 def list_head(search: Any, placeholder: str, count: str, extra: Any = None, *, key: str):
     """The top of a pane's list: search, then the total and a filter. Same on every page."""
-    with Column(gap=2, pad='1rem 1rem 0.5rem'):
+    with Column(gap=2, pad='1rem 1rem 0.5rem', cls='pane-head'):
         yield Input(
             search,
             placeholder=placeholder,

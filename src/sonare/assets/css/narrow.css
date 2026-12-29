@@ -47,11 +47,9 @@
   .ui-page-header { flex-wrap: wrap; }
   .ui-page-header-actions { flex-wrap: wrap; }
   .ui-tablist { max-width: 100%; }
-  .st-nav { flex-wrap: nowrap; overflow-x: auto; }
-  :is(.st-nav, .ui-tablist) { scrollbar-width: none; }
+  .ui-tablist { scrollbar-width: none; }
   /* the room kept for the round phone button, which is not here */
-  .st-bar, .save-bar { padding-right: 0; }
-  .save-bar .ui-row { flex-wrap: wrap; }
+  .save-bar { padding-right: 0; }
   .chat-pane > .ui-chat-input { margin-right: 0; }
   .scr-canvas-bar, .scr-runbar { padding-right: 0.75rem; }
   .scr-props { padding-bottom: 1rem !important; }
@@ -61,8 +59,6 @@
   .ringing .ui-row { flex-wrap: wrap; }
   .ringing .ui-column { flex: 1 1 calc(100% - 3rem) !important; }
   .ringing .ui-button:not(.icon-only) { flex: 1 1 0; height: 2.75rem; }
-  .acc-card .ui-row { flex-wrap: wrap; }
-  .acc-card .ui-column { flex: 1 1 calc(100% - 3rem) !important; }
   /* a log line in two rows: the text takes the second */
   .log-list .ui-grid { grid-template-columns: auto auto minmax(0, 1fr) !important; row-gap: 0; padding: 0.25rem 0; }
   .log-list .ui-grid > :nth-child(4) { grid-column: 1 / -1; }
@@ -77,9 +73,6 @@
     flex: 0 1 40% !important; width: 100% !important; border: 0; border-bottom: 1px solid var(--border);
   }
   .scr-head { display: none; }
-  .scr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; }
-  .scr-row > * { width: auto !important; }
-  .scr-row > :nth-child(5) { grid-area: 1 / 2; }
 }
 /* a low window: smaller keys, so Hang up stays on the screen */
 @media (max-width: 47.99rem) and (max-height: 700px) {

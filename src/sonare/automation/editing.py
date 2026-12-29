@@ -29,6 +29,22 @@ ASK_FIELDS = frozenset({'label', 'name', 'kind', 'default', 'required', 'many'})
 
 class EditMixin(ScriptsData):
     def open(self, script_id: str) -> None:
+        if script_id == self.current:
+            return  # the list stays in sight: a click on the open one keeps the draft
+        if self.dirty():
+            confirm(
+                t("This script's changes are not saved yet."),
+                EditMixin.show,
+                value=script_id,
+                title=t('Discard changes?'),
+                yes=t('Discard'),
+                no=t('Cancel'),
+                destructive=True,
+            )
+            return
+        self.show(script_id)
+
+    def show(self, script_id: str) -> None:
         found = self.stored(script_id)
         if found is None:
             return

@@ -30,7 +30,7 @@ def test_bell_turns_dnd_off_everywhere_when_any_account_has_it(desk) -> None:
     two_accounts(desk)
     desk.ui.click('dnd-all')
     desk.ui.navigate('accounts')
-    desk.ui.click('dnd-a')  # one account receives again; another stays on do not disturb
+    desk.ui.send('menu-a', 'item:2')  # one account receives again; another stays on do not disturb
     assert stored_dnd(desk) == [False, True]
     desk.ui.click('dnd-all')
     assert stored_dnd(desk) == [False, False]

@@ -52,6 +52,7 @@ class MessagesState(State):
     composer: Field = Field()
     search: Field = Field()  # the search in the conversation list
     only_unread: bool = False
+    only_favorites: bool = False
     account: str = DIRECT  # the sending account
     viewing: bool = False  # the `current` conversation is on screen
     burst_at: float = 0.0  # when the notice window started
@@ -59,6 +60,7 @@ class MessagesState(State):
     typing: tuple[tuple[str, float], ...] = ()  # (peer, when the notice expires)
     typed_at: float = 0.0  # the latest key in the send field
     told_at: float = 0.0  # when the peer was told we are typing; 0: it was not
+    info_open: bool = False  # the side panel about the peer of the open conversation
 
     def boot(self) -> None:
         """Runs once, when the app opens (inside a handler)."""
@@ -178,6 +180,7 @@ class MessagesState(State):
         if peer != self.current:
             self._stop_typing()
             self.composer = Field()
+            self.info_open = False
         self.current, self.viewing = peer, True
         self.thread = store.thread(db, peer)
         self.conversations = store.conversations(db)
@@ -187,6 +190,13 @@ class MessagesState(State):
 
     def hide(self) -> None:
         self.viewing = False
+        self.info_open = False
+
+    def show_info(self) -> None:
+        self.info_open = True
+
+    def hide_info(self) -> None:
+        self.info_open = False
 
     def send(self, text: str) -> None:
         if self._send(text.strip(), self.account):
@@ -219,6 +229,11 @@ class MessagesState(State):
         rt().engine.send_message(account, self.current, text, key)
         self._refresh(self.current)
         return True
+
+    def toggle_pin(self, peer: str) -> None:
+        db = rt().store.db
+        store.toggle_pin(db, peer)
+        self.conversations = store.conversations(db)
 
     def delete(self, peer: str) -> None:
         db = rt().store.db

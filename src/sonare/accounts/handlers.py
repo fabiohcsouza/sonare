@@ -15,7 +15,15 @@ from uuid import uuid4
 
 from ardor import Field, confirm, navigate, open_file, save_file, toast
 
-from sonare.accounts.form import AccountForm, build, form_of, rule_form, rule_of
+from sonare.accounts.form import (
+    AccountForm,
+    build,
+    dirty,
+    form_of,
+    rule_form,
+    rule_of,
+    touched,
+)
 from sonare.i18n import t
 from sonare.runtime import rt
 from sonare.settings.variables import variables as vars_mod
@@ -31,6 +39,8 @@ from sonare.telephony.models import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sonare.settings.state import SettingsState
 
 IMPORT_LIMIT = 1_000_000  # bytes of an imported accounts file
@@ -85,6 +95,7 @@ class AccountsMixin:
         account_search: Field
         account_tab: str
         account_kind: str
+        account_view: str
         prefs: SettingsState
 
         def choose_outgoing(self, account_id: str) -> None: ...
@@ -113,11 +124,25 @@ class AccountsMixin:
     def _store(self, account: Account) -> None:
         """Saves and redraws the account, without touching the registration state."""
         rt().store.save_account(account)
+        self._follow(account)
         self._put(replace(self._view(account.id), account=account))
+
+    def _follow(self, account: Account) -> None:
+        """The open editor takes what the list just changed, so that Save does not undo it."""
+        if not self.form.open or self.form.id != account.id:
+            return
+        old, new = form_of(self._view(account.id).account), form_of(account)
+        for name in AccountForm.__annotations__.keys() - {'rules'}:  # the list has no rules
+            before, after = getattr(old, name), getattr(new, name)
+            if isinstance(after, Field):
+                before, after = before.value, after.value
+            if before != after:
+                setattr(self.form, name, getattr(new, name))
 
     def _reopen(self, account: Account) -> None:
         services = rt()
         services.store.save_account(account)
+        self._follow(account)
         self._put(AccountView(account, initial_status(account)))
         if account.enabled:
             services.engine.open_account(account, services.vault.get(account.id))
@@ -129,11 +154,57 @@ class AccountsMixin:
     # ------------------------------------------------------------ editor
 
     def new_account(self) -> None:
-        self.form = AccountForm(open=True)
-        navigate('accounts')
+        self._leave_form('')
 
     def edit_account(self, account_id: str) -> None:
-        self.form = form_of(self._view(account_id).account)
+        if self.form.open and self.form.id == account_id:
+            navigate('accounts')  # the list stays in sight: a click on the open one keeps it
+        else:
+            self._leave_form(account_id)
+
+    def show_account(self, account_id: str) -> None:
+        """A click on the list: the account's page. The one being edited stays as it is."""
+        if self.form.open and self.form.id == account_id:
+            navigate('accounts')
+        else:
+            self._leave_form(account_id, type(self).open_view)
+
+    def open_view(self, account_id: str) -> None:
+        self.form, self.account_view = AccountForm(), account_id
+        navigate('accounts')
+
+    def close_account(self) -> None:
+        self.account_view = ''
+
+    def _leave_form(self, account_id: str, then: Callable[..., None] | None = None) -> None:
+        """Opens an account ('' is a new one), asking first if another has unsaved changes."""
+        then = then or type(self).open_form
+        if self._unsaved():
+            confirm(
+                t("This account's changes are not saved yet."),
+                then,
+                value=account_id,
+                title=t('Discard changes?'),
+                yes=t('Discard'),
+                no=t('Cancel'),
+                destructive=True,
+            )
+        else:
+            then(self, account_id)
+
+    def _unsaved(self) -> bool:
+        f = self.form
+        if not f.open:
+            return False
+        saved = next((v.account for v in self.accounts if v.account.id == f.id), None)
+        return touched(f) if saved is None else dirty(f, saved)
+
+    def open_form(self, account_id: str) -> None:
+        if account_id:
+            self.form = form_of(self._view(account_id).account)
+        else:
+            self.form = AccountForm(open=True)
+        self.account_view = account_id  # closing the form comes back to the account's page
         navigate('accounts')
 
     def cancel_form(self) -> None:
@@ -141,7 +212,7 @@ class AccountsMixin:
 
     def discard_form(self) -> None:
         if self.form.id:
-            self.edit_account(self.form.id)
+            self.open_form(self.form.id)
         else:
             self.form = AccountForm()
 
@@ -155,7 +226,7 @@ class AccountsMixin:
             return
         self._keep_password(account)
         self._reopen(account)
-        self.form = AccountForm()
+        self.form, self.account_view = AccountForm(), account.id
         toast(t('Saved · reconnecting') if saved else t('Account created'), tone='success')
 
     def _has_password(self, account_id: str, on: bool) -> None:
@@ -287,6 +358,10 @@ class AccountsMixin:
         services.vault.delete(account_id)
         self._has_password(account_id, False)
         self.accounts = tuple(v for v in self.accounts if v.account.id != account_id)
+        if self.form.id == account_id:
+            self.form = AccountForm()  # Save would bring it back
+        if self.account_view == account_id:
+            self.close_account()
         if self.outgoing == account_id:
             self.choose_outgoing(DIRECT)
         toast(t('{label} deleted', label=label))

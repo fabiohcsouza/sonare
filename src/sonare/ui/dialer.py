@@ -158,7 +158,13 @@ def dialer(s: Sonare):
             on_submit=Sonare.dial,
             grow=True,
         ),
-        Button(icon='delete', variant='ghost', tooltip=t('Delete'), on_click=Sonare.backspace),
+        Button(
+            icon='delete',
+            variant='ghost',
+            tooltip=t('Delete'),
+            on_click=Sonare.backspace,
+            key='number-delete',
+        ),
         gap=2,
         align='center',
     )

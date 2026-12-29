@@ -529,12 +529,14 @@ def add_account(desk, **typed: str):
 def test_dnd_account_rejects_and_auto_answer_account_answers(desk) -> None:
     account = add_account(desk)
     incoming = replace(CALL, account_id=account.id, incoming=True, state='INCOMING')
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
+    desk.ui.click('account-edit')
     desk.ui.session.submit(desk.ui.session.apply_handler, set_flag('dnd')).result()
     desk.ui.click('f-save')
     desk.emit(CallChanged(incoming))
     assert desk.engine.commands[-1][:2] == ('reject', 'c1')
-    desk.ui.click(f'edit-{account.id}')
+    desk.ui.click(f'account-{account.id}')
+    desk.ui.click('account-edit')
     desk.ui.session.submit(
         desk.ui.session.apply_handler, set_flag('auto_answer', dnd=False)
     ).result()
@@ -555,7 +557,7 @@ def set_flag(name: str, **others: bool):
 def test_options_test_reports_reachability_not_registration(desk) -> None:
     desk.emit(RUNNING)
     account = add_account(desk)
-    desk.ui.click(f'test-{account.id}')
+    desk.ui.send(f'menu-{account.id}', 'item:1')
     action, account_id, _, target, _, key = desk.engine.commands[-1]
     assert (action, account_id, target) == ('OPTIONS', account.id, 'sip:pbx.test:5060')
     desk.emit(RequestResult(key, 'OPTIONS', target, 401, 'Unauthorized', 12.0))
@@ -704,7 +706,7 @@ def test_compare_with_a_call_without_sip_marks_nothing(desk) -> None:
     desk.ui.click('history-list-toggle')
     assert 'wide' not in desk.ui.find('panes-history').props['cls']
     desk.ui.click('compare-toggle')
-    assert 'wide' in desk.ui.find('panes-history').props['cls']  # room for the two sides
+    assert 'compare' in desk.ui.find('panes-history').props['cls']  # room for the two sides
     desk.ui.change('compare-with', str(silent.id))
 
     assert 'is-different' not in str(desk.ui.find('compare-rows').props['html'])

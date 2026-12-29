@@ -465,8 +465,8 @@ def test_one_side_menu_opens_every_tool(desk) -> None:
     for name in (*SECTIONS, *CALCULATORS):
         desk.ui.click(f'tool-{name}')
         assert desk.ui.find(f'tool-{name}-pane')
-        entries = [n for n in _nodes(desk, 'button') if str(n.key).startswith('tool-')]
-        chosen = [n.key for n in entries if n.props['variant'] == 'secondary']
+        entries = [n for n in _nodes(desk, 'item') if str(n.key).startswith('tool-')]
+        chosen = [n.key for n in entries if n.props['variant'] == 'muted']
         assert chosen == [f'tool-{name}']
 
 
