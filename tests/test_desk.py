@@ -151,3 +151,12 @@ def test_messages_header_button_opens_the_new_conversation_prompt(desk) -> None:
     desk.ui.click('new-talk')
 
     assert desk.ui.dialogs[-1]['title'] == 'Nova mensagem'
+
+
+def test_sponsor_link_opens_the_github_sponsors_page(desk, monkeypatch) -> None:
+    opened: list[str] = []
+    monkeypatch.setattr('webbrowser.open', opened.append)
+
+    desk.state.desk.open_support()
+
+    assert opened == ['https://github.com/sponsors/fabiohcsouza']

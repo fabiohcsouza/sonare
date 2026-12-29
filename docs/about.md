@@ -12,6 +12,7 @@ Sonare is a desktop SIP softphone with call diagnostics. It is built on [Ardor](
 | Package | <https://pypi.org/project/sonare/>              |
 | Issues  | <https://github.com/fabiohcsouza/sonare/issues> |
 | License | GPL-2.0-or-later                                |
+| Sponsor | <https://github.com/sponsors/fabiohcsouza>      |
 
 ## Other work
 
