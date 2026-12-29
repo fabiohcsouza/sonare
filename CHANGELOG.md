@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.52
 
 - Accounts: **Import accounts...** opens a side panel with **JSON file...**, **TOML file...** and **From MicroSIP...**,
   plus a JSON example and a TOML example to download; the file picker now opens for accounts, MicroSIP settings and PCAP files.

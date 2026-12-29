@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.52
 
 - Contas: **Importar contas...** abre um painel lateral com **Arquivo JSON...**, **Arquivo TOML...** e **Do MicroSIP...**,
   além de um exemplo JSON e um exemplo TOML para baixar; o seletor de arquivo agora abre para contas, configurações do
