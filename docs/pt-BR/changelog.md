@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.50
 
 - Discador: segure o botão de apagar para apagar o número mais rápido.
 - Site: a página de download mostra uvx, uv tool e clonar o repositório como jeitos separados, com `@latest` nos comandos do uv.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.50
 
 - Dialer: press and hold the delete key to erase the number faster.
 - Site: the download page shows uvx, uv tool and cloning the repository as separate ways, with `@latest` on the uv commands.
