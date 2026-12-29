@@ -14,6 +14,7 @@
   `PJSIP_EBUSY`.
 - Home: in Customize, the corner grip is larger, shows the resize pointer and has a wider hit area for the height
   and wide card sizes.
+- Scripts: a CSV exported on Windows stays one row per line.
 - Site: the download page uses the new theme template: install cards per system, verify tabs and the version filled from the latest release.
 
 ## 0.0.50
