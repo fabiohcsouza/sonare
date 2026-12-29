@@ -1,53 +1,94 @@
+---
+description: Installers for Windows, macOS and Linux, and other ways to get the app.
+tokens: true
+---
+
 # Download
 
-Version 0.0.47. Older ones and the release notes are on [GitHub](https://github.com/fabiohcsouza/sonare/releases); check a file against
-[`SHA256SUMS`](https://github.com/fabiohcsouza/sonare/releases/download/v0.0.47/SHA256SUMS).
+Version %%VERSION%%. Older ones and the release notes are on [GitHub](https://github.com/fabiohcsouza/sonare/releases); check a file against
+[`SHA256SUMS`](https://github.com/fabiohcsouza/sonare/releases/download/v%%VERSION%%/SHA256SUMS).
 
-| System                     | File                                                                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows x86_64 (installer) | [`Sonare-0.0.47.msi`](https://github.com/fabiohcsouza/sonare/releases/download/v0.0.47/Sonare-0.0.47.msi)                                         |
-| Windows x86_64 (portable)  | [`Sonare-0.0.47.zip`](https://github.com/fabiohcsouza/sonare/releases/download/v0.0.47/Sonare-0.0.47.zip)                                         |
-| macOS on Apple silicon     | [`Sonare-0.0.47-macos-apple-silicon.dmg`](https://github.com/fabiohcsouza/sonare/releases/download/v0.0.47/Sonare-0.0.47-macos-apple-silicon.dmg) |
-| Linux x86_64               | [`Sonare-0.0.47-x86_64.AppImage`](https://github.com/fabiohcsouza/sonare/releases/download/v0.0.47/Sonare-0.0.47-x86_64.AppImage)                 |
+## Installers
+
+<div class="grid cards cols-3" markdown>
+
+-   :fontawesome-brands-windows: **Windows** <span class="folio-info" tabindex="0" role="note" aria-label="Windows x86_64. The portable ZIP runs without installing: unpack it and run Sonare.exe." data-tip="Windows x86_64. The portable ZIP runs without installing: unpack it and run Sonare.exe.">:lucide-info:</span>
+
+    [Download .msi](https://github.com/fabiohcsouza/sonare/releases/download/v%%VERSION%%/Sonare-%%VERSION%%.msi){ .md-button .md-button--primary } [Portable .zip](https://github.com/fabiohcsouza/sonare/releases/download/v%%VERSION%%/Sonare-%%VERSION%%.zip){ .md-button }
+
+-   :fontawesome-brands-apple: **macOS** <span class="folio-info" tabindex="0" role="note" aria-label="Apple silicon (M1 or newer)." data-tip="Apple silicon (M1 or newer).">:lucide-info:</span>
+
+    [Download .dmg](https://github.com/fabiohcsouza/sonare/releases/download/v%%VERSION%%/Sonare-%%VERSION%%-macos-apple-silicon.dmg){ .md-button .md-button--primary }
+
+-   :fontawesome-brands-linux: **Linux** <span class="folio-info" tabindex="0" role="note" aria-label="Linux x86_64. Make the file executable before running it: chmod +x Sonare-*.AppImage." data-tip="Linux x86_64. Make the file executable before running it: chmod +x Sonare-*.AppImage.">:lucide-info:</span>
+
+    [Download .AppImage](https://github.com/fabiohcsouza/sonare/releases/download/v%%VERSION%%/Sonare-%%VERSION%%-x86_64.AppImage){ .md-button .md-button--primary }
+
+</div>
+
+## Verify
+
+Compare the file's SHA256 with the hash of the same name in
+[`SHA256SUMS`](https://github.com/fabiohcsouza/sonare/releases/download/v%%VERSION%%/SHA256SUMS).
+
+=== "Linux"
+
+    ```bash
+    sha256sum --ignore-missing -c SHA256SUMS
+    ```
+
+=== "macOS"
+
+    ```bash
+    shasum -a 256 Sonare-%%VERSION%%-macos-apple-silicon.dmg
+    ```
+
+=== "Windows"
+
+    ```powershell
+    Get-FileHash .\Sonare-*.msi -Algorithm SHA256
+    ```
+
+The files are not signed, so the system warns the first time: [First run](installation.md#first-run).
 
 ## Other ways
 
-### uvx
+=== "uv"
 
-With [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer, run it without installing:
+    With [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer.
 
-```bash
-uvx sonare@latest
-```
+    Run it without installing:
 
-### uv tool
+    ```bash
+    uvx sonare@latest
+    ```
 
-Install it and keep it:
+    Install it and keep it:
 
-```bash
-uv tool install sonare@latest
-```
+    ```bash
+    uv tool install sonare@latest
+    ```
 
-After that, open it with `sonare`.
+    After that, open it with `sonare`.
 
-### Clone the repository
+=== "Source"
 
-```bash
-git clone https://github.com/fabiohcsouza/sonare
-cd sonare
-uv sync
-uv run sonare
-```
+    Clone the repository and run it from there:
 
-### Arch
+    ```bash
+    git clone https://github.com/fabiohcsouza/sonare
+    cd sonare
+    uv sync
+    uv run sonare
+    ```
 
-On Arch, the project's `PKGBUILD` installs the AppImage of the release:
+=== "Arch"
 
-```bash
-curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
-makepkg -si -D ~/sonare-bin
-```
+    The project's `PKGBUILD` installs the AppImage of the release:
 
-More notes in [Install](installation.md): Windows, Linux and the `voz` extra.
+    ```bash
+    curl -fsSL --create-dirs -o ~/sonare-bin/PKGBUILD https://raw.githubusercontent.com/fabiohcsouza/sonare/dev/packaging/aur/PKGBUILD
+    makepkg -si -D ~/sonare-bin
+    ```
 
-The files are not signed, so the system warns the first time: [First run](installation.md#first-run).
+Next: [Install](installation.md) for Windows, Linux and the `voz` extra.

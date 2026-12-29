@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Site: a página de download usa o modelo novo do tema: cartões por sistema, abas de verificação e a versão preenchida pela última release.
+
 ## 0.0.50
 
 - Discador: segure o botão de apagar para apagar o número mais rápido.

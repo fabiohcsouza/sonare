@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Site: the download page uses the new theme template: install cards per system, verify tabs and the version filled from the latest release.
+
 ## 0.0.50
 
 - Dialer: press and hold the delete key to erase the number faster.
