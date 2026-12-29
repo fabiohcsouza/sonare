@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.48
 
 - The demo on the site: the phone button opens the keypad over any screen, with tabs, dock and digits; the phone stays open as you move around, and typed text is kept.
 - Home: in Customize, drag a card's corner to set its height, or sideways to make it wide; double-click the corner to undo.
