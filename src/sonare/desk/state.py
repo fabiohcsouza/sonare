@@ -29,6 +29,7 @@ def tray_running() -> bool:
 
 
 HISTORY_ROWS = 60  # each row costs time when the page opens
+FIREWALL_RECHECK_S = 5.0  # Windows can change the rule while its firewall prompt is open
 
 
 class DeskState(State):
@@ -116,6 +117,10 @@ class DeskState(State):
             self.update_state = 'failed' if event.failed else ('' if event.found else 'current')
         elif isinstance(event, FirewallChecked):
             self.firewall = event.status
+            if event.status in {'missing', 'blocked'}:
+                every(FIREWALL_RECHECK_S, DeskState.recheck_firewall)
+            else:
+                stop_every(DeskState.recheck_firewall)
 
     def hides_on_close(self) -> bool:
         """Closing the window only hides it, and only if there is a tray to bring it back."""
@@ -240,6 +245,10 @@ class DeskState(State):
     def refresh_firewall(self) -> None:
         self.firewall = firewall.status()
 
+    def recheck_firewall(self) -> None:
+        """The Windows Firewall prompt can change the rule while the alert is visible."""
+        firewall.check(rt().engine.events.put)
+
     def allow_firewall(self) -> None:
         if not firewall.start_allow():
             toast(t('Could not open the Windows Firewall prompt'), tone='destructive')
@@ -256,9 +265,6 @@ class DeskState(State):
             toast(t('Sonare is allowed through Windows Firewall'), tone='success')
         else:
             toast(t('Windows Firewall was not changed'), tone='warning')
-
-    def open_firewall(self) -> None:
-        firewall.open_settings()
 
     def open_repo(self) -> None:
         webbrowser.open(updates.REPO)

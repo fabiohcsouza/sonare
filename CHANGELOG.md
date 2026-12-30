@@ -9,6 +9,9 @@
   lab files to `docs/assets/tutorials/`; the design system is in `DESIGN.md`, and ADRs were unified into
   RFC 0003–0006. Product constraints moved to `docs/architecture.md`, and `docs/specification.md` was
   removed.
+- Windows Firewall: the check and **Allow** use the packaged app's real executable (`sys.orig_argv[0]`
+  when `sys.executable` is empty), so the alert, UAC prompt and rule target the launcher; **Allow** also
+  removes a block rule left for Sonare, and the alert clears when Windows changes the rule.
 
 ## 0.0.53
 

@@ -32,8 +32,5 @@
   "Allow": "Permitir",
   "Could not open the Windows Firewall prompt": "Não foi possível abrir o pedido do Firewall do Windows",
   "Sonare is allowed through Windows Firewall": "Sonare liberado no Firewall do Windows",
-  "Windows Firewall was not changed": "O Firewall do Windows não foi alterado",
-  "Windows Firewall blocks Sonare": "O Firewall do Windows bloqueia o Sonare",
-  "A firewall rule blocks incoming audio. Remove the block rule for Sonare.": "Uma regra do firewall bloqueia o áudio recebido. Remova a regra de bloqueio do Sonare.",
-  "Open firewall": "Abrir firewall"
+  "Windows Firewall was not changed": "O Firewall do Windows não foi alterado"
 }

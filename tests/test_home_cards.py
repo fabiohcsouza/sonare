@@ -152,18 +152,18 @@ def test_windows_firewall_check_event_shows_the_alert(desk) -> None:
     assert alerts(desk) == {'firewall'}
 
 
-def test_windows_firewall_block_alert_opens_the_firewall_window(desk, monkeypatch) -> None:
+def test_windows_firewall_block_alert_offers_to_allow_too(desk, monkeypatch) -> None:
     from sonare import firewall
 
-    opened: list[bool] = []
-    monkeypatch.setattr(firewall, 'open_settings', lambda: opened.append(True))
+    started: list[bool] = []
+    monkeypatch.setattr(firewall, 'start_allow', lambda: started.append(True) or True)
     monkeypatch.setattr(firewall, 'status', lambda: 'blocked')
     desk.ui.session.submit(desk.ui.session.apply_handler, DeskState.refresh_firewall).result()
     desk.ui.navigate('settings')
     desk.ui.navigate('home')
     assert alerts(desk) == {'firewall'}
     desk.ui.click('alert-go-firewall')
-    assert opened == [True]
+    assert started == [True]
 
 
 # ---------------------------------------------------------------- Quality

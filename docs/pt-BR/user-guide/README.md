@@ -29,7 +29,7 @@ que pede atenção:
   (Reconectar), contas com falha ou sem registro (abre Contas já filtrada), a pasta das gravações sem
   permissão de escrita ou com menos de 1 GiB livre (abre Ajustes › Gravação) e o Não perturbe ligado
   (Desligar), o Firewall do Windows podendo bloquear o áudio das chamadas (Permitir, que pede permissão de
-  administrador, ou Abrir firewall quando uma regra bloqueia o Sonare). Sem problemas, mostra "Tudo certo".
+  administrador e remove uma regra de bloqueio do Sonare). Sem problemas, mostra "Tudo certo".
 - **Qualidade**: das chamadas atendidas nas últimas 24 horas ou 7 dias, o MOS médio, o jitter e a perda
   recebidos (lidos do RTP guardado de cada chamada), quantas ficaram abaixo do alerta de MOS de Ajustes ›
   Geral (3,5 se estiver desligado) e o melhor e o pior codec pelo MOS. "—" quando não há medida; o pior

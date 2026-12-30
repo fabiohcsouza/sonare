@@ -33,12 +33,36 @@ def test_program_path_is_the_base_interpreter_behind_a_windows_venv(monkeypatch,
     assert firewall._program() == str(real.resolve())
 
 
+def test_program_path_uses_the_packaged_launcher_when_sys_executable_is_empty(
+    monkeypatch, tmp_path
+) -> None:
+    exe = tmp_path / 'Sonare.exe'
+    exe.write_text('')
+    monkeypatch.setattr(firewall.sys, 'executable', '')
+    monkeypatch.setattr(firewall.sys, '_base_executable', '', raising=False)
+    monkeypatch.setattr(firewall.sys, 'orig_argv', [str(exe)])
+    assert firewall._program() == str(exe.resolve())
+
+
+def test_program_path_falls_back_to_sys_executable_without_a_base_interpreter(
+    monkeypatch, tmp_path
+) -> None:
+    exe = tmp_path / 'python.exe'
+    exe.write_text('')
+    monkeypatch.setattr(firewall.sys, 'executable', str(exe))
+    monkeypatch.setattr(firewall.sys, '_base_executable', '', raising=False)
+    assert firewall._program() == str(exe.resolve())
+
+
 def test_allow_script_adds_one_rule_for_the_program() -> None:
     script = firewall._allow_script('C:\\Sonare\\sonare.exe')
 
     assert "New-NetFirewallRule -DisplayName 'Sonare'" in script
     assert '-Direction Inbound -Program $exe -Action Allow -Profile Any' in script
     assert "Remove-NetFirewallRule -DisplayName 'Sonare'" in script
+    assert 'Get-NetFirewallRule -Direction Inbound -Action Block' in script
+    assert 'Get-NetFirewallApplicationFilter' in script
+    assert '([string]$filter.Program).Trim' in script
 
 
 def test_the_prompt_runs_powershell_elevated_with_the_encoded_script() -> None:

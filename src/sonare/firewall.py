@@ -8,8 +8,6 @@ an update in another folder asks again.
 from __future__ import annotations
 
 import base64
-import contextlib
-import os
 import subprocess  # nosec B404
 import sys
 import threading
@@ -79,10 +77,17 @@ if ($blocked) {{ 'blocked' }} elseif ($allowed) {{ 'ok' }} else {{ 'missing' }}
 
 
 def _allow_script(exe: str) -> str:
+    # A dismissed Windows prompt leaves a block rule for the program; Allow replaces it.
     path = _quoted(exe)
     return f"""$exe = {path}
 try {{
   Remove-NetFirewallRule -DisplayName {_quoted(RULE)} -ErrorAction SilentlyContinue
+  Get-NetFirewallRule -Direction Inbound -Action Block -ErrorAction SilentlyContinue |
+    Where-Object {{
+      $filter = $_ | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
+      ([string]$filter.Program).Trim('"') -ieq $exe
+    }} |
+    Remove-NetFirewallRule -ErrorAction SilentlyContinue
   New-NetFirewallRule -DisplayName {_quoted(RULE)} `
     -Description 'Sonare call audio (RTP)' `
     -Direction Inbound -Program $exe -Action Allow -Profile Any -Enabled True `
@@ -122,8 +127,15 @@ def _query(exe: str) -> str:
 
 
 def _program() -> str:
-    """The running executable, as Windows Firewall names it: a venv starts the base Python."""
-    path = getattr(sys, '_base_executable', sys.executable)
+    """The running executable, as Windows Firewall names it.
+
+    A venv starts the base Python; the packaged Windows app leaves `sys.executable` and
+    `sys._base_executable` empty and runs from the launcher in `sys.orig_argv`.
+    """
+    if sys.executable:
+        path = getattr(sys, '_base_executable', '') or sys.executable
+    else:
+        path = sys.orig_argv[0]
     return str(Path(path).resolve())
 
 
@@ -171,16 +183,3 @@ def poll_allow() -> bool | None:
         return None
     _pending = None
     return code == 0
-
-
-def open_settings() -> None:
-    """Opens the Windows Defender Firewall window to remove a block rule by hand."""
-    if sys.platform != 'win32':
-        return
-    control = Path(os.environ.get('SYSTEMROOT', 'C:\\Windows')) / 'System32' / 'control.exe'
-    with contextlib.suppress(OSError, subprocess.SubprocessError):
-        subprocess.Popen(  # nosec B603
-            [r'C:\Windows\System32\control.exe', 'firewall.cpl'],
-            executable=str(control),
-            creationflags=CREATE_NO_WINDOW,
-        )
