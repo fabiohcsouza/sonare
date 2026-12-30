@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from functools import partial
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ardor import (
     Avatar,
@@ -35,6 +35,9 @@ from sonare.tools.state import PERIODS, ToolsState
 from sonare.ui.home.cards import alerts_card, mode_card, quality_card
 from sonare.ui.home.lists import RECENT, accounts_card, outcome, recent_card
 from sonare.ui.home.stats import STATS
+
+if TYPE_CHECKING:
+    from sonare.telephony.models import CallRecord
 
 __all__ = ('home', 'outcome')  # history.py reads outcome from here
 
@@ -300,22 +303,37 @@ def corner(s: Sonare):
 
 def day_card(s: Sonare, action):
     calls = metrics.in_period(s.history, 'today', s.now or time.time())
-    answered = sum(r.answered_at is not None for r in calls)
-    missed = sum(r.incoming and r.answered_at is None for r in calls)
-    failed = sum(not r.incoming and r.answered_at is None for r in calls)
+    tallies = day_tallies(calls)
     mos = metrics.mean(r.mos for r in calls)
     with Card(title=t('Today'), icon='activity', key='today'):
         yield action('today')
         with Grid(cols=6, gap=2, cls='today-stats'):
             yield Stat(t('Calls'), len(calls), size='sm')
-            yield Stat(t('Answered'), answered, size='sm')
+            yield Stat(t('Answered'), tallies['answered'], size='sm')
             yield Stat(
-                t('Missed', ctx='plural'), missed, size='sm', dot='destructive' if missed else None
+                t('Missed', ctx='plural'),
+                tallies['missed'],
+                size='sm',
+                dot='destructive' if tallies['missed'] else None,
             )
-            yield Stat(t('Failed'), failed, size='sm', dot='destructive' if failed else None)
+            yield Stat(
+                t('Failed'),
+                tallies['failed'],
+                size='sm',
+                dot='destructive' if tallies['failed'] else None,
+            )
             yield Stat(t('On line'), clock(sum(r.duration for r in calls)), size='sm')
             tone = None if mos is None else ('success' if mos >= GOOD_MOS else 'warning')
             yield Stat(t('Average MOS'), measured(mos, digits=2), size='sm', dot=tone)
+
+
+def day_tallies(calls: tuple[CallRecord, ...]) -> dict[str, int]:
+    """How many of the day's calls were answered, missed and failed."""
+    return {
+        'answered': sum(r.answered_at is not None for r in calls),
+        'missed': sum(r.incoming and r.answered_at is None for r in calls),
+        'failed': sum(not r.incoming and r.answered_at is None for r in calls),
+    }
 
 
 def scripts_card(s: Sonare, action):

@@ -94,7 +94,14 @@ def add_start_menu() -> None:
     }
     try:
         subprocess.run(  # noqa: S603  # nosec B603
-            [str(powershell), '-NoProfile', '-NonInteractive', '-Command', _SCRIPT],
+            [
+                r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe',
+                '-NoProfile',
+                '-NonInteractive',
+                '-Command',
+                _SCRIPT,
+            ],
+            executable=str(powershell),
             env=env,
             check=True,
             capture_output=True,

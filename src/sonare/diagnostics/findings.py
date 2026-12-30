@@ -105,15 +105,28 @@ def _rewritten_via(messages: Sequence[SipMsg]) -> Iterator[Finding]:
 
 def _answers(messages: Sequence[SipMsg]) -> Iterator[Finding]:
     invites = [m for m in messages if m.method == 'INVITE']
-    finals = [m for m in messages if m.code is not None and m.cseq.upper().endswith('INVITE')]
+    finals = _finals(messages)
     if invites and not finals:
         yield Finding('destructive', t('No response to the INVITE.'))
+    yield from _challenges(finals)
+    yield from _refusal(finals)
+
+
+def _finals(messages: Sequence[SipMsg]) -> list[SipMsg]:
+    """Any answer that names the INVITE in its CSeq."""
+    return [m for m in messages if m.code is not None and m.cseq.upper().endswith('INVITE')]
+
+
+def _challenges(finals: Sequence[SipMsg]) -> Iterator[Finding]:
     challenges = [m for m in finals if m.code in AUTH_CODES]
     if len(challenges) > 1:
         yield Finding(
             'destructive',
             t('Authentication asked {n} times: user or password refused.', n=len(challenges)),
         )
+
+
+def _refusal(finals: Sequence[SipMsg]) -> Iterator[Finding]:
     failure = next(
         (m for m in finals if (m.code or 0) >= FAILED and m.code not in AUTH_CODES), None
     )

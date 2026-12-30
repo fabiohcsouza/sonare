@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Tooling: tach (module boundaries), vulture (dead code), xenon (complexity) and semgrep join the checks;
+  functions over complexity 10 were simplified, and Windows helper subprocess calls pass the executable
+  explicitly. CI actions use their current major versions.
+- Layout: icons and the desktop entry moved to `assets/icons/` and `assets/desktop/`; tutorial scripts and
+  lab files to `docs/assets/tutorials/`; the design system is in `DESIGN.md`, and ADRs were unified into
+  RFC 0003–0006. Product constraints moved to `docs/architecture.md`, and `docs/specification.md` was
+  removed.
+
 ## 0.0.53
 
 - Scripts: numbers in the run dialog's number fields are authorized for that run, without adding

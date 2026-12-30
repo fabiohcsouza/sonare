@@ -54,8 +54,11 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.11",
     "rumdl>=0.4",
+    "tach>=0.35.3",
     "taskipy>=1.14",
     "ty>=0.0.26",
+    "vulture>=2.16",
+    "xenon>=0.9.3",
 ]
 docs = [
     "zensical==0.1.8",
@@ -101,11 +104,14 @@ style = "aligned"
 fmt = "ruff format . && ruff check . --fix && rumdl fmt ."
 lint = "ruff format --check . && ruff check . && rumdl check ."
 type = "ty check"
+rot = "tach check --dependencies && vulture --min-confidence 100 src && task complexity && task semgrep"
+semgrep = "uvx semgrep@1.190.0 scan --config p/python --metrics off --error --quiet src"
+complexity = "xenon --max-absolute B src"
 # CVE-2026-137940: Pillow ImageMath, in every version and with no fix yet; Sonare and pystray do not
 # use ImageMath. Remove the exception when a fixed Pillow is out.
 sec = "bandit -q -r src && pip-audit --ignore-vuln CVE-2026-137940"
 test = "pytest"
-check = "task lint && task type && task sec && task test"
+check = "task lint && task type && task rot && task sec && task test"
 # The site, as docs.yml builds it: English into site/, Portuguese into site/pt-BR. Needs --group docs.
 docs = "zensical build --clean --strict && zensical build --clean --strict -f zensical.pt-BR.toml && python scripts/demo/record.py site/demo en && python scripts/demo/record.py site/pt-BR/demo pt-BR"
 
@@ -120,7 +126,7 @@ formal_name = "Sonare"
 description = "Desktop SIP softphone with call diagnostics"
 long_description = "Open-source SIP softphone for calls, contacts, messages, call diagnostics and test scripts."
 sources = ["src/sonare"]
-icon = "packaging/sonare"
+icon = "assets/icons/sonare"
 
 [tool.briefcase.app.sonare.permission]
 microphone = "Sonare uses the microphone in your calls."

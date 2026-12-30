@@ -13,6 +13,7 @@ provides=('sonare')
 conflicts=('sonare')
 options=('!strip' '!debug')
 _raw="https://raw.githubusercontent.com/fabiohcsouza/sonare/v${pkgver}"
+# Releases after 0.0.53 store these under assets/; update.sh rewrites the paths.
 source=(
   "Sonare-${pkgver}-x86_64.AppImage::${url}/releases/download/v${pkgver}/Sonare-${pkgver}-x86_64.AppImage"
   "sonare-${pkgver}.desktop::${_raw}/packaging/sonare.desktop"

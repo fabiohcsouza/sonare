@@ -82,7 +82,7 @@ library). The engine is simple-phone 0.1.45.
 | RTP report: TX and RX, charts                               | done    | `test_diagnostics`                      | Warns when TX > 0 and RX = 0; TX side depends on the other side's RTCP |
 | Export ladder, messages and report                          | done    | `test_diagnostics`                      | No credentials; with numbers and IPs                                   |
 | Statistics as Home cards: rates, MOS, charts by period      | done    | `test_tools`                            | Replaces the Dashboard page, removed in 0.0.15                         |
-| PCAP                                                        | partial | `test_diagnostics`                      | SIP, and the RTP when the setting is on; no network capture (ADR 0003) |
+| PCAP                                                        | partial | `test_diagnostics`                      | SIP, and the RTP when the setting is on; no network capture (RFC 0005) |
 
 ## Contacts and messages
 

@@ -1,11 +1,14 @@
-# ADR 0003: o diagnóstico vem dos eventos da engine, não de captura de rede
+# 0005: O diagnóstico vem dos eventos da engine, não de captura de rede
+
+- Status: aceito
+- Data: 2026-12-30
 
 ## Contexto
 
-A especificação pede escada SIP, RTP e PCAP. Capturar pacotes exige privilégio e uma dependência
+Os requisitos do produto pedem escada SIP, RTP e PCAP. Capturar pacotes exige privilégio e uma dependência
 nativa por plataforma. O simple-phone já entrega cada mensagem SIP e uma amostra RTP por segundo.
 
-## Decisão
+## Proposta
 
 A escada e os gráficos RTP usam só esses eventos. Eles ficam num diário em memória, com teto, e
 são gravados no SQLite junto com a chamada quando ela termina. Não há PCAP, e o relatório
@@ -13,6 +16,11 @@ exportado diz isso.
 
 Desde a 0.0.34 o simple-phone também entrega uma cópia dos pacotes RTP de uma chamada, quando o usuário pede, e o
 Sonare os grava num `.pcapng` junto com o SIP. Continua não sendo uma captura de rede.
+
+## Alternativas
+
+- Capturar pacotes na rede: exige privilégio e uma dependência nativa por plataforma.
+- Usar só as amostras de RTP sem a escada SIP: esconderia o contexto de sinalização da chamada.
 
 ## Consequências
 

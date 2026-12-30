@@ -239,6 +239,35 @@ def test_live_metrics_take_rtp_and_amd_from_the_timeline_before_the_report() -> 
     assert got['mos_min'] == 4.1
 
 
+def test_final_report_without_stats_keeps_the_last_rtp_measurement() -> None:
+    from simple_phone import Call, Stats
+
+    stats = Stats(
+        codec='PCMA',
+        remote_rtp='192.0.2.1:10000',
+        mos=4.1,
+        rx_packets=100,
+        tx_packets=100,
+        rx_lost=1,
+        rx_loss_percent=1.0,
+        jitter_ms=2.0,
+        rtt_ms=30.0,
+        jitter_buffer_ms=20,
+        raw={},
+    )
+    call = SimpleNamespace(timeline=[Call.Stats(at=0.0, stats=stats)], code=200, reason='OK')
+    report = SimpleNamespace(
+        code=200,
+        reason='OK',
+        connected_seconds=1.0,
+        answer_time_seconds=0.2,
+        amd=None,
+        stats=None,
+    )
+    got = metrics(call, report, 100.0)  # type: ignore[arg-type]
+    assert (got['mos'], got['jitter'], got['rtt']) == (4.1, 2.0, 30.0)
+
+
 # ---------------------------------------------------------------- validation and JSON
 
 

@@ -70,37 +70,43 @@ def logs_text(lines: Iterable[LogLine], fmt: str) -> str:
 
 def parse_logs(text: str) -> tuple[LogLine, ...]:
     """Log lines from the redacted JSON Lines of a configuration export."""
-    from sonare.journal import LogLine
-
     rows = parse_lines(text)
     if len(rows) > 5_000:
         raise ValueError(t('Too many items in the file (at most {n})', n=5_000))
-    found: list[LogLine] = []
-    for row in rows:
-        if not isinstance(row, dict):
-            raise ValueError(t('The file is not a list of logs'))
-        raw_at = row.get('at')
-        if isinstance(raw_at, str):
-            try:
-                at = datetime.fromisoformat(raw_at.replace('Z', '+00:00')).timestamp()
-            except ValueError:
-                raise ValueError(t('The file is not a list of logs')) from None
-        elif isinstance(raw_at, int | float) and not isinstance(raw_at, bool):
-            at = float(raw_at)
-        else:
-            raise ValueError(t('The file is not a list of logs'))
-        level, source, body = row.get('level'), row.get('source'), row.get('text')
-        if (
-            not math.isfinite(at)
-            or at < 0
-            or at > 4_102_444_800
-            or not isinstance(level, str)
-            or not isinstance(source, str)
-            or not isinstance(body, str)
-            or len(level) > 16
-            or len(source) > 32
-            or len(body) > 10_000
-        ):
-            raise ValueError(t('The file is not a list of logs'))
-        found.append(LogLine(at, level, source, redact(body)))
-    return tuple(found)
+    return tuple(_log_line(row) for row in rows)
+
+
+def _seconds(raw: object) -> float:
+    """Seconds since the epoch: an ISO date or a number, between 0 and the end of year 2100."""
+    if isinstance(raw, str):
+        try:
+            at = datetime.fromisoformat(raw.replace('Z', '+00:00')).timestamp()
+        except ValueError:
+            raise ValueError(t('The file is not a list of logs')) from None
+    elif not isinstance(raw, int | float) or isinstance(raw, bool):
+        raise ValueError(t('The file is not a list of logs'))
+    else:
+        at = float(raw)
+    if not math.isfinite(at) or at < 0 or at > 4_102_444_800:
+        raise ValueError(t('The file is not a list of logs'))
+    return at
+
+
+def _log_line(row: object) -> LogLine:
+    """One log line from its JSON row; anything that is not one raises `ValueError`."""
+    from sonare.journal import LogLine
+
+    if not isinstance(row, dict):
+        raise ValueError(t('The file is not a list of logs'))
+    at = _seconds(row.get('at'))
+    level, source, body = row.get('level'), row.get('source'), row.get('text')
+    if (
+        not isinstance(level, str)
+        or len(level) > 16
+        or not isinstance(source, str)
+        or len(source) > 32
+        or not isinstance(body, str)
+        or len(body) > 10_000
+    ):
+        raise ValueError(t('The file is not a list of logs'))
+    return LogLine(at, level, source, redact(body))

@@ -2,7 +2,7 @@
 
 You end up with Sonare answering as an IVR (menu: 1 sales, 2 support) and a second script that calls it and checks the answer. You need the [practice lab](lab.md) and accounts `1001` and `1002` added in **Accounts** (password `change-me-1002` for the second).
 
-Ready to import with **Scripts** > **Import**: [ivr-answer.json](scripts/ivr-answer.json) and [ivr-check.json](scripts/ivr-check.json).
+Ready to import with **Scripts** > **Import**: [ivr-answer.json](../assets/tutorials/scripts/ivr-answer.json) and [ivr-check.json](../assets/tutorials/scripts/ivr-check.json).
 
 ## The IVR
 

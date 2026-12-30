@@ -65,18 +65,26 @@ def _account(parser: configparser.RawConfigParser, section: str) -> dict[str, An
     return row
 
 
+def _bracketed(value: str) -> tuple[str, int] | None:
+    """`[host]` or `[host]:port`; None when the value is not in that form."""
+    if not value.startswith('['):
+        return None
+    end = value.find(']')
+    if end < 0:
+        return None
+    host, rest = value[1:end], value[end + 1 :]
+    if rest.startswith(':') and rest[1:].isdigit():
+        return host, int(rest[1:])
+    return host, 5060
+
+
 def _host_port(raw: str) -> tuple[str, int]:
     """MicroSIP's server may be `host` or `host:port`; `sip:` is stripped."""
     value = raw.strip()
     if value.lower().startswith('sip:'):
         value = value[4:]
-    if value.startswith('['):
-        end = value.find(']')
-        if end > 0:
-            host, rest = value[1:end], value[end + 1 :]
-            if rest.startswith(':') and rest[1:].isdigit():
-                return host, int(rest[1:])
-            return host, 5060
+    if (found := _bracketed(value)) is not None:
+        return found
     host, sep, tail = value.rpartition(':')
     if sep and host and tail.isdigit() and value.count(':') == 1 and 1 <= int(tail) <= 65535:
         return host, int(tail)

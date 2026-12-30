@@ -102,13 +102,17 @@ def group(number: str, rows: list[CallRow]) -> Group:
         number=number, calls=len(rows), answered=len(ok),
         rate=round(100 * len(ok) / len(rows), 1) if rows else 0.0, codes=codes(rows),
         amd=amds(rows),
-        mos_avg=_avg([r.mos for r in ok]), mos_min=_top([r.mos_min for r in ok], low=True),
-        jitter_avg=_avg([r.jitter for r in ok]), jitter_max=_top([r.jitter for r in ok]),
-        loss_avg=_avg([r.loss for r in ok]), loss_max=_top([r.loss for r in ok]),
-        rtt_avg=_avg([r.rtt for r in ok]), rtt_max=_top([r.rtt for r in ok]),
-        pdd_avg=_avg([r.pdd for r in rows]), answer_avg=_avg([r.answer for r in ok]),
-        seconds_avg=_avg([r.seconds for r in ok]),
+        mos_avg=_avg(_of(ok, 'mos')), mos_min=_top(_of(ok, 'mos_min'), low=True),
+        jitter_avg=_avg(_of(ok, 'jitter')), jitter_max=_top(_of(ok, 'jitter')),
+        loss_avg=_avg(_of(ok, 'loss')), loss_max=_top(_of(ok, 'loss')),
+        rtt_avg=_avg(_of(ok, 'rtt')), rtt_max=_top(_of(ok, 'rtt')),
+        pdd_avg=_avg(_of(rows, 'pdd')), answer_avg=_avg(_of(ok, 'answer')),
+        seconds_avg=_avg(_of(ok, 'seconds')),
     )  # fmt: skip
+
+
+def _of(rows: list[CallRow], name: str) -> list[float | None]:
+    return [getattr(r, name) for r in rows]
 
 
 def by_number(rows: tuple[CallRow, ...]) -> list[Group]:

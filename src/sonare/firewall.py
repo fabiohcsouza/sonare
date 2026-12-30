@@ -179,6 +179,8 @@ def open_settings() -> None:
         return
     control = Path(os.environ.get('SYSTEMROOT', 'C:\\Windows')) / 'System32' / 'control.exe'
     with contextlib.suppress(OSError, subprocess.SubprocessError):
-        subprocess.Popen(  # noqa: S603  # nosec B603
-            [str(control), 'firewall.cpl'], creationflags=CREATE_NO_WINDOW
+        subprocess.Popen(  # nosec B603
+            [r'C:\Windows\System32\control.exe', 'firewall.cpl'],
+            executable=str(control),
+            creationflags=CREATE_NO_WINDOW,
         )

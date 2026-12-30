@@ -25,5 +25,7 @@ jobs:
         run: uv run task lint
       - name: Types
         run: uv run task type
+      - name: Boundaries, dead code, complexity
+        run: uv run task rot
       - name: Security
         run: uv run task sec

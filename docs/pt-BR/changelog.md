@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Ferramentas: tach (fronteiras de módulo), vulture (código morto), xenon (complexidade) e semgrep entram
+  nas verificações; funções acima da complexidade 10 foram simplificadas, e as chamadas auxiliares do
+  Windows ao subprocess passam o executável explicitamente. As actions do CI usam as versões maiores atuais.
+- Organização: ícones e a entrada desktop foram para `assets/icons/` e `assets/desktop/`; scripts e
+  arquivos do laboratório dos tutoriais para `docs/assets/tutorials/`; o sistema de design fica em
+  `DESIGN.md`, e os ADRs foram unificados nas RFC 0003–0006. As restrições do produto foram para
+  `docs/architecture.md`, e `docs/specification.md`, sem referências, foi removido.
+
 ## 0.0.53
 
 - Scripts: números nos campos de número da caixa de execução ficam autorizados nessa execução, sem

@@ -56,6 +56,11 @@ def _own(messages: Sequence[SipMessage]) -> str:
     return ' · '.join(f'{n}: {v}' for n, v in found.items())
 
 
+def _peers(messages: Sequence[SipMsg]) -> str:
+    """The addresses the call went through, each once."""
+    return ', '.join(dict.fromkeys(m.peer for m in messages if m.peer))
+
+
 def _address(value: str) -> tuple[str, str, str]:
     """Name, URI and tag of a From or To."""
     uri = (value.partition('<')[2].partition('>')[0] or value.partition(';')[0]).strip()
@@ -68,6 +73,12 @@ def _address(value: str) -> tuple[str, str, str]:
     return found.name, uri, dict(found.params).get('tag', '')
 
 
+def _called(everything: Sequence[SipMessage]) -> tuple[str, str, str]:
+    """Who was called: the tag only comes in the answers."""
+    tagged = next((v for m in everything if ';tag=' in (v := m.header('To') or '')), '')
+    return _address(tagged or _first(everything, ('To',)))
+
+
 def rows(messages: Sequence[SipMsg]) -> list[Row]:
     """This side and the other, for the messages of one dialog."""
     if not messages:
@@ -76,15 +87,12 @@ def rows(messages: Sequence[SipMsg]) -> list[Row]:
     there = _read([m for m in messages if not m.outgoing])
     everything = _read(messages)
     caller = _address(_first(everything, ('From',)))
-    # the tag of who was called only comes in the answers
-    tagged = next((v for m in everything if ';tag=' in (v := m.header('To') or '')), '')
-    called = _address(tagged or _first(everything, ('To',)))
+    called = _called(everything)
     first = messages[0]
     asked_here = first.outgoing == (first.method is not None)
     mine, other = (caller, called) if asked_here else (called, caller)
-    peers = ', '.join(dict.fromkeys(m.peer for m in messages if m.peer))
     return [
-        Row(t('Network address'), export.local_address(messages), peers),
+        Row(t('Network address'), export.local_address(messages), _peers(messages)),
         Row(t('Display name'), mine[0], other[0]),
         Row('URI', mine[1], other[1]),
         Row('Tag', mine[2], other[2]),

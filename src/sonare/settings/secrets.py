@@ -21,7 +21,7 @@ from sonare.i18n import t
 from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
     from sonare.telephony.models import Account
     from sonare.vault import Vault
@@ -57,12 +57,23 @@ def collect(
 
     envs = tuple(envs)
     names = [v.name for v in variables if v.kind == 'secret']
+    return Secrets(_passwords(saved, accounts), _secret_values(saved, names, envs))
+
+
+def _passwords(
+    saved: Callable[[str], str | None], accounts: Iterable[Account]
+) -> tuple[tuple[str, str], ...]:
+    """(account id, password) of the accounts that register and keep their password."""
     found = ((a.id, saved(a.id)) for a in accounts if a.register and a.remember_password)
-    values = ((e, n, saved(vars_mod.secret_key(e, n))) for n in names for e in envs)
-    return Secrets(
-        tuple((i, p) for i, p in found if p is not None),
-        tuple((e, n, v) for e, n, v in values if v is not None),
-    )
+    return tuple((i, p) for i, p in found if p is not None)
+
+
+def _secret_values(
+    saved: Callable[[str], str | None], names: list[str], envs: tuple[str, ...]
+) -> tuple[tuple[str, str, str], ...]:
+    """(environment, name, value) of every secret, in every environment."""
+    found = ((e, n, saved(vars_mod.secret_key(e, n))) for n in names for e in envs)
+    return tuple((e, n, v) for e, n, v in found if v is not None)
 
 
 def digest(files: Mapping[str, bytes]) -> str:
@@ -124,12 +135,22 @@ def restore(
     cannot bring it back. Raises `KeyringError` when the vault does not answer."""
     remember = {a.id: a.remember_password for a in accounts if a.register}
     names = {v.name for v in variables if v.kind == 'secret'}
-    wanted = [(i, p, remember[i]) for i, p in secrets.accounts if i in remember]
-    wanted += [
+    return _fill(vault, _wanted(secrets, remember, names))
+
+
+def _wanted(
+    secrets: Secrets, remember: dict[str, bool], names: set[str]
+) -> list[tuple[str, str, bool]]:
+    """(vault key, value, keep) of what the file brings and this machine uses."""
+    found = [(i, p, remember[i]) for i, p in secrets.accounts if i in remember]
+    return found + [
         (vars_mod.secret_key(env, name), value, True)
         for env, name, value in secrets.variables
         if name in names
     ]
+
+
+def _fill(vault: Vault, wanted: list[tuple[str, str, bool]]) -> dict[str, bool]:
     # all the questions first: a vault that does not answer raises before anything is written
     lacking = [each for each in wanted if vault.lacks(each[0])]
     return {key: vault.set(key, value, remember=keep) or not keep for key, value, keep in lacking}

@@ -389,7 +389,8 @@ def status_dot(view: AccountView) -> Text:
     return Text('', cls='ui-dot', muted=True, css=HOLLOW)
 
 
-def row(s: Sonare, view: AccountView) -> Item:
+def _title(s: Sonare, view: AccountView) -> list[Text | Badge]:
+    """The first line: the name, then a badge for what calls the user's attention."""
     a = view.account
     title = [status_dot(view), Text(a.label, weight='medium', truncate=True)]
     if s.outgoing == a.id:
@@ -398,15 +399,25 @@ def row(s: Sonare, view: AccountView) -> Item:
         title.append(Badge(t('Do not disturb'), tone='warning'))
     if needs_password(s, view):
         title.append(Badge(t('No password'), tone='destructive'))
-    # the usual port and the usual kind of account say nothing: they only cut the address
+    return title
+
+
+def _where(view: AccountView) -> str:
+    """The address line. The usual port and kind of account say nothing."""
+    a = view.account
     where = f'{a.user}@{a.server}' + (f':{a.port}' if a.port != 5060 else '')
     if a.kind != 'register':
         where += f' · {KIND_LABELS[a.kind]}'
     if view.local:
         where += t(' · local {local}', local=view.local)
+    return where
+
+
+def row(s: Sonare, view: AccountView) -> Item:
+    a = view.account
     lines = [
-        Row(*title, gap=2, align='center', wrap=True),
-        Text(where, size='xs', muted=True, mono=True, truncate=True),
+        Row(*_title(s, view), gap=2, align='center', wrap=True),
+        Text(_where(view), size='xs', muted=True, mono=True, truncate=True),
         Text(_detail(view), size='xs', muted=True, key=f'state-{a.id}'),
     ]
     if a.description:

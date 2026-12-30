@@ -87,6 +87,16 @@ def apply_bulk(s: Sonare) -> None:
         ensure_secret(name)
         s.prefs.variables = variables.load(rt().store)
         publish_variables()
+    lost = _reopen_all(s, changed, password)
+    s.bulk = BulkForm()
+    toast(t('{n} accounts changed · reconnecting', n=len(changed)), tone='success')
+    if lost:
+        toast(t('No system vault: the password is valid only in this session'), tone='warning')
+
+
+def _reopen_all(s: Sonare, changed: list[Account], password: str) -> bool:
+    """Saves each account with the new password, when it registers. Returns whether one stayed out
+    of the system vault."""
     lost = False
     for account in changed:
         if password and account.register:
@@ -94,10 +104,7 @@ def apply_bulk(s: Sonare) -> None:
             lost = lost or (account.remember_password and not kept)
             s._has_password(account.id, True)
         s._reopen(account)
-    s.bulk = BulkForm()
-    toast(t('{n} accounts changed · reconnecting', n=len(changed)), tone='success')
-    if lost:
-        toast(t('No system vault: the password is valid only in this session'), tone='warning')
+    return lost
 
 
 # ---------------------------------------------------------------- view

@@ -2,7 +2,7 @@
 
 No fim você tem um script que liga para um número, segura a linha, confere a qualidade do áudio e desliga, com o resultado de cada passo. Você precisa do [laboratório](lab.md) e da conta da [Primeira chamada](first-call.md).
 
-Você pode montar abaixo ou importar o pronto: [first-script.json](scripts/first-script.json) (**Scripts** > **Importar**).
+Você pode montar abaixo ou importar o pronto: [first-script.json](../assets/tutorials/scripts/first-script.json) (**Scripts** > **Importar**).
 
 ## Autorizar o destino
 

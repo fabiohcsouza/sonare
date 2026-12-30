@@ -30,8 +30,8 @@ for name in "${QT_X11_LIBS[@]}"; do
     cp -L "$path" "$qt_lib/"
 done
 
-cp packaging/sonare.desktop "$appdir/sonare.desktop"
-cp packaging/sonare-256.png "$appdir/sonare.png"
+cp assets/desktop/sonare.desktop "$appdir/sonare.desktop"
+cp assets/icons/sonare-256.png "$appdir/sonare.png"
 cat > "$appdir/AppRun" <<'RUN'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")

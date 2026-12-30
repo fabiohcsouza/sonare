@@ -156,10 +156,26 @@ def count(n: int) -> str:
 
 def rows(s: Sonare, current: Shown | None):
     records = matching(s)
-    live = [live_row(s, call, current is not None and current.call is call) for call in s.calls]
+    active = current.call if current is not None else None
+    live = [live_row(s, call, call is active) for call in s.calls]
+    yield from list_bar(s, len(live) + len(records), records)
+    chosen = current.record.id if current is not None and current.record is not None else None
+    ended = [record_row(s, r, r.id == chosen) for r in drawn(s, records, chosen)]
+    if not live and not ended:
+        text = t('No calls yet.') if not s.history else t('Nothing matches this filter.')
+        yield Element('div', Text(text, size='sm', muted=True), classes='pane-head')
+        return
+    yield Scroll(
+        Element('div', *live, *ended, classes='list pane-body'),
+        on_scroll=DeskState.history_scrolled,
+    )
+
+
+def list_bar(s: Sonare, total: int, records: list[CallRecord]):
+    """Above the list: how many calls are listed, then refresh, import, export and clear."""
     yield Element(
         'div',
-        Text(count(len(live) + len(records)), size='xs', muted=True),  # all that is listed
+        Text(count(total), size='xs', muted=True),
         Spacer(),
         Button(
             icon='refresh-cw',
@@ -199,19 +215,13 @@ def rows(s: Sonare, current: Shown | None):
         ),
         classes='pane-bar',
     )
-    chosen = current.record.id if current is not None and current.record is not None else None
-    # counted from the open call: an old one is drawn too, and the end of the list still adds more
+
+
+def drawn(s: Sonare, records: list[CallRecord], chosen: int | None) -> list[CallRecord]:
+    """The ended calls in the list: from the open one (so it shows, even when old), and a few more
+    after it, so the end of the list can still add more."""
     last = next((n for n, r in enumerate(records, 1) if r.id == chosen), 0)
-    drawn = records[: last + s.desk.history_rows]
-    ended = [record_row(s, r, r.id == chosen) for r in drawn]
-    if not live and not ended:
-        text = t('No calls yet.') if not s.history else t('Nothing matches this filter.')
-        yield Element('div', Text(text, size='sm', muted=True), classes='pane-head')
-        return
-    yield Scroll(
-        Element('div', *live, *ended, classes='list pane-body'),
-        on_scroll=DeskState.history_scrolled,
-    )
+    return records[: last + s.desk.history_rows]
 
 
 def dotted(*parts: str) -> str:

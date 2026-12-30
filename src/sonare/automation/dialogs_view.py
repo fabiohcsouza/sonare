@@ -158,18 +158,7 @@ def ask_field(a: AutomationState, ask, value: str):
     )
     key, handler = f'ask-{ask.name}', AutomationState.set_answer
     if ask.kind == 'accounts':
-        chosen = set(split_list(value))
-        yield Text(label, size='sm', weight='medium')
-        for account_id, name in a.accounts[1:]:
-            yield Checkbox(
-                account_id in chosen,
-                name,
-                on_change=AutomationState.toggle_answer,
-                value=(ask.name, account_id),
-                key=f'{key}-{account_id}',
-            )
-        if len(a.accounts) <= 1:
-            yield Text(t('No account configured.'), size='sm', muted=True)
+        yield from _account_boxes(a, ask, value, label, key)
     elif ask.kind == 'numbers' and ask.many:
         yield TextArea(
             '\n'.join(split_list(value)),
@@ -191,6 +180,22 @@ def ask_field(a: AutomationState, ask, value: str):
             placeholder=t('Type the number') if ask.kind == 'numbers' else None,
             key=key,
         )
+
+
+def _account_boxes(a: AutomationState, ask: Ask, value: str, label: str, key: str):
+    """One checkbox per account that is not the script's own."""
+    chosen = set(split_list(value))
+    yield Text(label, size='sm', weight='medium')
+    for account_id, name in a.accounts[1:]:
+        yield Checkbox(
+            account_id in chosen,
+            name,
+            on_change=AutomationState.toggle_answer,
+            value=(ask.name, account_id),
+            key=f'{key}-{account_id}',
+        )
+    if len(a.accounts) <= 1:
+        yield Text(t('No account configured.'), size='sm', muted=True)
 
 
 # ---------------------------------------------------------------- editor dialogs

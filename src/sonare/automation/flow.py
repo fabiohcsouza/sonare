@@ -138,22 +138,29 @@ def _node(script: Script, index: int, selected: str, result: StepView | None) ->
     step = script.steps[index]
     spec = KINDS[step.kind]
     status = result.status if result is not None and step.enabled else ''
-    classes = [
+    mark = badge(status, result.iteration) if result is not None and status else ''
+    line = t'<div class="flow-summary">{summary(step) or "—"}</div>' if step.kind != 'end' else ''
+    return (
+        t'<div class={_classes(step, selected, status)} onclick={AutomationState.select}'
+        t' title={_tip(status, result) or None} role="button"'
+        t' data-step={step.id} draggable={"true" if index else "false"}>'
+        t'<div class="flow-head"><span class="flow-icon">{icon(spec.icon)}</span>'
+        t'<div class="flow-titles"><b>{_title(step)}</b><small>{kind_line(script, index)}</small>'
+        t'</div>{mark}</div>{line}</div>'
+    )
+
+
+def _classes(step: Step, selected: str, status: str) -> list[str | bool]:
+    return [
         'flow-node',
         f'is-{step.kind}',
         step.id == selected and 'is-selected',
         status and f'is-{status}',
         not step.enabled and 'is-off',
     ]
-    mark = badge(status, result.iteration) if result is not None and status else ''
-    tip = ' · '.join(
+
+
+def _tip(status: str, result: StepView | None) -> str:
+    return ' · '.join(
         x for x in (STATUS_LABEL.get(status, ''), result.detail if result else '') if x
-    )
-    line = t'<div class="flow-summary">{summary(step) or "—"}</div>' if step.kind != 'end' else ''
-    return (
-        t'<div class={classes} onclick={AutomationState.select} title={tip or None} role="button"'
-        t' data-step={step.id} draggable={"true" if index else "false"}>'
-        t'<div class="flow-head"><span class="flow-icon">{icon(spec.icon)}</span>'
-        t'<div class="flow-titles"><b>{_title(step)}</b><small>{kind_line(script, index)}</small>'
-        t'</div>{mark}</div>{line}</div>'
     )

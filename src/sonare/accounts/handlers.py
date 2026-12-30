@@ -85,6 +85,18 @@ def _options_target(account: Account) -> str:
     return f'sip:{account.server}:{account.port}'
 
 
+def _options_text(event: RequestResult) -> tuple[str, float | None]:
+    """The line for the view and the latency measured; no answer, no measurement."""
+    ms = event.elapsed_ms
+    if event.code is None:
+        return t('OPTIONS without response'), None
+    took = t(' in {ms:.0f} ms', ms=ms) if ms is not None else ''
+    return (
+        t('OPTIONS: {code} {reason}{took}', code=event.code, reason=event.reason, took=took),
+        ms,
+    )
+
+
 class AccountsMixin:
     if TYPE_CHECKING:
         accounts: tuple[AccountView, ...]
@@ -407,27 +419,18 @@ class AccountsMixin:
                 self._put(replace(view, checked_at=now))
                 rt().engine.options(a.id, _options_target(a), f'{MONITOR_KEY}{a.id}')
 
+    def _find(self, account_id: str) -> AccountView | None:
+        return next((v for v in self.accounts if v.account.id == account_id), None)
+
     def _options_result(self, event: RequestResult) -> None:
         monitor = event.key.startswith(MONITOR_KEY)
         quiet = monitor or event.key.startswith(PING_KEY)
         prefix = MONITOR_KEY if monitor else PING_KEY if quiet else ACCOUNT_KEY
-        account_id = event.key.removeprefix(prefix)
-        view = next((v for v in self.accounts if v.account.id == account_id), None)
+        view = self._find(event.key.removeprefix(prefix))
         if view is None:
             return
         up = event.code is not None and (event.code < DOWN or not quiet)
-        ms = event.elapsed_ms
-        if event.code is None:
-            text = t('OPTIONS without response')
-        else:
-            took = t(' in {ms:.0f} ms', ms=ms) if ms is not None else ''
-            text = t(
-                'OPTIONS: {code} {reason}{took}',
-                code=event.code,
-                reason=event.reason,
-                took=took,
-            )
-        latency = ms if event.code is not None else None
+        text, latency = _options_text(event)
         ping = Ping(time.time(), event.code, event.reason, latency, up)
         pings = (*view.pings, ping)[-PING_HISTORY:]
         self._put(replace(view, options=text, reachable=up, latency_ms=latency, pings=pings))
@@ -586,27 +589,32 @@ class AccountsMixin:
         for account in added:
             self._has_password(account.id, account.register)
         self.prefs.variables = vars_mod.load(rt().store)
-        skipped = len(data) - len(added)
-        notes = [t('{n} ignored for invalid data.', n=skipped)] if skipped else []
-        proxied = [a.label for a in added if a.proxy]
-        if proxied:
-            names = ', '.join(proxied)
-            notes.append(t('Check the outbound proxy of: {names}.', names=names))
-        if any(a.register for a in added):
-            notes.append(t('They come in disabled and without answering on their own.'))
-        else:
-            notes.append(
-                t('They come in disabled, without a password and without answering on their own.')
-            )
-        if waiting:
-            notes.append(
-                t('{n} wait for a password variable: fill it in Settings > Variables.', n=waiting)
-            )
         toast(
             t('{n} accounts imported', n=len(added)),
-            description=' '.join(notes),
+            description=_import_notes(data, added, waiting),
             tone='success' if added else 'warning',
         )
+
+
+def _import_notes(data: list[Any], added: list[Account], waiting: int) -> str:
+    """What the toast says after an import, beside the count."""
+    skipped = len(data) - len(added)
+    notes = [t('{n} ignored for invalid data.', n=skipped)] if skipped else []
+    proxied = [a.label for a in added if a.proxy]
+    if proxied:
+        names = ', '.join(proxied)
+        notes.append(t('Check the outbound proxy of: {names}.', names=names))
+    if any(a.register for a in added):
+        notes.append(t('They come in disabled and without answering on their own.'))
+    else:
+        notes.append(
+            t('They come in disabled, without a password and without answering on their own.')
+        )
+    if waiting:
+        notes.append(
+            t('{n} wait for a password variable: fill it in Settings > Variables.', n=waiting)
+        )
+    return ' '.join(notes)
 
 
 _TYPES = {f.name: str if f.default is MISSING else type(f.default) for f in fields(Account)}

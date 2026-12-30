@@ -1,6 +1,7 @@
 # Roadmap
 
-A ordem segue a especificação. O estado de cada item está na [matriz de funcionalidades](feature-matrix.md).
+A ordem segue o escopo do produto em [Arquitetura](architecture.md). O estado de cada item está na
+[matriz de funcionalidades](feature-matrix.md).
 
 | Fase            | Estado em 0.0.53                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------- |

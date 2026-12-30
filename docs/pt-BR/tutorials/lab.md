@@ -46,7 +46,7 @@ O servidor da conta é `127.0.0.1`, porta `5060`.
 
 ### compose.yml
 
-[Baixar compose.yml](/tutorials/lab-files/compose.yml)
+[Baixar compose.yml](/assets/tutorials/lab-files/compose.yml)
 
 ```yaml
 services:
@@ -64,7 +64,7 @@ services:
 
 ### pjsip.conf
 
-[Baixar pjsip.conf](/tutorials/lab-files/pjsip.conf)
+[Baixar pjsip.conf](/assets/tutorials/lab-files/pjsip.conf)
 
 ```ini
 ; Practice PBX. The passwords are examples: change them.
@@ -128,7 +128,7 @@ password = change-me-1003
 
 ### extensions.conf
 
-[Baixar extensions.conf](/tutorials/lab-files/extensions.conf)
+[Baixar extensions.conf](/assets/tutorials/lab-files/extensions.conf)
 
 ```ini
 [lab]
@@ -170,7 +170,7 @@ exten => 2,1,StopPlaytones()
 
 ### rtp.conf
 
-[Baixar rtp.conf](/tutorials/lab-files/rtp.conf)
+[Baixar rtp.conf](/assets/tutorials/lab-files/rtp.conf)
 
 ```ini
 [general]

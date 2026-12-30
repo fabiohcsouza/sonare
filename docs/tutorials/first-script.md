@@ -2,7 +2,7 @@
 
 You end up with a script that calls a number, holds the line, checks the audio quality and hangs up, with a result for each step. You need the [practice lab](lab.md) and the account from [First call](first-call.md).
 
-You can build it below, or import the ready one: [first-script.json](scripts/first-script.json) (**Scripts** > **Import**).
+You can build it below, or import the ready one: [first-script.json](../assets/tutorials/scripts/first-script.json) (**Scripts** > **Import**).
 
 ## Allow the destination
 

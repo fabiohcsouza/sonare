@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: The tag is the project version
         if: startsWith(github.ref, 'refs/tags/')
         run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
@@ -34,8 +34,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Versions from the lock, as constraints for the installer
         shell: bash
         run: |
@@ -62,12 +62,12 @@ jobs:
           [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
           $picture.Save("$PWD/windows-window.png")
           Stop-Process $app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-check
           path: windows-window.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
@@ -80,8 +80,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: X11 libraries that go into the AppImage
         run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libxcb-cursor0 libxcb-icccm4
@@ -102,14 +102,14 @@ jobs:
           kill "$pid"  # fails when the app closed on its own
           SH
           xvfb-run -s '-screen 0 1440x900x24' dbus-run-session bash open.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: linux-check
           path: |
             linux-window.png
             linux.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: dist/*.AppImage
@@ -126,8 +126,8 @@ jobs:
     env:
       APP: build/sonare/macos/app/Sonare.app/Contents/MacOS/Sonare
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Versions from the lock, as constraints for the installer
         run: |
           uv export --frozen --no-dev --no-emit-project --no-hashes -o constraints.txt
@@ -152,14 +152,14 @@ jobs:
           kill -0 "$pid"
           screencapture -x macos-window.png || true
           kill "$pid"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: macos-${{ matrix.chip }}-check
           path: |
             macos*.png
             macos.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.chip }}
           path: dist/*.dmg
@@ -176,10 +176,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv build
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           pattern: '!*-check'  # the check pictures stay out of the release
@@ -200,7 +200,7 @@ jobs:
       contents: read
       id-token: write  # PyPI trusts this job's OIDC token
     steps:
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: The wheel and the sdist of the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -217,7 +217,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: dev  # the README installs the PKGBUILD from dev
           fetch-depth: 0

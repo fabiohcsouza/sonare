@@ -185,6 +185,19 @@ def test_hidden_card_comes_back_through_the_shorter_column() -> None:
     assert layout.add(layout.DEFAULT, 'today') == layout.DEFAULT
 
 
+def test_a_wide_card_splits_both_columns_without_repeating_cards() -> None:
+    view = layout.View(sizes=(('rates', 'wide'),))
+    cards = []
+    for band in layout.bands(layout.DEFAULT, view):
+        if isinstance(band, str):
+            cards.append(band)
+        else:
+            cards.extend(band[0])
+            cards.extend(band[1])
+    assert len(cards) == len(set(cards))
+    assert set(cards) == {card for column in layout.DEFAULT for card in column}
+
+
 def test_customize_shows_wide_cards_as_a_row_of_their_own_with_the_chosen_columns(desk) -> None:
     desk.ui.click('home-options')
     desk.ui.change('home-columns', '1:1')

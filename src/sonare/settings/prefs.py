@@ -13,6 +13,7 @@ from sonare.telephony.models import TRANSPORTS, EngineConfig
 from sonare.voice import STT_LANGUAGES
 
 if TYPE_CHECKING:
+    from dataclasses import Field
     from pathlib import Path
 
     from sonare.storage import Store
@@ -54,7 +55,12 @@ class Prefs:
     stt_model: str = ''  # name or folder of the Whisper model (Listen step); empty: does not run
     stt_language: str = 'pt'
 
-    def __post_init__(self) -> None:  # noqa: C901 - one check per field
+    def __post_init__(self) -> None:
+        self._check_network()
+        self._check_recording()
+        self._check_monitor()
+
+    def _check_network(self) -> None:
         if not 0 <= self.sip_port <= 65535:
             raise ValueError(t('Local SIP port: from 0 to 65535'))
         if not 1024 <= self.rtp_port <= 65434 or self.rtp_port % 2:
@@ -67,6 +73,8 @@ class Prefs:
             raise ValueError(t('Echo cancellation: from 0 to 500 ms'))
         if not (0 <= self.rx_drop_pct <= 100 and 0 <= self.tx_drop_pct <= 100):
             raise ValueError(t('Simulated loss: from 0 to 100%'))
+
+    def _check_recording(self) -> None:
         if self.record_scope not in SCOPES:
             raise ValueError(t('Which calls: all, incoming or outgoing'))
         unknown = set(_FIELD.findall(self.record_name)) - set(RECORD_FIELDS)
@@ -77,6 +85,8 @@ class Prefs:
             raise ValueError(t('File name is empty'))
         if self.record_keep_days < 0:
             raise ValueError(t('Use a number of days (0 keeps forever)'))
+
+    def _check_monitor(self) -> None:
         if not 5 <= self.monitor_interval <= 3600:
             raise ValueError(t('OPTIONS monitor: use seconds, from 5 to 3600'))
         if not 0 <= self.mos_alert <= 5:
@@ -104,25 +114,25 @@ class Prefs:
         )
 
 
+def _checked(f: Field[Any], value: Any) -> Any:
+    """The value as `Prefs` keeps it; `ValueError` when the file has another type for it."""
+    default = f.default
+    if isinstance(default, tuple):
+        if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+            raise ValueError(t('Invalid preference: {name}', name=f.name))
+        return tuple(value)
+    if isinstance(default, float) and type(value) is int:
+        return float(value)
+    if type(value) is not type(default):
+        raise ValueError(t('Invalid preference: {name}', name=f.name))
+    return value
+
+
 def from_data(data: Any) -> Prefs:
     """Prefs from a stored or imported dict: drops unknown fields and checks the types."""
     if not isinstance(data, dict):
         raise ValueError(t('Invalid preferences'))
-    values: dict[str, Any] = {}
-    for f in fields(Prefs):
-        if f.name not in data:
-            continue
-        value, default = data[f.name], f.default
-        if isinstance(default, tuple):
-            if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
-                raise ValueError(t('Invalid preference: {name}', name=f.name))
-            value = tuple(value)
-        elif isinstance(default, float) and type(value) is int:
-            value = float(value)
-        elif type(value) is not type(default):
-            raise ValueError(t('Invalid preference: {name}', name=f.name))
-        values[f.name] = value
-    return Prefs(**values)
+    return Prefs(**{f.name: _checked(f, data[f.name]) for f in fields(Prefs) if f.name in data})
 
 
 def load(store: Store) -> Prefs:

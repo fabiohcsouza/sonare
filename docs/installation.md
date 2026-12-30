@@ -79,7 +79,7 @@ choose both in Settings › Voice.
 
 ## Open `sip:` and `tel:` links (Linux)
 
-Copy `packaging/sonare.desktop` to `~/.local/share/applications/` and `packaging/sonare.svg` to
+Copy `assets/desktop/sonare.desktop` to `~/.local/share/applications/` and `assets/icons/sonare.svg` to
 `~/.local/share/icons/hicolor/scalable/apps/`, then run:
 
 ```bash

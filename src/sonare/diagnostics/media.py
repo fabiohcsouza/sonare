@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from sonare.tools.sdp import NOT_CODECS
+from sonare.tools.sdp import NOT_CODECS, Media, Sdp
 from sonare.tools.sip import parse_message
 
 if TYPE_CHECKING:
@@ -52,11 +52,19 @@ def _read(raw: str) -> Flow | None:
         sdp = parse_message(raw).sdp
     except ValueError:  # a pasted trace may have a first line that is not SIP
         return None
-    if sdp is None:
-        return None
+    return _flow(sdp) if sdp is not None else None
+
+
+def _flow(sdp: Sdp) -> Flow:
+    """What the SDP asks for: the audio when it has one, otherwise only the session's address."""
     audio = next((m for m in sdp.media if m.kind == 'audio'), None)
     if audio is None:
         return Flow(sdp.connection or '', direction=sdp.direction or '')
+    return _audio_flow(sdp, audio)
+
+
+def _audio_flow(sdp: Sdp, audio: Media) -> Flow:
+    """The audio stream; what it leaves unsaid comes from the session."""
     return Flow(
         audio.connection or sdp.connection or '',
         audio.port,

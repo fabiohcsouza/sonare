@@ -283,22 +283,34 @@ def tls_check(host: str, port: int, timeout: float = TIMEOUT_S) -> TlsReport:
     except ssl.SSLCertVerificationError as exc:
         return TlsReport(host, port, t('Certificate refused: {why}', why=exc.verify_message))
     except (OSError, ssl.SSLError) as exc:
-        silent = connected and isinstance(exc, TimeoutError)
-        if silent or getattr(exc, 'reason', '') in NOT_TLS:
-            return TlsReport(
-                host,
-                port,
-                t(
-                    'The port is open, but it did not answer in TLS. '
-                    'SIP over TLS is usually on port 5061.'
-                ),
-            )
-        return TlsReport(host, port, why(exc))
+        return _tls_error(host, port, exc, connected)
+    return _tls_report(host, port, cert, cipher, version)
+
+
+def _tls_error(host: str, port: int, exc: Exception, connected: bool) -> TlsReport:
+    """Why the handshake failed; an open port that does not speak TLS says so."""
+    silent = connected and isinstance(exc, TimeoutError)
+    if silent or getattr(exc, 'reason', '') in NOT_TLS:
+        return TlsReport(
+            host,
+            port,
+            t(
+                'The port is open, but it did not answer in TLS. '
+                'SIP over TLS is usually on port 5061.'
+            ),
+        )
+    return TlsReport(host, port, why(exc))
+
+
+def _tls_report(
+    host: str, port: int, cert: dict[str, Any], cipher: tuple[str, str, int] | None, version: str
+) -> TlsReport:
+    """The certificate and the connection that accepted it."""
     expires = str(cert.get('notAfter', ''))
     left = int((ssl.cert_time_to_seconds(expires) - time.time()) // 86400) if expires else None
     names = tuple(str(v) for k, v in cert.get('subjectAltName', ()) if k == 'DNS')
     return TlsReport(
-        host, port, '', version, cipher[0] if cipher else '',
+        host, port, '', version, cipher[0] if cipher is not None else '',
         _name(cert.get('subject')), _name(cert.get('issuer')), expires, left, names,
     )  # fmt: skip
 

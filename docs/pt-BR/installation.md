@@ -80,7 +80,7 @@ escolha os dois em Ajustes › Voz.
 
 ## Abrir links `sip:` e `tel:` (Linux)
 
-Copie `packaging/sonare.desktop` para `~/.local/share/applications/` e `packaging/sonare.svg`
+Copie `assets/desktop/sonare.desktop` para `~/.local/share/applications/` e `assets/icons/sonare.svg`
 para `~/.local/share/icons/hicolor/scalable/apps/`, e então:
 
 ```bash

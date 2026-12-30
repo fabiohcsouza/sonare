@@ -2,7 +2,7 @@
 
 You end up with one run that calls every number of a list, shows which failed and why, and gives you a CSV. You need the [practice lab](lab.md) and account `1001`.
 
-Import [test-numbers.json](scripts/test-numbers.json) with **Scripts** > **Import**.
+Import [test-numbers.json](../assets/tutorials/scripts/test-numbers.json) with **Scripts** > **Import**.
 
 ## What it does
 

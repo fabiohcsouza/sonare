@@ -34,7 +34,7 @@ def normalize(text: str) -> str:
             target = target[len(scheme) :].lstrip('/')
     if not target:
         raise ValueError(t('Type a number or a SIP URI'))
-    if target.lower().startswith(('sip:', 'sips:')) or '@' in target:
+    if has_host(target):
         if any(c in target for c in ' \r\n<>"'):
             raise ValueError(t('Invalid SIP URI'))
         return target
@@ -68,6 +68,16 @@ def _klass(body: str, pattern: str) -> str:
     return '[' + ''.join(c if c == '-' else re.escape(c) for c in body) + ']'
 
 
+def _substitution(text: str, start: int, pattern: str) -> tuple[str, str, int]:
+    end = text.find('>', start)
+    if end < 0:
+        raise ValueError(t('{pattern}: missing closing >', pattern=pattern))
+    source, colon, target = text[start + 1 : end].partition(':')
+    if not colon:
+        raise ValueError(t('{pattern}: use <from:to>, like <0:+55>', pattern=pattern))
+    return ''.join(_atom(c, pattern) for c in source), target, end + 1
+
+
 def _compile(pattern: str) -> tuple[re.Pattern[str], list[str | None]]:
     """Each element becomes a group; `outs[i]` replaces group i (None: keep what matched)."""
     pieces: list[str] = []
@@ -76,15 +86,9 @@ def _compile(pattern: str) -> tuple[re.Pattern[str], list[str | None]]:
     while i < len(text):
         char = text[i]
         if char == '<':
-            end = text.find('>', i)
-            if end < 0:
-                raise ValueError(t('{pattern}: missing closing >', pattern=pattern))
-            source, colon, target = text[i + 1 : end].partition(':')
-            if not colon:
-                raise ValueError(t('{pattern}: use <from:to>, like <0:+55>', pattern=pattern))
-            pieces.append(''.join(_atom(c, pattern) for c in source))
+            piece, target, i = _substitution(text, i, pattern)
+            pieces.append(piece)
             outs.append(target)
-            i = end + 1
             continue
         if char == '[':
             end = text.find(']', i)
@@ -135,21 +139,25 @@ def apply_dialplan(plan: str, number: str) -> str:
 # ---------------------------------------------------------------- rules
 
 
+def _digits_only(number: str, value: str) -> str:
+    keep = '+' if value == '+' and number.startswith('+') else ''
+    return keep + re.sub(r'\D', '', number)
+
+
 def _rule(rule: DialRule, number: str, value: str, replacement: str) -> str:
     match rule.action:
         case 'strip_prefix':
-            return number[len(value) :] if value and number.startswith(value) else number
+            return number.removeprefix(value)
         case 'add_prefix':
             return value + number
         case 'strip_suffix':
-            return number[: -len(value)] if value and number.endswith(value) else number
+            return number.removesuffix(value)
         case 'add_suffix':
             return number + value
         case 'replace':
             return number.replace(value, replacement) if value else number
         case 'digits_only':
-            keep = '+' if value == '+' and number.startswith('+') else ''
-            return keep + re.sub(r'\D', '', number)
+            return _digits_only(number, value)
         case 'regex':
             return re.sub(value, _GROUP_REF.sub(r'\\g<\1>', replacement), number, count=1)
         case 'dialplan':

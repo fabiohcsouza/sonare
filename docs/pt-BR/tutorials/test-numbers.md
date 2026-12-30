@@ -2,7 +2,7 @@
 
 No fim você tem uma execução que liga para todos os números de uma lista, mostra quais falharam e por quê, e gera um CSV. Você precisa do [laboratório](lab.md) e da conta `1001`.
 
-Importe o [test-numbers.json](scripts/test-numbers.json) em **Scripts** > **Importar**.
+Importe o [test-numbers.json](../assets/tutorials/scripts/test-numbers.json) em **Scripts** > **Importar**.
 
 ## O que ele faz
 

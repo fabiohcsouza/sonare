@@ -7,14 +7,16 @@ import pytest
 from sonare.automation import check
 
 DOCS = Path(__file__).parent.parent / 'docs'
-SCRIPTS = sorted(DOCS.glob('**/tutorials/scripts/*.json'))
-LAB = sorted((DOCS / 'tutorials' / 'lab-files').iterdir())
+EN = DOCS / 'assets' / 'tutorials'
+PT = DOCS / 'pt-BR' / 'assets' / 'tutorials'
+SCRIPTS = sorted((EN / 'scripts').glob('*.json')) + sorted((PT / 'scripts').glob('*.json'))
+LAB = sorted((EN / 'lab-files').iterdir())
 
 
 def test_tutorials_publish_scripts_in_both_languages() -> None:
-    english = {p.name for p in (DOCS / 'tutorials' / 'scripts').glob('*.json')}
+    english = {p.name for p in (EN / 'scripts').glob('*.json')}
     assert english
-    assert english == {p.name for p in (DOCS / 'pt-BR' / 'tutorials' / 'scripts').glob('*.json')}
+    assert english == {p.name for p in (PT / 'scripts').glob('*.json')}
 
 
 @pytest.mark.parametrize('path', SCRIPTS, ids=lambda p: str(p.relative_to(DOCS)))

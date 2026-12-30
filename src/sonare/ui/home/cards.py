@@ -242,23 +242,38 @@ def rtp_of(r: CallRecord) -> tuple[float | None, float | None]:
 
 
 def quality(s: Sonare, now: float) -> Quality:
-    start = now - RANGES[s.desk.quality_range]
-    calls = [r for r in s.history if r.answered_at is not None and r.started_at >= start]
+    calls = answered_calls(s, now)
     limit = s.prefs.saved.mos_alert or LOW_MOS
     rtp = [rtp_of(r) for r in calls]
-    by_codec: defaultdict[str, list[float]] = defaultdict(list)
-    for r in calls:
-        if r.codec is not None and r.mos is not None:
-            by_codec[r.codec].append(r.mos)
-    ranked = sorted(((c, sum(v) / len(v)) for c, v in by_codec.items()), key=lambda i: i[1])
+    ranked = sorted(codec_means(calls).items(), key=lambda i: i[1])
     return Quality(
         mos=metrics.mean(r.mos for r in calls),
         jitter=metrics.mean(j for j, _ in rtp),
         loss=metrics.mean(p for _, p in rtp),
-        low=sum(r.mos is not None and r.mos < limit for r in calls),
+        low=low_mos(calls, limit),
         best=ranked[-1] if ranked else None,
         worst=ranked[0] if len(ranked) > 1 else None,
     )
+
+
+def answered_calls(s: Sonare, now: float) -> list[CallRecord]:
+    """The calls answered within the chosen period."""
+    start = now - RANGES[s.desk.quality_range]
+    return [r for r in s.history if r.answered_at is not None and r.started_at >= start]
+
+
+def low_mos(calls: list[CallRecord], limit: float) -> int:
+    """The calls whose MOS is under the alert threshold."""
+    return sum(r.mos is not None and r.mos < limit for r in calls)
+
+
+def codec_means(calls: list[CallRecord]) -> dict[str, float]:
+    """Each codec's mean MOS, over the calls that measured it."""
+    by_codec: defaultdict[str, list[float]] = defaultdict(list)
+    for r in calls:
+        if r.codec is not None and r.mos is not None:
+            by_codec[r.codec].append(r.mos)
+    return {codec: sum(v) / len(v) for codec, v in by_codec.items()}
 
 
 def codec_stat(label: str, found: tuple[str, float] | None, key: str):

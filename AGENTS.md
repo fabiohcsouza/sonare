@@ -15,9 +15,10 @@ SIP on `simple-phone` (PJSIP), SQLite storage, passwords in the system vault. Li
 | `uv run task fmt`               | Format Python and Markdown, apply safe fixes |
 | `uv run task lint`              | `ruff` and `rumdl` checks                    |
 | `uv run task type`              | `ty`, every rule as an error                 |
+| `uv run task rot`               | `tach`, `vulture`, `xenon` and `semgrep`     |
 | `uv run task sec`               | `bandit` and `pip-audit`                     |
 | `uv run task test`              | `pytest`                                     |
-| `uv run task check`             | The four above; run it before a PR           |
+| `uv run task check`             | The five above; run it before a PR           |
 | `uv run --group docs task docs` | Build the site, strict, into `site/`         |
 
 A failing check is fixed in the code, never turned off or loosened.
@@ -38,8 +39,8 @@ A failing check is fixed in the code, never turned off or loosened.
   disk during rendering.
 - A secret never goes into logs, exports or the repository. No real hosts or personal data in tests, docs or
   screenshots.
-- Read [docs/development.md](docs/development.md) before touching the interface and
-  [docs/architecture.md](docs/architecture.md) for the module map.
+- Read [DESIGN.md](DESIGN.md) for the UI design system, [docs/development.md](docs/development.md)
+  before touching the interface and [docs/architecture.md](docs/architecture.md) for the module map.
 
 ## Changes
 

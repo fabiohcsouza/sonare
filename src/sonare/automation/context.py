@@ -197,34 +197,57 @@ def metrics(call: Any, report: Any, dialed_at: float) -> dict[str, Any]:
     """What the call has measured so far (anything missing stays `None`)."""
     timeline = getattr(call, 'timeline', [])
     early = [e.at for e in timeline if isinstance(e, Call.StateChanged) and e.state == 'EARLY']
-    moses = [e.stats.mos for e in timeline if isinstance(e, Call.Stats) and e.stats.mos is not None]
-    samples = [e.stats for e in timeline if isinstance(e, Call.Stats)]
     amds = [e.amd.result for e in timeline if type(e).__name__ == 'Amd']
     out: dict[str, Any] = {'dtmf': _dtmf(call)}
     if early:
         out['pdd'] = round(early[0] - dialed_at, 3)
-    if report is not None:
-        out.update(
-            code=report.code,
-            reason=report.reason or '',
-            seconds=report.connected_seconds or 0.0,
-            answer=report.answer_time_seconds,
-        )
-        if report.amd is not None:
-            out['amd'] = report.amd.result
-    elif call.code is not None:  # a rejected call: its final report may still be on the way
-        out.update(code=call.code, reason=call.reason or '')
+    out.update(_outcome(call, report))
     if 'amd' not in out and amds:
         out['amd'] = amds[-1]
-    stats = report.stats if report is not None else None
-    if stats is None and samples:
-        stats = samples[-1]
-    if stats is not None:
-        measured = stats.rx_packets + stats.rx_lost > 0
-        out.update(mos=stats.mos, jitter=stats.jitter_ms, rtt=stats.rtt_ms)
-        out['loss'] = stats.rx_loss_percent if measured else None
-        out['mos_min'] = min([*moses, stats.mos]) if stats.mos is not None else None
+    out.update(_quality(timeline, report))
     return out
+
+
+def _outcome(call: Any, report: Any) -> dict[str, Any]:
+    """How the call ended, by the report, or by the code of a rejected call."""
+    if report is not None:
+        out: dict[str, Any] = {
+            'code': report.code,
+            'reason': report.reason or '',
+            'seconds': report.connected_seconds or 0.0,
+            'answer': report.answer_time_seconds,
+        }
+        if report.amd is not None:
+            out['amd'] = report.amd.result
+        return out
+    if call.code is not None:  # a rejected call: its final report may still be on the way
+        return {'code': call.code, 'reason': call.reason or ''}
+    return {}
+
+
+def _quality(timeline: list[Any], report: Any) -> dict[str, Any]:
+    """The RTP quality of the last stats, and the lowest MOS seen."""
+    moses = [e.stats.mos for e in timeline if isinstance(e, Call.Stats) and e.stats.mos is not None]
+    stats = _last_stats(timeline, report)
+    if stats is None:
+        return {}
+    measured = stats.rx_packets + stats.rx_lost > 0
+    return {
+        'mos': stats.mos,
+        'jitter': stats.jitter_ms,
+        'rtt': stats.rtt_ms,
+        'loss': stats.rx_loss_percent if measured else None,
+        'mos_min': min([*moses, stats.mos]) if stats.mos is not None else None,
+    }
+
+
+def _last_stats(timeline: list[Any], report: Any) -> Any:
+    """The stats of the report, or else the last ones the call sent."""
+    stats = report.stats if report is not None else None
+    if stats is None:
+        samples = [e.stats for e in timeline if isinstance(e, Call.Stats)]
+        stats = samples[-1] if samples else None
+    return stats
 
 
 def _dtmf(call: Any) -> str:

@@ -262,7 +262,8 @@ def _toml(data: bytes, name: str) -> dict[str, Any]:
         raise BundleError(t('{name} invalid: {exc}', name=name, exc=exc)) from exc
 
 
-def _read_toml(members: dict[str, bytes]) -> Bundle:
+def _check_manifest(members: dict[str, bytes]) -> dict[str, Any]:
+    """The manifest, when Sonare wrote the file and this version reads its format."""
     manifest = _toml(members[MANIFEST], MANIFEST)
     version = manifest.get('format_version')
     if manifest.get('format') != FORMAT or type(version) is not int or version < 1:
@@ -271,15 +272,24 @@ def _read_toml(members: dict[str, bytes]) -> Bundle:
         raise BundleError(
             t('Unknown format {version}: update Sonare to import it', version=version)
         )
-    if CONFIG not in members:
-        raise BundleError(t('The .zip has no config.toml'))
-    people = _toml(members[CONTACTS], CONTACTS) if CONTACTS in members else {}
-    scripts = {
+    return manifest
+
+
+def _scripts(members: dict[str, bytes]) -> dict[str, bytes]:
+    """The `scripts/<id>.json` of the .zip, by id."""
+    return {
         name[len(SCRIPTS) : -len('.json')]: data
         for name, data in members.items()
         if name.startswith(SCRIPTS)
     }
-    bundle = parse(_toml(members[CONFIG], CONFIG), people, scripts)
+
+
+def _read_toml(members: dict[str, bytes]) -> Bundle:
+    manifest = _check_manifest(members)
+    if CONFIG not in members:
+        raise BundleError(t('The .zip has no config.toml'))
+    people = _toml(members[CONTACTS], CONTACTS) if CONTACTS in members else {}
+    bundle = parse(_toml(members[CONFIG], CONFIG), people, _scripts(members))
     logs: tuple[LogLine, ...] = ()
     if LOGS in members:
         from sonare.transfers.logs import parse_logs

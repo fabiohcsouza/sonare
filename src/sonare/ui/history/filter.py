@@ -88,17 +88,26 @@ def matching(s: Sonare) -> list[CallRecord]:
     d = s.desk
     needle = d.history_search.value.strip().lower()
     since, until = span(d.history_range, d.history_dates, date.today())
-    found = []
-    for r in s.history:
-        answered = r.answered_at is not None
-        if (
-            needle in haystack(r)
-            and (d.history_filter != 'missed' or (r.incoming and not answered))
-            and (d.history_filter != 'failed' or (not r.incoming and not answered))
-            and (d.history_filter != 'scripts' or r.script)
-            and d.history_account in ('all', r.account_id)
-            and since <= r.started_at < until
-            and (d.history_way == 'all' or (d.history_way == 'in') == r.incoming)
-        ):
-            found.append(r)
-    return found
+    return [
+        r
+        for r in s.history
+        if needle in haystack(r)
+        and in_tab(r, d.history_filter)
+        and d.history_account in ('all', r.account_id)
+        and since <= r.started_at < until
+        and (d.history_way == 'all' or (d.history_way == 'in') == r.incoming)
+    ]
+
+
+def in_tab(r: CallRecord, tab: str) -> bool:
+    """Whether the call belongs to the open tab: all, missed, failed or scripts."""
+    answered = r.answered_at is not None
+    match tab:
+        case 'missed':
+            return r.incoming and not answered
+        case 'failed':
+            return not r.incoming and not answered
+        case 'scripts':
+            return bool(r.script)
+        case _:
+            return True

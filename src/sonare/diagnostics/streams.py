@@ -72,27 +72,42 @@ class Collector:
 
 
 def _measure(key: Key, packets: Sequence[Packet], names: dict[int, str]) -> Stream:
-    audio = [p for p in packets if names.get(p[3], '').partition('/')[0].lower() not in NOT_AUDIO]
-    audio = audio or list(packets)
+    audio = _audio(packets, names)
     kind = Counter(p[3] for p in audio).most_common(1)[0][0]
     codec = names.get(kind, '')
-    rate = codec.partition('/')[2].partition('/')[0]
-    top = packets[0][1]
-    seen = {top}
-    for _, seq, _, _ in packets[1:]:  # the sequence starts over at 65536
-        full = top + (seq - top + SEQ_SPAN // 2) % SEQ_SPAN - SEQ_SPAN // 2
-        seen.add(full)
-        top = max(top, full)
     times = [p[0] for p in packets]
     return Stream(
         *key,
         codec=codec or str(kind),
         packets=len(packets),
-        lost=top - min(seen) + 1 - len(seen),
-        jitter_ms=_jitter(audio, int(rate) if rate.isdigit() and int(rate) else CLOCK),
+        lost=_lost(packets),
+        jitter_ms=_jitter(audio, _clock(codec)),
         gap_ms=1000 * max(b - a for a, b in pairwise(times)),
         seconds=times[-1] - times[0],
     )
+
+
+def _audio(packets: Sequence[Packet], names: dict[int, str]) -> list[Packet]:
+    """The packets of a codec that follows the clock; without one, every packet."""
+    sound = [p for p in packets if names.get(p[3], '').partition('/')[0].lower() not in NOT_AUDIO]
+    return sound or list(packets)
+
+
+def _clock(codec: str) -> int:
+    """The clock the codec names ("PCMA/8000"); 8000 when it names none."""
+    rate = codec.partition('/')[2].partition('/')[0]
+    return int(rate) if rate.isdigit() and int(rate) else CLOCK
+
+
+def _lost(packets: Sequence[Packet]) -> int:
+    """The packets that never came; the sequence starts over at 65536."""
+    top = packets[0][1]
+    seen = {top}
+    for _, seq, _, _ in packets[1:]:
+        full = top + (seq - top + SEQ_SPAN // 2) % SEQ_SPAN - SEQ_SPAN // 2
+        seen.add(full)
+        top = max(top, full)
+    return top - min(seen) + 1 - len(seen)
 
 
 def _jitter(packets: Sequence[Packet], clock: int) -> float:

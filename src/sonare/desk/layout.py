@@ -84,13 +84,35 @@ def load_view(raw: str | None) -> View:
     if not isinstance(saved, dict):
         return View()
     columns = saved.get('columns')
-    sizes = saved.get('sizes') if isinstance(saved.get('sizes'), dict) else {}
-    kept = tuple((c, sizes[c]) for c in CARDS if sizes.get(c) in SIZES and sizes[c] != 'normal')
-    heights = saved.get('heights') if isinstance(saved.get('heights'), dict) else {}
-    tall = tuple((c, _clamp(heights[c])) for c in CARDS if type(heights.get(c)) is int)
     if not (isinstance(columns, str) and columns in COLUMN_RATIOS):
         columns = DEFAULT_COLUMNS
-    return View(columns, kept, tall)
+    return View(columns, saved_sizes(saved), saved_heights(saved))
+
+
+def saved_sizes(saved: dict[str, Any]) -> tuple[tuple[str, str], ...]:
+    """The sizes that are not the normal one, in the order of the cards."""
+    raw = saved.get('sizes')
+    if not isinstance(raw, dict):
+        return ()
+    found: list[tuple[str, str]] = []
+    for card in CARDS:
+        size = raw.get(card)
+        if isinstance(size, str) and size in SIZES and size != 'normal':
+            found.append((card, size))
+    return tuple(found)
+
+
+def saved_heights(saved: dict[str, Any]) -> tuple[tuple[str, int], ...]:
+    """The heights in px, within limits; a height that is not an integer is ignored."""
+    raw = saved.get('heights')
+    if not isinstance(raw, dict):
+        return ()
+    found: list[tuple[str, int]] = []
+    for card in CARDS:
+        height = raw.get(card)
+        if isinstance(height, int) and not isinstance(height, bool):
+            found.append((card, _clamp(height)))
+    return tuple(found)
 
 
 def dump_view(view: View) -> str:
@@ -137,31 +159,41 @@ Band = str | tuple[tuple[str, ...], tuple[str, ...]]
 
 def bands(cols: Columns, view: View) -> tuple[Band, ...]:
     """Where each card goes: a wide card takes a full row, splitting both columns at its index."""
-    wide = sorted(
+    pos = [0, 0]
+    found: list[Band] = []
+    for index, side, card in wide_cards(cols, view):
+        stops = [min(index, len(column)) for column in cols]
+        pair = (
+            narrow(cols[0], pos[0], stops[0], view),
+            narrow(cols[1], pos[1], stops[1], view),
+        )
+        pos = [max(pos[0], stops[0]), max(pos[1], stops[1])]
+        if pair[0] or pair[1]:
+            found.append(pair)
+        found.append(card)
+        pos[side] = max(pos[side], index + 1)
+    rest = (
+        narrow(cols[0], pos[0], None, view),
+        narrow(cols[1], pos[1], None, view),
+    )
+    if rest[0] or rest[1]:
+        found.append(rest)
+    return tuple(found)
+
+
+def wide_cards(cols: Columns, view: View) -> list[tuple[int, int, str]]:
+    """The wide cards in order: index, side and card."""
+    return sorted(
         (i, side, card)
         for side, column in enumerate(cols)
         for i, card in enumerate(column)
         if view.size(card) == 'wide'
     )
-    pos = [0, 0]
-    found: list[Band] = []
-    for index, side, card in wide:
-        pair = []
-        for s, column in enumerate(cols):
-            stop = min(index, len(column))
-            pair.append(tuple(c for c in column[pos[s] : stop] if view.size(c) != 'wide'))
-            pos[s] = max(pos[s], stop)
-        if pair[0] or pair[1]:
-            found.append((pair[0], pair[1]))
-        found.append(card)
-        pos[side] = max(pos[side], index + 1)
-    rest = (
-        tuple(c for c in cols[0][pos[0] :] if view.size(c) != 'wide'),
-        tuple(c for c in cols[1][pos[1] :] if view.size(c) != 'wide'),
-    )
-    if rest[0] or rest[1]:
-        found.append(rest)
-    return tuple(found)
+
+
+def narrow(column: tuple[str, ...], start: int, stop: int | None, view: View) -> tuple[str, ...]:
+    """The cards of a column from `start` to `stop` (`None`: the end), wide ones left out."""
+    return tuple(c for c in column[start:stop] if view.size(c) != 'wide')
 
 
 def hidden(cols: Columns) -> tuple[str, ...]:

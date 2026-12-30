@@ -110,6 +110,18 @@ def parse_uri(text: str) -> SipUri:
 
     Also accepts the form with a name and angle brackets: `"Ana" <sip:ana@pbx>`.
     """
+    uri = _between_brackets(text)
+    scheme, colon, rest = uri.partition(':')
+    scheme = scheme.lower()
+    if not colon or scheme not in ('sip', 'sips', 'tel'):
+        raise ValueError(t('Unknown scheme: the URI must start with sip:, sips: or tel:'))
+    if any(c.isspace() for c in rest):
+        raise ValueError(t('The URI cannot contain spaces'))
+    return _tel(rest) if scheme == 'tel' else _sip(scheme, rest)
+
+
+def _between_brackets(text: str) -> str:
+    """The URI alone, out of `"Ana" <sip:ana@pbx>`."""
     uri = text.strip()
     if '<' in uri:
         if '>' not in uri:
@@ -117,14 +129,10 @@ def parse_uri(text: str) -> SipUri:
         uri = uri.split('<', 1)[1].split('>', 1)[0].strip()
     if not uri:
         raise ValueError(t('Type a URI'))
-    scheme, colon, rest = uri.partition(':')
-    scheme = scheme.lower()
-    if not colon or scheme not in ('sip', 'sips', 'tel'):
-        raise ValueError(t('Unknown scheme: the URI must start with sip:, sips: or tel:'))
-    if any(c.isspace() for c in rest):
-        raise ValueError(t('The URI cannot contain spaces'))
-    if scheme == 'tel':
-        return _tel(rest)
+    return uri
+
+
+def _sip(scheme: str, rest: str) -> SipUri:
     rest, _, query = rest.partition('?')
     userinfo, at, hostpart = rest.rpartition('@')
     if not at:
@@ -180,19 +188,27 @@ def _tel(rest: str) -> SipUri:
 def _hostport(text: str) -> tuple[str, int | None]:
     if not text:
         raise ValueError(t('Missing host'))
-    if text.startswith('['):
-        end = text.find(']')
-        if end < 0:
-            raise ValueError(t('IPv6 without the closing "]"'))
-        host, tail = text[1:end], text[end + 1 :]
-        if tail and not tail.startswith(':'):
-            raise ValueError(t('Junk after IPv6: {tail}', tail=tail))
-        port_text = tail[1:] if tail else None
-        try:
-            ipaddress.IPv6Address(host)
-        except ValueError:
-            raise ValueError(t('Invalid IPv6: {host}', host=host)) from None
-        return host, _port(port_text)
+    return _ipv6(text) if text.startswith('[') else _named_host(text)
+
+
+def _ipv6(text: str) -> tuple[str, int | None]:
+    """`[::1]:5060`, the brackets included."""
+    end = text.find(']')
+    if end < 0:
+        raise ValueError(t('IPv6 without the closing "]"'))
+    host, tail = text[1:end], text[end + 1 :]
+    if tail and not tail.startswith(':'):
+        raise ValueError(t('Junk after IPv6: {tail}', tail=tail))
+    port_text = tail[1:] if tail else None
+    try:
+        ipaddress.IPv6Address(host)
+    except ValueError:
+        raise ValueError(t('Invalid IPv6: {host}', host=host)) from None
+    return host, _port(port_text)
+
+
+def _named_host(text: str) -> tuple[str, int | None]:
+    """A DNS name or IPv4, with the port after the colon."""
     host, colon, port_text = text.partition(':')
     if not valid_host(host):
         raise ValueError(t('Invalid host: {host}', host=host or t('(empty)', ctx='masc')))
@@ -274,26 +290,20 @@ def _headers(lines: list[str]) -> tuple[list[tuple[str, str]], list[str], list[s
     for index, line in enumerate(lines):
         if not line.strip():
             return headers, errors, lines[index + 1 :]
-        if line[0] in ' \t' and headers:
-            name, value = headers[-1]
-            headers[-1] = (name, f'{value} {line.strip()}')
-            continue
-        name, colon, value = line.partition(':')
-        name = name.strip()
-        if not colon or not name:
-            errors.append(
-                t('Line {n} is not a header: {line}', n=index + 2, line=line.strip()[:60])
-            )
-            continue
-        if not _TOKEN.fullmatch(name) and headers:
-            # a long header wrapped by a terminal or a log: it belongs to the one before
-            previous, before = headers[-1]
-            headers[-1] = (previous, f'{before} {line.strip()}')
-            continue
-        if not _TOKEN.fullmatch(name):
-            errors.append(
-                t('Line {n} is not a header: {line}', n=index + 2, line=line.strip()[:60])
-            )
-            continue
-        headers.append((COMPACT.get(name.lower(), name) if len(name) == 1 else name, value.strip()))
+        _header_line(headers, errors, index, line)
     return headers, errors, []
+
+
+def _header_line(headers: list[tuple[str, str]], errors: list[str], index: int, line: str) -> None:
+    """Adds one header line, its error, or joins a folded or wrapped line to the one before."""
+    name, colon, value = line.partition(':')
+    name = name.strip()
+    token = _TOKEN.fullmatch(name)
+    if headers and (line[0] in ' \t' or (colon and name and not token)):
+        # a long header wrapped by a terminal or a log: it belongs to the one before
+        previous, before = headers[-1]
+        headers[-1] = (previous, f'{before} {line.strip()}')
+    elif not colon or not name or not token:
+        errors.append(t('Line {n} is not a header: {line}', n=index + 2, line=line.strip()[:60]))
+    else:
+        headers.append((COMPACT.get(name.lower(), name) if len(name) == 1 else name, value.strip()))

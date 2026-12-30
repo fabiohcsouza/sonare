@@ -4,6 +4,9 @@ The engine runs in an asyncio loop on its own thread. Commands come in through m
 return right away; everything that happens leaves as a domain event (`models.Event`) on the
 `events` queue, which the application drains.
 A failing command becomes `CommandFailed`, never an exception on the caller's thread.
+
+This module stays in one file above the usual size limit because it is the single adapter to
+simple-phone: splitting it would leave two halves sharing the same account and call state.
 """
 
 from __future__ import annotations
@@ -700,14 +703,16 @@ class SipEngine:
 
     # ------------------------------------------------------------ simple-phone events → domain
 
-    def _on_event(self, event: SipEvent) -> None:  # noqa: C901 - one case per event type
-        call, put = event.call, self.events.put
+    def _on_event(self, event: SipEvent) -> None:
+        call = event.call
         account_id = event.phone.account_id
         if call is None and isinstance(event, _NEEDS_CALL):
             return  # a leg simple-phone already dropped (in a transfer) has no owner
         match event:
             case AsyncPhone.Registration():
-                put(RegistrationChanged(account_id, event.code, event.reason, event.active))
+                self.events.put(
+                    RegistrationChanged(account_id, event.code, event.reason, event.active)
+                )
             case Call.Ended():
                 self._ended(call, event)
             case Call.MediaChanged():
@@ -721,6 +726,12 @@ class SipEngine:
                 self._sip_i_task(call, 'ring', isup_bodies.ring)
             case Call.StateChanged():
                 self._changed(call)
+            case _:
+                self._on_signal_event(event, account_id)
+
+    def _on_signal_event(self, event: SipEvent, account_id: str) -> None:
+        call, put = event.call, self.events.put
+        match event:
             case Call.Sip() | AsyncPhone.Sip():
                 put(SipSeen(account_id, convert.sip(event.message)))
             case Call.Stats():
@@ -740,6 +751,12 @@ class SipEngine:
                 put(
                     TransferProgress(call.ref, event.code, event.reason, event.final, event.success)
                 )
+            case _:
+                self._on_phone_event(event, account_id)
+
+    def _on_phone_event(self, event: SipEvent, account_id: str) -> None:
+        put = self.events.put
+        match event:
             case AsyncPhone.Message():
                 put(MessageReceived(account_id, event.from_uri, event.body, event.at))
             case AsyncPhone.Typing():

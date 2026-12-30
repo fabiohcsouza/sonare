@@ -1,5 +1,24 @@
 # Architecture
 
+Sonare is an open-source desktop SIP softphone for two audiences in one window: callers (accounts,
+phone, history, contacts, messages) and telephony operators (signaling, media, logs, tools and test
+scripts). Both use the same screens; call signaling appears in History itself.
+
+Constraints:
+
+- Python 3.14+, uv, Ruff, ty, pytest, SQLite, asyncio.
+- Interface in Ardor. SIP engine in simple-phone, through its public API only.
+- No HTTP server, no required external service, no telemetry.
+- One process (modular monolith), with the interface separated from SIP.
+- No SIP call happens during rendering; call and registration events are never dropped (high-frequency
+  statistics may be grouped).
+- An unmeasured value shows as "—", never zero. What the engine or the platform does not do stays off
+  the screen, and the matrix says why.
+- A destructive action asks for confirmation; an imported file is validated before it comes in.
+
+Out of scope for this version: video, network capture (signaling comes from the engine's events), and AI
+features ([RFC 0002](rfc/0002-optional-ai.md), draft).
+
 A monolith. Each arrow is the only link between its two ends.
 
 ```mermaid
@@ -36,7 +55,7 @@ flowchart LR
 | `runtime.py`          | Where the handlers find the database, vault and engine (the Ardor state is copied)  |
 
 Each feature package has a sub-state (`boot()` and `on_event(event)`), called by the root state. The major
-decisions are in [adr/](adr/).
+decisions are in [rfc/](rfc/).
 
 ## Threads
 

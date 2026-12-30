@@ -135,24 +135,7 @@ def run_panel(a: AutomationState, sc: Script, run: RunRecord | None):
     if a.last is not None and a.last.scenario_id == sc.id and a.last.ok is None:
         mine.insert(0, a.last)
     with Row(gap=4, align='start', height='280px'):
-        with Column(gap=1, width='230px', height='100%', cls='scr-run-list'):
-            yield Text(t('Runs of this script'), size='xs', muted=True)
-            if not mine:
-                yield Text(t('Has not run yet.'), size='sm', muted=True)
-            for r in mine[:30]:
-                done = sum(c.status == 'passed' for c in r.calls)
-                calls = t(' · {done}/{total} calls', done=done, total=len(r.calls))
-                yield Item(
-                    title=time.strftime('%d/%m %H:%M:%S', time.localtime(r.started_at)),
-                    description=f'{STATUS_LABEL.get(r.status, r.status)}'
-                    f'{calls if r.calls else ""} · {r.trigger}',
-                    icon='loader' if r.ok is None else 'circle-check' if r.ok else 'circle-x',
-                    size='sm',
-                    variant='muted' if run is not None and r.id == run.id else 'default',
-                    on_click=S.show_run,
-                    value=r.id,
-                    key=f'run-{r.id}',
-                )
+        yield from _run_list(mine, run)
         with Column(gap=2, grow=True, height='100%', cls='scr-run-detail'):
             yield Tabs(value=S.run_tab, tabs=RUN_TABS, variant='line', key='scr-run-tabs')
             if run is None:
@@ -165,6 +148,28 @@ def run_panel(a: AutomationState, sc: Script, run: RunRecord | None):
                 yield from compare_panel(a, run)
             else:
                 yield steps_table(run)
+
+
+def _run_list(mine: list[RunRecord], run: RunRecord | None):
+    """The runs of this script, the newest first; the one shown is muted."""
+    with Column(gap=1, width='230px', height='100%', cls='scr-run-list'):
+        yield Text(t('Runs of this script'), size='xs', muted=True)
+        if not mine:
+            yield Text(t('Has not run yet.'), size='sm', muted=True)
+        for r in mine[:30]:
+            done = sum(c.status == 'passed' for c in r.calls)
+            calls = t(' · {done}/{total} calls', done=done, total=len(r.calls))
+            yield Item(
+                title=time.strftime('%d/%m %H:%M:%S', time.localtime(r.started_at)),
+                description=f'{STATUS_LABEL.get(r.status, r.status)}'
+                f'{calls if r.calls else ""} · {r.trigger}',
+                icon='loader' if r.ok is None else 'circle-check' if r.ok else 'circle-x',
+                size='sm',
+                variant='muted' if run is not None and r.id == run.id else 'default',
+                on_click=S.show_run,
+                value=r.id,
+                key=f'run-{r.id}',
+            )
 
 
 def _status(label: str) -> TableColumn:
@@ -337,35 +342,42 @@ def summary_dialog(a: AutomationState, sc: Script):
 
 
 def charts(a: AutomationState, run: RunRecord):
-    groups = sm.by_number(run.calls)
-    label, _ = METRICS.get(a.metric, METRICS['mos_avg'])
-    metric = a.metric if a.metric in METRICS else 'mos_avg'
     with Grid(cols=2, gap=4):
-        with Column(gap=2):
-            yield Tabs(
-                value=S.metric, tabs=[(k, v[0]) for k, v in METRICS.items()], key='scr-metric'
-            )
-            yield Text(t('{label} per number', label=label), size='sm', weight='medium')
-            values = [(g.number or '—', getattr(g, metric)) for g in groups]
-            measured = [(n, round(v, 3)) for n, v in values if v is not None]
-            if measured:
-                yield BarChart(measured, label=t('{label} per number', label=label))
-            else:
-                yield Text(t('Not measured for any number.'), size='sm', muted=True)
-        with Column(gap=2):
-            answered = [c for c in run.calls if c.answered and c.mos is not None]
-            yield Text(
-                t('MOS of each call, in order (answered only)'),
-                size='sm',
-                weight='medium',
-            )
-            if answered:
-                yield LineChart(
-                    {'MOS': [round(c.mos or 0, 2) for c in answered]},
-                    labels=[f'#{c.n}' for c in answered],
-                )
-            else:
-                yield Text(t('No call with measured MOS.'), size='sm', muted=True)
+        yield from _per_number(a, run)
+        yield from _mos_chart(run)
         with Column(gap=2):  # half the width: across the whole sheet its bars are huge
             yield Text(t('SIP codes'), size='sm', weight='medium')
             yield BarChart(list(sm.codes(list(run.calls))), horizontal=True, label=t('SIP codes'))
+
+
+def _per_number(a: AutomationState, run: RunRecord):
+    """The metric picked in the tabs, one bar per number."""
+    groups = sm.by_number(run.calls)
+    label, _ = METRICS.get(a.metric, METRICS['mos_avg'])
+    metric = a.metric if a.metric in METRICS else 'mos_avg'
+    with Column(gap=2):
+        yield Tabs(value=S.metric, tabs=[(k, v[0]) for k, v in METRICS.items()], key='scr-metric')
+        yield Text(t('{label} per number', label=label), size='sm', weight='medium')
+        values = [(g.number or '—', getattr(g, metric)) for g in groups]
+        measured = [(n, round(v, 3)) for n, v in values if v is not None]
+        if measured:
+            yield BarChart(measured, label=t('{label} per number', label=label))
+        else:
+            yield Text(t('Not measured for any number.'), size='sm', muted=True)
+
+
+def _mos_chart(run: RunRecord):
+    with Column(gap=2):
+        answered = [c for c in run.calls if c.answered and c.mos is not None]
+        yield Text(
+            t('MOS of each call, in order (answered only)'),
+            size='sm',
+            weight='medium',
+        )
+        if answered:
+            yield LineChart(
+                {'MOS': [round(c.mos or 0, 2) for c in answered]},
+                labels=[f'#{c.n}' for c in answered],
+            )
+        else:
+            yield Text(t('No call with measured MOS.'), size='sm', muted=True)

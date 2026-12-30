@@ -75,21 +75,28 @@ def parse_sdp(text: str) -> Sdp:
     media: list[Media] = []
     errors: list[str] = []
     for line in lines[1:]:
-        kind, eq, value = line.partition('=')
-        if not eq or len(kind) != 1:
-            errors.append(t('Invalid line: {line}', line=line[:60]))
-            continue
-        try:
-            if kind == 'm':
-                media.append(_media(value))
-            elif media:
-                media[-1] = _media_line(media[-1], kind, value)
-            else:
-                head = _session_line(head, kind, value)
-        except ValueError as exc:
-            errors.append(t('{line}: {error}', line=line[:60], error=exc))
+        head, error = _line(head, media, line)
+        if error:
+            errors.append(error)
     secured = tuple(replace(m, crypto=m.crypto or head.crypto) for m in media)
     return replace(head, media=secured, errors=tuple(errors))
+
+
+def _line(head: Sdp, media: list[Media], text: str) -> tuple[Sdp, str]:
+    """Applies one line below `v=`; the second value is the problem with it, if any."""
+    kind, eq, value = text.partition('=')
+    if not eq or len(kind) != 1:
+        return head, t('Invalid line: {line}', line=text[:60])
+    try:
+        if kind == 'm':
+            media.append(_media(value))
+        elif media:
+            media[-1] = _media_line(media[-1], kind, value)
+        else:
+            head = _session_line(head, kind, value)
+    except ValueError as exc:
+        return head, t('{line}: {error}', line=text[:60], error=exc)
+    return head, ''
 
 
 def _session_line(head: Sdp, kind: str, value: str) -> Sdp:
@@ -123,8 +130,11 @@ def _media(value: str) -> Media:
 def _media_line(m: Media, kind: str, value: str) -> Media:
     if kind == 'c':
         return replace(m, connection=_connection(value))
-    if kind != 'a':
-        return m
+    return _attribute(m, value) if kind == 'a' else m
+
+
+def _attribute(m: Media, value: str) -> Media:
+    """An `a=` line of a media, without the prefix."""
     name, _, arg = value.partition(':')
     if value in DIRECTIONS:
         return replace(m, direction=value)
@@ -174,15 +184,24 @@ def located(
             continue
         if problem := _address_problem(m.connection or sdp.connection, behind_nat=behind_nat):
             yield f'{label}{problem}', 'c=', n
-        offered = {_codec(f.name) for f in m.formats if f.name} - set(NOT_CODECS)
-        if m.kind == 'audio' and ours and not offered & ours:
-            names = ', '.join(sorted(offered)) or t('none recognized')
-            text = t(
-                '{label} has no codec in common with the engine (offered: {names})',
-                label=label,
-                names=names,
-            )
-            yield text, 'm=', n
+        yield from _codec_problem(label, m, ours, n)
+
+
+def _codec_problem(label: str, m: Media, ours: set[str], n: int) -> Iterator[tuple[str, str, int]]:
+    """No codec in common with the engine; only audio and only when the engine has codecs."""
+    offered = {_codec(f.name) for f in m.formats if f.name} - set(NOT_CODECS)
+    if m.kind != 'audio' or not ours or offered & ours:
+        return
+    names = ', '.join(sorted(offered)) or t('none recognized')
+    yield (
+        t(
+            '{label} has no codec in common with the engine (offered: {names})',
+            label=label,
+            names=names,
+        ),
+        'm=',
+        n,
+    )
 
 
 def _codec(name: str) -> str:
