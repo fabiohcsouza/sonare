@@ -47,7 +47,8 @@ The round button in the corner (Ctrl+D) opens the dialer. Choose where to call f
 type the number or URI, and press Enter. The Contacts tab calls with one click. Ctrl+R repeats the last call.
 During a call the dialer shows who it is with; click there to open the call.
 While a script runs, **Call** stays available, so you can make other calls on the same account. **Hang up** is a
-separate button and ends the active call.
+separate button and ends the active call; the dialer keypad types the number without sending DTMF while a script
+runs.
 
 An incoming call appears on any screen with **Answer** and **Decline**. The arrow next to Decline picks the code:
 Busy (486) or Unavailable (480). The account's ringtone (Accounts > edit > Features) repeats while the call rings,
@@ -183,17 +184,19 @@ accounts reconnect as after a single edit.
 Step by step, with ready files to import: [Tutorials](../tutorials/index.md) and [script reference](../tutorials/script-reference.md).
 
 Test flows made of steps: call, wait, DTMF, check RTP, check AMD, repeat, and so on. They run by hand, by interval, by
-cron, when a call arrives, when an account registers, or after another script. Fixed and automatic steps dial only
-Authorized destinations; numbers typed in the run dialog are authorized for that run. The run dialog has an **Account**
-select that starts with the dialpad account and dials the list. In the editor, drag a step card onto another to change
-the order; the trigger stays first.
+cron, when a call arrives, when an account registers, or after another script. They dial only authorized destinations:
+**Authorized destinations**, plus numbers in the run dialog's number fields for that run; automatic runs use only the
+list. When a script has inputs, the run dialog has an **Account** select that starts with the dialpad account; a step
+that names an account uses it. In the editor, drag a step card onto another to change the order; the trigger stays
+first.
 
 ### Running
 
-Starting a run opens the script with the run panel on **Summary**. The summary follows the run live: answered calls,
-MOS, RTP and AMD as they arrive. **Calls** has one row per call; **Summary** and its CSV include AMD. The templates
-include **Validate RTP**, **Validate AMD** and **Measure numbers**. A run that dials turns AMD on for the account and
-restores it when the run ends.
+Starting a manual run opens the run panel on **Summary**; the script opens unless another script has unsaved edits, and
+automatic runs do not change the page. The summary follows the run live: answered calls, MOS, RTP and AMD as they
+arrive. **Calls** has one row per call;
+**Summary** and its CSV include AMD. The templates include **Validate RTP**, **Validate AMD** and **Measure numbers**.
+A run that dials turns AMD on for the account and restores it when the run ends.
 
 While a script runs, the dialer keeps **Call** available so you can make other calls on the same account; **Hang up**
 is a separate button.

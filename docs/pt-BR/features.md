@@ -103,7 +103,7 @@ Tudo o que o Sonare faz, por área. O [guia de uso](user-guide/README.md) explic
 - Resumo, gráficos e CSV
 - Comparar execuções
 - Webhooks e notificações
-- Só destinos autorizados (números digitados liberados na execução)
+- Só destinos autorizados (números na caixa de execução liberados)
 
 ## Desktop e plataformas
 

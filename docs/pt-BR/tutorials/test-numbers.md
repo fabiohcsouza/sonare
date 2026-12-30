@@ -10,7 +10,7 @@ Importe o [test-numbers.json](scripts/test-numbers.json) em **Scripts** > **Impo
 
 ## Executar
 
-1. Em **Destinos autorizados**, autorize `600`, `700` e `486` (ou digite-os na caixa de execução, que os autoriza nessa execução).
+1. Em **Destinos autorizados**, autorize `600`, `700` e `486` (ou coloque-os na caixa de execução, que os autoriza nessa execução).
 2. Clique em **Executar**. **Números** recebe um por linha e já vem com `600`, `700` e `486`. **Segundos na linha** é `5`.
 3. Clique em **Executar**.
 

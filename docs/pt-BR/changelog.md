@@ -1,24 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.0.53
 
-- Scripts: números digitados na caixa de execução ficam autorizados nessa execução, sem entrar em
-  **Destinos autorizados**; passos fixos e automáticos continuam discando só a lista. A caixa de
-  execução tem um select de **Conta** que começa com a conta do discador.
+- Scripts: números nos campos de número da caixa de execução ficam autorizados nessa execução, sem
+  entrar em **Destinos autorizados**; execuções automáticas continuam discando só a lista. A caixa
+  de execução tem um select de **Conta** que começa com a conta do discador.
 - Scripts: o **Resumo** atualiza ao vivo durante a execução (MOS, RTP e AMD conforme chegam), e
-  iniciar uma execução abre o script com o painel na aba **Resumo**. **Chamadas**, **Resumo** e o CSV
-  mostram AMD; uma execução que disca liga o AMD para a conta e o restaura quando termina.
+  iniciar uma execução manual abre o painel na aba **Resumo** (o script é aberto a não ser que outro
+  tenha alterações não salvas); execuções automáticas não trocam a página. **Chamadas**, **Resumo** e
+  o CSV mostram AMD; uma execução que disca liga o AMD para a conta e o restaura quando termina.
 - Scripts: **Validar RTP** substitui **Validar MOS** e confere também a perda, **Validar AMD** é novo
   e **Medir números** agora mede qualidade; 11 modelos no total.
 - Discador: **Ligar** continua disponível enquanto um script roda, então outras chamadas funcionam
-  na mesma conta; um botão separado **Desligar** encerra a chamada ativa.
+  na mesma conta; um botão separado **Desligar** encerra a chamada ativa, e o teclado não envia mais
+  DTMF para uma chamada enquanto um script roda.
 - Histórico: o selo do script aparece junto aos botões da linha, não abaixo da chamada.
 - Diagnóstico: o Relatório RTP avisa quando o áudio sai e nada volta, com orientação de firewall e NAT.
 - Windows: o Início mostra um aviso quando o Firewall do Windows pode bloquear o áudio das chamadas,
-  com **Permitir** (pede permissão de administrador) e **Abrir firewall**; instalação e problemas
-  comuns citam as permissões de firewall e microfone. A checagem e **Permitir** usam o interpretador
-  real por trás de um ambiente Python e só o perfil de rede ativo, batendo com a regra que o Windows
-  aplica.
+  com **Permitir** (pede permissão de administrador) quando falta a regra ou **Abrir firewall** quando
+  uma regra bloqueia o Sonare; a instalação cita permissões de firewall e microfone e os problemas
+  comuns, o firewall. A checagem usa o interpretador real por trás de um ambiente Python e olha só os
+  perfis de rede ativos; **Permitir** cria a regra para esse mesmo interpretador.
 - Ferramentas: a **Tabela** da escada SIP dobra cabeçalhos quebrados sob o cabeçalho e separa
   atributos de SDP multipart (`a=rtpmap`, `a=fmtp`).
 

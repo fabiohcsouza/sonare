@@ -6,7 +6,7 @@ Você pode montar abaixo ou importar o pronto: [first-script.json](scripts/first
 
 ## Autorizar o destino
 
-Um script só disca o que você autoriza. Abra **Scripts**, clique em **Destinos autorizados**, digite `600` e clique em **Autorizar**. `10*` libera todo número que começa com 10. Números digitados na caixa de execução ficam autorizados nessa execução e não precisam da lista.
+Um script só disca o que você autoriza. Abra **Scripts**, clique em **Destinos autorizados**, digite `600` e clique em **Autorizar**. `10*` libera todo número que começa com 10. Números na caixa de execução ficam autorizados nessa execução e não precisam da lista.
 
 ## Montar
 

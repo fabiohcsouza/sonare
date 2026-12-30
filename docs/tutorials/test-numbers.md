@@ -10,7 +10,7 @@ Import [test-numbers.json](scripts/test-numbers.json) with **Scripts** > **Impor
 
 ## Run it
 
-1. In **Authorized destinations**, authorize `600`, `700` and `486` (or type them in the run dialog, which authorizes them for that run).
+1. In **Authorized destinations**, authorize `600`, `700` and `486` (or put them in the run dialog, which authorizes them for that run).
 2. Click **Run**. **Numbers** takes one per line, already filled with `600`, `700` and `486`. **Seconds on the line** is `5`.
 3. Click **Run**.
 

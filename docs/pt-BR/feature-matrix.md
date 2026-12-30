@@ -108,21 +108,21 @@ biblioteca). A engine é o simple-phone 0.1.45.
 
 ## Scripts
 
-| Funcionalidade                                                                               | Estado  | Testes            | Limitações                                                                                             |
-| -------------------------------------------------------------------------------------------- | ------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| Lista com busca, filtros, fixar, ativo, rodar, última vez                                    | feito   | `test_automation` |                                                                                                        |
-| Editor de fluxo em cartões: blocos, propriedades, desfazer, arrastar um passo para reordenar | feito   | `test_automation` |                                                                                                        |
-| Zoom do fluxo: aumentar, diminuir e tamanho real                                             | feito   | `test_automation` | De 50% a 150%                                                                                          |
-| 26 tipos de passo e 11 modelos                                                               | feito   | `test_automation` |                                                                                                        |
-| Gatilhos manual, intervalo, cron e chamada recebida                                          | feito   | `test_automation` | Só com Ativo ligado                                                                                    |
-| Gatilhos "registro" e "depois de" (script ou abertura)                                       | feito   | `test_voice`      | Uma execução por vez, os outros esperam; cadeia até 5                                                  |
-| Passos notificar e webhook                                                                   | feito   | `test_automation` | O webhook falha a etapa se a resposta não for 2xx                                                      |
-| Entradas perguntadas ao rodar                                                                | feito   | `test_automation` | Números digitados ficam autorizados nessa execução; conta começa na do discador                        |
-| Resumo por número, gráficos e CSV                                                            | feito   | `test_automation` | Inclui AMD; atualiza ao vivo durante a execução                                                        |
-| Importar e exportar script em JSON por painel lateral, com exemplo                           | feito   | `test_transfers`  | Script importado entra com os caminhos de áudio limpos                                                 |
-| Comparar duas execuções de um script                                                         | feito   | `test_automation` | Só execuções terminadas                                                                                |
-| Ouvir (STT) e falar (TTS), em Ajustes › Voz                                                  | parcial | `test_voice`      | Extra `voz`; modelo e voz do usuário, nada é baixado                                                   |
-| Limites e destinos autorizados                                                               | feito   | `test_automation` | Até 100 chamadas por execução; números digitados na caixa de execução ficam autorizados nessa execução |
+| Funcionalidade                                                                               | Estado  | Testes            | Limitações                                                                                   |
+| -------------------------------------------------------------------------------------------- | ------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| Lista com busca, filtros, fixar, ativo, rodar, última vez                                    | feito   | `test_automation` |                                                                                              |
+| Editor de fluxo em cartões: blocos, propriedades, desfazer, arrastar um passo para reordenar | feito   | `test_automation` |                                                                                              |
+| Zoom do fluxo: aumentar, diminuir e tamanho real                                             | feito   | `test_automation` | De 50% a 150%                                                                                |
+| 26 tipos de passo e 11 modelos                                                               | feito   | `test_automation` |                                                                                              |
+| Gatilhos manual, intervalo, cron e chamada recebida                                          | feito   | `test_automation` | Só com Ativo ligado                                                                          |
+| Gatilhos "registro" e "depois de" (script ou abertura)                                       | feito   | `test_voice`      | Uma execução por vez, os outros esperam; cadeia até 5                                        |
+| Passos notificar e webhook                                                                   | feito   | `test_automation` | O webhook falha a etapa se a resposta não for 2xx                                            |
+| Entradas perguntadas ao rodar                                                                | feito   | `test_automation` | Números na caixa de execução ficam autorizados nessa execução; conta começa na do discador   |
+| Resumo por número, gráficos e CSV                                                            | feito   | `test_automation` | Inclui AMD; atualiza ao vivo durante a execução                                              |
+| Importar e exportar script em JSON por painel lateral, com exemplo                           | feito   | `test_transfers`  | Script importado entra com os caminhos de áudio limpos                                       |
+| Comparar duas execuções de um script                                                         | feito   | `test_automation` | Só execuções terminadas                                                                      |
+| Ouvir (STT) e falar (TTS), em Ajustes › Voz                                                  | parcial | `test_voice`      | Extra `voz`; modelo e voz do usuário, nada é baixado                                         |
+| Limites e destinos autorizados                                                               | feito   | `test_automation` | Até 100 chamadas por execução; números na caixa de execução ficam autorizados nessa execução |
 
 ## Logs e ferramentas
 

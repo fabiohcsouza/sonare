@@ -103,7 +103,7 @@ Everything Sonare does, by area. The [user guide](user-guide/README.md) explains
 - Summaries, charts and CSV
 - Compare runs
 - Webhooks and notifications
-- Authorized destinations only (typed run numbers allowed)
+- Authorized destinations only (numbers in the run dialog allowed)
 
 ## Desktop and platforms
 

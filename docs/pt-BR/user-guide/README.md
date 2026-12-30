@@ -51,7 +51,8 @@ digite o número ou a URI e pressione Enter. A aba Contatos liga com um clique. 
 chamada.
 Durante a chamada o discador mostra com quem ela é; um clique ali abre a chamada.
 Enquanto um script roda, **Ligar** continua disponível para você fazer outras chamadas na mesma conta. **Desligar** é
-um botão separado e encerra a chamada ativa.
+um botão separado e encerra a chamada ativa; o teclado do discador digita o número sem enviar DTMF enquanto um script
+roda.
 
 Chamada recebida aparece em qualquer tela com **Atender** e **Recusar**; a seta ao lado de Recusar
 escolhe o código: Ocupado (486) ou Indisponível (480). Enquanto a chamada toca, o toque da conta
@@ -197,17 +198,19 @@ Clique numa conta para vê-la ao lado da lista: estado do registro, último resu
 Passo a passo, com arquivos prontos para importar: [Tutoriais](../tutorials/index.md) e [referência de scripts](../tutorials/script-reference.md).
 
 Fluxos de teste montados com passos (ligar, esperar, DTMF, verificar RTP, verificar AMD, repetir...). Rodam à mão,
-por intervalo, por cron, quando chega uma chamada, quando uma conta registra ou depois de outro script. Passos fixos e
-automáticos só discam para **Destinos autorizados**; números digitados na caixa de execução ficam autorizados nessa
-execução. A caixa de execução tem um select de **Conta** que começa na conta do discador e é ela que disca a lista.
-No editor, arraste o cartão de um passo sobre outro para mudar a ordem; o gatilho fica sempre em primeiro.
+por intervalo, por cron, quando chega uma chamada, quando uma conta registra ou depois de outro script. Discam só
+destinos autorizados: **Destinos autorizados**, mais números nos campos de número da caixa de execução nessa
+execução; execuções automáticas usam só a lista. Quando o script tem entradas, a caixa de execução tem um select de
+**Conta** que começa na conta do discador; um passo que nomeia uma conta usa a dele. No editor, arraste o cartão de um
+passo sobre outro para mudar a ordem; o gatilho fica sempre em primeiro.
 
 ### Executar
 
-Iniciar uma execução abre o script com o painel na aba **Resumo**. O resumo acompanha ao vivo: chamadas atendidas,
-MOS, RTP e AMD conforme chegam. **Chamadas** tem uma linha por chamada; **Resumo** e o CSV incluem AMD. Os modelos
-incluem **Validar RTP**, **Validar AMD** e **Medir números**. Uma execução que disca liga o AMD para a conta e o
-restaura quando termina.
+Iniciar uma execução manual abre o painel na aba **Resumo**; o script é aberto a não ser que outro tenha alterações
+não salvas, e execuções automáticas não trocam a página. O resumo acompanha ao vivo: chamadas atendidas, MOS, RTP e
+AMD conforme chegam. **Chamadas** tem uma linha por chamada;
+**Resumo** e o CSV incluem AMD. Os modelos incluem **Validar RTP**, **Validar AMD** e **Medir números**. Uma execução
+que disca liga o AMD para a conta e o restaura quando termina.
 
 Enquanto um script roda, o discador mantém **Ligar** disponível para outras chamadas na mesma conta; **Desligar** é um
 botão separado.

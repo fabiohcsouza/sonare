@@ -6,7 +6,7 @@ You can build it below, or import the ready one: [first-script.json](scripts/fir
 
 ## Allow the destination
 
-Scripts only dial what you allow. Open **Scripts**, click **Authorized destinations**, type `600` and click **Authorize**. `10*` allows every number that starts with 10. Numbers typed in the run dialog are authorized for that run and do not need the list.
+Scripts only dial what you allow. Open **Scripts**, click **Authorized destinations**, type `600` and click **Authorize**. `10*` allows every number that starts with 10. Numbers in the run dialog are authorized for that run and do not need the list.
 
 ## Build it
 

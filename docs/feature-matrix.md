@@ -108,21 +108,21 @@ library). The engine is simple-phone 0.1.45.
 
 ## Scripts
 
-| Feature                                                                | State   | Tests             | Limitations                                                                  |
-| ---------------------------------------------------------------------- | ------- | ----------------- | ---------------------------------------------------------------------------- |
-| List with search, filters, pin, active, run, last run                  | done    | `test_automation` |                                                                              |
-| Flow editor in cards: blocks, properties, undo, drag a step to reorder | done    | `test_automation` |                                                                              |
-| Flow zoom: in, out and actual size                                     | done    | `test_automation` | From 50% to 150%                                                             |
-| 26 step types and 11 templates                                         | done    | `test_automation` |                                                                              |
-| Triggers: manual, interval, cron and incoming call                     | done    | `test_automation` | Only with Active on                                                          |
-| "Registration" and "after" triggers (script or startup)                | done    | `test_voice`      | One run at a time, the others wait; chain up to 5                            |
-| Notify and webhook steps                                               | done    | `test_automation` | The webhook fails the step if the response is not 2xx                        |
-| Inputs asked when running                                              | done    | `test_automation` | Typed numbers are authorized for that run; account starts on the dialpad one |
-| Summary by number, charts and CSV                                      | done    | `test_automation` | Includes AMD; updates live while the run is going                            |
-| Import and export script JSON from a side panel, with an example       | done    | `test_transfers`  | Imported script enters with audio paths cleared                              |
-| Compare two runs of a script                                           | done    | `test_automation` | Finished runs only                                                           |
-| Listen (STT) and speak (TTS), in Settings › Voice                      | partial | `test_voice`      | `voz` extra; model and voice are the user's, nothing is downloaded           |
-| Limits and authorized destinations                                     | done    | `test_automation` | Up to 100 calls per run; typed run numbers are authorized for that run       |
+| Feature                                                                | State   | Tests             | Limitations                                                                              |
+| ---------------------------------------------------------------------- | ------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| List with search, filters, pin, active, run, last run                  | done    | `test_automation` |                                                                                          |
+| Flow editor in cards: blocks, properties, undo, drag a step to reorder | done    | `test_automation` |                                                                                          |
+| Flow zoom: in, out and actual size                                     | done    | `test_automation` | From 50% to 150%                                                                         |
+| 26 step types and 11 templates                                         | done    | `test_automation` |                                                                                          |
+| Triggers: manual, interval, cron and incoming call                     | done    | `test_automation` | Only with Active on                                                                      |
+| "Registration" and "after" triggers (script or startup)                | done    | `test_voice`      | One run at a time, the others wait; chain up to 5                                        |
+| Notify and webhook steps                                               | done    | `test_automation` | The webhook fails the step if the response is not 2xx                                    |
+| Inputs asked when running                                              | done    | `test_automation` | Numbers in the run dialog are authorized for that run; account starts on the dialpad one |
+| Summary by number, charts and CSV                                      | done    | `test_automation` | Includes AMD; updates live while the run is going                                        |
+| Import and export script JSON from a side panel, with an example       | done    | `test_transfers`  | Imported script enters with audio paths cleared                                          |
+| Compare two runs of a script                                           | done    | `test_automation` | Finished runs only                                                                       |
+| Listen (STT) and speak (TTS), in Settings › Voice                      | partial | `test_voice`      | `voz` extra; model and voice are the user's, nothing is downloaded                       |
+| Limits and authorized destinations                                     | done    | `test_automation` | Up to 100 calls per run; numbers in the run dialog are authorized for that run           |
 
 ## Logs and tools
 
