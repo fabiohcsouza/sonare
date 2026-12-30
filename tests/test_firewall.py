@@ -1,17 +1,23 @@
 """Windows Firewall: the query and allow scripts stay quoted and follow the prompt."""
 
 import subprocess
+import threading
 from types import SimpleNamespace
 
 from sonare import firewall
+from sonare.telephony.models import Event, FirewallChecked
 
 
 def test_query_script_quotes_the_program_and_reads_the_active_profiles() -> None:
     script = firewall._query_script("C:\\Tools\\O'Brien\\sonare.exe")
 
     assert "C:\\Tools\\O''Brien\\sonare.exe" in script
-    assert 'Get-NetFirewallProfile -PolicyStore ActiveStore' in script
-    assert "DefaultInboundAction -eq 'Block'" in script
+    assert 'New-Object -ComObject HNetCfg.FwPolicy2' in script
+    assert 'foreach ($p in 1, 2, 4)' in script
+    assert 'DefaultInboundAction($p) -eq 0' in script
+    assert '$rule.Profiles -band $profiles' in script
+    assert 'if ($rule.Action -eq 0)' in script
+    assert 'elseif ($rule.Action -eq 1)' in script
     assert "'ok'" in script
     assert "'missing'" in script
     assert "'blocked'" in script
@@ -54,6 +60,20 @@ def test_query_reads_only_the_known_answers(monkeypatch) -> None:
         subprocess, 'run', lambda *_a, **_k: SimpleNamespace(returncode=0, stdout='banana\n')
     )
     assert firewall._query('C:\\Sonare\\sonare.exe') == 'unknown'
+
+
+def test_check_reports_its_result_in_the_background(monkeypatch) -> None:
+    monkeypatch.setattr(firewall, 'status', lambda: 'missing')
+    seen: list[Event] = []
+    done = threading.Event()
+
+    def put(event: Event) -> None:
+        seen.append(event)
+        done.set()
+
+    firewall.check(put)
+    assert done.wait(2)
+    assert seen == [FirewallChecked('missing')]
 
 
 def test_allow_follows_the_elevated_process_until_it_exits(monkeypatch) -> None:

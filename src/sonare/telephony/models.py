@@ -514,6 +514,13 @@ class UpdateChecked:
     failed: bool = False
 
 
+@dataclass(frozen=True)
+class FirewallChecked:
+    """The Windows Firewall check finished with this status."""
+
+    status: str
+
+
 type Event = (
     EngineStarted
     | EngineFailed
@@ -543,4 +550,5 @@ type Event = (
     | OpenRequested
     | UpdateFound
     | UpdateChecked
+    | FirewallChecked
 )

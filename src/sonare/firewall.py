@@ -12,7 +12,16 @@ import contextlib
 import os
 import subprocess  # nosec B404
 import sys
+import threading
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+from sonare.telephony.models import FirewallChecked
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from sonare.telephony.models import Event
 
 RULE = 'Sonare'
 TIMEOUT_S = 6
@@ -42,24 +51,27 @@ def _powershell(script: str) -> list[str]:
 
 def _query_script(exe: str) -> str:
     path = _quoted(exe)
-    return f"""$exe = {path}
-$profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop |
-  Where-Object {{ $_.Enabled -and $_.DefaultInboundAction -eq 'Block' }} |
-  ForEach-Object {{ [string]$_.Name }})
+    return f"""$ErrorActionPreference = 'Stop'
+$exe = {path}
+$fw = New-Object -ComObject HNetCfg.FwPolicy2
+$profiles = 0
+foreach ($p in 1, 2, 4) {{
+  if ($fw.FirewallEnabled($p) -and $fw.DefaultInboundAction($p) -eq 0) {{
+    $profiles = $profiles -bor $p
+  }}
+}}
 if (-not $profiles) {{ 'ok'; exit }}
 $blocked = $false
 $allowed = $false
-$rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorAction SilentlyContinue)
-foreach ($rule in $rules) {{
-  $matched = [bool]($profiles | Where-Object {{ [string]$rule.Profile -match $_ }})
-  $applies = [string]$rule.Profile -eq 'Any' -or $matched
-  if (-not $applies) {{ continue }}
-  $filter = $rule | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
-  if (-not $filter -or -not $filter.Program -or $filter.Program -eq 'Any') {{ continue }}
-  $program = ([Environment]::ExpandEnvironmentVariables([string]$filter.Program)).Trim('"')
+foreach ($rule in $fw.Rules) {{
+  if ($rule.Direction -ne 1 -or -not $rule.Enabled) {{ continue }}
+  if (-not ($rule.Profiles -band $profiles)) {{ continue }}
+  $app = [string]$rule.ApplicationName
+  if (-not $app -or $app -eq 'Any') {{ continue }}
+  $program = ([Environment]::ExpandEnvironmentVariables($app)).Trim('"')
   if ($program -ine $exe) {{ continue }}
-  if ($rule.Action -eq 'Block') {{ $blocked = $true }}
-  elseif ($rule.Action -eq 'Allow') {{ $allowed = $true }}
+  if ($rule.Action -eq 0) {{ $blocked = $true }}
+  elseif ($rule.Action -eq 1) {{ $allowed = $true }}
 }}
 if ($blocked) {{ 'blocked' }} elseif ($allowed) {{ 'ok' }} else {{ 'missing' }}
 """
@@ -113,6 +125,15 @@ def status() -> str:
     if sys.platform != 'win32':
         return 'other'
     return _query(str(Path(sys.executable).resolve()))
+
+
+def check(put: Callable[[Event], object]) -> None:
+    """Looks in the background: `put` gets a `FirewallChecked` when the query ends."""
+
+    def run() -> None:
+        put(FirewallChecked(status()))
+
+    threading.Thread(target=run, name='sonare-firewall', daemon=True).start()
 
 
 def start_allow() -> bool:

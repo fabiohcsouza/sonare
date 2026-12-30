@@ -16,7 +16,7 @@ from sonare.folder import open_folder
 from sonare.i18n import t
 from sonare.paths import data_dir
 from sonare.runtime import rt
-from sonare.telephony.models import UpdateChecked, UpdateFound
+from sonare.telephony.models import FirewallChecked, UpdateChecked, UpdateFound
 
 if TYPE_CHECKING:
     from ardor import ScrollEvent
@@ -99,7 +99,7 @@ class DeskState(State):
         self.check_updates = rt().store.get('check_updates') != '0'
         if self.check_updates:
             updates.check(rt().engine.events.put)
-        self.firewall = firewall.status()
+        firewall.check(rt().engine.events.put)
         if rt().store.get('global_keys') == '1':
             self.set_global_keys(True)
         if self.on_top:
@@ -114,6 +114,8 @@ class DeskState(State):
         elif isinstance(event, UpdateChecked):
             self.update = event.found or self.update
             self.update_state = 'failed' if event.failed else ('' if event.found else 'current')
+        elif isinstance(event, FirewallChecked):
+            self.firewall = event.status
 
     def hides_on_close(self) -> bool:
         """Closing the window only hides it, and only if there is a tray to bring it back."""

@@ -15,6 +15,7 @@ from sonare.telephony.models import (
     CallEnded,
     CallRecord,
     EngineFailed,
+    FirewallChecked,
     OpenRequested,
     RegistrationChanged,
     RtpSample,
@@ -142,6 +143,13 @@ def test_windows_firewall_alert_offers_to_allow_and_checks_again(desk, monkeypat
     desk.ui.settle()
     assert desk.state.desk.firewall == 'ok'
     assert alerts(desk) == set()
+
+
+def test_windows_firewall_check_event_shows_the_alert(desk) -> None:
+    desk.emit(FirewallChecked('missing'))
+    desk.ui.navigate('settings')
+    desk.ui.navigate('home')
+    assert alerts(desk) == {'firewall'}
 
 
 def test_windows_firewall_block_alert_opens_the_firewall_window(desk, monkeypatch) -> None:
