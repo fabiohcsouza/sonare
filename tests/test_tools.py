@@ -37,6 +37,31 @@ def record(**changes) -> CallRecord:
     return replace(RECORD, **changes)
 
 
+def test_sip_table_folds_wrapped_headers_and_names_sdp_attributes() -> None:
+    from sonare.diagnostics import views
+
+    raw = (
+        'INVITE sip:1002@pbx.test SIP/2.0\n'
+        'Via: SIP/2.0/UDP 10.0.0.2:5070;branch=z9hG4bKabc\n'
+        'Identity: eyJhbGciOi; info=<https://pbx.test/cert>;alg=rsa-sha256\n'
+        ' lnIjp7InR5cGUiOiJhdHRlc3RhdGlvbiJ9\n'
+        'Content-Type: multipart/mixed; boundary=boundary\n\n'
+        '--boundary\nContent-Type: application/sdp\n\n'
+        'v=0\nm=audio 15010 RTP/AVP 8\n'
+        'a=rtpmap:8 PCMA/8000\na=fmtp:8 x=1\n'
+        '--boundary--\n'
+    )
+    html = str(views.table_rows(raw, 'request').props['html'])
+    assert '<span>lnIjp7' not in html  # a wrapped line is not a header name
+    assert '<span>Identity</span>' in html
+    assert 'lnIjp7InR5cGUiOiJhdHRlc3RhdGlvbiJ9' in html
+    assert '<span>a=rtpmap</span>' in html
+    assert 'PCMA/8000' in html
+    parsed = parse_message(raw)
+    assert dict(parsed.headers)['Identity'].endswith('lnIjp7InR5cGUiOiJhdHRlc3RhdGlvbiJ9')
+    assert parsed.errors == ()
+
+
 # ---------------------------------------------------------------- URI
 
 

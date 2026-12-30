@@ -93,16 +93,17 @@ Everything Sonare does, by area. The [user guide](user-guide/README.md) explains
 ## Scripts and automation
 
 - Drag-and-drop flow editor
-- 26 steps, 10 templates
+- 26 steps, 11 templates
 - Manual, interval or cron
 - On incoming call
 - On account registration
 - Speak and Listen (voz extra)
 - Inputs and variables
+- Live summary during a run
 - Summaries, charts and CSV
 - Compare runs
 - Webhooks and notifications
-- Authorized destinations only
+- Authorized destinations only (typed run numbers allowed)
 
 ## Desktop and platforms
 

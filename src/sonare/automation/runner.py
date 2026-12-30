@@ -62,6 +62,7 @@ class Live:
 async def execute(
     phone_of: Callable[[str], Any], script: Script, patterns: tuple[str, ...], live: Live,
     variables: dict[str, str], account: str, incoming_ref: str = '',
+    manual: tuple[str, ...] = (),
 ) -> bool:  # fmt: skip
     """Runs the script. `phone_of(account)` returns the `AsyncPhone` (`engine.phone`); `account`
     is the
@@ -69,7 +70,10 @@ async def execute(
     live.loop, live.task = asyncio.get_running_loop(), asyncio.current_task()
     steps = tuple(s for s in script.steps if s.enabled)
     origin = tuple(i for i, s in enumerate(script.steps) if s.enabled)
-    run = Run(phone_of, script, patterns, live, account, steps, origin, block_ends(steps))
+    run = Run(
+        phone_of, script, patterns, live, account, steps, origin, block_ends(steps),
+        manual=frozenset(manual),
+    )  # fmt: skip
     retries = 0 if incoming_ref else int(script.trigger.get('retries') or 0)
     started = time.monotonic()
     ok, reason = False, t('Cancelled')

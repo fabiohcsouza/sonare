@@ -248,12 +248,16 @@ def record_row(s: Sonare, r: CallRecord, active: bool):
     icon, result, bad = outcome(r)
     when = time.strftime('%d/%m %H:%M', time.localtime(r.started_at))
     extra = f' · MOS {num(r.mos)}' if r.mos is not None else ''
+    actions: list[Any] = []
+    if r.script:
+        actions.append(Badge(t('script'), tone='outline'))
+    actions.append(Text(when, size='xs', muted=True, mono=True))
     item = Item(
         title=party(r.remote),
         description=dotted(r.account_label, f'{result}{extra}'),
         size='sm',
         variant='muted' if active else 'default',
-        actions=[Text(when, size='xs', muted=True, mono=True)],
+        actions=actions,
         on_click=DiagState.open_record,
         value=r.id,
         key=f'record-{r.id}',
@@ -267,10 +271,9 @@ def record_row(s: Sonare, r: CallRecord, active: bool):
 
 
 def badges(r: CallRecord) -> list[Badge | Text]:
-    """The "script" badge and the tags (the first ones; the rest becomes "+n") under the row."""
+    """The tags (the first ones; the rest becomes "+n") under the row."""
     tags = tags_of(r)
-    found: list[Badge | Text] = [Badge(t('script'), tone='outline')] if r.script else []
-    found += [Badge(tag, tone='outline') for tag in tags[:MAX_TAG_BADGES]]
+    found: list[Badge | Text] = [Badge(tag, tone='outline') for tag in tags[:MAX_TAG_BADGES]]
     if len(tags) > MAX_TAG_BADGES:
         found.append(Text(f'+{len(tags) - MAX_TAG_BADGES}', size='xs', muted=True))
     return found

@@ -92,8 +92,9 @@ PATTERNS = (
     (
         re.compile(r'RTP: nothing received'),
         t(
-            'Audio only goes one way: NAT or firewall blocking RTP back, or the '
-            'other side sending to the wrong address.'
+            'Audio only goes one way: NAT or firewall blocking RTP back (on Windows, '
+            'allow Sonare through Windows Defender Firewall), or the other side sending '
+            'to the wrong address.'
         ),
     ),
 )

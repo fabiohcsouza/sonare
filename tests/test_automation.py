@@ -22,7 +22,7 @@ from simple_phone import AsyncPhone, CallFailed
 from sonare.automation import actions, running, store
 from sonare.automation.catalog import KINDS, new_step
 from sonare.automation.check import dump, load, validate
-from sonare.automation.context import StepError
+from sonare.automation.context import StepError, metrics
 from sonare.automation.model import (
     Ask,
     Script,
@@ -87,6 +87,11 @@ class FakePhone:
         self.stats: Any = None
         self.calls: list[FakeCall] = []
         self.settings = SimpleNamespace(amd=False)
+        self.configured: list[dict[str, Any]] = []
+
+    async def configure(self, **changes: Any) -> None:
+        self.configured.append(changes)
+        self.settings = SimpleNamespace(**{**vars(self.settings), **changes})
 
     async def dial(self, target: str, headers: Any = None, *, bodies: Any = ()) -> FakeCall:
         call = FakeCall(self, target)
@@ -165,6 +170,75 @@ def test_without_authorized_destinations_nothing_is_dialed() -> None:
     assert phone.calls == []
 
 
+def test_numbers_typed_in_the_run_dialog_are_authorized_for_that_run() -> None:
+    phone = FakePhone()
+    sc = script(*call(number='${numbers}'), inputs=(Ask('numbers', 'Números', many=True),))
+    live = Live(sc)
+    ok = asyncio.run(
+        execute(
+            lambda _a: phone,
+            sc,
+            (),
+            live,
+            {'numbers': '1001@pbx.test'},
+            'a',
+            manual=('1001@pbx.test',),
+        )
+    )
+    assert ok, final(notes_of(live)).text
+    assert [c.remote_uri for c in phone.calls] == ['1001@pbx.test']
+
+
+def test_manual_authorization_does_not_leak_to_automatic_runs() -> None:
+    phone = FakePhone()
+    sc = script(*call(number='${numbers}'), inputs=(Ask('numbers', 'Números', many=True),))
+    ok, notes = run(sc, phone, patterns=(), variables={'numbers': '1001@pbx.test'})
+    assert not ok
+    assert phone.calls == []
+    assert 'nenhum destino autorizado' in final(notes).text
+
+
+def test_dial_turns_amd_on_for_the_account_and_puts_it_back() -> None:
+    phone = FakePhone()
+    ok, notes = run(script(*call()), phone)
+    assert ok, final(notes).text
+    assert phone.configured == [{'amd': True}, {'amd': False}]
+    assert phone.settings.amd is False
+
+
+def test_live_metrics_take_rtp_and_amd_from_the_timeline_before_the_report() -> None:
+    from simple_phone import Amd, Call, Stats
+
+    stats = Stats(
+        codec='PCMA',
+        remote_rtp='192.0.2.1:10000',
+        mos=4.1,
+        rx_packets=100,
+        tx_packets=100,
+        rx_lost=1,
+        rx_loss_percent=1.0,
+        jitter_ms=2.0,
+        rtt_ms=30.0,
+        jitter_buffer_ms=20,
+        raw={},
+    )
+    amd = Amd('human', 'voice', None, {})
+    call = SimpleNamespace(
+        timeline=[Call.Stats(at=0.0, stats=stats), Call.Amd(at=0.0, amd=amd)],
+        code=200,
+        reason='OK',
+    )
+    got = metrics(call, None, 100.0)  # type: ignore[arg-type]
+    assert (got['mos'], got['jitter'], got['rtt'], got['loss'], got['amd']) == (
+        4.1,
+        2.0,
+        30.0,
+        1.0,
+        'human',
+    )
+    assert got['mos_min'] == 4.1
+
+
 # ---------------------------------------------------------------- validation and JSON
 
 
@@ -175,6 +249,13 @@ def test_every_template_validates_and_the_monitor_needs_its_number() -> None:
             assert [p.param for p in validate(sc)] == ['value']
             sc = Script(sc.name, (sc.steps[0], sc.steps[1].put('value', '1002'), *sc.steps[2:]))
         assert validate(sc) == (), t.id
+
+
+def test_audio_check_templates_are_ready() -> None:
+    ids = {t.id for t in TEMPLATES}
+    assert {'check_rtp', 'check_amd'} <= ids
+    assert 'quality' in [s.kind for s in build('check_rtp').steps]
+    assert 'amd' in [s.kind for s in build('check_amd').steps]
 
 
 def test_every_step_icon_exists_in_lucide() -> None:
@@ -319,7 +400,7 @@ def test_unmeasured_rtp_passes_quality_without_inventing_numbers() -> None:
 def test_quality_detail_and_error_use_the_decimal_comma() -> None:
     stats = SimpleNamespace(mos=4.216, rx_packets=99, rx_lost=1, rx_loss_percent=1.0)
     call_ = SimpleNamespace(report=SimpleNamespace(stats=stats))
-    ctx: Any = SimpleNamespace(need_call=lambda _label: call_)
+    ctx: Any = SimpleNamespace(need_call=lambda _label: call_, refresh=lambda: None)
 
     assert asyncio.run(actions.quality(ctx, {'min_mos': '3.5', 'max_loss': '3'})) == (
         'MOS 4,22 · perda 1,0 %'
@@ -380,6 +461,18 @@ def test_summary_groups_by_number_and_csv_uses_decimal_comma() -> None:
     assert len(lines) == 4
     assert lines[0].startswith('#;Número;Conta;Início;Resultado')
     assert '4,20' in lines[1]
+    assert lines[0].endswith(';AMD')
+
+
+def test_summary_counts_amd_and_exports_it_in_the_csv() -> None:
+    rows = (
+        CallRow(1, '1001', 'a', 0, 'passed', 200, 'OK', 10.0, amd='human'),
+        CallRow(2, '1001', 'a', 0, 'passed', 200, 'OK', 8.0, amd='human'),
+        CallRow(3, '1001', 'a', 0, 'passed', 200, 'OK', 6.0, amd='machine'),
+    )
+    assert by_number(rows)[0].amd == (('human', 2), ('machine', 1))
+    lines = to_csv(rows).splitlines()
+    assert [line.split(';')[-1] for line in lines[1:]] == ['human', 'human', 'machine']
 
 
 def test_run_csv_in_english_has_commas_points_and_no_formula_from_the_network(monkeypatch) -> None:
@@ -583,13 +676,18 @@ def test_import_never_comes_active(desk, tmp_path) -> None:
     assert desk.ui.find('Importação recusada')
 
 
-def fake_engine_run(desk, monkeypatch, phone: FakePhone) -> None:
+def fake_engine_run(desk, monkeypatch, phone: FakePhone, seen: list[str] | None = None) -> None:
     def run_here(work):
         future: concurrent.futures.Future[Any] = concurrent.futures.Future()
 
+        def phone_of(account: str) -> FakePhone:
+            if seen is not None:
+                seen.append(account)
+            return phone
+
         def go() -> None:
             try:
-                future.set_result(asyncio.run(work(SimpleNamespace(phone=lambda _a: phone))))
+                future.set_result(asyncio.run(work(SimpleNamespace(phone=phone_of))))
             except BaseException as exc:  # returned by the future, like the engine
                 future.set_exception(exc)
 
@@ -640,7 +738,6 @@ def test_run_keeps_history_and_exports_the_chosen_run_as_csv(desk, monkeypatch, 
     desk.ui.settle()
     assert len(out.read_text(encoding='utf-8').splitlines()) == 2  # header + 1 call
 
-    desk.ui.click('scr-panel')
     for tab, table in (('steps', 'scr-steps'), ('calls', 'scr-calls'), ('summary', 'scr-numbers')):
         desk.ui.change('scr-run-tabs', tab)
         assert desk.ui.find(table)
@@ -795,6 +892,69 @@ def test_webhook_step_posts_json_and_fails_on_an_error_answer() -> None:
             asyncio.run(actions.webhook(ctx, {**step, 'url': 'file:///etc/passwd'}))
     finally:
         server.shutdown()
+
+
+def add_account(desk, account_id: str, label: str, user: str) -> None:
+    from sonare.telephony.models import Account
+
+    desk.store.save_account(Account(id=account_id, label=label, server='pbx.test', user=user))
+
+
+def test_run_dialog_defaults_to_the_dialpad_account_and_uses_the_chosen_one(
+    desk, monkeypatch
+) -> None:
+    add_account(desk, 'a1', 'Ramal 1', '1001')
+    add_account(desk, 'a2', 'Ramal 2', '1002')
+    desk.store.set('outgoing', 'a2')
+    fake_engine_run(desk, monkeypatch, FakePhone(), seen := [])
+    sc = open_template(desk)
+    click_card(desk, 3)
+    desk.ui.type(f'p-{sc.steps[3].id}-seconds', '0')
+    desk.ui.click('scr-save')
+
+    desk.ui.click('scr-run')
+    assert desk.state.automation.run_account == 'a2'
+    assert desk.ui.find('ask-account')
+    desk.ui.change('ask-account', 'a1')
+    desk.ui.type('ask-numbers', '1001@pbx.test')
+    desk.ui.click('scr-ask-run')
+    deadline = time.monotonic() + 10
+    while running.running() and time.monotonic() < deadline:
+        time.sleep(0.05)
+        handler(desk, AutomationState.drain)
+    assert seen[-1] == 'a1'
+
+
+def test_starting_a_manual_run_opens_the_script_with_the_live_summary(desk, monkeypatch) -> None:
+    phone = FakePhone()
+    phone.hangup_delay = 1.2
+    fake_engine_run(desk, monkeypatch, phone)
+    sc = open_template(desk)
+    click_card(desk, 3)
+    desk.ui.type(f'p-{sc.steps[3].id}-seconds', '0')
+    desk.ui.click('scr-save')
+
+    desk.ui.navigate('home')
+    handler(desk, AutomationState.request_run, sc.id)
+    desk.ui.type('ask-numbers', '1001@pbx.test')
+    desk.ui.click('scr-ask-run')
+    deadline = time.monotonic() + 3
+    while not phone.calls and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert phone.calls
+    handler(desk, AutomationState.drain)
+    desk.ui.settle()
+    assert desk.ui.page == 'automation'
+    assert desk.state.automation.panel_open
+    assert desk.state.automation.run_tab == 'summary'
+    assert desk.state.automation.last is not None
+    assert desk.state.automation.last.ok is None
+    assert desk.state.automation.last.calls
+    assert desk.ui.find('scr-numbers')
+    deadline = time.monotonic() + 10
+    while running.running() and time.monotonic() < deadline:
+        time.sleep(0.05)
+        handler(desk, AutomationState.drain)
 
 
 def test_registration_trigger_summary_shows_the_account_name(desk) -> None:

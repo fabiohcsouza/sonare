@@ -427,15 +427,14 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
         """A keyboard key: goes into the number and, in an answered call, goes out as DTMF."""
         self.number = Field(self.number.value + key)
         active = next((c for c in self.calls if c.state == 'CONFIRMED' and not c.held), None)
-        if active is not None and key in DTMF_KEYS:
+        if active is not None and key in DTMF_KEYS and not script_running():
             rt().engine.dtmf(active.ref, key)
 
     def backspace(self) -> None:
         self.number = Field(self.number.value[:-1])
 
     def dial(self) -> None:
-        if not self.calls:  # in a call, the button is Hang up and Enter does not dial another
-            self._dial(self.number.value)
+        self._dial(self.number.value)
 
     def redial(self) -> None:
         target = next((r.remote for r in self.history if not r.incoming), '')

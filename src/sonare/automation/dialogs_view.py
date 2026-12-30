@@ -69,9 +69,10 @@ def destinations_dialog(a: AutomationState):
         key='scr-dest-dialog',
         description=markdown_escape(
             t(
-                'Call, Transfer and Call from several accounts only reach '
-                'destinations in this list. * matches any sequence without crossing '
-                'the @: 10*, *@pbx.example.com, bob@10.0.0.5:*.'
+                'Call, Transfer and Call from several accounts only reach destinations '
+                'in this list. Numbers typed in the run dialog are authorized for that '
+                'run. * matches any sequence without crossing the @: 10*, '
+                '*@pbx.example.com, bob@10.0.0.5:*.'
             )
         ),
     ):
@@ -92,7 +93,10 @@ def destinations_dialog(a: AutomationState):
             )
         if not a.destinations:
             yield Text(
-                t('No destinations: steps that dial fail before dialing.'),
+                t(
+                    'No destinations: fixed and automatic steps that dial fail before '
+                    'dialing. Numbers typed in the run dialog still work.'
+                ),
                 size='sm',
                 muted=True,
             )
@@ -126,6 +130,14 @@ def ask_dialog(a: AutomationState):
             yield Alert(a.ask_error, tone='destructive')
         for ask in script.inputs:
             yield from ask_field(a, ask, answers.get(ask.name, ''))
+        if any(s.enabled and s.kind == 'dial' for s in script.steps):
+            yield Select(
+                a.run_account,
+                list(a.accounts),
+                label=t('Account'),
+                on_change=AutomationState.set_run_account,
+                key='ask-account',
+            )
         run = Button(
             t('Run'),
             icon='play',

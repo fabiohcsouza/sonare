@@ -57,7 +57,7 @@ def existing(path: Path) -> Path:
 
 
 def problems(s: Sonare) -> list[Problem]:
-    found = [*engine_problem(s), *account_problems(s), *disk_problems()]
+    found = [*engine_problem(s), *account_problems(s), *disk_problems(), *firewall_problem(s)]
     if (update := s.desk.update) is not None:
         found.append(
             Problem(
@@ -122,6 +122,34 @@ def account_problems(s: Sonare) -> list[Problem]:
                 )
             )
     return found
+
+
+def firewall_problem(s: Sonare) -> list[Problem]:
+    """Windows only: calls go mute when incoming RTP is blocked by the firewall."""
+    kind = s.desk.firewall
+    if kind == 'missing':
+        return [
+            Problem(
+                'firewall',
+                'shield-alert',
+                t('Windows Firewall may block call audio'),
+                t('Calls can connect with no sound: allow Sonare through the firewall.'),
+                t('Allow'),
+                DeskState.allow_firewall,
+            )
+        ]
+    if kind == 'blocked':
+        return [
+            Problem(
+                'firewall',
+                'shield-ban',
+                t('Windows Firewall blocks Sonare'),
+                t('A firewall rule blocks incoming audio. Remove the block rule for Sonare.'),
+                t('Open firewall'),
+                DeskState.open_firewall,
+            )
+        ]
+    return []
 
 
 def disk_problems() -> list[Problem]:

@@ -453,6 +453,23 @@ def test_rtp_panel_says_not_measured_instead_of_zero(desk) -> None:
     assert 'Áudio chegando' in json.dumps(desk.ui.tree.to_json(), ensure_ascii=False)
 
 
+def test_rtp_panel_warns_when_audio_goes_out_but_nothing_arrives(desk) -> None:
+    desk.emit(CallChanged(replace(CALL, call_id='dlg-1')), SipSeen(DIRECT, DIALOG[0]))
+    desk.emit(RtpSeen('c1', sample(1.0, rx_packets=0, tx_packets=100)))
+    desk.emit(RtpSeen('c1', sample(2.0, rx_packets=0, tx_packets=200)))
+    desk.emit(CallChanged(replace(CALL, call_id='dlg-1')))
+    desk.ui.navigate('history')
+    desk.ui.change('trace-tab', 'rtp')
+    shown = json.dumps(desk.ui.tree.to_json(), ensure_ascii=False)
+    assert 'RTP sai mas nada volta' in shown
+    desk.emit(RtpSeen('c1', sample(3.0, rx_packets=50, tx_packets=300)))
+    desk.emit(CallChanged(replace(CALL, call_id='dlg-1')))
+    desk.ui.navigate('home')
+    desk.ui.navigate('history')
+    desk.ui.change('trace-tab', 'rtp')
+    assert 'RTP sai mas nada volta' not in json.dumps(desk.ui.tree.to_json(), ensure_ascii=False)
+
+
 def test_recording_goes_to_the_recordings_folder_and_stops(desk) -> None:
     call = answered(desk)
     desk.ui.navigate('history')

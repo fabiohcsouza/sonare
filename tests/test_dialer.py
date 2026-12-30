@@ -125,18 +125,22 @@ def test_saved_dock_width_stays_inside_the_limits(saved, width) -> None:
     assert clamp_dock(saved) == width
 
 
-def test_dial_button_becomes_hangup_during_a_call_and_hangs_it_up(desk) -> None:
+def test_call_stays_available_during_a_call_and_a_separate_button_hangs_up(desk) -> None:
     from sonare.telephony.models import CallChanged, CallInfo
 
     live = CallInfo('c1', DIRECT, False, 'sip:1@h', 'CONFIRMED', answered_at=2.0, call_id='x')
+    desk.emit(EngineStarted(('PCMA/8000/1',), '0.1.38'))
     desk.ui.click('fab')
     assert 'Ligar' in desk.ui.texts()
     desk.emit(CallChanged(live))
     assert not desk.state.desk.dialer  # floating, it gets out of the ladder's way
     desk.ui.click('fab')
-    assert 'Desligar' in desk.ui.texts()
-    assert 'Ligar' not in desk.ui.texts()
+    assert 'Ligar' in desk.ui.texts()
+    assert desk.ui.find('dial-hangup')
+    desk.ui.type('number', 'sip:2@h')
     desk.ui.click('dial')
+    assert desk.engine.commands[-1][:3] == ('dial', DIRECT, 'sip:2@h')
+    desk.ui.click('dial-hangup')
     assert desk.engine.commands[-1] == ('hang up', 'c1')
 
 

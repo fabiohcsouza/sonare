@@ -177,7 +177,7 @@ Falha se os dígitos recebidos forem outros.
 
 #### AMD
 
-Classifica quem atendeu e compara com o esperado.
+Classifica quem atendeu e compara com o esperado. O resultado é medido e aparece no Resumo e no CSV.
 
 | Campo       | Começa como | Observações                                                   |
 | ----------- | ----------- | ------------------------------------------------------------- |
@@ -186,7 +186,7 @@ Classifica quem atendeu e compara com o esperado.
 
 #### Qualidade
 
-Confere o RTP da chamada até aqui.
+Confere o RTP da chamada até aqui. O RTP atualiza o Resumo ao vivo e o CSV.
 
 | Campo          | Começa como | Observações     |
 | -------------- | ----------- | --------------- |

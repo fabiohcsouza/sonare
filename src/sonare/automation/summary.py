@@ -54,6 +54,7 @@ class Group:
     answered: int
     rate: float
     codes: tuple[tuple[str, int], ...]
+    amd: tuple[tuple[str, int], ...]
     mos_avg: float | None
     mos_min: float | None
     jitter_avg: float | None
@@ -86,11 +87,21 @@ def codes(rows: list[CallRow]) -> tuple[tuple[str, int], ...]:
     return tuple(sorted(count.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
+def amds(rows: list[CallRow]) -> tuple[tuple[str, int], ...]:
+    """How many times each AMD result appeared, most common first."""
+    count: dict[str, int] = {}
+    for r in rows:
+        if r.amd:
+            count[r.amd] = count.get(r.amd, 0) + 1
+    return tuple(sorted(count.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
 def group(number: str, rows: list[CallRow]) -> Group:
     ok = [r for r in rows if r.answered]
     return Group(
         number=number, calls=len(rows), answered=len(ok),
         rate=round(100 * len(ok) / len(rows), 1) if rows else 0.0, codes=codes(rows),
+        amd=amds(rows),
         mos_avg=_avg([r.mos for r in ok]), mos_min=_top([r.mos_min for r in ok], low=True),
         jitter_avg=_avg([r.jitter for r in ok]), jitter_max=_top([r.jitter for r in ok]),
         loss_avg=_avg([r.loss for r in ok]), loss_max=_top([r.loss for r in ok]),
@@ -114,7 +125,7 @@ def total(rows: tuple[CallRow, ...]) -> Group:
 CSV_HEADERS = (
     '#', t('Number'), t('Account'), t('Start'), t('Result'), 'SIP', t('Reason'),
     t('Duration (s)'), 'MOS', t('Lowest MOS'), 'Jitter (ms)', t('Loss (%)'), 'RTT (ms)', 'PDD (s)',
-    t('To answer (s)'),
+    t('To answer (s)'), 'AMD',
 )  # fmt: skip
 
 
@@ -139,6 +150,6 @@ def to_csv(rows: tuple[CallRow, ...]) -> str:
             t('Answered', ctx='call') if r.answered else t('Not answered'),
             '' if r.code is None else r.code, cell(r.reason), _decimal(r.seconds, 1),
             _decimal(r.mos), _decimal(r.mos_min), _decimal(r.jitter, 1), _decimal(r.loss, 1),
-            _decimal(r.rtt, 1), _decimal(r.pdd, 3), _decimal(r.answer, 3),
+            _decimal(r.rtt, 1), _decimal(r.pdd, 3), _decimal(r.answer, 3), cell(r.amd),
         ])  # fmt: skip
     return out.getvalue()

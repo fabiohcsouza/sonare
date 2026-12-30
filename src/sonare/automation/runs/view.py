@@ -227,9 +227,6 @@ def calls_table(run: RunRecord):
 
 
 def summary_panel(run: RunRecord, *, full: bool):
-    if run.ok is None:
-        yield Text(t('The summary appears when the run ends.'), size='sm', muted=True)
-        return
     if not run.calls:
         yield Text(t('No calls in this run.'), size='sm', muted=True)
         return
@@ -288,6 +285,7 @@ def numbers_table(run: RunRecord) -> Table:
                 ('calls', t('Calls'), '6rem'),
                 ('answered', t('Answered'), '8rem'),
                 ('sip', 'SIP', '8rem'),
+                ('amd', 'AMD', '11rem'),
                 ('mos', t('MOS avg.'), '7rem'),
                 ('mos_min', t('MOS min.'), '7rem'),
                 ('jitter', 'Jitter', '11rem'),
@@ -305,6 +303,7 @@ def numbers_table(run: RunRecord) -> Table:
             g.calls,
             f'{g.answered} · {pct(g.rate)}',
             '  '.join(f'{c}\N{MULTIPLICATION SIGN}{k}' for c, k in g.codes),
+            '  '.join(f'{c}\N{MULTIPLICATION SIGN}{k}' for c, k in g.amd) or '—',
             num(g.mos_avg),
             num(g.mos_min),
             avg_max(g.jitter_avg, g.jitter_max, ms),

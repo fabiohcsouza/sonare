@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ardor import (
+    Alert,
     Badge,
     Button,
     Card,
@@ -35,6 +36,7 @@ from sonare.paths import ASSETS
 from sonare.tools import isup
 from sonare.tools.body import parts
 from sonare.tools.inspectors import check_message
+from sonare.tools.sip import valid_header_name
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Sequence
@@ -218,13 +220,59 @@ def message_title(m: SipMsg) -> str:
     return f'{m.label} · {method}' if m.code is not None and method else m.label
 
 
+def _fold_headers(lines: list[str], end: int) -> list[tuple[int, str, str]]:
+    headers: list[tuple[int, str, str]] = []
+    for n, line in enumerate(lines[1:end], 1):
+        if not line.strip():
+            continue
+        if line[0] in ' \t' and headers:
+            at, name, value = headers[-1]
+            headers[-1] = (at, name, f'{value} {line.strip()}')
+            continue
+        name, colon, value = line.partition(':')
+        name, value = name.strip(), value.strip()
+        if colon and valid_header_name(name):
+            headers.append((n, name, value))
+        elif colon and headers:
+            # a long header wrapped by a terminal or a log: it belongs to the one before
+            at, previous, before = headers[-1]
+            headers[-1] = (at, previous, f'{before} {line.strip()}')
+    return headers
+
+
+def _sdp_rows(part, add, blocks) -> None:
+    blocks.append(t'<div class="kv-title">SDP</div>')
+    for n, line in enumerate(part.text.split('\n'), part.line):
+        name, _, value = (x.strip() for x in line.partition('='))
+        if not name or not value:
+            continue
+        if name == 'a' and ':' in value:
+            attr, _, attr_value = value.partition(':')
+            if attr and attr_value:
+                add(n, f'a={attr}', attr_value.strip())
+                continue
+        add(n, name, value)
+
+
+def _body_rows(raw: str, add, blocks) -> None:
+    carried = {x.line: x for x in isup.of(raw)}
+    for part in parts(raw):
+        if found := carried.get(part.line):
+            title = f'ISUP {found.name}' if found.isup else 'ISUP'
+            blocks.append(t'<div class="kv-title">{title}</div>')
+            add(part.line, t('Type'), found.type)
+            for name, value in found.isup.rows if found.isup else ():
+                blocks.append(t'<div class="kv"><span>{name}</span><b>{value}</b></div>')
+        elif '=' in part.text:
+            _sdp_rows(part, add, blocks)
+
+
 def table_rows(raw: str, tone: str, marked: int = -1):
     """The message as a table: the first line, the headers and each part of the body.
     `marked`: the line to point out."""
     lines = raw.split('\n')
-    first = lines[0]
     start = [
-        t'<span class={c}>{text}</span>' for c, text in highlight.spans(first, tone, body=False)
+        t'<span class={c}>{text}</span>' for c, text in highlight.spans(lines[0], tone, body=False)
     ]
     blocks = []
 
@@ -236,24 +284,9 @@ def table_rows(raw: str, tone: str, marked: int = -1):
         )
 
     end = next((n for n, line in enumerate(lines) if n and not line), len(lines))
-    for n, line in enumerate(lines[1:end], 1):
-        name, _, value = (x.strip() for x in line.partition(':'))
-        if name:
-            add(n, name, value, 'kv-id' if name.lower() == 'call-id' else '')
-    carried = {x.line: x for x in isup.of(raw)}
-    for part in parts(raw):
-        if found := carried.get(part.line):
-            title = f'ISUP {found.name}' if found.isup else 'ISUP'
-            blocks.append(t'<div class="kv-title">{title}</div>')
-            add(part.line, t('Type'), found.type)
-            for name, value in found.isup.rows if found.isup else ():
-                blocks.append(t'<div class="kv"><span>{name}</span><b>{value}</b></div>')
-        elif '=' in part.text:
-            blocks.append(t'<div class="kv-title">SDP</div>')
-            for n, line in enumerate(part.text.split('\n'), part.line):
-                name, _, value = (x.strip() for x in line.partition('='))
-                if name and value:
-                    add(n, name, value)
+    for n, name, value in _fold_headers(lines, end):
+        add(n, name, value, 'kv-id' if name.lower() == 'call-id' else '')
+    _body_rows(raw, add, blocks)
     head = ['kv-first', marked == 0 and 'is-marked']
     return Html(
         t'<div class="kvs"><p class={head} data-key="sip-line-0">{start}</p>{blocks}</div>',
@@ -353,6 +386,15 @@ def rtp(samples: Sequence[RtpSample]):
             ),
             size='xs',
             muted=True,
+        )
+    if last.tx_packets and not last.rx_packets:
+        yield Alert(
+            t(
+                'RTP goes out but nothing comes back. On Windows, allow Sonare through '
+                'Windows Defender Firewall; on a network, check NAT or firewall rules.'
+            ),
+            tone='warning',
+            key='rtp-one-way',
         )
     with Element('div', classes='auto-grid'):
         with Card(title=t('Received (RX)'), icon='arrow-down-to-line', pad=3):

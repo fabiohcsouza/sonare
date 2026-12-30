@@ -7,13 +7,14 @@ os.environ['SONARE_LANG'] = 'pt-BR'  # tests read the UI in Portuguese
 os.environ['XDG_DATA_HOME'] = os.environ['APPDATA'] = tempfile.mkdtemp()
 os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp()  # autostart never writes to the real ~/.config
 
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, override
 
 import pytest
 from ardor.testing import Tester
 
-from sonare import runtime, updates
+from sonare import firewall, runtime, updates
 from sonare.app import build
 from sonare.desktop import ArdorTray
 from sonare.state import Sonare
@@ -37,6 +38,8 @@ def _offline_fetch(url: str = updates.LATEST):
 
 
 setattr(updates, 'fetch', _offline_fetch)  # noqa: B010 - ty refuses the plain assignment
+if sys.platform == 'win32':  # the CI runner's firewall is not what the UI tests are about
+    setattr(firewall, 'status', lambda: 'ok')  # noqa: B010
 
 
 class FakeEngine(SipEngine):

@@ -218,6 +218,9 @@ def test_scripts_filter_shows_only_the_calls_a_script_placed(desk) -> None:
     desk.ui.change('history-filter', 'scripts')
     assert listed(desk) == {'scripted'}
     assert '"text": "script"' in json.dumps(desk.ui.tree.to_json())
+    row = desk.ui.find(f'record-{id_of(desk, "scripted")}')
+    actions = next(c for c in row.children if c.kind == 'item-actions')
+    assert any(c.kind == 'badge' and c.props.get('text') == 'script' for c in actions.children)
 
 
 def test_a_call_dialed_by_a_script_is_marked_with_the_script_id(desk) -> None:

@@ -17,7 +17,7 @@ from sonare.tools.sdp import Sdp, parse_sdp
 
 __all__ = [
     'Address', 'SipMessage', 'SipUri', 'Via', 'parse_header', 'parse_message', 'parse_sdp',
-    'parse_uri',
+    'parse_uri', 'valid_header_name',
 ]  # fmt: skip
 
 _LABEL = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
@@ -29,6 +29,7 @@ MAX_PORT = 65535
 _NAMED = re.compile(r'(?:"((?:[^"\\]|\\.)*)"|([^<"]*?))\s*<([^<>]*)>\s*(?:;(.*))?', re.S)
 _VIA = re.compile(r'SIP\s*/\s*2\.0\s*/\s*(\w+)\s+([^;\s]+)\s*(?:;(.*))?', re.I | re.S)
 _FIELD = re.compile(r'([A-Za-z][A-Za-z-]*)\s*:\s*(.*)', re.S)
+_TOKEN = re.compile(r"^[A-Za-z0-9!#$%&'*+.^_`|~-]+$")
 # headers whose value is an address or a Via
 ADDRESS_HEADERS = (
     'From', 'To', 'Contact', 'Via', 'Route', 'Record-Route', 'Path', 'Service-Route', 'Refer-To',
@@ -261,6 +262,11 @@ def parse_message(text: str) -> SipMessage:
     return SipMessage(first, method, uri, code, reason, tuple(headers), body, sdp, tuple(errors))
 
 
+def valid_header_name(name: str) -> bool:
+    """A SIP header name (RFC 3261 token); a wrapped or malformed line is not one."""
+    return bool(_TOKEN.fullmatch(name))
+
+
 def _headers(lines: list[str]) -> tuple[list[tuple[str, str]], list[str], list[str]]:
     """Headers up to the blank line (folded lines join the previous one); the rest is the body."""
     headers: list[tuple[str, str]] = []
@@ -273,11 +279,21 @@ def _headers(lines: list[str]) -> tuple[list[tuple[str, str]], list[str], list[s
             headers[-1] = (name, f'{value} {line.strip()}')
             continue
         name, colon, value = line.partition(':')
-        if not colon or not name.strip():
+        name = name.strip()
+        if not colon or not name:
             errors.append(
                 t('Line {n} is not a header: {line}', n=index + 2, line=line.strip()[:60])
             )
             continue
-        name = name.strip()
+        if not _TOKEN.fullmatch(name) and headers:
+            # a long header wrapped by a terminal or a log: it belongs to the one before
+            previous, before = headers[-1]
+            headers[-1] = (previous, f'{before} {line.strip()}')
+            continue
+        if not _TOKEN.fullmatch(name):
+            errors.append(
+                t('Line {n} is not a header: {line}', n=index + 2, line=line.strip()[:60])
+            )
+            continue
         headers.append((COMPACT.get(name.lower(), name) if len(name) == 1 else name, value.strip()))
     return headers, errors, []

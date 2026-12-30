@@ -10,7 +10,7 @@ Importe o [test-numbers.json](scripts/test-numbers.json) em **Scripts** > **Impo
 
 ## Executar
 
-1. Em **Destinos autorizados**, autorize `600`, `700` e `486`.
+1. Em **Destinos autorizados**, autorize `600`, `700` e `486` (ou digite-os na caixa de execução, que os autoriza nessa execução).
 2. Clique em **Executar**. **Números** recebe um por linha e já vem com `600`, `700` e `486`. **Segundos na linha** é `5`.
 3. Clique em **Executar**.
 
@@ -22,7 +22,7 @@ Um número fora da lista autorizada não é discado: a linha diz `destino fora d
 
 ## Resumo e CSV
 
-- **Chamadas** tem uma linha por número. **Resumo** tem as médias (atendidas, MOS, jitter, perda), e **Ver gráficos** desenha os gráficos.
+- **Chamadas** tem uma linha por número. **Resumo** tem as médias (atendidas, MOS, jitter, perda), e **Ver gráficos** desenha os gráficos. As linhas e o CSV também mostram AMD quando a execução mede.
 - **Exportar CSV** salva as linhas: número, conta, início, resultado, código SIP, duração, MOS, jitter, perda e mais. Numa chamada não atendida, o motivo está em **Passos** e no **Histórico**.
 
 ## Comparar duas execuções

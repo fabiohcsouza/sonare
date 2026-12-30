@@ -93,16 +93,17 @@ Tudo o que o Sonare faz, por área. O [guia de uso](user-guide/README.md) explic
 ## Scripts e automação
 
 - Editor de fluxos arrasta e solta
-- 26 passos, 10 modelos
+- 26 passos, 11 modelos
 - Manual, intervalo ou cron
 - Ao receber chamada
 - Ao registrar a conta
 - Falar e Ouvir (extra voz)
 - Entradas e variáveis
+- Resumo ao vivo durante a execução
 - Resumo, gráficos e CSV
 - Comparar execuções
 - Webhooks e notificações
-- Só destinos autorizados
+- Só destinos autorizados (números digitados liberados na execução)
 
 ## Desktop e plataformas
 

@@ -7,9 +7,9 @@ import webbrowser
 from dataclasses import field
 from typing import TYPE_CHECKING
 
-from ardor import Field, State, current_page, navigate, toast, window
+from ardor import Field, State, current_page, every, navigate, stop_every, toast, window
 
-from sonare import autostart, updates
+from sonare import autostart, firewall, updates
 from sonare.desk import layout
 from sonare.desk.layout import DOCK_WIDTH, clamp_dock
 from sonare.folder import open_folder
@@ -76,6 +76,7 @@ class DeskState(State):
     # divider sizes, per page
     panes: layout.Panes = field(default_factory=lambda: layout.load_panes(None))
     home_editing: bool = False  # Customize mode: the layout is a draft until Done
+    firewall: str = ''  # Windows Firewall check: ok, missing, blocked, other, unknown
 
     def boot(self) -> None:
         """Filters start open; the phone comes back docked if it was."""
@@ -98,6 +99,7 @@ class DeskState(State):
         self.check_updates = rt().store.get('check_updates') != '0'
         if self.check_updates:
             updates.check(rt().engine.events.put)
+        self.firewall = firewall.status()
         if rt().store.get('global_keys') == '1':
             self.set_global_keys(True)
         if self.on_top:
@@ -232,6 +234,29 @@ class DeskState(State):
     def open_update(self) -> None:
         if self.update is not None:
             webbrowser.open(self.update.url)
+
+    def refresh_firewall(self) -> None:
+        self.firewall = firewall.status()
+
+    def allow_firewall(self) -> None:
+        if not firewall.start_allow():
+            toast(t('Could not open the Windows Firewall prompt'), tone='destructive')
+            return
+        every(1.0, DeskState.poll_firewall)
+
+    def poll_firewall(self) -> None:
+        done = firewall.poll_allow()
+        if done is None:
+            return
+        stop_every(DeskState.poll_firewall)
+        self.firewall = firewall.status()
+        if done and self.firewall == 'ok':
+            toast(t('Sonare is allowed through Windows Firewall'), tone='success')
+        else:
+            toast(t('Windows Firewall was not changed'), tone='warning')
+
+    def open_firewall(self) -> None:
+        firewall.open_settings()
 
     def open_repo(self) -> None:
         webbrowser.open(updates.REPO)
