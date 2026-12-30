@@ -64,7 +64,7 @@ biblioteca). A engine é o simple-phone 0.1.45.
 | --------------------------------------------------------------------- | ------- | --------------------------------------- | --------------------------------------------------------------------- |
 | Início: resumo do dia, recentes, contas, keep alive, contatos         | feito   | `test_desk`, `test_home`                | Personalizar muda ordem, coluna e esconde                             |
 | Avisos no Início, cada um com o botão do conserto                     | feito   | `test_home_cards`                       | Disco: 1 GiB; só Linux e Windows medem a pasta                        |
-| Aviso do Firewall do Windows: Permitir (UAC) e Abrir firewall         | feito   | `test_home_cards`, `test_firewall`      | Só Windows; script verificado com simulação no Linux                  |
+| Aviso do Firewall do Windows: Permitir (UAC) e Abrir firewall         | feito   | `test_home_cards`, `test_firewall`      | Só Windows; verificado no Windows 11 com RTP real                     |
 | Qualidade no Início: MOS, jitter, perda, codecs, 24 h e 7 dias        | feito   | `test_home_cards`                       | Jitter e perda vêm do RTP guardado da chamada                         |
 | Modo no Início: Não perturbe, Atender automático, Gravar              | feito   | `test_home_cards`                       | Os dois primeiros são da conta de saída                               |
 | Scripts fixados no Início                                             | feito   | `test_automation`                       |                                                                       |

@@ -16,7 +16,9 @@
 - Diagnóstico: o Relatório RTP avisa quando o áudio sai e nada volta, com orientação de firewall e NAT.
 - Windows: o Início mostra um aviso quando o Firewall do Windows pode bloquear o áudio das chamadas,
   com **Permitir** (pede permissão de administrador) e **Abrir firewall**; instalação e problemas
-  comuns citam as permissões de firewall e microfone.
+  comuns citam as permissões de firewall e microfone. A checagem e **Permitir** usam o interpretador
+  real por trás de um ambiente Python e só o perfil de rede ativo, batendo com a regra que o Windows
+  aplica.
 - Ferramentas: a **Tabela** da escada SIP dobra cabeçalhos quebrados sob o cabeçalho e separa
   atributos de SDP multipart (`a=rtpmap`, `a=fmtp`).
 

@@ -64,7 +64,7 @@ library). The engine is simple-phone 0.1.45.
 | ----------------------------------------------------------- | ------- | --------------------------------------- | ---------------------------------------------------------------------- |
 | Home: day summary, recents, accounts, keep alive, contacts  | done    | `test_desk`, `test_home`                | Customizing changes order, column and hides                            |
 | Warnings on Home, each with its fix button                  | done    | `test_home_cards`                       | Disk: 1 GiB; only Linux and Windows measure the folder                 |
-| Windows Firewall alert: Allow (UAC) and Open firewall       | done    | `test_home_cards`, `test_firewall`      | Windows only; script checked with mocks on Linux                       |
+| Windows Firewall alert: Allow (UAC) and Open firewall       | done    | `test_home_cards`, `test_firewall`      | Windows only; checked on Windows 11 with real RTP                      |
 | Quality on Home: MOS, jitter, loss, codecs, 24 h and 7 days | done    | `test_home_cards`                       | Jitter and loss come from the call's stored RTP                        |
 | Mode on Home: Do not disturb, Auto-answer, Record           | done    | `test_home_cards`                       | The first two belong to the outgoing account                           |
 | Scripts pinned on Home                                      | done    | `test_automation`                       |                                                                        |

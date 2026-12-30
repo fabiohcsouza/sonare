@@ -13,7 +13,9 @@ def test_query_script_quotes_the_program_and_reads_the_active_profiles() -> None
 
     assert "C:\\Tools\\O''Brien\\sonare.exe" in script
     assert 'New-Object -ComObject HNetCfg.FwPolicy2' in script
+    assert '$active = [int]$fw.CurrentProfileTypes' in script
     assert 'foreach ($p in 1, 2, 4)' in script
+    assert '($active -band $p)' in script
     assert 'DefaultInboundAction($p) -eq 0' in script
     assert '$rule.Profiles -band $profiles' in script
     assert 'if ($rule.Action -eq 0)' in script
@@ -21,6 +23,14 @@ def test_query_script_quotes_the_program_and_reads_the_active_profiles() -> None
     assert "'ok'" in script
     assert "'missing'" in script
     assert "'blocked'" in script
+
+
+def test_program_path_is_the_base_interpreter_behind_a_windows_venv(monkeypatch, tmp_path) -> None:
+    real = tmp_path / 'python.exe'
+    real.write_text('')
+    monkeypatch.setattr(firewall.sys, '_base_executable', str(real), raising=False)
+    monkeypatch.setattr(firewall.sys, 'executable', str(tmp_path / 'python-stub.exe'))
+    assert firewall._program() == str(real.resolve())
 
 
 def test_allow_script_adds_one_rule_for_the_program() -> None:

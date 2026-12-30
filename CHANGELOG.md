@@ -17,7 +17,8 @@
   advice.
 - Windows: Home shows an alert when Windows Firewall may block call audio, with **Allow** (asks for
   administrator permission) and **Open firewall**; installation and troubleshooting mention the
-  firewall and microphone permissions.
+  firewall and microphone permissions. The check and **Allow** use the real interpreter behind a
+  Python environment and only the active network profile, matching the rule Windows enforces.
 - Tools: the SIP ladder **Table** folds wrapped headers under their header and splits multipart SDP
   attributes (`a=rtpmap`, `a=fmtp`).
 

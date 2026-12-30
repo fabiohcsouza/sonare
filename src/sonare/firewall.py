@@ -54,9 +54,10 @@ def _query_script(exe: str) -> str:
     return f"""$ErrorActionPreference = 'Stop'
 $exe = {path}
 $fw = New-Object -ComObject HNetCfg.FwPolicy2
+$active = [int]$fw.CurrentProfileTypes
 $profiles = 0
 foreach ($p in 1, 2, 4) {{
-  if ($fw.FirewallEnabled($p) -and $fw.DefaultInboundAction($p) -eq 0) {{
+  if (($active -band $p) -and $fw.FirewallEnabled($p) -and $fw.DefaultInboundAction($p) -eq 0) {{
     $profiles = $profiles -bor $p
   }}
 }}
@@ -120,11 +121,17 @@ def _query(exe: str) -> str:
     return answer if answer in {'ok', 'missing', 'blocked'} else 'unknown'
 
 
+def _program() -> str:
+    """The running executable, as Windows Firewall names it: a venv starts the base Python."""
+    path = getattr(sys, '_base_executable', sys.executable)
+    return str(Path(path).resolve())
+
+
 def status() -> str:
     """ok, missing, blocked, other (not Windows) or unknown (the check failed)."""
     if sys.platform != 'win32':
         return 'other'
-    return _query(str(Path(sys.executable).resolve()))
+    return _query(_program())
 
 
 def check(put: Callable[[Event], object]) -> None:
@@ -143,7 +150,7 @@ def start_allow() -> bool:
         return True
     if sys.platform != 'win32':
         return False
-    exe = str(Path(sys.executable).resolve())
+    exe = _program()
     try:
         _pending = subprocess.Popen(  # noqa: S603  # nosec B603
             _powershell(_elevated(_allow_script(exe))),
