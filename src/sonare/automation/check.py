@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from sonare.automation.catalog import KINDS, Param
+from sonare.automation.catalog import KINDS, Kind, Param
 from sonare.automation.model import (
     FORMAT,
     INPUT_KINDS,
@@ -61,29 +61,50 @@ def validate(script: Script, accounts: set[str] | None = None) -> tuple[Problem,
     (a file from another machine)."""
     problems: list[Problem] = list(_script_problems(script))
     labels = [s.label for s in script.steps if s.label]
+    known = set(labels)
     open_blocks = 0
     for index, step in enumerate(script.steps):
-        spec = KINDS.get(step.kind)
-        if spec is None:
-            text = t('Unknown step type: {kind}', kind=step.kind[:40])
-            problems.append(Problem(index, text))
-            continue
-        if step.kind == 'trigger' and index:
-            problems.append(Problem(index, t('The trigger can only be the first step')))
-        if step.label and (not LABEL.fullmatch(step.label) or labels.count(step.label) > 1):
-            text = t('Invalid or repeated label: {label}', label=step.label[:32])
-            problems.append(Problem(index, text))
-        open_blocks += 1 if step.kind in {'for_each', 'if', 'repeat'} else 0
-        if step.kind == 'end':
-            if not open_blocks:
-                problems.append(Problem(index, t('End of block without an open block')))
-            open_blocks = max(0, open_blocks - 1)
-        for param in spec.params:
-            text = param_problem(step, param, step.get(param.name), accounts)
-            if text is not None:
-                problems.append(Problem(index, f'{param.label}: {text}', param.name))
-        problems += (Problem(index, msg) for msg in _jump_problems(step, set(labels)))
+        found, open_blocks = _step_problems(index, step, labels, open_blocks, accounts, known)
+        problems += found
     return tuple(problems)
+
+
+def _step_problems(
+    index: int,
+    step: Step,
+    labels: list[str],
+    open_blocks: int,
+    accounts: set[str] | None,
+    known: set[str],
+) -> tuple[list[Problem], int]:
+    """The problems of one step, and how many blocks stay open after it."""
+    spec = KINDS.get(step.kind)
+    if spec is None:
+        text = t('Unknown step type: {kind}', kind=step.kind[:40])
+        return [Problem(index, text)], open_blocks
+    found: list[Problem] = []
+    if step.kind == 'trigger' and index:
+        found.append(Problem(index, t('The trigger can only be the first step')))
+    if step.label and (not LABEL.fullmatch(step.label) or labels.count(step.label) > 1):
+        text = t('Invalid or repeated label: {label}', label=step.label[:32])
+        found.append(Problem(index, text))
+    open_blocks += step.kind in {'for_each', 'if', 'repeat'}
+    if step.kind == 'end':
+        if not open_blocks:
+            found.append(Problem(index, t('End of block without an open block')))
+        open_blocks = max(0, open_blocks - 1)
+    found += _param_problems(index, step, spec, accounts)
+    found += (Problem(index, msg) for msg in _jump_problems(step, known))
+    return found, open_blocks
+
+
+def _param_problems(index: int, step: Step, spec: Kind, accounts: set[str] | None) -> list[Problem]:
+    found = []
+    for param in spec.params:
+        text = param_problem(step, param, step.get(param.name), accounts)
+        if text is not None:
+            found.append(Problem(index, f'{param.label}: {text}', param.name))
+    return found
 
 
 def _script_problems(s: Script):
@@ -109,14 +130,18 @@ def _input_problems(inputs: tuple[Ask, ...]):
         yield Problem(-1, t('Too many inputs (up to {max})', max=MAX_INPUTS))
     names = [a.name for a in inputs]
     for ask in inputs:
-        title = ask.label or ask.name or t('unnamed')
-        if not NAME.fullmatch(ask.name) or names.count(ask.name) > 1:
-            yield Problem(-1, t('Input {title}: invalid or repeated name', title=title))
-        if ask.kind not in dict(INPUT_KINDS) or len(ask.label) > 80 or len(ask.default) > MAX_TEXT:
-            yield Problem(-1, t('Input {title}: invalid type or text', title=title))
+        yield from _ask_problems(ask, names)
 
 
-def param_problem(step: Step, p: Param, raw: str, accounts: set[str] | None) -> str | None:  # noqa: C901
+def _ask_problems(ask: Ask, names: list[str]):
+    title = ask.label or ask.name or t('unnamed')
+    if not NAME.fullmatch(ask.name) or names.count(ask.name) > 1:
+        yield Problem(-1, t('Input {title}: invalid or repeated name', title=title))
+    if ask.kind not in dict(INPUT_KINDS) or len(ask.label) > 80 or len(ask.default) > MAX_TEXT:
+        yield Problem(-1, t('Input {title}: invalid type or text', title=title))
+
+
+def param_problem(step: Step, p: Param, raw: str, accounts: set[str] | None) -> str | None:
     """The error of a value (typed, or already resolved at run time), or None."""
     if len(raw) > MAX_TEXT:
         return t('too long (up to {max} characters)', max=MAX_TEXT)
@@ -125,12 +150,30 @@ def param_problem(step: Step, p: Param, raw: str, accounts: set[str] | None) -> 
     if p.kind == 'wav':
         return _wav_problem(step, raw)
     if (step.kind, p.name) in NAMED:
-        optional = not raw and p.name == 'save_as'
-        return None if optional or NAME.fullmatch(raw) else t('use letters, numbers and _')
+        return _name_problem(step.kind, p.name, raw)
     if not raw:
-        return t('fill in') if p.kind == 'number' or (step.kind, p.name) in _REQUIRED else None
+        return _empty_problem(step, p)
     if VARIABLE.search(raw):
         return None  # resolved and checked again at run time
+    return _value_problem(step, p, raw, accounts)
+
+
+_REQUIRED = frozenset({('goto', 'target'), ('transfer', 'target'), ('number', 'value')})
+
+
+def _name_problem(kind: str, name: str, raw: str) -> str | None:
+    optional = not raw and name == 'save_as'
+    return None if optional or NAME.fullmatch(raw) else t('use letters, numbers and _')
+
+
+def _empty_problem(step: Step, p: Param) -> str | None:
+    if p.kind == 'number' or (step.kind, p.name) in _REQUIRED:
+        return t('fill in')
+    return None
+
+
+def _value_problem(step: Step, p: Param, raw: str, accounts: set[str] | None) -> str | None:
+    """A filled value that is not a variable."""
     if p.kind == 'number':
         return _number_problem(step, p.name, raw)
     if p.kind == 'digits' and not set(raw) <= DTMF:
@@ -142,9 +185,6 @@ def param_problem(step: Step, p: Param, raw: str, accounts: set[str] | None) -> 
     if p.name == 'cron':
         return _cron_problem(raw)
     return None
-
-
-_REQUIRED = frozenset({('goto', 'target'), ('transfer', 'target'), ('number', 'value')})
 
 
 def _wav_problem(step: Step, raw: str) -> str | None:

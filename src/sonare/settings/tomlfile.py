@@ -74,9 +74,15 @@ def _table(lines: list[str], data: dict[str, Any], path: tuple[str, ...]) -> Non
         if key not in subs:
             lines.append(f'{_key(key)} = {_value(value)}')
     for key, value in subs.items():
-        where = '.'.join(_key(p) for p in (*path, key))
-        for item in value if isinstance(value, (list, tuple)) else (value,):
-            if lines:
-                lines.append('')
-            lines.append(f'[[{where}]]' if isinstance(value, (list, tuple)) else f'[{where}]')
-            _table(lines, item, (*path, key))
+        _sub_tables(lines, value, (*path, key))
+
+
+def _sub_tables(lines: list[str], value: Any, path: tuple[str, ...]) -> None:
+    """A table under `path`; a list of tables, one after the other."""
+    listed = isinstance(value, (list, tuple))
+    where = '.'.join(_key(p) for p in path)
+    for item in value if listed else (value,):
+        if lines:
+            lines.append('')
+        lines.append(f'[[{where}]]' if listed else f'[{where}]')
+        _table(lines, item, path)

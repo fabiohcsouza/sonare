@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
     from pathlib import Path
 
+    from sonare.runtime import Runtime
     from sonare.storage import Store
     from sonare.telephony.models import Account
     from sonare.vault import Vault
@@ -153,6 +154,11 @@ def read_toml_accounts(source: Path) -> list[Any]:
         data = tomllib.loads(source.read_text(encoding='utf-8-sig'))
     except tomllib.TOMLDecodeError as exc:
         raise ValueError(str(exc)) from exc
+    return _toml_rows(data)
+
+
+def _toml_rows(data: dict[str, Any]) -> list[Any]:
+    """The accounts of a parsed TOML file: under `accounts`, `account`, or the top level."""
     if 'accounts' in data:
         rows = data['accounts']
         if isinstance(rows, dict):
@@ -242,21 +248,27 @@ def import_rows(data: list[Any]) -> tuple[list[Account], int]:
         services.store.save_account(account)
         added.append(account)
         if account.register:
-            reference = reference_of(text)
-            if reference is not None:
-                name = reference
-                taken.add(name)
-            else:
-                name = free_name(variable_for(account.label), taken)
-            ensure_secret(name)
-            if reference is None and text:
-                services.vault.set(
-                    variables.secret_key(variables.DEFAULT_ENV, name),
-                    text,
-                    remember=account.remember_password,
-                )
-            services.vault.set(account.id, f'${{{name}}}', remember=account.remember_password)
-            names.append(name)
+            names.append(_store_password(services, account, text, taken))
     values = variables.resolve(services.store, services.vault)
     publish_variables()
     return added, sum(1 for name in names if not values.get(name, ''))
+
+
+def _store_password(services: Runtime, account: Account, text: str | None, taken: set[str]) -> str:
+    """Keeps the account's password in the vault as a `${NAME}` reference. Returns the variable's
+    name."""
+    reference = reference_of(text)
+    if reference is not None:
+        name = reference
+        taken.add(name)
+    else:
+        name = free_name(variable_for(account.label), taken)
+    ensure_secret(name)
+    if reference is None and bool(text):
+        services.vault.set(
+            variables.secret_key(variables.DEFAULT_ENV, name),
+            text,
+            remember=account.remember_password,
+        )
+    services.vault.set(account.id, f'${{{name}}}', remember=account.remember_password)
+    return name

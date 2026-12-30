@@ -177,7 +177,7 @@ Fails if the digits received are different.
 
 #### AMD
 
-Classifies who answered and compares with the expected result.
+Classifies who answered and compares with the expected result. The result is measured and appears in Summary and CSV.
 
 | Field    | Starts as | Notes                                                          |
 | -------- | --------- | -------------------------------------------------------------- |
@@ -186,7 +186,7 @@ Classifies who answered and compares with the expected result.
 
 #### Quality
 
-Checks the call's RTP up to here.
+Checks the call's RTP up to here. The RTP stats update the running Summary and the CSV.
 
 | Field        | Starts as | Notes            |
 | ------------ | --------- | ---------------- |

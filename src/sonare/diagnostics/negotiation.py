@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from sonare.telephony.models import SipMsg
+    from sonare.tools.sdp import Media, Sdp
 
 
 @dataclass(frozen=True)
@@ -38,32 +39,43 @@ def exchanges(messages: Sequence[SipMsg]) -> list[Exchange]:
             groups.setdefault(key, []).append(m)
     found = []
     for key, group in groups.items():
-        offer = group[0]
-        answers = [m for m in group if m.outgoing != offer.outgoing]
-        if answers or key not in challenged:  # after a 401 the same offer goes again
-            found.append(Exchange(offer, answers[-1] if answers else None))
+        pair = _pair(group, key in challenged)
+        if pair is not None:
+            found.append(pair)
     return found
+
+
+def _pair(group: list[SipMsg], challenged: bool) -> Exchange | None:
+    """One exchange of the group: first offer, last answer from the other side. `None` when a
+    401 made the same offer go again: only the repeated one counts."""
+    offer = group[0]
+    answers = [m for m in group if m.outgoing != offer.outgoing]
+    if not answers and challenged:
+        return None
+    return Exchange(offer, answers[-1] if answers else None)
 
 
 def _values(message: SipMsg | None) -> tuple[str, ...]:
     """Codecs, packet time, direction, address, port and protocol of the audio."""
     empty = ('',) * 6
-    if message is None:
-        return empty
     try:
-        sdp = parse_message(message.raw).sdp
+        sdp = parse_message(message.raw).sdp if message is not None else None
     except ValueError:
         return empty
-    audio = next((m for m in sdp.media if m.kind == 'audio'), None) if sdp else None
-    if sdp is None or audio is None:
+    if sdp is None:
         return empty
+    audio = next((m for m in sdp.media if m.kind == 'audio'), None)
+    return empty if audio is None else _audio(sdp, audio)
+
+
+def _audio(sdp: Sdp, m: Media) -> tuple[str, ...]:
     return (
-        ', '.join(f.name or f.payload for f in audio.formats),
-        f'{audio.ptime} ms' if audio.ptime is not None else '',
-        audio.direction or sdp.direction or 'sendrecv',
-        audio.connection or sdp.connection or '',
-        str(audio.port),
-        audio.proto,
+        ', '.join(f.name or f.payload for f in m.formats),
+        f'{m.ptime} ms' if m.ptime is not None else '',
+        m.direction or sdp.direction or 'sendrecv',
+        m.connection or sdp.connection or '',
+        str(m.port),
+        m.proto,
     )
 
 

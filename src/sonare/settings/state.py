@@ -35,6 +35,8 @@ from sonare.telephony.models import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from sonare.telephony.models import CallInfo, CallRecord
+
 ENGINE_FIELDS = (
     'sip_port', 'rtp_port', 'bind_address', 'user_agent', 'transport', 'stun', 'public_address',
     'codecs', 'media', 'ec_tail', 'rx_drop_pct', 'tx_drop_pct', 'capture_rtp',
@@ -406,21 +408,25 @@ class SettingsState(VoiceForm):
                 services.engine.open_account(account, stored)
 
     def _variable(self, name: str) -> vars_mod.Variable:
-        if not vars_mod.NAME.fullmatch(name):
-            raise ValueError(t('Invalid name: use letters, numbers and _'))
-        if name != self.var_editing and any(v.name == name for v in self.variables):
-            raise ValueError(t('${{{name}}} already exists', name=name))
         kind, value = self.var_kind, self.var_value.value.strip()
-        if kind not in vars_mod.KINDS:
-            raise ValueError(t('Unknown type'))
-        if kind == 'number' and value and not is_number(value):
-            raise ValueError(t('The value must be a number'))
+        self._check_variable(name, kind, value)
         old = next((v for v in self.variables if v.name == (self.var_editing or name)), None)
         if kind == 'secret':
             return vars_mod.Variable(name, kind)
         return replace(old or vars_mod.Variable(name), name=name, kind=kind).with_value(
             self.env, value
         )
+
+    def _check_variable(self, name: str, kind: str, value: str) -> None:
+        """Raises `ValueError` with the reason the form refuses the variable."""
+        if not vars_mod.NAME.fullmatch(name):
+            raise ValueError(t('Invalid name: use letters, numbers and _'))
+        if name != self.var_editing and any(v.name == name for v in self.variables):
+            raise ValueError(t('${{{name}}} already exists', name=name))
+        if kind not in vars_mod.KINDS:
+            raise ValueError(t('Unknown type'))
+        if kind == 'number' and value and not is_number(value):
+            raise ValueError(t('The value must be a number'))
 
     def set_value(self, name: str, text: str) -> None:
         """A value typed in the table: stored right away, for the environment in use."""
@@ -576,37 +582,9 @@ class SettingsState(VoiceForm):
     def _hook_event(self, event: Event) -> None:
         match event:
             case CallChanged(call=call):
-                if call.incoming and call.ref not in self.live:
-                    self.live = (*self.live, call.ref)
-                    self.fire(
-                        'call.incoming',
-                        {
-                            'account': call.account_id,
-                            'remote': call.remote,
-                            'call_id': call.call_id,
-                        },
-                    )
-                if call.answered_at is not None and call.ref not in self.answered:
-                    self.answered = (*self.answered, call.ref)
-                    self.fire(
-                        'call.answered',
-                        {
-                            'account': call.account_id,
-                            'remote': call.remote,
-                            'call_id': call.call_id,
-                        },
-                    )
+                self._call_changed(call)
             case CallEnded(record=r):
-                self.live = tuple(x for x in self.live if x != r.ref)
-                self.answered = tuple(x for x in self.answered if x != r.ref)
-                data = {
-                    'account': r.account_id, 'direction': 'in' if r.incoming else 'out',
-                    'remote': r.remote, 'code': r.code, 'reason': r.reason, 'call_id': r.call_id,
-                    'mos': r.mos, 'connected': r.duration,
-                }  # fmt: skip
-                self.fire('call.ended', data)
-                if r.mos is not None and r.mos < self.saved.mos_alert:
-                    self.fire('call.low_mos', data)
+                self._call_ended(r)
             case AccountFailed():
                 self.fire('account.failed', {'account': event.account_id, 'reason': event.error})
             case MessageReceived():
@@ -620,6 +598,32 @@ class SettingsState(VoiceForm):
                     self.fire('test.failed', asdict(event))
             case _:
                 pass
+
+    def _call_changed(self, call: CallInfo) -> None:
+        if call.incoming and call.ref not in self.live:
+            self.live = (*self.live, call.ref)
+            self.fire(
+                'call.incoming',
+                {'account': call.account_id, 'remote': call.remote, 'call_id': call.call_id},
+            )
+        if call.answered_at is not None and call.ref not in self.answered:
+            self.answered = (*self.answered, call.ref)
+            self.fire(
+                'call.answered',
+                {'account': call.account_id, 'remote': call.remote, 'call_id': call.call_id},
+            )
+
+    def _call_ended(self, r: CallRecord) -> None:
+        self.live = tuple(x for x in self.live if x != r.ref)
+        self.answered = tuple(x for x in self.answered if x != r.ref)
+        data = {
+            'account': r.account_id, 'direction': 'in' if r.incoming else 'out',
+            'remote': r.remote, 'code': r.code, 'reason': r.reason, 'call_id': r.call_id,
+            'mos': r.mos, 'connected': r.duration,
+        }  # fmt: skip
+        self.fire('call.ended', data)
+        if r.mos is not None and r.mos < self.saved.mos_alert:
+            self.fire('call.low_mos', data)
 
 
 def is_number(text: str) -> bool:

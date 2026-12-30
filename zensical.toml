@@ -4,7 +4,7 @@ site_name = "Sonare"
 site_url = "https://sonare.fabiohcsouza.dev/"
 site_description = "Open-source desktop SIP softphone with call diagnostics."
 copyright = "Sonare is GPL-2.0-or-later."
-watch = ["packaging", "overrides"]  # docs/assets/icons/sonare.svg is a link to packaging/
+watch = ["assets", "overrides"]  # docs/assets/icons/sonare.svg is a link to assets/icons/
 # Sonare's own: the SIP call on the home and its script, the app window and its script. The rest is the theme's.
 extra_css = ["assets/css/ladder/diagram.css", "assets/css/ladder/call.css", "assets/css/app.css"]
 extra_javascript = ["assets/js/call.js", "assets/js/app.js"]

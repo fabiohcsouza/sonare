@@ -129,25 +129,30 @@ class ToolsState(State):
         """Receives each engine event (inside a handler)."""
         match event:
             case RequestResult(method='OPTIONS') if any(p.key == event.key for p in self.probes):
-                self.probes = tuple(
-                    replace(
-                        p, done=True, uri=event.target, code=event.code,
-                        reason=event.reason, elapsed_ms=event.elapsed_ms,
-                        sip=self._sip_of(p, event.target),
-                    ) if p.key == event.key else p
-                    for p in self.probes
-                )  # fmt: skip
+                self.probes = self._answered(event)
             case CommandFailed(action='OPTIONS'):
-                # no key on the error: commands run in order, so it is the oldest pending one
-                waiting = [p for p in self.probes if not p.done]
-                if waiting:
-                    oldest = waiting[-1]
-                    self.probes = tuple(
-                        replace(p, done=True, error=event.error) if p is oldest else p
-                        for p in self.probes
-                    )
+                self.probes = self._failed(event.error)
             case _:
                 pass  # other events do not touch the tools
+
+    def _answered(self, event: RequestResult) -> tuple[Probe, ...]:
+        """The probes with the answer to the one it names."""
+        return tuple(
+            replace(
+                p, done=True, uri=event.target, code=event.code,
+                reason=event.reason, elapsed_ms=event.elapsed_ms,
+                sip=self._sip_of(p, event.target),
+            ) if p.key == event.key else p
+            for p in self.probes
+        )  # fmt: skip
+
+    def _failed(self, error: str) -> tuple[Probe, ...]:
+        """No key on the error: commands run in order, so it is the oldest pending one."""
+        waiting = [p for p in self.probes if not p.done]
+        if not waiting:
+            return self.probes
+        oldest = waiting[-1]
+        return tuple(replace(p, done=True, error=error) if p is oldest else p for p in self.probes)
 
     # ------------------------------------------------------------ OPTIONS
 

@@ -67,11 +67,7 @@ def steps(run: RunRecord, other: RunRecord) -> list[Row]:
 
 
 def compare_panel(a: AutomationState, run: RunRecord):
-    others = [
-        r
-        for r in a.runs
-        if r.scenario_id == run.scenario_id and r.id != run.id and r.ok is not None
-    ]
+    others = _finished(a, run)
     if run.ok is None:
         yield Text(t('The comparison appears when the run ends.'), size='sm', muted=True)
         return
@@ -88,6 +84,15 @@ def compare_panel(a: AutomationState, run: RunRecord):
     other = next((r for r in others if r.id == a.other_run), None)
     if other is not None:
         yield table(rows(run, other), t('This run'), t('The other run'), 'scr-compare')
+
+
+def _finished(a: AutomationState, run: RunRecord) -> list[RunRecord]:
+    """The other runs of the same script that have ended."""
+    return [
+        r
+        for r in a.runs
+        if r.scenario_id == run.scenario_id and r.id != run.id and r.ok is not None
+    ]
 
 
 def _stamp(run: RunRecord) -> str:

@@ -1,4 +1,7 @@
-# ADR 0001: the SIP engine runs on its own thread and talks by events
+# 0003: The SIP engine runs on its own thread and talks by events
+
+- Status: accepted
+- Date: 2026-12-30
 
 ## Context
 
@@ -6,7 +9,7 @@ Ardor processes one interface event at a time, on its own thread. simple-phone i
 the PJSIP endpoint. The interface must not block waiting for the network, and the engine must not know
 about the interface.
 
-## Decision
+## Proposal
 
 - `SipEngine` has its own thread (`sonare-sip`) with an asyncio loop.
 - Interface commands are queued on that loop and return at once. A failure becomes the `CommandFailed`
@@ -15,9 +18,13 @@ about the interface.
 - An Ardor timer (`every(0.1, Sonare.pump)`) empties the queue and applies the events to the state, in
   batches.
 
+## Alternatives
+
+- Run the engine on the Ardor thread: network waits would block rendering.
+- Use an endless `background()` task to drain the queue: it stops `Tester.settle()` from finishing.
+
 ## Consequences
 
 - No SIP call happens during rendering.
 - No event is lost: the queue has no limit and only `pump` consumes it.
 - There is up to 100 ms between the event and the screen. Acceptable for telephony.
-- An endless `background()` was discarded: it stops `Tester.settle()` from finishing.

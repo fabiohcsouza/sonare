@@ -2,7 +2,7 @@
 
 No fim você tem o Sonare atendendo como uma URA (menu: 1 vendas, 2 suporte) e um segundo script que liga para ela e confere a resposta. Você precisa do [laboratório](lab.md) e das contas `1001` e `1002` em **Contas** (senha `change-me-1002` na segunda).
 
-Prontos para **Scripts** > **Importar**: [ivr-answer.json](scripts/ivr-answer.json) e [ivr-check.json](scripts/ivr-check.json).
+Prontos para **Scripts** > **Importar**: [ivr-answer.json](../assets/tutorials/scripts/ivr-answer.json) e [ivr-check.json](../assets/tutorials/scripts/ivr-check.json).
 
 ## A URA
 

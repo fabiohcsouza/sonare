@@ -32,6 +32,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from concurrent.futures import Future
 
+    from sonare.automation.model import Step
+
 
 @dataclass
 class Live:
@@ -62,6 +64,7 @@ class Live:
 async def execute(
     phone_of: Callable[[str], Any], script: Script, patterns: tuple[str, ...], live: Live,
     variables: dict[str, str], account: str, incoming_ref: str = '',
+    manual: tuple[str, ...] = (),
 ) -> bool:  # fmt: skip
     """Runs the script. `phone_of(account)` returns the `AsyncPhone` (`engine.phone`); `account`
     is the
@@ -69,28 +72,17 @@ async def execute(
     live.loop, live.task = asyncio.get_running_loop(), asyncio.current_task()
     steps = tuple(s for s in script.steps if s.enabled)
     origin = tuple(i for i, s in enumerate(script.steps) if s.enabled)
-    run = Run(phone_of, script, patterns, live, account, steps, origin, block_ends(steps))
-    retries = 0 if incoming_ref else int(script.trigger.get('retries') or 0)
+    run = Run(
+        phone_of, script, patterns, live, account, steps, origin, block_ends(steps),
+        manual=frozenset(manual),
+    )  # fmt: skip
     started = time.monotonic()
     ok, reason = False, t('Cancelled')
     try:
         if live.cancelled:
             raise asyncio.CancelledError
         async with asyncio.timeout(script.max_seconds):
-            for attempt in range(retries + 1):
-                if attempt:
-                    run.note(
-                        -1,
-                        'reset',
-                        t(
-                            'Retrying ({attempt}/{retries}) after the failure',
-                            attempt=attempt,
-                            retries=retries,
-                        ),
-                    )
-                ok, reason = await _attempt(run, variables, incoming_ref)
-                if ok:
-                    break
+            ok, reason = await _retries(run, variables, incoming_ref)
     except TimeoutError:
         ok, reason = False, t('Went past the maximum duration of {s} s', s=script.max_seconds)
     except asyncio.CancelledError:
@@ -99,6 +91,27 @@ async def execute(
         await _cleanup_shielded(run)
         run.note(-1, 'passed' if ok else 'failed', reason, time.monotonic() - started)
     return ok
+
+
+async def _retries(run: Run, variables: dict[str, str], incoming_ref: str) -> tuple[bool, str]:
+    """Each attempt in turn: a failure starts over, up to the trigger's `retries`."""
+    retries = 0 if incoming_ref else int(run.script.trigger.get('retries') or 0)
+    ok, reason = False, ''
+    for attempt in range(retries + 1):
+        if attempt:
+            run.note(
+                -1,
+                'reset',
+                t(
+                    'Retrying ({attempt}/{retries}) after the failure',
+                    attempt=attempt,
+                    retries=retries,
+                ),
+            )
+        ok, reason = await _attempt(run, variables, incoming_ref)
+        if ok:
+            break
+    return ok, reason
 
 
 async def _attempt(run: Run, variables: dict[str, str], incoming_ref: str) -> tuple[bool, str]:
@@ -205,12 +218,24 @@ async def _block(ctx: Ctx, index: int, end: int) -> None:
     run.passed += 1
 
 
+def _items(step: Step, values: dict[str, str]) -> list[str]:
+    """What the loop goes through: counts for Repeat, the list for For each."""
+    if step.kind == 'repeat':
+        return [str(n) for n in range(1, _count(values['times'], t('Times')) + 1)]
+    return split_list(values['value'])
+
+
+def _loop_failure(items: list[str], failures: list[str]) -> str:
+    return (
+        t('{failed} of {total} failed', failed=len(failures), total=len(items))
+        + ' · '
+        + '; '.join(failures[:3])
+    )
+
+
 async def _loop(ctx: Ctx, index: int, end: int, values: dict[str, str]) -> str:
     step = ctx.run.steps[index]
-    if step.kind == 'repeat':
-        items = [str(n) for n in range(1, _count(values['times'], t('Times')) + 1)]
-    else:
-        items = split_list(values['value'])
+    items = _items(step, values)
     if len(items) > MAX_LOOP:
         raise StepError(t('{n} items: the limit is {max}', n=len(items), max=MAX_LOOP))
     parallel = _count(values['parallel'], t('In parallel')) or 1
@@ -241,11 +266,7 @@ async def _loop(ctx: Ctx, index: int, end: int, values: dict[str, str]) -> str:
     else:
         await asyncio.gather(*(one(t, item) for t, item in enumerate(items, 1)))
     if failures:
-        raise StepError(
-            t('{failed} of {total} failed', failed=len(failures), total=len(items))
-            + ' · '
-            + '; '.join(failures[:3])
-        )
+        raise StepError(_loop_failure(items, failures))
     noun = t('iterations') if step.kind == 'repeat' else t('items')
     return t('{count} {noun} ok', count=len(items), noun=noun)
 

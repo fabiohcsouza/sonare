@@ -28,7 +28,11 @@ makepkg -si -D ~/sonare-bin
 
 Nada é assinado ainda, então o sistema avisa na primeira vez.
 
-- **Windows:** no aviso do SmartScreen, escolha "Mais informações" e depois "Executar assim mesmo".
+- **Windows:** no aviso do SmartScreen, escolha "Mais informações" e depois "Executar assim mesmo". Se a chamada
+  conectar sem som, permita o Sonare no Firewall do Windows Defender: o Início mostra um aviso com **Permitir** (pede
+  permissão de administrador), ou abra Segurança do Windows › Firewall e proteção de rede › Permitir um aplicativo
+  pelo firewall. Para o microfone, ligue Configurações › Privacidade e segurança › Microfone › Permitir que
+  aplicativos da área de trabalho acessem o microfone.
 - **macOS:** abra o `.dmg` e arraste o Sonare para Aplicativos. Abra uma vez e feche o aviso; depois vá em
   Ajustes do Sistema › Privacidade e Segurança e escolha "Abrir Mesmo Assim". Permita o microfone quando o
   Sonare pedir: sem ele, o outro lado não ouve nada. Para mudar depois: Privacidade e Segurança › Microfone.
@@ -76,7 +80,7 @@ escolha os dois em Ajustes › Voz.
 
 ## Abrir links `sip:` e `tel:` (Linux)
 
-Copie `packaging/sonare.desktop` para `~/.local/share/applications/` e `packaging/sonare.svg`
+Copie `assets/desktop/sonare.desktop` para `~/.local/share/applications/` e `assets/icons/sonare.svg`
 para `~/.local/share/icons/hicolor/scalable/apps/`, e então:
 
 ```bash

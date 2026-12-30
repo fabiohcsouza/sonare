@@ -193,16 +193,21 @@ def _target(where: str, read: Read) -> tuple[list[str], int]:
     if where == ':message':
         return ['\n'.join(read.lines).rstrip('\n')], -1
     if where == ':sdp':
-        if read.msg.sdp is None:
-            return [], -1
-        found = next(
-            p
-            for p in parts('\n'.join(read.lines))
-            if 'application/sdp' in p.type or p.text.startswith('v=')
-        )
-        return [found.text.rstrip('\n')], found.line
+        return _sdp_target(read)
     values = [v for n, v in read.msg.headers if n.lower() == where.lower()]
     return values, read.line(where) if values else -1
+
+
+def _sdp_target(read: Read) -> tuple[list[str], int]:
+    """The SDP of the message: the part named as such, or one that starts like it."""
+    if read.msg.sdp is None:
+        return [], -1
+    found = next(
+        p
+        for p in parts('\n'.join(read.lines))
+        if 'application/sdp' in p.type or p.text.startswith('v=')
+    )
+    return [found.text.rstrip('\n')], found.line
 
 
 def _holds(condition: str, value: str, values: list[str]) -> bool:

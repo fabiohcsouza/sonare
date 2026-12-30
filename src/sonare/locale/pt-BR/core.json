@@ -275,7 +275,6 @@
   "The user has permanently moved to another address.": "O usuário mudou de endereço de vez.",
   "The user does not exist anywhere.": "O usuário não existe em lugar nenhum.",
   "The user does not exist in this domain.": "O usuário não existe neste domínio.",
-  "Audio only goes one way: NAT or firewall blocking RTP back, or the other side sending to the wrong address.": "O áudio está indo só para um lado: NAT ou firewall bloqueando o RTP de volta, ou o outro lado mandando para o endereço errado.",
   "Busy on all destinations.": "Ocupado em todos os destinos.",
   "Origin (o=)": "Origem (o=)",
   "Both sides asked for a change at the same time; try again.": "Os dois lados pediram mudança ao mesmo tempo; tente de novo.",
@@ -473,5 +472,7 @@
   "verb|Recording": "Gravando",
   "adj|Favorite": "Favorito",
   "masc|automatic": "automático",
-  "masc|(empty)": "(vazio)"
+  "masc|(empty)": "(vazio)",
+  "Audio only goes one way: NAT or firewall blocking RTP back (on Windows, allow Sonare through Windows Defender Firewall), or the other side sending to the wrong address.": "O áudio está indo só para um lado: NAT ou firewall bloqueando o RTP de volta (no Windows, permita o Sonare no Firewall do Windows Defender), ou o outro lado mandando para o endereço errado.",
+  "RTP goes out but nothing comes back. On Windows, allow Sonare through Windows Defender Firewall; on a network, check NAT or firewall rules.": "O RTP sai mas nada volta. No Windows, permita o Sonare no Firewall do Windows Defender; na rede, confira NAT ou regras de firewall."
 }

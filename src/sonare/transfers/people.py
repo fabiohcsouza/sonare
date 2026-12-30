@@ -89,35 +89,59 @@ def contacts_text(contacts: Iterable[Contact], fmt: str) -> str:
             raise ValueError(fmt)
 
 
+def _string(row: dict[str, object], key: str, default: str = '') -> str:
+    """The text of the field, or its default; anything that is not text is refused."""
+    value = row.get(key, default)
+    if not isinstance(value, str):
+        raise ValueError
+    return value
+
+
+def _strings(row: dict[str, object], key: str) -> list[str]:
+    value = row.get(key, [])
+    if not isinstance(value, list):
+        raise ValueError
+    strings: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            raise ValueError
+        strings.append(item)
+    return strings
+
+
+def _flag(row: dict[str, object], key: str) -> bool:
+    value = row.get(key, False)
+    if not isinstance(value, bool):
+        raise ValueError
+    return value
+
+
 def _contact_json(row: object) -> Contact:
     if not isinstance(row, dict):
         raise ValueError
-    numbers = row.get('numbers', [])
-    labels = row.get('labels', [])
-    if not isinstance(numbers, list) or not all(isinstance(n, str) for n in numbers):
-        raise ValueError
-    if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
-        raise ValueError
+    numbers, labels = _strings(row, 'numbers'), _strings(row, 'labels')
     pairs = [(labels[i] if i < len(labels) else '', number) for i, number in enumerate(numbers)]
-    name = row.get('name', '')
-    if not isinstance(name, str):
-        raise ValueError
-    tags = row.get('tags', [])
-    if not isinstance(tags, list) or not all(isinstance(x, str) for x in tags):
-        raise ValueError
-    fields = {}
-    for key in ('company', 'email', 'notes', 'account'):
-        value = row.get(key, '')
-        if not isinstance(value, str):
-            raise ValueError
-        fields[key] = value
-    flags = {}
-    for key in ('favorite', 'watch', 'blf'):
-        value = row.get(key, False)
-        if not isinstance(value, bool):
-            raise ValueError
-        flags[key] = value
-    return clean(name, pairs, tags=tags, **fields, **flags)
+    name = _string(row, 'name')
+    tags = _strings(row, 'tags')
+    company = _string(row, 'company')
+    email = _string(row, 'email')
+    notes = _string(row, 'notes')
+    account = _string(row, 'account')
+    favorite = _flag(row, 'favorite')
+    watch = _flag(row, 'watch')
+    blf = _flag(row, 'blf')
+    return clean(
+        name,
+        pairs,
+        tags=tags,
+        company=company,
+        email=email,
+        notes=notes,
+        account=account,
+        favorite=favorite,
+        watch=watch,
+        blf=blf,
+    )
 
 
 def contacts_import(path: str, fmt: str) -> tuple[list[Contact], int]:
@@ -178,10 +202,36 @@ def messages_jsonl(messages: Iterable[Message]) -> str:
 
 
 def _text_field(row: dict[str, object], key: str, limit: int, *, required=False) -> str:
-    value = row.get(key, '')
-    if not isinstance(value, str) or (required and not value) or len(value) > limit:
+    value = _string(row, key)
+    if (required and not value) or len(value) > limit:
         raise ValueError
     return value
+
+
+def _timestamp(row: dict[str, object]) -> float:
+    """Seconds since the epoch, not before it and not after year 2100."""
+    at = row.get('at')
+    if (
+        not isinstance(at, int | float)
+        or isinstance(at, bool)
+        or not math.isfinite(at)
+        or at < 0
+        or at > 4_102_444_800
+    ):
+        raise ValueError
+    return float(at)
+
+
+def _status(row: dict[str, object], outgoing: bool) -> str:
+    """`sending` comes out as `failed`: the file cannot know how it ended."""
+    status = row.get('status', 'delivered' if outgoing else 'received')
+    if not isinstance(status, str):
+        raise ValueError
+    if status not in STATUSES:
+        if status == 'sending':
+            return 'failed'
+        raise ValueError
+    return status
 
 
 def _message(row: object) -> Message:
@@ -193,21 +243,8 @@ def _message(row: object) -> Message:
     if not isinstance(outgoing, bool):
         raise ValueError
     body = _text_field(row, 'body', MAX_MESSAGE_BODY)
-    at = row.get('at')
-    if (
-        not isinstance(at, int | float)
-        or isinstance(at, bool)
-        or not math.isfinite(at)
-        or at < 0
-        or at > 4_102_444_800
-    ):
-        raise ValueError
-    status = row.get('status', 'delivered' if outgoing else 'received')
-    if status not in STATUSES:
-        if status == 'sending':
-            status = 'failed'
-        else:
-            raise ValueError
+    at = _timestamp(row)
+    status = _status(row, outgoing)
     code = row.get('code')
     if code is not None and (not isinstance(code, int) or isinstance(code, bool)):
         raise ValueError
@@ -215,7 +252,7 @@ def _message(row: object) -> Message:
     key = _text_field(row, 'key', 64)
     if status == 'failed' and not reason:
         reason = 'Imported'
-    return Message(0, peer, account_id, outgoing, body, float(at), status, code, reason, key)
+    return Message(0, peer, account_id, outgoing, body, at, status, code, reason, key)
 
 
 def parse_messages(text: str, fmt: str) -> tuple[list[Message], int]:

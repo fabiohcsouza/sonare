@@ -12,7 +12,7 @@ from simple_phone import Call, PhoneError
 
 from sonare.automation.model import MAX_JUMPS, allowed
 from sonare.i18n import t
-from sonare.telephony import isup_bodies
+from sonare.telephony import dialplan, isup_bodies
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -60,6 +60,7 @@ class Run:
     count: int = 0
     jumps: int = 0
     passed: int = 0
+    manual: frozenset[str] = frozenset()  # numbers typed in the run dialog
 
     def note(self, index: int, status: str, text: str, seconds: float | None = None,
              iteration: int = 0) -> None:  # fmt: skip
@@ -73,11 +74,20 @@ class Run:
             raise StepError(t('account {id} is not open in the engine', id=account_id)) from None
 
     def destination(self, target: str) -> str:
+        if self._typed(target):
+            return target
         if not self.patterns:
             raise StepError(t('no authorized destination: add one in "Authorized destinations"'))
         if not allowed(self.patterns, target):
             raise StepError(t('destination outside the authorized list: {target}', target=target))
         return target
+
+    def _typed(self, target: str) -> bool:
+        """A number the user typed in the run dialog is authorized for that run."""
+        if not self.manual:
+            return False
+        key = _dialable(target)
+        return target in self.manual or key in {_dialable(n) for n in self.manual}
 
     def take_slot(self) -> None:
         if self.count >= self.script.max_calls:
@@ -145,6 +155,15 @@ class Ctx:
             raise StepError(t('{label}: no open call', label=label))
         return self.call
 
+    def refresh(self) -> None:
+        """Publishes the metrics measured so far to the live Summary."""
+        if self.row < 0 or self.call is None:
+            return
+        row = self.run.rows[self.row]
+        changes = metrics(self.call, getattr(self.call, 'report', None), row.started)
+        if changes:
+            self.run.update_row(self.row, **changes)
+
     async def hangup(self) -> None:
         """Hangs up the branch call (if still alive) and closes its Summary row."""
         call, self.call = self.call, None
@@ -167,33 +186,68 @@ class Ctx:
                             **changes)  # fmt: skip
 
 
+def _dialable(text: str) -> str:
+    try:
+        return dialplan.normalize(text)
+    except ValueError:
+        return text
+
+
 def metrics(call: Any, report: Any, dialed_at: float) -> dict[str, Any]:
-    """What the call report measured (anything missing stays `None`)."""
+    """What the call has measured so far (anything missing stays `None`)."""
     timeline = getattr(call, 'timeline', [])
     early = [e.at for e in timeline if isinstance(e, Call.StateChanged) and e.state == 'EARLY']
-    moses = [e.stats.mos for e in timeline if isinstance(e, Call.Stats) and e.stats.mos is not None]
+    amds = [e.amd.result for e in timeline if type(e).__name__ == 'Amd']
     out: dict[str, Any] = {'dtmf': _dtmf(call)}
     if early:
         out['pdd'] = round(early[0] - dialed_at, 3)
-    if report is None:  # a rejected call: its final report may still be on the way
-        if call.code is not None:
-            out.update(code=call.code, reason=call.reason or '')
-        return out
-    stats = report.stats
-    out.update(
-        code=report.code,
-        reason=report.reason or '',
-        seconds=report.connected_seconds or 0.0,
-        answer=report.answer_time_seconds,
-    )
-    if report.amd is not None:
-        out['amd'] = report.amd.result
-    if stats is not None:
-        measured = stats.rx_packets + stats.rx_lost > 0
-        out.update(mos=stats.mos, jitter=stats.jitter_ms, rtt=stats.rtt_ms)
-        out['loss'] = stats.rx_loss_percent if measured else None
-        out['mos_min'] = min([*moses, stats.mos]) if stats.mos is not None else None
+    out.update(_outcome(call, report))
+    if 'amd' not in out and amds:
+        out['amd'] = amds[-1]
+    out.update(_quality(timeline, report))
     return out
+
+
+def _outcome(call: Any, report: Any) -> dict[str, Any]:
+    """How the call ended, by the report, or by the code of a rejected call."""
+    if report is not None:
+        out: dict[str, Any] = {
+            'code': report.code,
+            'reason': report.reason or '',
+            'seconds': report.connected_seconds or 0.0,
+            'answer': report.answer_time_seconds,
+        }
+        if report.amd is not None:
+            out['amd'] = report.amd.result
+        return out
+    if call.code is not None:  # a rejected call: its final report may still be on the way
+        return {'code': call.code, 'reason': call.reason or ''}
+    return {}
+
+
+def _quality(timeline: list[Any], report: Any) -> dict[str, Any]:
+    """The RTP quality of the last stats, and the lowest MOS seen."""
+    moses = [e.stats.mos for e in timeline if isinstance(e, Call.Stats) and e.stats.mos is not None]
+    stats = _last_stats(timeline, report)
+    if stats is None:
+        return {}
+    measured = stats.rx_packets + stats.rx_lost > 0
+    return {
+        'mos': stats.mos,
+        'jitter': stats.jitter_ms,
+        'rtt': stats.rtt_ms,
+        'loss': stats.rx_loss_percent if measured else None,
+        'mos_min': min([*moses, stats.mos]) if stats.mos is not None else None,
+    }
+
+
+def _last_stats(timeline: list[Any], report: Any) -> Any:
+    """The stats of the report, or else the last ones the call sent."""
+    stats = report.stats if report is not None else None
+    if stats is None:
+        samples = [e.stats for e in timeline if isinstance(e, Call.Stats)]
+        stats = samples[-1] if samples else None
+    return stats
 
 
 def _dtmf(call: Any) -> str:

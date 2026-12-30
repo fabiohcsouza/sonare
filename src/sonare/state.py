@@ -7,7 +7,7 @@ import time
 from dataclasses import replace
 from itertools import combinations
 from pathlib import Path
-from typing import Any, override
+from typing import TYPE_CHECKING, Any, override
 
 from ardor import (
     Field,
@@ -84,6 +84,11 @@ from sonare.telephony.models import (
 from sonare.tools.state import ToolsState
 from sonare.transfers.state import TransferMixin, TransferState
 
+if TYPE_CHECKING:
+    from sonare.journal import Journal
+    from sonare.storage import Store
+    from sonare.telephony.models import Account
+
 PUMP_SECONDS = 0.1
 LEVEL_SECONDS = 0.25  # how often the open call's sound is measured: one bar of the wave
 DIRECT_LABEL = t(DIRECT_TEXT)
@@ -151,13 +156,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
         vault = rt().vault
         self.passwords = tuple(a.id for a in accounts if a.register and vault.get(a.id) is not None)
         self.history = store.calls()
-        self.auto_record = store.get('auto_record') == '1'
-        self.mic_gain = int(store.get('mic_gain', '100'))
-        self.speaker_gain = int(store.get('speaker_gain', '100'))
-        self.capture = int(store.get('capture', str(SYSTEM_DEVICE)))
-        self.playback = int(store.get('playback', str(SYSTEM_DEVICE)))
-        saved = store.get('outgoing', DIRECT)
-        self.outgoing = saved if any(a.id == saved and a.enabled for a in accounts) else DIRECT
+        self._restore_preferences(store, accounts)
         every(PUMP_SECONDS, Sonare.pump)
         every(MONITOR_SECONDS, Sonare.monitor_tick)
         every(LEVEL_SECONDS, Sonare.ask_levels)
@@ -166,6 +165,15 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
             part.boot()
         opened = [(a, vault.get(a.id)) for a in accounts if a.enabled]
         rt().engine.start(opened, self.prefs.saved.engine())
+
+    def _restore_preferences(self, store: Store, accounts: tuple[Account, ...]) -> None:
+        self.auto_record = store.get('auto_record') == '1'
+        self.mic_gain = int(store.get('mic_gain', '100'))
+        self.speaker_gain = int(store.get('speaker_gain', '100'))
+        self.capture = int(store.get('capture', str(SYSTEM_DEVICE)))
+        self.playback = int(store.get('playback', str(SYSTEM_DEVICE)))
+        saved = store.get('outgoing', DIRECT)
+        self.outgoing = saved if any(a.id == saved and a.enabled for a in accounts) else DIRECT
 
     def _parts(self) -> tuple[Any, ...]:
         """The sub-states that load data at startup and follow the engine events."""
@@ -217,7 +225,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
         if current_page() != 'history':  # it opens again with the short list
             self.desk.history_rows = HISTORY_ROWS
 
-    def apply(self, event: Event) -> None:  # noqa: C901 - one case per event type
+    def apply(self, event: Event) -> None:
         journal = rt().journal
         match event:
             case EngineStarted():
@@ -245,6 +253,13 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
                     tone='destructive',
                 )
                 journal.log('error', 'command', f'{event.action}: {event.error}')
+            case _:
+                if not (self._apply_journal(event, journal) or self._apply_auxiliary(event)):
+                    return  # events from other parts (messages, presence...): nothing to draw here
+        self.tick += 1
+
+    def _apply_journal(self, event: Event, journal: Journal) -> bool:
+        match event:
             case SipSeen():
                 message = event.message
                 journal.add_sip(message)
@@ -252,9 +267,6 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
                 journal.log('info', 'sip', f'{arrow} {message.peer} {message.first_line}')
             case RtpSeen():
                 journal.add_rtp(event.ref, event.sample)
-            case LevelsSeen():
-                self.levels = keep_levels(self.levels, event, self.calls)
-                return  # a field of its own: the journal has nothing new
             case LogSeen():
                 journal.log(event.level, event.source, event.text)
             case DtmfSeen():
@@ -267,6 +279,15 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
                 journal.end_dtmf(event.ref, event.digit, event.duration_ms)
             case TextSeen():
                 journal.add_text(event.ref, event.text, sent=event.sent)
+            case _:
+                return False
+        return True
+
+    def _apply_auxiliary(self, event: Event) -> bool:
+        match event:
+            case LevelsSeen():
+                self.levels = keep_levels(self.levels, event, self.calls)
+                return False  # a field of its own: the journal has nothing new
             case TransferProgress():
                 self._transfer(event)
             case DevicesListed():
@@ -281,8 +302,8 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
             case DesktopAction():
                 self._desktop(event)
             case _:
-                return  # events from other parts (messages, presence...): nothing to draw here
-        self.tick += 1
+                return False
+        return True
 
     def _started(self, event: EngineStarted) -> None:
         self.engine, self.codecs = 'running', event.codecs
@@ -307,9 +328,7 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
             self._status(event.account_id, 'off', t('Not registered'))
 
     def _call_changed(self, call: CallInfo) -> None:
-        known = any(c.ref == call.ref for c in self.calls)
-        if known:
-            before = next(c for c in self.calls if c.ref == call.ref)
+        if (before := self._find_call(call.ref)) is not None:
             self.calls = tuple(call if c.ref == call.ref else c for c in self.calls)
             if before.answered_at is None and call.answered_at is not None:
                 self._quiet(call.ref)
@@ -330,11 +349,8 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
     def _incoming(self, call: CallInfo) -> None:
         """New call: rejects, auto-answers (at once or after the delay) or rings."""
         account = next((v.account for v in self.accounts if v.account.id == call.account_id), None)
-        busy = sum(1 for c in self.calls if c.account_id == call.account_id) - 1
         engine = rt().engine
-        if account is not None and (
-            account.dnd or busy >= account.max_calls or (account.busy_if_in_call and busy)
-        ):
+        if self._declines_incoming(call, account):
             engine.reject(call.ref)
             return
         delay = account.auto_answer_delay if account is not None and account.auto_answer else None
@@ -345,6 +361,15 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
         if self.prefs.saved.early_media:
             engine.early_media(call.ref)
         self._ring(call, account.ringtone if account is not None else '')
+        self._announce_incoming(call)
+
+    def _declines_incoming(self, call: CallInfo, account: Account | None) -> bool:
+        busy = sum(1 for c in self.calls if c.account_id == call.account_id) - 1
+        return account is not None and (
+            account.dnd or busy >= account.max_calls or (account.busy_if_in_call and bool(busy))
+        )
+
+    def _announce_incoming(self, call: CallInfo) -> None:
         if (notifier := rt().notifier) is not None:
             notifier.incoming(call.ref, party(call.remote), self.label_of(call.account_id))
         if time.time() - self.ring_toast_at >= RING_TOAST_GAP_S:
@@ -397,9 +422,10 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
         for path in services.store.trim_calls():  # the history has a cap: the oldest drops out
             _remove_recording(path)
         self.history = services.store.calls()
-        saved = next((r for r in self.history if r.ref == record.ref), None)
-        if saved is not None:
-            self.diag.ended(saved, samples)
+        for saved in self.history:
+            if saved.ref == record.ref:
+                self.diag.ended(saved, samples)
+                break
 
     def _transfer(self, event: TransferProgress) -> None:
         rt().journal.log('info', 'call', f'Transfer: {event.code} {event.reason}')
@@ -427,15 +453,14 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
         """A keyboard key: goes into the number and, in an answered call, goes out as DTMF."""
         self.number = Field(self.number.value + key)
         active = next((c for c in self.calls if c.state == 'CONFIRMED' and not c.held), None)
-        if active is not None and key in DTMF_KEYS:
+        if active is not None and key in DTMF_KEYS and not script_running():
             rt().engine.dtmf(active.ref, key)
 
     def backspace(self) -> None:
         self.number = Field(self.number.value[:-1])
 
     def dial(self) -> None:
-        if not self.calls:  # in a call, the button is Hang up and Enter does not dial another
-            self._dial(self.number.value)
+        self._dial(self.number.value)
 
     def redial(self) -> None:
         target = next((r.remote for r in self.history if not r.incoming), '')
@@ -569,14 +594,14 @@ class Sonare(AccountsMixin, CommandsMixin, LiveMixin, ConfigMixin, TransferMixin
             return
         toast(t('Destination ready to call'), description=self.number.value)
 
-    def _find(self, ref: str) -> CallInfo | None:
+    def _find_call(self, ref: str) -> CallInfo | None:
         return next((c for c in self.calls if c.ref == ref), None)
 
     def _answered_calls(self) -> list[CallInfo]:
         return [c for c in self.calls if c.answered_at is not None]
 
     def toggle_record(self, ref: str) -> None:
-        call = self._find(ref)
+        call = self._find_call(ref)
         if call is None:
             return
         if call.recording:

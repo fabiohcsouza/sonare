@@ -2,11 +2,11 @@
 
 No fim você tem um script que liga para um número, segura a linha, confere a qualidade do áudio e desliga, com o resultado de cada passo. Você precisa do [laboratório](lab.md) e da conta da [Primeira chamada](first-call.md).
 
-Você pode montar abaixo ou importar o pronto: [first-script.json](scripts/first-script.json) (**Scripts** > **Importar**).
+Você pode montar abaixo ou importar o pronto: [first-script.json](../assets/tutorials/scripts/first-script.json) (**Scripts** > **Importar**).
 
 ## Autorizar o destino
 
-Um script só disca o que você autoriza. Abra **Scripts**, clique em **Destinos autorizados**, digite `600` e clique em **Autorizar**. `10*` libera todo número que começa com 10.
+Um script só disca o que você autoriza. Abra **Scripts**, clique em **Destinos autorizados**, digite `600` e clique em **Autorizar**. `10*` libera todo número que começa com 10. Números na caixa de execução ficam autorizados nessa execução e não precisam da lista.
 
 ## Montar
 

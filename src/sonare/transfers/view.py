@@ -37,6 +37,20 @@ EXPORT_LABELS = {
     'vcf': t('Export vCard'),
     'toml': t('Export TOML'),
 }
+# the title of the sheet per page; a page missing here is "Import" or "Export"
+IMPORT_TITLES = {
+    'contacts': t('Import contacts'),
+    'messages': t('Import messages'),
+    'history': t('Import history'),
+    'scripts': t('Import scripts'),
+}
+EXPORT_TITLES = {
+    'contacts': t('Export contacts'),
+    'messages': t('Export messages'),
+    'history': t('Export history'),
+    'scripts': t('Export script'),
+    'logs': t('Export logs'),
+}
 
 
 def transfer_dialog(s: Sonare):
@@ -58,20 +72,9 @@ def transfer_dialog(s: Sonare):
 
 
 def _title(page: str, mode: str) -> str:
-    import_mode = mode == 'import'
-    match page:
-        case 'contacts':
-            return t('Import contacts') if import_mode else t('Export contacts')
-        case 'messages':
-            return t('Import messages') if import_mode else t('Export messages')
-        case 'history':
-            return t('Import history') if import_mode else t('Export history')
-        case 'scripts':
-            return t('Import scripts') if import_mode else t('Export script')
-        case 'logs':
-            return t('Export logs')
-        case _:
-            return t('Import') if import_mode else t('Export')
+    if mode == 'import':
+        return IMPORT_TITLES.get(page, t('Import'))
+    return EXPORT_TITLES.get(page, t('Export'))
 
 
 def _description(page: str, mode: str) -> str:

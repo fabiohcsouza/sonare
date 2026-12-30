@@ -53,9 +53,24 @@ TEMPLATES = (
              _call(sd('expect_audio'), sd('send_dtmf', digits='${option}'),
                    sd('expect_audio', min_ms='400'), value='${destination}'),
              (NUMBER, Ask('option', t('Option'), 'text', '1'))),
-    Template('check_mos', t('Validate MOS'), t('Calls each number and checks the quality.'),
-             'activity', _call(sd('wait', seconds='15'), sd('quality', min_mos='${mos}')),
-             (NUMBERS, Ask('mos', t('Minimum MOS'), 'text', '3.8', required=False))),
+    Template(
+        'check_rtp', t('Validate RTP'),
+        t('Calls each number, checks the audio and fails below the MOS or above the loss.'),
+        'activity',
+        _call(sd('wait', seconds='15'), sd('quality', min_mos='${mos}', max_loss='${loss}')),
+        (NUMBERS, Ask('mos', t('Minimum MOS'), 'text', '3.8', required=False),
+         Ask('loss', t('Max loss (%)'), 'text', '2', required=False)),
+    ),
+    Template(
+        'check_amd', t('Validate AMD'),
+        t('Calls each number, waits for the answer and checks who answered.'),
+        'bot',
+        _call(
+            sd('wait', seconds='8'), sd('amd', expect='${who}', timeout='10'),
+            value='${destination}',
+        ),
+        (NUMBER, Ask('who', t('Expected'), 'text', 'human', required=False)),
+    ),
     Template(
         'measure', t('Measure numbers'),
         t(
@@ -65,7 +80,8 @@ TEMPLATES = (
         'chart-column', (
             sd('trigger'), sd('for_each', value='${numbers}', var='number', keep_going='1'),
             sd('repeat', times='${times}', keep_going='1'), sd('dial'),
-            sd('wait', seconds='${seconds}'), sd('hangup'), sd('end'), sd('end'),
+            sd('wait', seconds='${seconds}'), sd('quality'), sd('hangup'), sd('end'),
+            sd('end'),
         ), (NUMBERS, Ask('times', t('Times per number'), 'count', '5'),
             Ask('seconds', t('Seconds on the line'), 'count', '15')),
     ),

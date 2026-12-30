@@ -26,7 +26,7 @@ from sonare.settings import webhooks as hooks_mod
 from sonare.settings.variables import variables as vars_mod
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Container, Mapping
 
     from sonare.automation.model import Script
     from sonare.contacts.store import Contact
@@ -69,19 +69,13 @@ def parse(config: dict[str, Any], people: dict[str, Any], scripts: Mapping[str, 
     refused."""
     skipped: list[str] = []
     app = _table(config, 'app')
-    language = app.get('language', '')
-    if not isinstance(language, str):
-        raise ValueError(t('Invalid language'))
-    docked = app.get('dialer_docked')
-    if docked is not None and not isinstance(docked, bool):
-        raise ValueError(t('Invalid docked phone'))
-    prefs = {k: v for k, v in _table(config, 'settings').items() if k in PREFS_FIELDS}
-    if prefs:
-        prefs_mod.from_data(prefs)
+    language = _language(app)
+    docked = _docked(app)
+    prefs = _prefs(config)
     return Bundle(
-        prefs=prefs or None,
+        prefs=prefs,
         look=_look(_table(config, 'appearance')),
-        language=language if language in i18n.available() else '',
+        language=language,
         docked=docked,
         home=_columns(app['home_layout']) if 'home_layout' in app else None,
         environments=_environments(app.get('environments', []), skipped),
@@ -94,6 +88,29 @@ def parse(config: dict[str, Any], people: dict[str, Any], scripts: Mapping[str, 
         muted=_muted(app['muted_checks']) if 'muted_checks' in app else None,
         skipped=tuple(skipped),
     )
+
+
+def _language(app: dict[str, Any]) -> str:
+    """The language of the file when this version has it; empty: unchanged."""
+    language = app.get('language', '')
+    if not isinstance(language, str):
+        raise ValueError(t('Invalid language'))
+    return language if language in i18n.available() else ''
+
+
+def _docked(app: dict[str, Any]) -> bool | None:
+    docked = app.get('dialer_docked')
+    if docked is not None and not isinstance(docked, bool):
+        raise ValueError(t('Invalid docked phone'))
+    return docked
+
+
+def _prefs(config: dict[str, Any]) -> dict[str, Any] | None:
+    """The preferences of the file, already checked; None when it brings none."""
+    prefs = {k: v for k, v in _table(config, 'settings').items() if k in PREFS_FIELDS}
+    if prefs:
+        prefs_mod.from_data(prefs)
+    return prefs or None
 
 
 def _table(data: dict[str, Any], key: str) -> dict[str, Any]:
@@ -132,13 +149,21 @@ def _look(table: dict[str, Any]) -> Look | None:
     if not table:
         return None
     look = replace(Look(), **{f.name: table[f.name] for f in fields(Look) if f.name in table})
-    valid = (
-        isinstance(look.mode, str)
-        and look.mode in MODES
-        and isinstance(look.base, str)
-        and look.base in BASES
-        and isinstance(look.accent, str)
-        and (look.accent == 'default' or look.accent in ACCENTS)
+    if not _valid_look(look):
+        raise ValueError(t('Appearance outside the available options'))
+    return look
+
+
+def _choice(value: Any, options: Container[str]) -> bool:
+    return isinstance(value, str) and value in options
+
+
+def _valid_look(look: Look) -> bool:
+    """Each choice is one this version offers."""
+    return (
+        _choice(look.mode, MODES)
+        and _choice(look.base, BASES)
+        and _choice(look.accent, (*ACCENTS, 'default'))
         and type(look.radius) in (int, float)
         and look.radius in RADII
         and type(look.scale) is int
@@ -146,9 +171,6 @@ def _look(table: dict[str, Any]) -> Look | None:
         and type(look.motion) is bool
         and look.width in WIDTHS
     )
-    if not valid:
-        raise ValueError(t('Appearance outside the available options'))
-    return look
 
 
 def _columns(value: Any) -> layout.Columns:

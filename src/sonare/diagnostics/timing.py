@@ -37,11 +37,17 @@ def pdd(messages: Sequence[SipMsg], record: CallRecord | None = None) -> float |
     Comes from simple-phone when the record has it; the trace only counts for old calls."""
     if record is not None and (record.pdd is not None or record.ended_by):
         return record.pdd  # simple-phone measured it: no PDD on received calls
-    first = next((m for m in messages if m.method == 'INVITE'), None)
-    if first is None or not first.outgoing:
+    first = _sent_invite(messages)
+    if first is None:
         return None
     ring = next((m for m in messages if _answers_invite(m) and m.code in RINGING), None)
     return max(ring.at - first.at, 0.0) if ring is not None else None
+
+
+def _sent_invite(messages: Sequence[SipMsg]) -> SipMsg | None:
+    """The first INVITE, when we sent it."""
+    first = next((m for m in messages if m.method == 'INVITE'), None)
+    return first if first is not None and first.outgoing else None
 
 
 def ended_by(messages: Sequence[SipMsg], record: CallRecord | None = None) -> str:
@@ -88,11 +94,18 @@ def transactions(messages: Sequence[SipMsg]) -> list[Transaction]:
                 known.repeats += 1
             elif m.method != 'ACK':
                 found[key] = Transaction(m)
-        elif known is not None and m.code is not None:
-            known.first = known.first or m
-            if m.code >= FINAL:
-                known.final = known.final or m
+        elif known is not None:
+            _answer_of(known, m)
     return list(found.values())
+
+
+def _answer_of(known: Transaction, m: SipMsg) -> None:
+    """First and final answer of a transaction, kept as the first of each kind that comes in."""
+    if m.code is None:
+        return
+    known.first = known.first or m
+    if m.code >= FINAL:
+        known.final = known.final or m
 
 
 def steps(
@@ -103,25 +116,50 @@ def steps(
     answers = [m for m in messages if _answers_invite(m)]
     if invite is None or not answers:
         return []
+    found = _before_answer(messages, answers, invite, record)
+    place = _accepted_at(messages)
+    if place is None:
+        return found
+    return [*found, *_after_answer(messages[place], messages[place:], answers)]
+
+
+def _before_answer(
+    messages: Sequence[SipMsg],
+    answers: Sequence[SipMsg],
+    invite: SipMsg,
+    record: CallRecord | None,
+) -> list[tuple[str, float | None]]:
     found: list[tuple[str, float | None]] = [
         (t('INVITE to the first answer'), answers[0].at - invite.at)
     ]
     rang = pdd(messages, record)
     if rang is not None:
         found.append((t('INVITE to ringing (PDD)'), rang))
-    place = next((n for n, m in enumerate(messages) if _accepted(m)), None)
-    if place is None:
-        return found
-    accepted, after = messages[place], messages[place:]
+    return found
+
+
+def _after_answer(
+    accepted: SipMsg, after: Sequence[SipMsg], answers: Sequence[SipMsg]
+) -> list[tuple[str, float | None]]:
+    found: list[tuple[str, float | None]] = []
     ring = next((m for m in answers if m.code in RINGING), None)
     if ring is not None and ring.at <= accepted.at:
         found.append((t('Ringing to answered'), accepted.at - ring.at))
-    ack = next((m for m in after if m.method == 'ACK'), None)
+    ack = _later(after, 'ACK')
     found.append((t('Answered to ACK'), ack.at - accepted.at if ack is not None else None))
-    bye = next((m for m in after if m.method == 'BYE'), None)
+    bye = _later(after, 'BYE')
     if bye is not None:
         found.append((t('Answered to BYE'), bye.at - accepted.at))
     return found
+
+
+def _later(messages: Sequence[SipMsg], method: str) -> SipMsg | None:
+    """The first message of that method after the accepted INVITE."""
+    return next((m for m in messages if m.method == method), None)
+
+
+def _accepted_at(messages: Sequence[SipMsg]) -> int | None:
+    return next((n for n, m in enumerate(messages) if _accepted(m)), None)
 
 
 def _accepted(m: SipMsg) -> bool:

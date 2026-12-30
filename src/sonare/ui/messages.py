@@ -189,33 +189,39 @@ def talk_list(s: Sonare, talks: list[Conversation]):
 def talk_row(s: Sonare, talk: Conversation):
     owner = store.contact_of_peer(talk.peer, s.contacts.items)
     name = owner.name if owner else ''
+    who = name or party(talk.peer)
     preview = (t('You: ') if talk.outgoing else '') + ' '.join(talk.last.split())[:PREVIEW]
-    marks = [Text(short_when(talk.at), size='xs', muted=True)]
-    if talk.unread:
-        marks.insert(0, Badge(str(talk.unread), key=f'unread-{talk.peer}'))
-    if owner and owner.favorite:
-        marks.append(Icon('star', size=14, tooltip=t('Favorite', ctx='adj')))
-    if talk.pinned:
-        marks.append(Icon('pin', size=14, tooltip=t('Pinned')))
     return Item(
         ItemMedia(Avatar(name=name or party(talk.peer))),
         ItemContent(
             Text(
-                name or party(talk.peer),
+                who,
                 weight='semibold' if talk.unread else 'medium',
                 truncate=True,
                 mono=not name,
             ),
             Text(preview, size='xs', muted=True, truncate=True),
         ),
-        ItemActions(*marks),
+        ItemActions(*talk_marks(talk, owner)),
         size='sm',
         variant='muted' if s.messages.viewing and talk.peer == s.messages.current else 'default',
         on_click=open_chat,
         value=talk.peer,
         key=f'talk-{talk.peer}',
-        **rail_tip(s, 'messages', name or party(talk.peer)),
+        **rail_tip(s, 'messages', who),
     )
+
+
+def talk_marks(talk: Conversation, owner: Contact | None) -> list[Badge | Text | Icon]:
+    """At the right of a row: the unread count, when the last message came, favorite and pin."""
+    marks: list[Badge | Text | Icon] = [Text(short_when(talk.at), size='xs', muted=True)]
+    if talk.unread:
+        marks.insert(0, Badge(str(talk.unread), key=f'unread-{talk.peer}'))
+    if owner and owner.favorite:
+        marks.append(Icon('star', size=14, tooltip=t('Favorite', ctx='adj')))
+    if talk.pinned:
+        marks.append(Icon('pin', size=14, tooltip=t('Pinned')))
+    return marks
 
 
 # ---------------------------------------------------------------- conversation
@@ -230,62 +236,6 @@ def conversation(s: Sonare, peer: str):
 def head(s: Sonare, peer: str, owner: Contact | None):
     name = owner.name if owner else party(peer)
     sub = peer if owner else t('Not in contacts')
-    if owner is not None:
-        other = Button(
-            icon='user',
-            tooltip=t('View contact'),
-            variant='outline',
-            size='sm',
-            on_click=bridge.show_contact,
-            value=owner.id,
-            key='open-contact',
-        )
-    else:
-        other = Button(
-            icon='user-plus',
-            tooltip=t('Save contact'),
-            variant='outline',
-            size='sm',
-            on_click=bridge.save_stranger,
-            value=peer,
-            key='save-stranger',
-        )
-    menu = [
-        MenuItem(
-            t('Delete conversation'),
-            bridge.ask_delete_chat,
-            value=peer,
-            icon='trash-2',
-            destructive=True,
-        )
-    ]
-    pinned = any(c.pinned for c in s.messages.conversations if c.peer == peer)
-    marks = [
-        Button(
-            icon='pin',
-            tooltip=t('Unpin') if pinned else t('Pin'),
-            variant='ghost',
-            size='sm',
-            on_click=MessagesState.toggle_pin,
-            value=peer,
-            key='talk-pin',
-            cls='starred' if pinned else '',
-        )
-    ]
-    if owner is not None:  # the star is the contact's own
-        marks.insert(
-            0,
-            Button(
-                icon='star',
-                tooltip=t('Remove from favorites') if owner.favorite else t('Favorite'),
-                variant='ghost',
-                size='sm',
-                on_click=ContactsState.toggle_favorite,
-                value=owner.id,
-                key='talk-favorite',
-                cls='starred' if owner.favorite else '',
-            ),
-        )
     return Row(
         Element(
             'span',
@@ -306,7 +256,7 @@ def head(s: Sonare, peer: str, owner: Contact | None):
             gap=0,
             grow=True,
         ),
-        *marks,
+        *head_marks(s, peer, owner),
         Button(
             icon='phone',
             tooltip=t('Call', ctx='verb'),
@@ -315,7 +265,7 @@ def head(s: Sonare, peer: str, owner: Contact | None):
             value=peer,
             key='talk-call',
         ),
-        other,
+        contact_button(peer, owner),
         Button(
             icon='info',
             tooltip=t('Conversation info'),
@@ -326,7 +276,15 @@ def head(s: Sonare, peer: str, owner: Contact | None):
         ),
         DropdownMenu(
             trigger_icon='ellipsis',
-            items=menu,
+            items=[
+                MenuItem(
+                    t('Delete conversation'),
+                    bridge.ask_delete_chat,
+                    value=peer,
+                    icon='trash-2',
+                    destructive=True,
+                )
+            ],
             size='sm',
             align='end',
             tooltip=t('More'),
@@ -337,6 +295,61 @@ def head(s: Sonare, peer: str, owner: Contact | None):
         key='talk-head',
         cls='talk-head',
     )
+
+
+def contact_button(peer: str, owner: Contact | None) -> Button:
+    """Opens the contact, or saves the peer as one."""
+    if owner is None:
+        return Button(
+            icon='user-plus',
+            tooltip=t('Save contact'),
+            variant='outline',
+            size='sm',
+            on_click=bridge.save_stranger,
+            value=peer,
+            key='save-stranger',
+        )
+    return Button(
+        icon='user',
+        tooltip=t('View contact'),
+        variant='outline',
+        size='sm',
+        on_click=bridge.show_contact,
+        value=owner.id,
+        key='open-contact',
+    )
+
+
+def head_marks(s: Sonare, peer: str, owner: Contact | None) -> list[Button]:
+    """The pin, and before it the contact's star; a stranger has no star."""
+    pinned = any(c.pinned for c in s.messages.conversations if c.peer == peer)
+    marks = [
+        Button(
+            icon='pin',
+            tooltip=t('Unpin') if pinned else t('Pin'),
+            variant='ghost',
+            size='sm',
+            on_click=MessagesState.toggle_pin,
+            value=peer,
+            key='talk-pin',
+            cls='starred' if pinned else '',
+        )
+    ]
+    if owner is not None:
+        marks.insert(
+            0,
+            Button(
+                icon='star',
+                tooltip=t('Remove from favorites') if owner.favorite else t('Favorite'),
+                variant='ghost',
+                size='sm',
+                on_click=ContactsState.toggle_favorite,
+                value=owner.id,
+                key='talk-favorite',
+                cls='starred' if owner.favorite else '',
+            ),
+        )
+    return marks
 
 
 # ---------------------------------------------------------------- info panel

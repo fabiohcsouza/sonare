@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased
+
+- Tooling: tach (module boundaries), vulture (dead code), xenon (complexity) and semgrep join the checks;
+  functions over complexity 10 were simplified, and Windows helper subprocess calls pass the executable
+  explicitly. CI actions use their current major versions.
+- Layout: icons and the desktop entry moved to `assets/icons/` and `assets/desktop/`; tutorial scripts and
+  lab files to `docs/assets/tutorials/`; the design system is in `DESIGN.md`, and ADRs were unified into
+  RFC 0003–0006. Product constraints moved to `docs/architecture.md`, and `docs/specification.md` was
+  removed.
+
+## 0.0.53
+
+- Scripts: numbers in the run dialog's number fields are authorized for that run, without adding
+  them to **Authorized destinations**; automatic runs still dial only the list. The run dialog has
+  an **Account** select that starts with the dialpad account.
+- Scripts: **Summary** updates live while a run is going (MOS, RTP and AMD as they arrive), and starting
+  a manual run opens the run panel on **Summary** (the script opens unless another one has unsaved
+  edits); automatic runs do not change the page. **Calls**, **Summary** and the CSV show AMD; a run
+  that dials turns AMD on for the account and restores it when it ends.
+- Scripts: **Validate RTP** replaces **Validate MOS** and checks loss too, **Validate AMD** is new,
+  and **Measure numbers** now measures quality; 11 templates in all.
+- Dialer: **Call** stays available while a script runs, so other calls work on the same account; a
+  separate **Hang up** button ends the active call, and the keypad no longer sends DTMF to a call
+  while a script runs.
+- History: the script badge sits inline with the row actions instead of below the call.
+- Diagnostics: the RTP report warns when audio goes out and nothing arrives, with firewall and NAT
+  advice.
+- Windows: Home shows an alert when Windows Firewall may block call audio, with **Allow** (asks for
+  administrator permission) when the rule is missing or **Open firewall** when a rule blocks Sonare;
+  installation mentions firewall and microphone permissions and troubleshooting the firewall. The
+  check uses the real interpreter behind a Python environment and looks only at the active network
+  profiles; **Allow** creates the rule for that same interpreter.
+- Tools: the SIP ladder **Table** folds wrapped headers under their header and splits multipart SDP
+  attributes (`a=rtpmap`, `a=fmtp`).
+
 ## 0.0.52
 
 - Accounts: **Import accounts...** opens a side panel with **JSON file...**, **TOML file...** and **From MicroSIP...**,

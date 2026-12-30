@@ -160,27 +160,32 @@ def problems_view(found: Sequence[Finding], chosen: int = -1):
     if all(f.tone == 'info' for f in found):
         yield ok_line(t('No common problem found'), key='check-ok')
     for n, f in enumerate(found):
-        linked = chosen >= 0 and f.line >= 0
-        mute = f.rule and Button(
-            icon='eye-off',
-            variant='ghost',
-            size='sm',
-            tooltip=t('Do not show this again'),
-            on_click=DiagState.mute,
-            value=f.rule,
-            key=f'mute-{n}',
-        )
-        yield Item(
-            title=f.text,
-            description=f.detail or None,
-            media=Badge(labels[f.tone], tone='outline' if f.tone == 'info' else f.tone),
-            actions=[mute] if mute else [],
-            actions_on_hover=True,
-            size='sm',
-            on_click=DiagState.mark_line if linked else None,
-            value=f'{chosen}:{f.line}' if linked else None,
-            key=f'problem-{n}',
-        )
+        yield _problem(f, n, labels, chosen)
+
+
+def _problem(f: Finding, n: int, labels: dict[str, str], chosen: int) -> Item:
+    """A problem; a click on a linked one shows its line."""
+    linked = chosen >= 0 and f.line >= 0
+    mute = f.rule and Button(
+        icon='eye-off',
+        variant='ghost',
+        size='sm',
+        tooltip=t('Do not show this again'),
+        on_click=DiagState.mute,
+        value=f.rule,
+        key=f'mute-{n}',
+    )
+    return Item(
+        title=f.text,
+        description=f.detail or None,
+        media=Badge(labels[f.tone], tone='outline' if f.tone == 'info' else f.tone),
+        actions=[mute] if mute else [],
+        actions_on_hover=True,
+        size='sm',
+        on_click=DiagState.mark_line if linked else None,
+        value=f'{chosen}:{f.line}' if linked else None,
+        key=f'problem-{n}',
+    )
 
 
 def sdp_view(sdp: Sdp):
@@ -233,8 +238,13 @@ def media_card(m: Media, index: int):
                 (t('Encryption'), t('yes (crypto or fingerprint)') if m.crypto else t('no')),
             ]
         )
-        for f in m.formats:
-            line = f'{f.payload}  {f.name or t("(dynamic, no rtpmap)")}'
-            yield Text(f'{line} · {f.fmtp}' if f.fmtp else line, size='xs', mono=True)
-        for candidate in m.candidates:
-            yield Text(candidate, size='xs', mono=True, muted=True, truncate=True)
+        yield from _payload_lines(m)
+
+
+def _payload_lines(m: Media):
+    """Each payload on a line, then the ICE candidates."""
+    for f in m.formats:
+        line = f'{f.payload}  {f.name or t("(dynamic, no rtpmap)")}'
+        yield Text(f'{line} · {f.fmtp}' if f.fmtp else line, size='xs', mono=True)
+    for candidate in m.candidates:
+        yield Text(candidate, size='xs', mono=True, muted=True, truncate=True)

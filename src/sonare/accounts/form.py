@@ -156,16 +156,25 @@ def _number(field: Field, name: str, cast: type[float] = int, empty: float = 0) 
         raise ValueError(t('{name}: use a number', name=name)) from None
 
 
-def build(f: AccountForm, base: Account | None = None) -> Account:
-    """The account the form describes. Raises `ValueError` with the message for the user."""
-    text = {name: getattr(f, name).value.strip() for name in _TEXT}
+def _texts(f: AccountForm) -> dict[str, str]:
+    """The text fields, stripped. No label: the user and the server name the account."""
+    text: dict[str, str] = {name: getattr(f, name).value.strip() for name in _TEXT}
     if not text['label']:
         user = text['user'] or t('account')
         text['label'] = f'{user}@{text["server"]}' if text['server'] else user
+    return text
+
+
+def _headers(f: AccountForm) -> tuple[str, ...]:
+    return tuple(line.strip() for line in f.headers.value.splitlines() if line.strip())
+
+
+def build(f: AccountForm, base: Account | None = None) -> Account:
+    """The account the form describes. Raises `ValueError` with the message for the user."""
+    text = _texts(f)
     rules = tuple(rule_of(r) for r in f.rules)
     dialplan.check_plan(text['dialplan'])
     dialplan.check_rules(rules)
-    lines = tuple(line.strip() for line in f.headers.value.splitlines() if line.strip())
     # what changed for Settings stays as it was, so as not to mark the account as modified
     legacy = ('transport', 'codec', 'stun', 'public_address')
     kept = {} if base is None else {name: getattr(base, name) for name in legacy}
@@ -174,7 +183,7 @@ def build(f: AccountForm, base: Account | None = None) -> Account:
         remember_password=f.remember,
         port=int(_number(f.port, t('Port'), empty=5060)),
         dial_rules=rules,
-        headers=lines,
+        headers=_headers(f),
         max_calls=int(_number(f.max_calls, t('Simultaneous calls'), empty=4)),
         auto_answer_delay=int(_number(f.auto_answer_delay, t('Answer after (s)'))),
         calls_per_second=float(_number(f.calls_per_second, t('Calls per second'), float)),

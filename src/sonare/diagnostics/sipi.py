@@ -58,17 +58,26 @@ def _cause(msg: SipMessage, found: Found, line_of: Callable[[str], int]) -> Iter
     cause = found.isup.cause if found.isup else None
     if cause is None or found.name != 'REL':
         return
+    yield from _cause_code(msg, cause, found.line)
+    yield from _cause_reason(msg, cause, line_of)
+
+
+def _cause_code(msg: SipMessage, cause: int, line: int) -> Iterator[Finding]:
     code = msg.code or 0
-    if code >= ERROR and code != CANCELLED and cause != NORMAL and code not in expected(cause):
+    wanted = expected(cause)
+    if code >= ERROR and code != CANCELLED and cause != NORMAL and code not in wanted:
         yield Finding(
             'warning',
             t('The REL has cause {cause}, but the answer is {code}',
               cause=isup.cause_text(cause), code=code),
             t('Expected {codes} (Q.1912.5 and RFC 3398). The caller hears or logs another reason.',
-              codes=t(' or ').join(map(str, expected(cause)))),
-            found.line,
+              codes=t(' or ').join(map(str, wanted))),
+            line,
             'isup-cause',
         )  # fmt: skip
+
+
+def _cause_reason(msg: SipMessage, cause: int, line_of: Callable[[str], int]) -> Iterator[Finding]:
     said = _REASON.search(', '.join(v for n, v in msg.headers if n.lower() == 'reason'))
     if said and int(said[1]) != cause:
         yield Finding(

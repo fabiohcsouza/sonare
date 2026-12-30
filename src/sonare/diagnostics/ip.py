@@ -37,25 +37,37 @@ class Joined(NamedTuple):
 def read(packet: bytes) -> Packet | None:
     """`None` for anything that is not IP."""
     version = packet[0] >> 4 if packet else 0
-    if version == 4 and len(packet) >= IPV4_MIN:
-        size = (packet[0] & 0x0F) * 4
-        total, ident, flags = struct.unpack_from('!HHH', packet, 2)
-        source, target = '.'.join(map(str, packet[12:16])), '.'.join(map(str, packet[16:20]))
-        offset, more = (flags & 0x1FFF) * 8, bool(flags & MORE)
-        piece = Piece(ident, offset, more) if offset or more else None
-        return Packet(packet[9], source, target, packet[size : total or len(packet)], piece)
-    if version == 6 and len(packet) >= IPV6_HEAD:
-        source = f'[{ipaddress.IPv6Address(packet[8:24])}]'
-        target = f'[{ipaddress.IPv6Address(packet[24:40])}]'
-        size = struct.unpack_from('!H', packet, 4)[0]
-        body = packet[IPV6_HEAD : IPV6_HEAD + size if size else len(packet)]
-        if packet[6] != FRAGMENT or len(body) < FRAGMENT_HEAD:
-            return Packet(packet[6], source, target, body)
-        place, ident = struct.unpack_from('!HI', body, 2)
-        piece = Piece(ident, place & 0xFFF8, bool(place & 1))
-        whole = piece.offset == 0 and not piece.more
-        return Packet(body[0], source, target, body[FRAGMENT_HEAD:], None if whole else piece)
+    if version == 4:
+        return _ipv4(packet)
+    if version == 6:
+        return _ipv6(packet)
     return None
+
+
+def _ipv4(packet: bytes) -> Packet | None:
+    if len(packet) < IPV4_MIN:
+        return None
+    size = (packet[0] & 0x0F) * 4
+    total, ident, flags = struct.unpack_from('!HHH', packet, 2)
+    source, target = '.'.join(map(str, packet[12:16])), '.'.join(map(str, packet[16:20]))
+    offset, more = (flags & 0x1FFF) * 8, bool(flags & MORE)
+    piece = Piece(ident, offset, more) if offset or more else None
+    return Packet(packet[9], source, target, packet[size : total or len(packet)], piece)
+
+
+def _ipv6(packet: bytes) -> Packet | None:
+    if len(packet) < IPV6_HEAD:
+        return None
+    source = f'[{ipaddress.IPv6Address(packet[8:24])}]'
+    target = f'[{ipaddress.IPv6Address(packet[24:40])}]'
+    size = struct.unpack_from('!H', packet, 4)[0]
+    body = packet[IPV6_HEAD : IPV6_HEAD + size if size else len(packet)]
+    if packet[6] != FRAGMENT or len(body) < FRAGMENT_HEAD:
+        return Packet(packet[6], source, target, body)
+    place, ident = struct.unpack_from('!HI', body, 2)
+    piece = Piece(ident, place & 0xFFF8, bool(place & 1))
+    whole = piece.offset == 0 and not piece.more
+    return Packet(body[0], source, target, body[FRAGMENT_HEAD:], None if whole else piece)
 
 
 @dataclass

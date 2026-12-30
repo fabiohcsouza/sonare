@@ -156,10 +156,26 @@ def count(n: int) -> str:
 
 def rows(s: Sonare, current: Shown | None):
     records = matching(s)
-    live = [live_row(s, call, current is not None and current.call is call) for call in s.calls]
+    active = current.call if current is not None else None
+    live = [live_row(s, call, call is active) for call in s.calls]
+    yield from list_bar(s, len(live) + len(records), records)
+    chosen = current.record.id if current is not None and current.record is not None else None
+    ended = [record_row(s, r, r.id == chosen) for r in drawn(s, records, chosen)]
+    if not live and not ended:
+        text = t('No calls yet.') if not s.history else t('Nothing matches this filter.')
+        yield Element('div', Text(text, size='sm', muted=True), classes='pane-head')
+        return
+    yield Scroll(
+        Element('div', *live, *ended, classes='list pane-body'),
+        on_scroll=DeskState.history_scrolled,
+    )
+
+
+def list_bar(s: Sonare, total: int, records: list[CallRecord]):
+    """Above the list: how many calls are listed, then refresh, import, export and clear."""
     yield Element(
         'div',
-        Text(count(len(live) + len(records)), size='xs', muted=True),  # all that is listed
+        Text(count(total), size='xs', muted=True),
         Spacer(),
         Button(
             icon='refresh-cw',
@@ -199,19 +215,13 @@ def rows(s: Sonare, current: Shown | None):
         ),
         classes='pane-bar',
     )
-    chosen = current.record.id if current is not None and current.record is not None else None
-    # counted from the open call: an old one is drawn too, and the end of the list still adds more
+
+
+def drawn(s: Sonare, records: list[CallRecord], chosen: int | None) -> list[CallRecord]:
+    """The ended calls in the list: from the open one (so it shows, even when old), and a few more
+    after it, so the end of the list can still add more."""
     last = next((n for n, r in enumerate(records, 1) if r.id == chosen), 0)
-    drawn = records[: last + s.desk.history_rows]
-    ended = [record_row(s, r, r.id == chosen) for r in drawn]
-    if not live and not ended:
-        text = t('No calls yet.') if not s.history else t('Nothing matches this filter.')
-        yield Element('div', Text(text, size='sm', muted=True), classes='pane-head')
-        return
-    yield Scroll(
-        Element('div', *live, *ended, classes='list pane-body'),
-        on_scroll=DeskState.history_scrolled,
-    )
+    return records[: last + s.desk.history_rows]
 
 
 def dotted(*parts: str) -> str:
@@ -248,12 +258,16 @@ def record_row(s: Sonare, r: CallRecord, active: bool):
     icon, result, bad = outcome(r)
     when = time.strftime('%d/%m %H:%M', time.localtime(r.started_at))
     extra = f' · MOS {num(r.mos)}' if r.mos is not None else ''
+    actions: list[Any] = []
+    if r.script:
+        actions.append(Badge(t('script'), tone='outline'))
+    actions.append(Text(when, size='xs', muted=True, mono=True))
     item = Item(
         title=party(r.remote),
         description=dotted(r.account_label, f'{result}{extra}'),
         size='sm',
         variant='muted' if active else 'default',
-        actions=[Text(when, size='xs', muted=True, mono=True)],
+        actions=actions,
         on_click=DiagState.open_record,
         value=r.id,
         key=f'record-{r.id}',
@@ -267,10 +281,9 @@ def record_row(s: Sonare, r: CallRecord, active: bool):
 
 
 def badges(r: CallRecord) -> list[Badge | Text]:
-    """The "script" badge and the tags (the first ones; the rest becomes "+n") under the row."""
+    """The tags (the first ones; the rest becomes "+n") under the row."""
     tags = tags_of(r)
-    found: list[Badge | Text] = [Badge(t('script'), tone='outline')] if r.script else []
-    found += [Badge(tag, tone='outline') for tag in tags[:MAX_TAG_BADGES]]
+    found: list[Badge | Text] = [Badge(tag, tone='outline') for tag in tags[:MAX_TAG_BADGES]]
     if len(tags) > MAX_TAG_BADGES:
         found.append(Text(f'+{len(tags) - MAX_TAG_BADGES}', size='xs', muted=True))
     return found

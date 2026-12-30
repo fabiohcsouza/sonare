@@ -46,6 +46,20 @@ class TextLine:
             self.text += char
 
 
+def _append_text(lines: list[TextLine], line: TextLine | None, text: str, sent: bool) -> None:
+    for char in text:
+        if char in LINE_BREAKS:
+            if line is not None:
+                line.done = True
+            continue
+        if line is None or line.done:
+            if len(lines) >= MAX_MESSAGES or not char.isprintable():
+                continue
+            line = TextLine(time.time(), '', sent)
+            lines.append(line)
+        line.type(char)
+
+
 class Journal:
     def __init__(self) -> None:
         self.texts: dict[str, list[TextLine]] = {}  # real-time text, by call reference
@@ -85,17 +99,7 @@ class Journal:
         lines = self.texts.setdefault(ref, [])
         # what we send in the meantime does not cut the line the other side is typing
         line = None if sent else next((x for x in reversed(lines) if not x.sent), None)
-        for char in text:
-            if char in LINE_BREAKS:
-                if line is not None:
-                    line.done = True
-                continue
-            if line is None or line.done:
-                if len(lines) >= MAX_MESSAGES or not char.isprintable():
-                    continue
-                line = TextLine(time.time(), '', sent)
-                lines.append(line)
-            line.type(char)
+        _append_text(lines, line, text, sent)
         while len(self.texts) > MAX_DIALOGS:
             del self.texts[next(iter(self.texts))]
 

@@ -71,6 +71,15 @@ def as_text(c: Contact) -> str:
     return '\n'.join(x for x in (c.name, *numbers, c.company, c.email, c.notes) if x)
 
 
+def _same_target(old: Presence | None, new: Presence | None) -> bool:
+    """Both subscriptions go to the same number, through the same account, the same way."""
+    return (
+        old is not None
+        and new is not None
+        and (old.account_id, old.key, old.blf) == (new.account_id, new.key, new.blf)
+    )
+
+
 class ContactsState(State):
     items: tuple[Contact, ...] = ()
     search: Field = Field()
@@ -134,24 +143,30 @@ class ContactsState(State):
                 for p in self.presence:
                     rt().engine.subscribe(p.account_id, p.key, blf=p.blf)
             case PresenceChanged():
-                key = number_key(event.uri)
-                status = event.status if event.status in PRESENCE else 'unknown'
-                self.presence = tuple(
-                    replace(p, status=status, note=event.note[:120])
-                    if p.key == key and p.account_id == event.account_id
-                    else p
-                    for p in self.presence
-                )
+                self._presence_changed(event)
             case MwiChanged():
-                account = enabled().get(event.account_id)
-                box = Mailbox(
-                    event.account_id, account.label if account else event.account_id,
-                    event.waiting, event.summary,
-                )  # fmt: skip
-                others = tuple(m for m in self.mailboxes if m.account_id != event.account_id)
-                self.mailboxes = (*others, box)
+                self._mwi_changed(event)
             case _:
                 return  # calls, registration, messages: from other parts
+
+    def _presence_changed(self, event: PresenceChanged) -> None:
+        key = number_key(event.uri)
+        status = event.status if event.status in PRESENCE else 'unknown'
+        self.presence = tuple(
+            replace(p, status=status, note=event.note[:120])
+            if p.key == key and p.account_id == event.account_id
+            else p
+            for p in self.presence
+        )
+
+    def _mwi_changed(self, event: MwiChanged) -> None:
+        account = enabled().get(event.account_id)
+        box = Mailbox(
+            event.account_id, account.label if account else event.account_id,
+            event.waiting, event.summary,
+        )  # fmt: skip
+        others = tuple(m for m in self.mailboxes if m.account_id != event.account_id)
+        self.mailboxes = (*others, box)
 
     def contact(self, contact_id: int) -> Contact | None:
         return next((c for c in self.items if c.id == contact_id), None)
@@ -171,20 +186,19 @@ class ContactsState(State):
     def _rewatch(self, contact_id: int, c: Contact | None, *, again: bool = False) -> None:
         old = next((p for p in self.presence if p.contact_id == contact_id), None)
         new = self._target(c, enabled()) if c is not None else None
-        same = (
-            old is not None
-            and new is not None
-            and (old.account_id, old.key, old.blf) == (new.account_id, new.key, new.blf)
-        )
-        if same and not again:
+        if _same_target(old, new) and not again:
             return
+        self._swap(old, new)
+        kept = tuple(p for p in self.presence if p.contact_id != contact_id)
+        self.presence = (*kept, new) if new else kept
+
+    def _swap(self, old: Presence | None, new: Presence | None) -> None:
+        """With the engine up: stops following the old target, starts following the new one."""
         engine = rt().engine
         if old and self.engine_up:
             engine.unsubscribe(old.account_id, old.key)
         if new and self.engine_up:
             engine.subscribe(new.account_id, new.key, blf=new.blf)
-        kept = tuple(p for p in self.presence if p.contact_id != contact_id)
-        self.presence = (*kept, new) if new else kept
 
     def resubscribe(self, contact_id: int) -> None:
         if not self.engine_up:

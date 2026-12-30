@@ -236,6 +236,11 @@ def apply(merged: Merge, store: Store) -> None:
         contacts_store.save_contact(db, contact)
     for script in merged.scripts:
         scripts_store.save(db, script)
+    _apply_settings(merged, store)
+
+
+def _apply_settings(merged: Merge, store: Store) -> None:
+    """The preferences, the environments, the appearance, the Home layout and the phone."""
     if merged.prefs is not None:
         prefs_mod.save(store, merged.prefs)
     store.set('var_envs', json.dumps(list(merged.environments)))

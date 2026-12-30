@@ -2,7 +2,7 @@
 
 You end up with Sonare calling a number every 15 minutes and posting to your system when the test fails. You need the [practice lab](lab.md), account `1001`, `600` in **Authorized destinations**, and Python 3 for the example receiver.
 
-Import [monitor-route.json](scripts/monitor-route.json) with **Scripts** > **Import**. It calls `600`, waits 5 s, checks **Quality** and hangs up.
+Import [monitor-route.json](../assets/tutorials/scripts/monitor-route.json) with **Scripts** > **Import**. It calls `600`, waits 5 s, checks **Quality** and hangs up.
 
 ## Turn on the interval
 

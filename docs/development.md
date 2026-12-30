@@ -3,7 +3,7 @@
 ```bash
 uv sync
 uv run sonare            # opens the window
-uv run task check        # ruff, rumdl, ty, bandit, pip-audit, pytest
+uv run task check        # ruff, rumdl, tach, vulture, xenon, semgrep, ty, bandit, pip-audit, pytest
 uv run task fmt
 ```
 

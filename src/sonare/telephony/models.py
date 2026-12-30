@@ -120,6 +120,11 @@ class Account:
         if self.calls_per_second < 0:
             raise ValueError(t('Calls per second cannot be negative'))
         self._check_incoming()
+        self._check_headers()
+
+    def _check_headers(self) -> None:
+        from sonare.i18n import t  # late: i18n reads storage, which reads this module
+
         for line in self.headers:
             name, colon, _ = line.partition(':')
             if not colon or not name.strip() or any(c in line for c in '\r\n'):
@@ -514,6 +519,13 @@ class UpdateChecked:
     failed: bool = False
 
 
+@dataclass(frozen=True)
+class FirewallChecked:
+    """The Windows Firewall check finished with this status."""
+
+    status: str
+
+
 type Event = (
     EngineStarted
     | EngineFailed
@@ -543,4 +555,5 @@ type Event = (
     | OpenRequested
     | UpdateFound
     | UpdateChecked
+    | FirewallChecked
 )

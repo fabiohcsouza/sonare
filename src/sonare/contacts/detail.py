@@ -272,6 +272,11 @@ def props(s: Sonare, c: Contact):
     if c.watch:
         yield Text(t('Presence'), muted=True)
         yield subscription(s, c, watch)
+    yield from facts(s, c)
+
+
+def facts(s: Sonare, c: Contact):
+    """The properties with something in them; an empty one leaves no gap."""
     for title, value in (
         (t('Last call'), last_call(s, c)),
         (t('Last message'), last_message(s, c)),

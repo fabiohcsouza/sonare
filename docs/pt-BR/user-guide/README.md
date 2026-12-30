@@ -28,7 +28,8 @@ que pede atenção:
 - **Avisos**: só problemas de verdade, cada um com o botão que leva ao conserto: a engine parou
   (Reconectar), contas com falha ou sem registro (abre Contas já filtrada), a pasta das gravações sem
   permissão de escrita ou com menos de 1 GiB livre (abre Ajustes › Gravação) e o Não perturbe ligado
-  (Desligar). Sem problemas, mostra "Tudo certo".
+  (Desligar), o Firewall do Windows podendo bloquear o áudio das chamadas (Permitir, que pede permissão de
+  administrador, ou Abrir firewall quando uma regra bloqueia o Sonare). Sem problemas, mostra "Tudo certo".
 - **Qualidade**: das chamadas atendidas nas últimas 24 horas ou 7 dias, o MOS médio, o jitter e a perda
   recebidos (lidos do RTP guardado de cada chamada), quantas ficaram abaixo do alerta de MOS de Ajustes ›
   Geral (3,5 se estiver desligado) e o melhor e o pior codec pelo MOS. "—" quando não há medida; o pior
@@ -49,6 +50,9 @@ O botão redondo no canto (Ctrl+D) abre o discador: escolha por onde ligar ("Dir
 digite o número ou a URI e pressione Enter. A aba Contatos liga com um clique. Ctrl+R repete a última
 chamada.
 Durante a chamada o discador mostra com quem ela é; um clique ali abre a chamada.
+Enquanto um script roda, **Ligar** continua disponível para você fazer outras chamadas na mesma conta. **Desligar** é
+um botão separado e encerra a chamada ativa; o teclado do discador digita o número sem enviar DTMF enquanto um script
+roda.
 
 Chamada recebida aparece em qualquer tela com **Atender** e **Recusar**; a seta ao lado de Recusar
 escolhe o código: Ocupado (486) ou Indisponível (480). Enquanto a chamada toca, o toque da conta
@@ -61,7 +65,7 @@ rápido.
 ## Histórico
 
 À esquerda, a lista com busca por número, Call-ID, conta, nota ou etiqueta e as abas Todas,
-Perdidas, Falhas e Scripts (as chamadas que um script discou, com o selo "script" na linha). **Filtros**
+Perdidas, Falhas e Scripts (as chamadas que um script discou, com o selo "script" junto aos botões da linha). **Filtros**
 guarda conta, período e direção, e diz quantos estão ligados. O período tem Tudo (o padrão), Hoje, Ontem,
 7 dias e 30 dias, que contam o dia de hoje, e "Datas…", com início e fim. As chamadas em andamento ficam
 no topo. O ícone de baixar abre um painel lateral que exporta as chamadas filtradas em JSON, JSON Lines ou CSV; o ícone de enviar importa chamadas de JSON ou JSON Lines e pula duplicadas. Os dois painéis oferecem um exemplo de cada formato para baixar.
@@ -81,7 +85,8 @@ Sonare fechar. Sob cada mensagem com SDP, e sob o RTP, a ladder
 mostra o IP e a porta em que cada lado quer o áudio, e os codecs. Eles vêm do SDP: atrás de NAT os pacotes podem usar
 outro endereço. O botão no topo da lista a recolhe em ícones,
 para a chamada ter mais espaço; Comparar recolhe sozinho. A ladder também marca cada dígito DTMF de uma chamada desta
-sessão, com o método e a duração. O relatório e o `.zip` listam os dígitos, então uma senha digitada na chamada
+sessão, com o método e a duração. Quando uma chamada envia RTP e não recebe nada, o **Relatório RTP** avisa de áudio só num sentido e aponta o
+Firewall do Windows, NAT ou o outro lado. O relatório e o `.zip` listam os dígitos, então uma senha digitada na chamada
 vai junto. Para trocar cada dígito por "x" nos dois, ligue "Esconder os dígitos digitados na chamada" em Ajustes >
 Gravação.
 
@@ -192,10 +197,23 @@ Clique numa conta para vê-la ao lado da lista: estado do registro, último resu
 
 Passo a passo, com arquivos prontos para importar: [Tutoriais](../tutorials/index.md) e [referência de scripts](../tutorials/script-reference.md).
 
-Fluxos de teste montados com passos (ligar, esperar, DTMF, verificar qualidade, repetir...). Rodam à mão,
-por intervalo, por cron, quando chega uma chamada, quando uma conta registra ou depois de outro script, e
-só discam para destinos autorizados. No editor, arraste o cartão de um passo sobre outro para mudar a
-ordem; o gatilho fica sempre em primeiro.
+Fluxos de teste montados com passos (ligar, esperar, DTMF, verificar RTP, verificar AMD, repetir...). Rodam à mão,
+por intervalo, por cron, quando chega uma chamada, quando uma conta registra ou depois de outro script. Discam só
+destinos autorizados: **Destinos autorizados**, mais números nos campos de número da caixa de execução nessa
+execução; execuções automáticas usam só a lista. Quando o script tem entradas, a caixa de execução tem um select de
+**Conta** que começa na conta do discador; um passo que nomeia uma conta usa a dele. No editor, arraste o cartão de um
+passo sobre outro para mudar a ordem; o gatilho fica sempre em primeiro.
+
+### Executar
+
+Iniciar uma execução manual abre o painel na aba **Resumo**; o script é aberto a não ser que outro tenha alterações
+não salvas, e execuções automáticas não trocam a página. O resumo acompanha ao vivo: chamadas atendidas, MOS, RTP e
+AMD conforme chegam. **Chamadas** tem uma linha por chamada;
+**Resumo** e o CSV incluem AMD. Os modelos incluem **Validar RTP**, **Validar AMD** e **Medir números**. Uma execução
+que disca liga o AMD para a conta e o restaura quando termina.
+
+Enquanto um script roda, o discador mantém **Ligar** disponível para outras chamadas na mesma conta; **Desligar** é um
+botão separado.
 
 ### Gatilhos
 
@@ -249,7 +267,9 @@ Na prática: [por que a chamada falhou](../tutorials/why-it-failed.md) e [confer
   respondeu e a maior mensagem SIP que cabe nele por UDP. Ele mede a ida, não a volta. Quando nada recusa os maiores e
   a resposta não vem, a rede os descarta ou o servidor os ignora.
 - **Trace** (em Ferramentas): cole um trace do sngrep, do ngrep ou de um log do Asterisk, uma mensagem SIP ou um SDP, ou abra
-  um `.pcap` ou `.pcapng` (SIP sobre UDP ou TCP, não TLS), e veja a ladder e o que chama atenção. Ele tem as abas
+  um `.pcap` ou `.pcapng` (SIP sobre UDP ou TCP, não TLS), e veja a ladder e o que chama atenção. A visão **Tabela**
+  mantém cabeçalhos quebrados em várias linhas sob o cabeçalho e mostra atributos do SDP como `a=rtpmap` e `a=fmtp`,
+  um por linha, inclusive em SDP multipart. Ele tem as abas
   de uma chamada: SDP, Diálogo, Tempos e Log. **RTP** mede o áudio do `.pcap`: pacotes, perda, jitter e o maior intervalo.
   Nada sai desta máquina.
 - **Verificar** (sob uma mensagem no Trace e na ladder de uma chamada): o que há de errado nela e o que fazer. Olha os

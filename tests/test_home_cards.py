@@ -15,6 +15,7 @@ from sonare.telephony.models import (
     CallEnded,
     CallRecord,
     EngineFailed,
+    FirewallChecked,
     OpenRequested,
     RegistrationChanged,
     RtpSample,
@@ -35,8 +36,19 @@ def add_local(desk, user: str) -> None:
 
 
 def alerts(desk) -> set[str]:
-    return {key for key in ('engine', 'accounts-failed', 'accounts-off', 'folder', 'disk', 'dnd')
-            if has(desk, f'alert-{key}')}  # fmt: skip
+    return {
+        key
+        for key in (
+            'engine',
+            'accounts-failed',
+            'accounts-off',
+            'folder',
+            'disk',
+            'dnd',
+            'firewall',
+        )
+        if has(desk, f'alert-{key}')
+    }
 
 
 def has(desk, key: str) -> bool:
@@ -111,6 +123,47 @@ def test_dnd_alert_button_turns_it_off_on_every_account(desk) -> None:
     desk.ui.click('alert-go-dnd')
     assert not any(v.account.dnd for v in desk.state.accounts)
     assert alerts(desk) == set()
+
+
+def test_windows_firewall_alert_offers_to_allow_and_checks_again(desk, monkeypatch) -> None:
+    from sonare import firewall
+
+    started: list[bool] = []
+    monkeypatch.setattr(firewall, 'start_allow', lambda: started.append(True) or True)
+    monkeypatch.setattr(firewall, 'poll_allow', lambda: True)
+    monkeypatch.setattr(firewall, 'status', lambda: 'missing')
+    desk.ui.session.submit(desk.ui.session.apply_handler, DeskState.refresh_firewall).result()
+    desk.ui.navigate('settings')
+    desk.ui.navigate('home')
+    assert alerts(desk) == {'firewall'}
+    monkeypatch.setattr(firewall, 'status', lambda: 'ok')
+    desk.ui.click('alert-go-firewall')
+    assert started == [True]
+    desk.ui.session.submit(desk.ui.session.apply_handler, DeskState.poll_firewall).result()
+    desk.ui.settle()
+    assert desk.state.desk.firewall == 'ok'
+    assert alerts(desk) == set()
+
+
+def test_windows_firewall_check_event_shows_the_alert(desk) -> None:
+    desk.emit(FirewallChecked('missing'))
+    desk.ui.navigate('settings')
+    desk.ui.navigate('home')
+    assert alerts(desk) == {'firewall'}
+
+
+def test_windows_firewall_block_alert_opens_the_firewall_window(desk, monkeypatch) -> None:
+    from sonare import firewall
+
+    opened: list[bool] = []
+    monkeypatch.setattr(firewall, 'open_settings', lambda: opened.append(True))
+    monkeypatch.setattr(firewall, 'status', lambda: 'blocked')
+    desk.ui.session.submit(desk.ui.session.apply_handler, DeskState.refresh_firewall).result()
+    desk.ui.navigate('settings')
+    desk.ui.navigate('home')
+    assert alerts(desk) == {'firewall'}
+    desk.ui.click('alert-go-firewall')
+    assert opened == [True]
 
 
 # ---------------------------------------------------------------- Quality

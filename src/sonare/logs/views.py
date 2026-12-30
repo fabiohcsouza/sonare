@@ -40,7 +40,7 @@ from sonare.telephony.models import DIRECT
 if TYPE_CHECKING:
     from ardor.components.content import Tone
 
-    from sonare.journal import LogLine
+    from sonare.journal import Journal, LogLine
     from sonare.logs.feed import Tag
 
 LOGS_CSS = (ASSETS / 'css' / 'logs.css').read_text(encoding='utf-8')
@@ -61,13 +61,7 @@ def logs(s: Sonare):
     tags = feed(journal).tags
     accounts = {DIRECT: DIRECT_LABEL} | {v.account.id: v.account.label for v in s.accounts}
     lines = lg.shown()
-    errors = sum(
-        1
-        for x in journal.logs
-        if is_error(x)
-        and (not lg.account or ((tag := tags.get(x)) is not None and tag.account_id == lg.account))
-    )
-    options = [(k, f'{v} ({errors})' if k == 'error' and errors else v) for k, v in FILTERS.items()]
+    options = _options(lg, journal, tags)
     yield from page_top(
         t('Logs'),
         description=t('What the engine and the accounts said, with the whole SIP message.'),
@@ -106,6 +100,17 @@ def logs(s: Sonare):
             ):
                 yield from detail(lg.selected, tags.get(lg.selected), accounts)
     yield view_sheet(s)
+
+
+def _options(lg: LogsState, journal: Journal, tags: dict[LogLine, Tag]) -> list[tuple[str, str]]:
+    """The filter choices; Errors says how many lines it would show."""
+    errors = sum(
+        1
+        for x in journal.logs
+        if is_error(x)
+        and (not lg.account or ((tag := tags.get(x)) is not None and tag.account_id == lg.account))
+    )
+    return [(k, f'{v} ({errors})' if k == 'error' and errors else v) for k, v in FILTERS.items()]
 
 
 def pending(paused_at: float) -> int:

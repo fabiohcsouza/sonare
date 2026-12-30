@@ -2,11 +2,11 @@
 
 You end up with a script that calls a number, holds the line, checks the audio quality and hangs up, with a result for each step. You need the [practice lab](lab.md) and the account from [First call](first-call.md).
 
-You can build it below, or import the ready one: [first-script.json](scripts/first-script.json) (**Scripts** > **Import**).
+You can build it below, or import the ready one: [first-script.json](../assets/tutorials/scripts/first-script.json) (**Scripts** > **Import**).
 
 ## Allow the destination
 
-Scripts only dial what you allow. Open **Scripts**, click **Authorized destinations**, type `600` and click **Authorize**. `10*` allows every number that starts with 10.
+Scripts only dial what you allow. Open **Scripts**, click **Authorized destinations**, type `600` and click **Authorize**. `10*` allows every number that starts with 10. Numbers in the run dialog are authorized for that run and do not need the list.
 
 ## Build it
 

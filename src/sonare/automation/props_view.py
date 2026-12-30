@@ -27,7 +27,7 @@ from sonare.i18n import t
 from sonare.voice import missing
 
 if TYPE_CHECKING:
-    from sonare.automation.catalog import Param
+    from sonare.automation.catalog import Kind, Param
     from sonare.automation.model import Script, Step
 
 S = AutomationState
@@ -41,38 +41,9 @@ def properties(a: AutomationState, sc: Script, index: int):
     spec = KINDS[step.kind]
     errors = {p.param: p.text.split(': ', 1)[-1] for p in a.problems if p.index == index}
     with Column(gap=3, width='330px', pad=4, cls='scr-props', key=f'props-{step.id}'):
-        with Row(gap=2, align='center'):
-            yield Icon(spec.icon, size=16)
-            yield Text(
-                f'{spec.label} · #{step.label}' if step.label else spec.label,
-                weight='semibold',
-            )
-            yield info(spec.help)
-            yield Spacer()
-            yield Button(
-                icon='x',
-                variant='ghost',
-                size='sm',
-                tooltip=t('Close'),
-                on_click=S.select,
-                value=step.id,
-                key='props-close',
-            )
-        if message := missing(step.kind):
-            yield Text(message, size='sm', css={'color': 'var(--destructive)'}, key='voice-missing')
-        other = [str(p) for p in a.problems if p.index == index and not p.param]
-        if other:
-            yield Text(' · '.join(other), size='xs', css={'color': 'var(--destructive)'})
+        yield from _head(a, index, step, spec)
         if step.kind != 'trigger':
-            yield Input(
-                step.label,
-                label=t('Label'),
-                placeholder=t('optional, e.g.: inicio'),
-                info=t('Step name that Menu and Go to jump to.'),
-                on_change=S.set_label,
-                debounce=400,
-                key=f'p-{step.id}-label',
-            )
+            yield _label_field(step)
             on = Switch(
                 step.enabled, t('On'), on_change=S.toggle_enabled, key=f'p-{step.id}-enabled'
             )
@@ -84,6 +55,44 @@ def properties(a: AutomationState, sc: Script, index: int):
             yield from limits(sc)
         else:
             yield from step_actions(index, len(sc.steps))
+
+
+def _head(a: AutomationState, index: int, step: Step, spec: Kind):
+    """The title bar, the voice warning and the problems of the step itself."""
+    with Row(gap=2, align='center'):
+        yield Icon(spec.icon, size=16)
+        yield Text(
+            f'{spec.label} · #{step.label}' if step.label else spec.label,
+            weight='semibold',
+        )
+        yield info(spec.help)
+        yield Spacer()
+        yield Button(
+            icon='x',
+            variant='ghost',
+            size='sm',
+            tooltip=t('Close'),
+            on_click=S.select,
+            value=step.id,
+            key='props-close',
+        )
+    if message := missing(step.kind):
+        yield Text(message, size='sm', css={'color': 'var(--destructive)'}, key='voice-missing')
+    other = [str(p) for p in a.problems if p.index == index and not p.param]
+    if other:
+        yield Text(' · '.join(other), size='xs', css={'color': 'var(--destructive)'})
+
+
+def _label_field(step: Step) -> Input:
+    return Input(
+        step.label,
+        label=t('Label'),
+        placeholder=t('optional, e.g.: inicio'),
+        info=t('Step name that Menu and Go to jump to.'),
+        on_change=S.set_label,
+        debounce=400,
+        key=f'p-{step.id}-label',
+    )
 
 
 def limits(sc: Script):
@@ -185,18 +194,11 @@ def param_field(a: AutomationState, sc: Script, step: Step, p: Param, error: str
         'key': key,
     }
     help_ = _help(sc, step, p) or None
-    # the labels of the flow are data: they stay in sight
-    tip = help_ if help_ == (p.help or None) else None
-    under = None if tip is not None else help_
-    text: dict[str, Any] = {'info': tip, 'description': under, 'error': error}
+    text: dict[str, Any] = {**_hints(p, help_), 'error': error}
     if p.kind == 'choice':
         return Select(value, list(p.choices), size='sm', **text, **common)
     if p.kind in {'account', 'account_any'}:
-        empty = t('Any account') if p.kind == 'account_any' else t('Script account')
-        options = [('', empty), *a.accounts]
-        if value and value not in {o[0] for o in options}:
-            options.append((value, t('{value} (not in the configuration)', value=value)))
-        return Select(value, options, size='sm', **text, **common)
+        return _account_field(a, p, value, text, common)
     if p.kind == 'bool':
         switch = Switch(value == '1', p.label, on_change=S.set_param, value=p.name, key=key)
         return switch if help_ is None else explained(switch, help_)
@@ -205,6 +207,24 @@ def param_field(a: AutomationState, sc: Script, step: Step, p: Param, error: str
     if p.kind == 'multiline':
         return TextArea(value, rows=3, debounce=400, **text, **common)
     return Input(value, debounce=400, **text, **common)
+
+
+def _hints(p: Param, help_: str | None) -> dict[str, str | None]:
+    """The help that tells more than the parameter's own text stays in sight (the labels of
+    the flow are data); the rest is the tooltip."""
+    tip = help_ if help_ == (p.help or None) else None
+    under = None if tip is not None else help_
+    return {'info': tip, 'description': under}
+
+
+def _account_field(
+    a: AutomationState, p: Param, value: str, text: dict[str, Any], common: dict[str, Any]
+):
+    empty = t('Any account') if p.kind == 'account_any' else t('Script account')
+    options = [('', empty), *a.accounts]
+    if value and value not in {o[0] for o in options}:
+        options.append((value, t('{value} (not in the configuration)', value=value)))
+    return Select(value, options, size='sm', **text, **common)
 
 
 def wav_field(step: Step, p: Param, error: str | None, help_: str | None):

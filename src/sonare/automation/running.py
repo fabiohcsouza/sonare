@@ -6,9 +6,9 @@ import queue
 import time
 from dataclasses import replace
 from datetime import datetime
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, cast, override
 
-from ardor import every, stop_every, toast
+from ardor import every, navigate, stop_every, toast
 
 from sonare.actions import outgoing_account
 from sonare.automation import store, watch
@@ -34,6 +34,7 @@ from sonare.telephony.models import ScriptEnded
 if TYPE_CHECKING:
     from concurrent.futures import Future
 
+    from sonare.automation.editing import EditMixin
     from sonare.automation.model import Script
     from sonare.telephony.models import CallInfo, RegistrationChanged
 
@@ -75,7 +76,12 @@ class RunMixin(ScriptsData):
             return
         last = dict(dict(self.remembered).get(script.id, ()))
         self.answers = tuple((a.name, last.get(a.name, a.default)) for a in script.inputs)
+        preferred = outgoing_account()
+        self.run_account = preferred if preferred in self.account_ids() else ''
         self.ask_id, self.ask_error, self.dialog = script.id, '', 'ask'
+
+    def set_run_account(self, account_id: str) -> None:
+        self.run_account = account_id
 
     def set_answer(self, name: str, value: object) -> None:
         self.answers = tuple((k, str(value) if k == name else v) for k, v in self.answers)
@@ -101,7 +107,8 @@ class RunMixin(ScriptsData):
         self.remembered = (*others, (script.id, self.answers))
         self.dialog = ''
         if self._can_start(script):
-            self._start(script, variables, 'manual')
+            account = self.run_account or outgoing_account()
+            self._start(script, variables, 'manual', account=account)
 
     def _can_start(self, script: Script) -> bool:
         if _live is not None:
@@ -127,26 +134,53 @@ class RunMixin(ScriptsData):
     # ------------------------------------------------------------ run and follow
 
     def _start(
-        self, script: Script, variables: dict[str, str], trigger: str, ref: str = '', chain: int = 0
+        self,
+        script: Script,
+        variables: dict[str, str],
+        trigger: str,
+        ref: str = '',
+        chain: int = 0,
+        account: str = '',
     ) -> None:
         global _live
         db = rt().store.db
-        patterns, account = store.destinations(db), script.account or outgoing_account()
+        patterns = store.destinations(db)
+        account = account or script.account or outgoing_account()
+        manual = trigger == 'manual'
+        typed = tuple(
+            number
+            for ask in script.inputs
+            if ask.kind == 'numbers'
+            for number in split_list(variables.get(ask.name, ''))
+        ) if manual else ()  # fmt: skip
         live = Live(
             script,
             prefs=prefs_mod.load(rt().store),
             chain=chain,
-            manual=trigger == 'manual',
+            manual=manual,
             mark=lambda ref: rt().engine.mark_script(ref, script.id),
         )
         live.future = rt().engine.run(
-            lambda engine: execute(engine.phone, script, patterns, live, variables, account, ref)
+            lambda engine: execute(
+                engine.phone, script, patterns, live, variables, account, ref, typed
+            )
         )
         _live = live
         steps = tuple(StepView(i, title(script, i)) for i in range(len(script.steps)))
         self.last = RunRecord(script.id, script.name, live.started, steps=steps, trigger=trigger)
         self.shown_run = 0
+        if manual:
+            self._focus_run(script)
         every(DRAIN_SECONDS, RunMixin.drain)
+
+    def _focus_run(self, script: Script) -> None:
+        """Opens the Scripts page on the running script, with its live Summary in view."""
+        navigate('automation')
+        if (self.work is None or self.work.id != script.id) and not self.dirty():
+            cast('EditMixin', self).show(script.id)
+        self.shown_run = 0
+        self.panel_open = True
+        self.run_tab = 'summary'
 
     def cancel(self) -> None:
         if _live is not None:

@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+- Ferramentas: tach (fronteiras de módulo), vulture (código morto), xenon (complexidade) e semgrep entram
+  nas verificações; funções acima da complexidade 10 foram simplificadas, e as chamadas auxiliares do
+  Windows ao subprocess passam o executável explicitamente. As actions do CI usam as versões maiores atuais.
+- Organização: ícones e a entrada desktop foram para `assets/icons/` e `assets/desktop/`; scripts e
+  arquivos do laboratório dos tutoriais para `docs/assets/tutorials/`; o sistema de design fica em
+  `DESIGN.md`, e os ADRs foram unificados nas RFC 0003–0006. As restrições do produto foram para
+  `docs/architecture.md`, e `docs/specification.md`, sem referências, foi removido.
+
+## 0.0.53
+
+- Scripts: números nos campos de número da caixa de execução ficam autorizados nessa execução, sem
+  entrar em **Destinos autorizados**; execuções automáticas continuam discando só a lista. A caixa
+  de execução tem um select de **Conta** que começa com a conta do discador.
+- Scripts: o **Resumo** atualiza ao vivo durante a execução (MOS, RTP e AMD conforme chegam), e
+  iniciar uma execução manual abre o painel na aba **Resumo** (o script é aberto a não ser que outro
+  tenha alterações não salvas); execuções automáticas não trocam a página. **Chamadas**, **Resumo** e
+  o CSV mostram AMD; uma execução que disca liga o AMD para a conta e o restaura quando termina.
+- Scripts: **Validar RTP** substitui **Validar MOS** e confere também a perda, **Validar AMD** é novo
+  e **Medir números** agora mede qualidade; 11 modelos no total.
+- Discador: **Ligar** continua disponível enquanto um script roda, então outras chamadas funcionam
+  na mesma conta; um botão separado **Desligar** encerra a chamada ativa, e o teclado não envia mais
+  DTMF para uma chamada enquanto um script roda.
+- Histórico: o selo do script aparece junto aos botões da linha, não abaixo da chamada.
+- Diagnóstico: o Relatório RTP avisa quando o áudio sai e nada volta, com orientação de firewall e NAT.
+- Windows: o Início mostra um aviso quando o Firewall do Windows pode bloquear o áudio das chamadas,
+  com **Permitir** (pede permissão de administrador) quando falta a regra ou **Abrir firewall** quando
+  uma regra bloqueia o Sonare; a instalação cita permissões de firewall e microfone e os problemas
+  comuns, o firewall. A checagem usa o interpretador real por trás de um ambiente Python e olha só os
+  perfis de rede ativos; **Permitir** cria a regra para esse mesmo interpretador.
+- Ferramentas: a **Tabela** da escada SIP dobra cabeçalhos quebrados sob o cabeçalho e separa
+  atributos de SDP multipart (`a=rtpmap`, `a=fmtp`).
+
 ## 0.0.52
 
 - Contas: **Importar contas...** abre um painel lateral com **Arquivo JSON...**, **Arquivo TOML...** e **Do MicroSIP...**,

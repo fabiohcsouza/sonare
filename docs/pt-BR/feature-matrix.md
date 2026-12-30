@@ -60,28 +60,29 @@ biblioteca). A engine é o simple-phone 0.1.45.
 
 ## Início e Histórico
 
-| Funcionalidade                                                        | Estado  | Testes                                  | Limitações                                                       |
-| --------------------------------------------------------------------- | ------- | --------------------------------------- | ---------------------------------------------------------------- |
-| Início: resumo do dia, recentes, contas, keep alive, contatos         | feito   | `test_desk`, `test_home`                | Personalizar muda ordem, coluna e esconde                        |
-| Avisos no Início, cada um com o botão do conserto                     | feito   | `test_home_cards`                       | Disco: 1 GiB; só Linux e Windows medem a pasta                   |
-| Qualidade no Início: MOS, jitter, perda, codecs, 24 h e 7 dias        | feito   | `test_home_cards`                       | Jitter e perda vêm do RTP guardado da chamada                    |
-| Modo no Início: Não perturbe, Atender automático, Gravar              | feito   | `test_home_cards`                       | Os dois primeiros são da conta de saída                          |
-| Scripts fixados no Início                                             | feito   | `test_automation`                       |                                                                  |
-| Histórico persistente com busca e filtros                             | feito   | `test_desk`, `test_units`               | Teto de 5000 chamadas                                            |
-| Notas e etiquetas por chamada, na busca e na lista                    | feito   | `test_history_notes`                    | 4000 caracteres; 20 etiquetas de 32                              |
-| Filtro Scripts: chamadas discadas por um script                       | feito   | `test_history_notes`, `test_automation` | Só as que o script discou; as atendidas não                      |
-| Período: Hoje, Ontem, 7 dias, 30 dias, Tudo e datas                   | feito   | `test_history_notes`                    | Dia local, de meia-noite a meia-noite                            |
-| Limpar o histórico: mais antigas que 7, 30, 90 dias ou tudo           | feito   | `test_history_notes`                    | Sem cópia de segurança; apaga as gravações                       |
-| Copiar resumo da chamada                                              | feito   | `test_history_notes`                    | Texto simples, sem notas                                         |
-| Chamada em andamento no topo da lista                                 | feito   | `test_desk`                             |                                                                  |
-| Cartão da chamada: métricas e controles                               | feito   | `test_desk`, `test_diagnostics`         | Sem AMD                                                          |
-| Sinalização e RTP guardados por chamada                               | feito   | `test_diagnostics`                      |                                                                  |
-| Ladder SIP: bruta, cabeçalhos, SDP, diferenças                        | feito   | `test_diagnostics`                      | O que a engine viu, com linhas de RTP e DTMF                     |
-| PDD e "Encerrada por" no cartão da chamada                            | feito   | `test_player`                           | Da engine; do rastro SIP nas chamadas antigas                    |
-| Relatório RTP: TX e RX, gráficos                                      | feito   | `test_diagnostics`                      | Lado TX depende do RTCP do outro lado                            |
-| Exportar escada, mensagens e relatório                                | feito   | `test_diagnostics`                      | Sem credenciais; com números e IPs                               |
-| Estatísticas como cartões do Início: taxas, MOS, gráficos por período | feito   | `test_tools`                            | Substitui a página Painel, removida na 0.0.15                    |
-| PCAP                                                                  | parcial | `test_diagnostics`                      | SIP, e o RTP com o ajuste ligado; sem captura de rede (ADR 0003) |
+| Funcionalidade                                                        | Estado  | Testes                                  | Limitações                                                            |
+| --------------------------------------------------------------------- | ------- | --------------------------------------- | --------------------------------------------------------------------- |
+| Início: resumo do dia, recentes, contas, keep alive, contatos         | feito   | `test_desk`, `test_home`                | Personalizar muda ordem, coluna e esconde                             |
+| Avisos no Início, cada um com o botão do conserto                     | feito   | `test_home_cards`                       | Disco: 1 GiB; só Linux e Windows medem a pasta                        |
+| Aviso do Firewall do Windows: Permitir (UAC) e Abrir firewall         | feito   | `test_home_cards`, `test_firewall`      | Só Windows; verificado no Windows 11 com RTP real                     |
+| Qualidade no Início: MOS, jitter, perda, codecs, 24 h e 7 dias        | feito   | `test_home_cards`                       | Jitter e perda vêm do RTP guardado da chamada                         |
+| Modo no Início: Não perturbe, Atender automático, Gravar              | feito   | `test_home_cards`                       | Os dois primeiros são da conta de saída                               |
+| Scripts fixados no Início                                             | feito   | `test_automation`                       |                                                                       |
+| Histórico persistente com busca e filtros                             | feito   | `test_desk`, `test_units`               | Teto de 5000 chamadas                                                 |
+| Notas e etiquetas por chamada, na busca e na lista                    | feito   | `test_history_notes`                    | 4000 caracteres; 20 etiquetas de 32                                   |
+| Filtro Scripts: chamadas discadas por um script                       | feito   | `test_history_notes`, `test_automation` | Só as que o script discou; as atendidas não                           |
+| Período: Hoje, Ontem, 7 dias, 30 dias, Tudo e datas                   | feito   | `test_history_notes`                    | Dia local, de meia-noite a meia-noite                                 |
+| Limpar o histórico: mais antigas que 7, 30, 90 dias ou tudo           | feito   | `test_history_notes`                    | Sem cópia de segurança; apaga as gravações                            |
+| Copiar resumo da chamada                                              | feito   | `test_history_notes`                    | Texto simples, sem notas                                              |
+| Chamada em andamento no topo da lista                                 | feito   | `test_desk`                             |                                                                       |
+| Cartão da chamada: métricas e controles                               | feito   | `test_desk`, `test_diagnostics`         | Sem AMD                                                               |
+| Sinalização e RTP guardados por chamada                               | feito   | `test_diagnostics`                      |                                                                       |
+| Ladder SIP: bruta, cabeçalhos, SDP, diferenças                        | feito   | `test_diagnostics`                      | Tabela dobra cabeçalhos quebrados e separa atributos de SDP multipart |
+| PDD e "Encerrada por" no cartão da chamada                            | feito   | `test_player`                           | Da engine; do rastro SIP nas chamadas antigas                         |
+| Relatório RTP: TX e RX, gráficos                                      | feito   | `test_diagnostics`                      | Avisa quando TX > 0 e RX = 0; lado TX depende do RTCP do outro lado   |
+| Exportar escada, mensagens e relatório                                | feito   | `test_diagnostics`                      | Sem credenciais; com números e IPs                                    |
+| Estatísticas como cartões do Início: taxas, MOS, gráficos por período | feito   | `test_tools`                            | Substitui a página Painel, removida na 0.0.15                         |
+| PCAP                                                                  | parcial | `test_diagnostics`                      | SIP, e o RTP com o ajuste ligado; sem captura de rede (RFC 0005)      |
 
 ## Contatos e mensagens
 
@@ -107,21 +108,21 @@ biblioteca). A engine é o simple-phone 0.1.45.
 
 ## Scripts
 
-| Funcionalidade                                                                               | Estado  | Testes            | Limitações                                             |
-| -------------------------------------------------------------------------------------------- | ------- | ----------------- | ------------------------------------------------------ |
-| Lista com busca, filtros, fixar, ativo, rodar, última vez                                    | feito   | `test_automation` |                                                        |
-| Editor de fluxo em cartões: blocos, propriedades, desfazer, arrastar um passo para reordenar | feito   | `test_automation` |                                                        |
-| Zoom do fluxo: aumentar, diminuir e tamanho real                                             | feito   | `test_automation` | De 50% a 150%                                          |
-| 26 tipos de passo e 10 modelos                                                               | feito   | `test_automation` |                                                        |
-| Gatilhos manual, intervalo, cron e chamada recebida                                          | feito   | `test_automation` | Só com Ativo ligado                                    |
-| Gatilhos "registro" e "depois de" (script ou abertura)                                       | feito   | `test_voice`      | Uma execução por vez, os outros esperam; cadeia até 5  |
-| Passos notificar e webhook                                                                   | feito   | `test_automation` | O webhook falha a etapa se a resposta não for 2xx      |
-| Entradas perguntadas ao rodar                                                                | feito   | `test_automation` |                                                        |
-| Resumo por número, gráficos e CSV                                                            | feito   | `test_automation` |                                                        |
-| Importar e exportar script em JSON por painel lateral, com exemplo                           | feito   | `test_transfers`  | Script importado entra com os caminhos de áudio limpos |
-| Comparar duas execuções de um script                                                         | feito   | `test_automation` | Só execuções terminadas                                |
-| Ouvir (STT) e falar (TTS), em Ajustes › Voz                                                  | parcial | `test_voice`      | Extra `voz`; modelo e voz do usuário, nada é baixado   |
-| Limites e destinos autorizados                                                               | feito   | `test_automation` | Até 100 chamadas por execução                          |
+| Funcionalidade                                                                               | Estado  | Testes            | Limitações                                                                                   |
+| -------------------------------------------------------------------------------------------- | ------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| Lista com busca, filtros, fixar, ativo, rodar, última vez                                    | feito   | `test_automation` |                                                                                              |
+| Editor de fluxo em cartões: blocos, propriedades, desfazer, arrastar um passo para reordenar | feito   | `test_automation` |                                                                                              |
+| Zoom do fluxo: aumentar, diminuir e tamanho real                                             | feito   | `test_automation` | De 50% a 150%                                                                                |
+| 26 tipos de passo e 11 modelos                                                               | feito   | `test_automation` |                                                                                              |
+| Gatilhos manual, intervalo, cron e chamada recebida                                          | feito   | `test_automation` | Só com Ativo ligado                                                                          |
+| Gatilhos "registro" e "depois de" (script ou abertura)                                       | feito   | `test_voice`      | Uma execução por vez, os outros esperam; cadeia até 5                                        |
+| Passos notificar e webhook                                                                   | feito   | `test_automation` | O webhook falha a etapa se a resposta não for 2xx                                            |
+| Entradas perguntadas ao rodar                                                                | feito   | `test_automation` | Números na caixa de execução ficam autorizados nessa execução; conta começa na do discador   |
+| Resumo por número, gráficos e CSV                                                            | feito   | `test_automation` | Inclui AMD; atualiza ao vivo durante a execução                                              |
+| Importar e exportar script em JSON por painel lateral, com exemplo                           | feito   | `test_transfers`  | Script importado entra com os caminhos de áudio limpos                                       |
+| Comparar duas execuções de um script                                                         | feito   | `test_automation` | Só execuções terminadas                                                                      |
+| Ouvir (STT) e falar (TTS), em Ajustes › Voz                                                  | parcial | `test_voice`      | Extra `voz`; modelo e voz do usuário, nada é baixado                                         |
+| Limites e destinos autorizados                                                               | feito   | `test_automation` | Até 100 chamadas por execução; números na caixa de execução ficam autorizados nessa execução |
 
 ## Logs e ferramentas
 

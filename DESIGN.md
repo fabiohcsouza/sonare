@@ -1,7 +1,8 @@
 # Design system
 
-Sonare uses the Ardor components and tokens (shadcn style). Its own CSS lives in `assets/css/`: `shell.css`,
-`ladder.css`, `flow.css` and one file per page. Use the Ardor color variables there.
+Sonare uses the Ardor components and tokens (shadcn style). Its own CSS lives in
+`src/sonare/assets/css/`: `shell.css`, `ladder.css`, `flow.css` and one file per page. Use the Ardor color
+variables there.
 
 ## Principles
 
@@ -17,7 +18,7 @@ Sonare uses the Ardor components and tokens (shadcn style). Its own CSS lives in
 
 ## Spacing
 
-One scale for the app. `assets/css/shell.css` overrides the Ardor default.
+One scale for the app. `src/sonare/assets/css/shell.css` overrides the Ardor default.
 
 | Where                                 | Value          |
 | ------------------------------------- | -------------- |
@@ -27,7 +28,7 @@ One scale for the app. `assets/css/shell.css` overrides the Ardor default.
 | Between controls of the same group    | 0.5rem         |
 | List row                              | 0.5rem 0.75rem |
 
-## Classes in `assets/css/shell.css`
+## Classes in `src/sonare/assets/css/shell.css`
 
 | Class                      | Use                                                                   |
 | -------------------------- | --------------------------------------------------------------------- |
@@ -47,7 +48,7 @@ with back, forward, search (Ctrl+K), engine status and theme. Status bar at the 
 button in the corner, and the dialer opens in a panel (Ctrl+D). A ringing call appears at the top of any
 screen.
 
-Below 48rem (`assets/css/narrow.css`) the menu, the sidebar, the status bar and the round button hide. A bottom menu takes
+Below 48rem (`src/sonare/assets/css/narrow.css`) the menu, the sidebar, the status bar and the round button hide. A bottom menu takes
 their place, with Home, History, Phone, Contacts and More. The phone covers the page, and forms have one column. The menu
 is 68 px high, with 8 px around it and 4 px between items.
 

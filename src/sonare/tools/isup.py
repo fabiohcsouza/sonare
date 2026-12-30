@@ -202,22 +202,37 @@ def _parameters(data: bytes, kind: int) -> tuple[list[tuple[int, bytes]], bool]:
     found: list[tuple[int, bytes]] = []
     for code in variable:
         start = at + data[at] if at < len(data) else len(data)
-        if start >= len(data) or start + 1 + data[start] > len(data):
+        if (value := _value(data, start)) is None:
             return found, True
-        found.append((code, data[start + 1 : start + 1 + data[start]]))
+        found.append((code, value))
         at += 1
     if at >= len(data):
         return found, True
     if not data[at]:
         return found, False
-    at += data[at]
+    optional, cut = _optional(data, at + data[at])
+    found.extend(optional)
+    return found, cut
+
+
+def _value(data: bytes, start: int) -> bytes | None:
+    """The parameter at `start`: its length octet and value; `None` when the message is cut."""
+    if start >= len(data) or start + 1 + data[start] > len(data):
+        return None
+    return data[start + 1 : start + 1 + data[start]]
+
+
+def _optional(data: bytes, at: int) -> tuple[list[tuple[int, bytes]], bool]:
+    """The optional parameters and if the message ended before one did."""
+    found: list[tuple[int, bytes]] = []
     while at < len(data) and data[at]:
-        if at + 1 >= len(data) or at + 2 + data[at + 1] > len(data):
+        value = _value(data, at + 1)
+        if value is None:
             return found, True
-        found.append((data[at], data[at + 2 : at + 2 + data[at + 1]]))
-        at += 2 + data[at + 1]
-    ended = at < len(data)
-    return found, not ended
+        found.append((data[at], value))
+        step = 2 + int(data[at + 1])
+        at += step
+    return found, at >= len(data)
 
 
 def _named(names: dict[int, str], value: int) -> str:

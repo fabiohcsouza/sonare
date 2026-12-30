@@ -28,7 +28,10 @@ makepkg -si -D ~/sonare-bin
 
 Nothing is signed yet, so the system warns the first time.
 
-- **Windows:** in the SmartScreen warning choose "More info", then "Run anyway".
+- **Windows:** in the SmartScreen warning choose "More info", then "Run anyway". If calls connect with no sound,
+  allow Sonare through Windows Defender Firewall: Home shows an alert with **Allow** (it asks for administrator
+  permission), or open Windows Security › Firewall & network protection › Allow an app through firewall. For the
+  microphone, turn on Settings › Privacy & security › Microphone › Let desktop apps access your microphone.
 - **macOS:** open the `.dmg` and drag Sonare to Applications. Open it once and close the warning, then go to
   System Settings › Privacy & Security and choose "Open Anyway". Allow the microphone when Sonare asks:
   without it, the other side hears nothing. To change it later: Privacy & Security › Microphone.
@@ -76,7 +79,7 @@ choose both in Settings › Voice.
 
 ## Open `sip:` and `tel:` links (Linux)
 
-Copy `packaging/sonare.desktop` to `~/.local/share/applications/` and `packaging/sonare.svg` to
+Copy `assets/desktop/sonare.desktop` to `~/.local/share/applications/` and `assets/icons/sonare.svg` to
 `~/.local/share/icons/hicolor/scalable/apps/`, then run:
 
 ```bash

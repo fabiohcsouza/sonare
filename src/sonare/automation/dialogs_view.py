@@ -69,9 +69,10 @@ def destinations_dialog(a: AutomationState):
         key='scr-dest-dialog',
         description=markdown_escape(
             t(
-                'Call, Transfer and Call from several accounts only reach '
-                'destinations in this list. * matches any sequence without crossing '
-                'the @: 10*, *@pbx.example.com, bob@10.0.0.5:*.'
+                'Call, Transfer and Call from several accounts only reach destinations '
+                'in this list. Numbers typed in the run dialog are authorized for that '
+                'run. * matches any sequence without crossing the @: 10*, '
+                '*@pbx.example.com, bob@10.0.0.5:*.'
             )
         ),
     ):
@@ -92,7 +93,10 @@ def destinations_dialog(a: AutomationState):
             )
         if not a.destinations:
             yield Text(
-                t('No destinations: steps that dial fail before dialing.'),
+                t(
+                    'No destinations: fixed and automatic steps that dial fail before '
+                    'dialing. Numbers typed in the run dialog still work.'
+                ),
                 size='sm',
                 muted=True,
             )
@@ -126,6 +130,14 @@ def ask_dialog(a: AutomationState):
             yield Alert(a.ask_error, tone='destructive')
         for ask in script.inputs:
             yield from ask_field(a, ask, answers.get(ask.name, ''))
+        if any(s.enabled and s.kind == 'dial' for s in script.steps):
+            yield Select(
+                a.run_account,
+                list(a.accounts),
+                label=t('Account'),
+                on_change=AutomationState.set_run_account,
+                key='ask-account',
+            )
         run = Button(
             t('Run'),
             icon='play',
@@ -146,18 +158,7 @@ def ask_field(a: AutomationState, ask, value: str):
     )
     key, handler = f'ask-{ask.name}', AutomationState.set_answer
     if ask.kind == 'accounts':
-        chosen = set(split_list(value))
-        yield Text(label, size='sm', weight='medium')
-        for account_id, name in a.accounts[1:]:
-            yield Checkbox(
-                account_id in chosen,
-                name,
-                on_change=AutomationState.toggle_answer,
-                value=(ask.name, account_id),
-                key=f'{key}-{account_id}',
-            )
-        if len(a.accounts) <= 1:
-            yield Text(t('No account configured.'), size='sm', muted=True)
+        yield from _account_boxes(a, ask, value, label, key)
     elif ask.kind == 'numbers' and ask.many:
         yield TextArea(
             '\n'.join(split_list(value)),
@@ -179,6 +180,22 @@ def ask_field(a: AutomationState, ask, value: str):
             placeholder=t('Type the number') if ask.kind == 'numbers' else None,
             key=key,
         )
+
+
+def _account_boxes(a: AutomationState, ask: Ask, value: str, label: str, key: str):
+    """One checkbox per account that is not the script's own."""
+    chosen = set(split_list(value))
+    yield Text(label, size='sm', weight='medium')
+    for account_id, name in a.accounts[1:]:
+        yield Checkbox(
+            account_id in chosen,
+            name,
+            on_change=AutomationState.toggle_answer,
+            value=(ask.name, account_id),
+            key=f'{key}-{account_id}',
+        )
+    if len(a.accounts) <= 1:
+        yield Text(t('No account configured.'), size='sm', muted=True)
 
 
 # ---------------------------------------------------------------- editor dialogs

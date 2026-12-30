@@ -1,13 +1,20 @@
-# ADR 0004: licença GPL-2.0-or-later
+# 0006: Licença GPL-2.0-or-later
+
+- Status: aceito
+- Data: 2026-12-30
 
 ## Contexto
 
 O simple-phone é GPL-2.0-or-later porque embute o PJSIP. O Sonare o importa e é distribuído com
 ele.
 
-## Decisão
+## Proposta
 
 O Sonare é GPL-2.0-or-later.
+
+## Alternativas
+
+- Usar uma licença permissiva: seria incompatível com o simple-phone e o PJSIP.
 
 ## Consequências
 

@@ -89,17 +89,29 @@ def shown(s: Sonare) -> Shown | None:
         return None
     if d.selected == RECORD and d.record is not None:
         return Shown(None, d.record, d.sip, d.rtp, journal.dtmf.get(d.record.ref, ()))
-    call = next((c for c in s.calls if c.call_id and c.call_id == d.selected), None)
-    call = call or (s.calls[0] if s.calls and not d.selected else None)
+    call = live_call(s)
     if call is not None:
         sip, rtp = journal.sip.get(call.call_id, ()), journal.rtp.get(call.ref, ())
         return Shown(call, None, sip, rtp, journal.dtmf.get(call.ref, ()))
-    record = next((r for r in s.history if r.call_id and r.call_id == d.selected), None)
+    record = chosen_record(s)
     if record is not None:
-        rtp = d.rtp if d.record is not None and d.record.id == record.id else ()
+        same = d.record is not None and d.record.id == record.id
         sip, dtmf = journal.sip.get(record.call_id, ()), journal.dtmf.get(record.ref, ())
-        return Shown(None, record, sip, rtp, dtmf)
+        return Shown(None, record, sip, d.rtp if same else (), dtmf)
     return None
+
+
+def live_call(s: Sonare) -> CallInfo | None:
+    """The call in progress that is open, or the first one when nothing is chosen."""
+    d = s.diag
+    chosen = next((c for c in s.calls if c.call_id and c.call_id == d.selected), None)
+    return chosen or (s.calls[0] if s.calls and not d.selected else None)
+
+
+def chosen_record(s: Sonare) -> CallRecord | None:
+    """The ended call that is open, by its Call-ID."""
+    selected = s.diag.selected
+    return next((r for r in s.history if r.call_id and r.call_id == selected), None)
 
 
 # ---------------------------------------------------------------- header
@@ -148,21 +160,25 @@ def call_card(s: Sonare, x: Shown):
         yield player_bar(x.record.recording)
     yield Element('div', *buttons(s, x), classes='actions', key='call-actions')
     if x.call is not None and s.desk.keypad:
-        yield Grid(
-            *(
-                Button(
-                    digit,
-                    variant='outline',
-                    on_click=Sonare.press,
-                    value=digit,
-                    key=f'dtmf-{digit}',
-                )
-                for digit in KEYPAD
-            ),
-            cols=6,
-            gap=2,
-            key='dtmf-pad',
-        )
+        yield keypad()
+
+
+def keypad() -> Grid:
+    return Grid(
+        *(
+            Button(
+                digit,
+                variant='outline',
+                on_click=Sonare.press,
+                value=digit,
+                key=f'dtmf-{digit}',
+            )
+            for digit in KEYPAD
+        ),
+        cols=6,
+        gap=2,
+        key='dtmf-pad',
+    )
 
 
 def levels(s: Sonare, call: CallInfo, codec: str) -> Row:
@@ -273,24 +289,30 @@ def live_buttons(s: Sonare, call: CallInfo):
         key=f'transfer-{ref}',
     )
     if live:
-        yield toggle(
-            t('Stop recording') if call.recording else t('Record'),
-            'circle-stop' if call.recording else 'circle-dot',
-            bool(call.recording),
-            on_click=Sonare.toggle_record,
-            value=ref,
-            key=f'record-{ref}',
-        )
-        label = t('Stop audio') if call.playing else t('Play audio')
-        what = Path(call.playing).name if call.playing else t('Sends a WAV to the other side')
-        yield toggle(
-            f'{label}: {what}',
-            'square' if call.playing else 'music',
-            bool(call.playing),
-            on_click=Sonare.toggle_play,
-            value=ref,
-            key=f'play-{ref}',
-        )
+        yield from media_buttons(s, call)
+
+
+def media_buttons(s: Sonare, call: CallInfo):
+    """Recording and playing audio: only once the call is answered."""
+    ref = call.ref
+    yield toggle(
+        t('Stop recording') if call.recording else t('Record'),
+        'circle-stop' if call.recording else 'circle-dot',
+        bool(call.recording),
+        on_click=Sonare.toggle_record,
+        value=ref,
+        key=f'record-{ref}',
+    )
+    label = t('Stop audio') if call.playing else t('Play audio')
+    what = Path(call.playing).name if call.playing else t('Sends a WAV to the other side')
+    yield toggle(
+        f'{label}: {what}',
+        'square' if call.playing else 'music',
+        bool(call.playing),
+        on_click=Sonare.toggle_play,
+        value=ref,
+        key=f'play-{ref}',
+    )
 
 
 def ended_buttons(s: Sonare, x: Shown, r: CallRecord):

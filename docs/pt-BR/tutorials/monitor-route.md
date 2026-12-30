@@ -2,7 +2,7 @@
 
 No fim você tem o Sonare ligando para um número a cada 15 minutos e avisando o seu sistema quando o teste falha. Você precisa do [laboratório](lab.md), da conta `1001`, de `600` em **Destinos autorizados** e do Python 3 para o receptor de exemplo.
 
-Importe o [monitor-route.json](scripts/monitor-route.json) em **Scripts** > **Importar**. Ele liga para `600`, espera 5 s, confere a **Qualidade** e desliga.
+Importe o [monitor-route.json](../assets/tutorials/scripts/monitor-route.json) em **Scripts** > **Importar**. Ele liga para `600`, espera 5 s, confere a **Qualidade** e desliga.
 
 ## Ligar o intervalo
 

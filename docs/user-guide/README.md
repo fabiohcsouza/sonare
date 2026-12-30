@@ -26,7 +26,9 @@ needs attention:
 
 - **Alerts**: real problems only, each with the button that fixes it: engine stopped (Reconnect); accounts with
   a failure or no registration (opens Accounts, filtered); recordings folder not writable or under 1 GiB free
-  (opens Settings › Recording); Do not disturb on (Turn off). With no problems it shows "All good".
+  (opens Settings › Recording); Windows Firewall may block call audio (Allow, which asks for administrator
+  permission, or Open firewall when a rule blocks Sonare); Do not disturb on (Turn off). With no problems it shows
+  "All good".
 - **Quality**: for answered calls in the last 24 hours or 7 days, the average MOS, received jitter and loss (from
   each call's saved RTP), how many fell below the MOS alert in Settings › General (3.5 if off), and the best and
   worst codec by MOS. "—" when there is no measurement. The worst codec appears only with two or more codecs.
@@ -44,6 +46,9 @@ again to close. The Sonare icon at the top opens the app menu.
 The round button in the corner (Ctrl+D) opens the dialer. Choose where to call from ("Direct" or an account),
 type the number or URI, and press Enter. The Contacts tab calls with one click. Ctrl+R repeats the last call.
 During a call the dialer shows who it is with; click there to open the call.
+While a script runs, **Call** stays available, so you can make other calls on the same account. **Hang up** is a
+separate button and ends the active call; the dialer keypad types the number without sending DTMF while a script
+runs.
 
 An incoming call appears on any screen with **Answer** and **Decline**. The arrow next to Decline picks the code:
 Busy (486) or Unavailable (480). The account's ringtone (Accounts > edit > Features) repeats while the call rings,
@@ -57,7 +62,7 @@ Press and hold the delete key to erase the number faster.
 ## History
 
 On the left, the list. Search by number, Call-ID, account, note or tag. Tabs: All, Missed, Failures and Scripts (calls
-a script dialed, with a "script" badge on the row). **Filters** holds account, period and direction, and says how many
+a script dialed, with a "script" badge inline with the row actions). **Filters** holds account, period and direction, and says how many
 are on. Period: All (the default), Today, Yesterday, 7 days, 30 days (these count today), or "Dates…" for a start and
 end. Calls in progress stay at the top. The download icon opens a side panel that exports the filtered calls as JSON, JSON Lines or CSV; the upload icon imports calls from JSON or JSON Lines and skips duplicates. Both panels offer a downloadable example of each format.
 
@@ -74,7 +79,8 @@ even one that used SRTP. The packets stay in memory until Sonare quits.
 Under each message with an SDP, and under the RTP, the ladder shows the IP and port each side wants the audio at, and the
 codecs. They come from the SDP: behind NAT the packets may use another address.
 The button at the top of the list collapses it to icons, to give the call more room; Compare collapses it by itself.
-The ladder also marks each DTMF digit of a call of this session, with its method and duration. The report and the
+When a call sends RTP and receives none, the **RTP report** warns of one-way audio and points to Windows Firewall,
+NAT or the other side. The ladder also marks each DTMF digit of a call of this session, with its method and duration. The report and the
 `.zip` list the digits too, so a PIN typed during the call goes with them. To replace each digit with "x" in both, turn
 on "Hide the digits typed in the call" in Settings > Recording.
 
@@ -177,9 +183,23 @@ accounts reconnect as after a single edit.
 
 Step by step, with ready files to import: [Tutorials](../tutorials/index.md) and [script reference](../tutorials/script-reference.md).
 
-Test flows made of steps: call, wait, DTMF, check quality, repeat, and so on. They run by hand, by interval, by cron,
-when a call arrives, when an account registers, or after another script. They dial only authorized destinations.
-In the editor, drag a step card onto another to change the order; the trigger stays first.
+Test flows made of steps: call, wait, DTMF, check RTP, check AMD, repeat, and so on. They run by hand, by interval, by
+cron, when a call arrives, when an account registers, or after another script. They dial only authorized destinations:
+**Authorized destinations**, plus numbers in the run dialog's number fields for that run; automatic runs use only the
+list. When a script has inputs, the run dialog has an **Account** select that starts with the dialpad account; a step
+that names an account uses it. In the editor, drag a step card onto another to change the order; the trigger stays
+first.
+
+### Running
+
+Starting a manual run opens the run panel on **Summary**; the script opens unless another script has unsaved edits, and
+automatic runs do not change the page. The summary follows the run live: answered calls, MOS, RTP and AMD as they
+arrive. **Calls** has one row per call;
+**Summary** and its CSV include AMD. The templates include **Validate RTP**, **Validate AMD** and **Measure numbers**.
+A run that dials turns AMD on for the account and restores it when the run ends.
+
+While a script runs, the dialer keeps **Call** available so you can make other calls on the same account; **Hang up**
+is a separate button.
 
 ### Triggers
 
@@ -234,7 +254,9 @@ Walkthroughs: [why a call failed](../tutorials/why-it-failed.md) and [check the 
   answered and the largest SIP message that fits in it over UDP. It measures the way out, not the way back. When nothing
   refuses the larger ones and no answer comes, the network drops them or the server ignores them.
 - **Trace** (in Tools): paste a trace from sngrep, ngrep or an Asterisk log, one SIP message or an SDP, or open a `.pcap`
-  or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder, and what stands out. It has the tabs of a call: SDP,
+  or `.pcapng` (SIP over UDP or TCP, not TLS), and see the ladder, and what stands out. The **Table** view keeps
+  wrapped header lines under their header and shows SDP attributes such as `a=rtpmap` and `a=fmtp`, one per row,
+  including multipart SDP. It has the tabs of a call: SDP,
   Dialog, Timing and Log. **RTP** measures the audio of the `.pcap`: packets, loss, jitter and the longest gap. Nothing
   leaves this machine.
 - **Check** (under a message in Trace and in the ladder of a call): what is wrong with it and what to do. It looks at the

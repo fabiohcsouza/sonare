@@ -57,7 +57,7 @@ def existing(path: Path) -> Path:
 
 
 def problems(s: Sonare) -> list[Problem]:
-    found = [*engine_problem(s), *account_problems(s), *disk_problems()]
+    found = [*engine_problem(s), *account_problems(s), *disk_problems(), *firewall_problem(s)]
     if (update := s.desk.update) is not None:
         found.append(
             Problem(
@@ -122,6 +122,34 @@ def account_problems(s: Sonare) -> list[Problem]:
                 )
             )
     return found
+
+
+def firewall_problem(s: Sonare) -> list[Problem]:
+    """Windows only: calls go mute when incoming RTP is blocked by the firewall."""
+    kind = s.desk.firewall
+    if kind == 'missing':
+        return [
+            Problem(
+                'firewall',
+                'shield-alert',
+                t('Windows Firewall may block call audio'),
+                t('Calls can connect with no sound: allow Sonare through the firewall.'),
+                t('Allow'),
+                DeskState.allow_firewall,
+            )
+        ]
+    if kind == 'blocked':
+        return [
+            Problem(
+                'firewall',
+                'shield-ban',
+                t('Windows Firewall blocks Sonare'),
+                t('A firewall rule blocks incoming audio. Remove the block rule for Sonare.'),
+                t('Open firewall'),
+                DeskState.open_firewall,
+            )
+        ]
+    return []
 
 
 def disk_problems() -> list[Problem]:
@@ -214,23 +242,38 @@ def rtp_of(r: CallRecord) -> tuple[float | None, float | None]:
 
 
 def quality(s: Sonare, now: float) -> Quality:
-    start = now - RANGES[s.desk.quality_range]
-    calls = [r for r in s.history if r.answered_at is not None and r.started_at >= start]
+    calls = answered_calls(s, now)
     limit = s.prefs.saved.mos_alert or LOW_MOS
     rtp = [rtp_of(r) for r in calls]
-    by_codec: defaultdict[str, list[float]] = defaultdict(list)
-    for r in calls:
-        if r.codec is not None and r.mos is not None:
-            by_codec[r.codec].append(r.mos)
-    ranked = sorted(((c, sum(v) / len(v)) for c, v in by_codec.items()), key=lambda i: i[1])
+    ranked = sorted(codec_means(calls).items(), key=lambda i: i[1])
     return Quality(
         mos=metrics.mean(r.mos for r in calls),
         jitter=metrics.mean(j for j, _ in rtp),
         loss=metrics.mean(p for _, p in rtp),
-        low=sum(r.mos is not None and r.mos < limit for r in calls),
+        low=low_mos(calls, limit),
         best=ranked[-1] if ranked else None,
         worst=ranked[0] if len(ranked) > 1 else None,
     )
+
+
+def answered_calls(s: Sonare, now: float) -> list[CallRecord]:
+    """The calls answered within the chosen period."""
+    start = now - RANGES[s.desk.quality_range]
+    return [r for r in s.history if r.answered_at is not None and r.started_at >= start]
+
+
+def low_mos(calls: list[CallRecord], limit: float) -> int:
+    """The calls whose MOS is under the alert threshold."""
+    return sum(r.mos is not None and r.mos < limit for r in calls)
+
+
+def codec_means(calls: list[CallRecord]) -> dict[str, float]:
+    """Each codec's mean MOS, over the calls that measured it."""
+    by_codec: defaultdict[str, list[float]] = defaultdict(list)
+    for r in calls:
+        if r.codec is not None and r.mos is not None:
+            by_codec[r.codec].append(r.mos)
+    return {codec: sum(v) / len(v) for codec, v in by_codec.items()}
 
 
 def codec_stat(label: str, found: tuple[str, float] | None, key: str):

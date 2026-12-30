@@ -72,11 +72,11 @@ async def dial(ctx: Ctx, v: dict[str, str]) -> str:
     ctx.failed = False
     if not ctx.number:
         raise StepError(t('no number (the Number step is missing)'))
-    account = v['account'] or run.script.account or run.account
+    account = v['account'] or run.account or run.script.account
     phone = run.phone(account)
     target = run.destination(ctx.number)
     run.take_slot()
-    if any(s.kind == 'amd' for s in run.steps) and account not in run.amd:
+    if account not in run.amd:
         run.amd[account] = (phone, bool(getattr(phone.settings, 'amd', False)))
         await phone.configure(amd=True)  # the detector is born with the call
     headers = dict(_header(line) for line in v['headers'].splitlines() if ':' in line)
@@ -113,6 +113,7 @@ async def _answered(ctx: Ctx, call: Any, expect: int, timeout: float) -> str:
         ) from None
     if expect != 200:
         raise StepError(t('answered, expected {expect}', expect=expect))
+    ctx.refresh()
     return f'{call.code or 200} · {ctx.number}'
 
 
@@ -126,9 +127,17 @@ async def answer(ctx: Ctx, v: dict[str, str]) -> str:
     return str(code)
 
 
+async def _pause(ctx: Ctx, seconds: float) -> None:
+    """Sleeps with the call open, publishing the metrics as they arrive."""
+    deadline = time.monotonic() + seconds
+    while (left := deadline - time.monotonic()) > 0:
+        await asyncio.sleep(min(left, 1.0))
+        ctx.refresh()
+
+
 async def wait(ctx: Ctx, v: dict[str, str]) -> str:
     seconds = min(_num(v['seconds'], t('Seconds')), MAX_SECONDS)
-    await asyncio.sleep(seconds)
+    await _pause(ctx, seconds)
     return plain(seconds, ' s')
 
 
@@ -169,7 +178,7 @@ async def hold(ctx: Ctx, v: dict[str, str]) -> str:
     seconds = _num(v['seconds'], t('Seconds'))
     if not seconds:
         return t('on hold')
-    await asyncio.sleep(seconds)
+    await _pause(ctx, seconds)
     await call.unhold()
     return t('{time} on hold', time=plain(seconds, ' s'))
 
@@ -231,7 +240,9 @@ async def play(ctx: Ctx, v: dict[str, str]) -> str:
 
 
 async def quality(ctx: Ctx, v: dict[str, str]) -> str:
-    stats = latest_stats(ctx.need_call(t('Quality')))
+    call = ctx.need_call(t('Quality'))
+    ctx.refresh()
+    stats = latest_stats(call)
     if stats is None:
         return t('no RTP yet')
     min_mos, max_loss = _num(v['min_mos'], t('MOS')), _num(v['max_loss'], t('Loss'))

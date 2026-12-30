@@ -35,6 +35,7 @@ class ScriptsData(State):
     ask_id: str = ''
     answers: Answers = ()
     ask_error: str = ''
+    run_account: str = ''  # the account chosen in the run dialog
     remembered: tuple[tuple[str, Answers], ...] = ()  # the latest answers of each script
     # run
     accounts: tuple[tuple[str, str], ...] = ()

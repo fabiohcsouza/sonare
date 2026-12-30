@@ -26,5 +26,14 @@
   "{mb} MB free for recording": "{mb} MB livres para gravar",
   "{n} alert": "{n} aviso",
   "{n} alerts": "{n} avisos",
-  "On {n} accounts": "Em {n} contas"
+  "On {n} accounts": "Em {n} contas",
+  "Windows Firewall may block call audio": "O Firewall do Windows pode bloquear o áudio das chamadas",
+  "Calls can connect with no sound: allow Sonare through the firewall.": "As chamadas podem conectar sem som: permita o Sonare no firewall.",
+  "Allow": "Permitir",
+  "Could not open the Windows Firewall prompt": "Não foi possível abrir o pedido do Firewall do Windows",
+  "Sonare is allowed through Windows Firewall": "Sonare liberado no Firewall do Windows",
+  "Windows Firewall was not changed": "O Firewall do Windows não foi alterado",
+  "Windows Firewall blocks Sonare": "O Firewall do Windows bloqueia o Sonare",
+  "A firewall rule blocks incoming audio. Remove the block rule for Sonare.": "Uma regra do firewall bloqueia o áudio recebido. Remova a regra de bloqueio do Sonare.",
+  "Open firewall": "Abrir firewall"
 }

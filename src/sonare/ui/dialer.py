@@ -209,13 +209,11 @@ def dial_button(s: Sonare):
 
 def hangup_button():
     return Button(
-        t('Hang up'),
-        icon='phone',
-        cls='hang-up',
+        icon='phone-off',
         variant='destructive',
         size='lg',
-        key='dial',
-        width='100%',
+        tooltip=t('Hang up'),
+        key='dial-hangup',
         on_click=Sonare.hangup_live,
     )
 
@@ -223,8 +221,10 @@ def hangup_button():
 def actions(s: Sonare):
     last = next((r.remote for r in s.history if not r.incoming), '')
     redial_tip = t('Redial {number}', number=last) if last else t('No number dialed yet')
-    return Grid(
-        hangup_button() if s.calls else dial_button(s),
+    buttons = [dial_button(s)]
+    if s.calls:
+        buttons.append(hangup_button())
+    buttons += [
         Button(
             icon='rotate-ccw',
             variant='secondary',
@@ -243,9 +243,8 @@ def actions(s: Sonare):
             disabled=not s.number.value.strip(),
             key='message',
         ),
-        cols='1fr auto auto',
-        gap=2,
-    )
+    ]
+    return Grid(*buttons, cols='1fr auto auto auto' if s.calls else '1fr auto auto', gap=2)
 
 
 def modes(s: Sonare):

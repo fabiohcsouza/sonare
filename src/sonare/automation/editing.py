@@ -164,18 +164,9 @@ class EditMixin(ScriptsData):
     def drop_step(self, raw: object) -> None:
         """A card dragged onto another (`assets/js/flowdrag.js`): `[dragged, target, side]`."""
         draft = self.work
-        try:
-            dragged, target, side = json.loads(raw if isinstance(raw, str) else '')
-        except ValueError, TypeError:
-            return
-        ids = [] if draft is None else [s.id for s in draft.steps]
-        if draft is None or dragged not in ids[1:] or target not in ids or dragged == target:
-            return  # the trigger stays on top
-        order = [s for s in draft.steps if s.id != dragged]
-        at = [s.id for s in order].index(target) + (side != 'before')
-        order.insert(max(at, 1), draft.steps[ids.index(dragged)])
-        if tuple(order) != draft.steps:
-            self.change(replace(draft, steps=tuple(order)))
+        steps = None if draft is None else _dropped(draft, raw)
+        if draft is not None and steps is not None and steps != draft.steps:
+            self.change(replace(draft, steps=steps))
 
     def remove(self) -> None:
         self._edit(lambda i, steps: None if i == 0 else (*steps[:i], *steps[i + 1 :]))
@@ -268,6 +259,21 @@ class EditMixin(ScriptsData):
             changed = replace(changed, name=var_name(str(text)))  # the name follows the question
         inputs = (*draft.inputs[:index], changed, *draft.inputs[index + 1 :])
         self.change(replace(draft, inputs=inputs))
+
+
+def _dropped(draft: Script, raw: object) -> tuple[Step, ...] | None:
+    """The steps after the drop, or None when it is refused."""
+    try:
+        dragged, target, side = json.loads(raw if isinstance(raw, str) else '')
+    except ValueError, TypeError:
+        return None
+    ids = [s.id for s in draft.steps]
+    if dragged not in ids[1:] or target not in ids or dragged == target:
+        return None  # the trigger stays on top
+    order = [s for s in draft.steps if s.id != dragged]
+    at = [s.id for s in order].index(target) + (side != 'before')
+    order.insert(max(at, 1), draft.steps[ids.index(dragged)])
+    return tuple(order)
 
 
 def _with(steps: tuple[Step, ...], index: int, step: Step) -> tuple[Step, ...]:
