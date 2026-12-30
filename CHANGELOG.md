@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.54
 
 - Tooling: tach (module boundaries), vulture (dead code), xenon (complexity) and semgrep join the checks;
   functions over complexity 10 were simplified, and Windows helper subprocess calls pass the executable

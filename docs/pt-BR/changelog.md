@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.54
 
 - Ferramentas: tach (fronteiras de módulo), vulture (código morto), xenon (complexidade) e semgrep entram
   nas verificações; funções acima da complexidade 10 foram simplificadas, e as chamadas auxiliares do

@@ -3,7 +3,7 @@
 A ordem segue o escopo do produto em [Arquitetura](architecture.md). O estado de cada item está na
 [matriz de funcionalidades](feature-matrix.md).
 
-| Fase            | Estado em 0.0.53                                                                          |
+| Fase            | Estado em 0.0.54                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------- |
 | 0 Discovery     | Feita                                                                                     |
 | 1 Fundação      | Feita                                                                                     |
