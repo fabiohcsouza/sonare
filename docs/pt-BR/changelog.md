@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.54
 
 - Ferramentas: tach (fronteiras de módulo), vulture (código morto), xenon (complexidade) e semgrep entram
   nas verificações; funções acima da complexidade 10 foram simplificadas, e as chamadas auxiliares do
@@ -9,6 +9,10 @@
   arquivos do laboratório dos tutoriais para `docs/assets/tutorials/`; o sistema de design fica em
   `DESIGN.md`, e os ADRs foram unificados nas RFC 0003–0006. As restrições do produto foram para
   `docs/architecture.md`, e `docs/specification.md`, sem referências, foi removido.
+- Firewall do Windows: a checagem e **Permitir** usam o executável real do app empacotado
+  (`sys.orig_argv[0]` quando `sys.executable` fica vazio), então o aviso, o pedido de administrador e a
+  regra miram o launcher; **Permitir** também remove uma regra de bloqueio do Sonare, e o aviso some
+  quando o Windows muda a regra.
 
 ## 0.0.53
 

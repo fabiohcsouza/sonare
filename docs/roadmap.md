@@ -3,7 +3,7 @@
 The order follows the product scope in [Architecture](architecture.md). Item states are in the
 [feature matrix](feature-matrix.md).
 
-| Phase          | State in 0.0.53                                                                           |
+| Phase          | State in 0.0.54                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------- |
 | 0 Discovery    | Done                                                                                      |
 | 1 Foundation   | Done                                                                                      |

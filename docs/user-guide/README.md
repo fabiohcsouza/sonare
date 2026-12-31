@@ -27,7 +27,7 @@ needs attention:
 - **Alerts**: real problems only, each with the button that fixes it: engine stopped (Reconnect); accounts with
   a failure or no registration (opens Accounts, filtered); recordings folder not writable or under 1 GiB free
   (opens Settings › Recording); Windows Firewall may block call audio (Allow, which asks for administrator
-  permission, or Open firewall when a rule blocks Sonare); Do not disturb on (Turn off). With no problems it shows
+  permission and clears a block rule for Sonare); Do not disturb on (Turn off). With no problems it shows
   "All good".
 - **Quality**: for answered calls in the last 24 hours or 7 days, the average MOS, received jitter and loss (from
   each call's saved RTP), how many fell below the MOS alert in Settings › General (3.5 if off), and the best and

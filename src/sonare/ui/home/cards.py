@@ -126,8 +126,7 @@ def account_problems(s: Sonare) -> list[Problem]:
 
 def firewall_problem(s: Sonare) -> list[Problem]:
     """Windows only: calls go mute when incoming RTP is blocked by the firewall."""
-    kind = s.desk.firewall
-    if kind == 'missing':
+    if s.desk.firewall in {'missing', 'blocked'}:
         return [
             Problem(
                 'firewall',
@@ -136,17 +135,6 @@ def firewall_problem(s: Sonare) -> list[Problem]:
                 t('Calls can connect with no sound: allow Sonare through the firewall.'),
                 t('Allow'),
                 DeskState.allow_firewall,
-            )
-        ]
-    if kind == 'blocked':
-        return [
-            Problem(
-                'firewall',
-                'shield-ban',
-                t('Windows Firewall blocks Sonare'),
-                t('A firewall rule blocks incoming audio. Remove the block rule for Sonare.'),
-                t('Open firewall'),
-                DeskState.open_firewall,
             )
         ]
     return []
